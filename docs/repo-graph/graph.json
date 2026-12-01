@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2114,
+  "fileCount": 2115,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -215,6 +215,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Proposed spec amendments A1-A17: what SPEC says, the proposal, why and status; decided in C1.4."
+    },
+    {
+      "id": "docs/architecture/ARCHITECTURE.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, invariants I1-I3, layer rules, session lifecycle, platform port, performance budgets, non-goals and tradeoffs."
     },
     {
       "id": "docs/design/SKILL_NOTES.md",

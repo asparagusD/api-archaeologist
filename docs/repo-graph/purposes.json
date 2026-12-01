@@ -33,6 +33,7 @@
   "docs/PROGRESS.md": "Progress tracker: one section per chunk with checkboxes, planned/actual time and gates; decisions D1-D8 with starting positions; recorded cuts.",
   "docs/SPEC.md": "Product build specification (source of truth for behaviour, §1-§10 and §12): features 1-9, privacy, UI, data model, tests, scope and definition of done.",
   "docs/SPEC_AMENDMENTS.md": "Proposed spec amendments A1-A17: what SPEC says, the proposal, why and status; decided in C1.4.",
+  "docs/architecture/ARCHITECTURE.md": "System architecture: context and container diagrams, pipeline stages with failure behaviour, invariants I1-I3, layer rules, session lifecycle, platform port, performance budgets, non-goals and tradeoffs.",
   "docs/design/SKILL_NOTES.md": "Design and motion skill notes: inventory with versions and licences, exact commands and settings, cautions, and extra-skill decisions.",
   "docs/design/disabled-hooks/design-taste-frontend.stop-hook.yaml": "Verbatim copy of the taste skill's Stop hook removed in C0.2, kept so C8.1 can decide whether to restore it.",
   "docs/repo-graph/REPO_MAP.md": "Generated repository map: directory tree, Mermaid layer flowchart and inventory table (Path, Layer, Purpose, Imports, Imported by).",

@@ -29,10 +29,10 @@ Commit-message errata (pushed history is not rewritten):
 
 ## C1 system design
 
-Time: planned — / actual —
+Time: planned 4 h / actual —
 Gate: G0
 
-- [ ] C1.1 architecture
+- [x] C1.1 architecture + spec amendments
 - [ ] C1.2 data model + policy
 - [ ] C1.3 threat model
 - [ ] C1.4 decisions D1–D8 and ADRs
