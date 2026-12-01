@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2330,
+  "fileCount": 2331,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -361,6 +361,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "ADR-0019 (C6.4): over schema.maxSamples bodies, one body per find-number window with the first and last fixed (no stride aliasing), chosen/parsed/observed recorded, limit-samples on every claim of the group; supersedes ADR-0006's first-100 rule."
+    },
+    {
+      "id": "docs/adr/ADR-0021-openapi-validator-stays-in-tests.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0021: the OpenAPI 3.1 validator (@seriousme/openapi-schema-validator 2.12.0, MIT) is a dev dependency used only from tests, kept out of src/ by its own graph rule; Schema Objects also compiled with strict Ajv."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -1445,7 +1451,7 @@
       "id": "tools/repo_graph/rules.json",
       "type": "file",
       "layer": "tools",
-      "purpose": "Forbidden-edge rules checked by check.mjs: pure engine, Tauri only in the platform module, type-only engine imports from UI/state, one Worker constructor, Ajv only in tests and no tests/ imports from shipped src (ADR-0018)."
+      "purpose": "Forbidden-edge rules checked by check.mjs: pure engine, Tauri only in the platform module, type-only engine imports from UI/state, one Worker constructor, Ajv and the OpenAPI validator only in tests, and no tests/ imports from shipped src (ADR-0018, ADR-0021)."
     },
     {
       "id": "tools/run-steps.mjs",
