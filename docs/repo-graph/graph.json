@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2167,
+  "fileCount": 2172,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -378,12 +378,7 @@
       "id": "package.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Root npm manifest: private package, Node >= 22, exact-pinned React and Vite/Tauri tooling, and the dev, build, preview, tauri and graph scripts."
-    },
-    {
-      "id": "perm:core:default",
-      "type": "permission",
-      "layer": "platform"
+      "purpose": "Root npm manifest: private package, Node >= 22, exact-pinned React, Vite, Vitest and Tauri CLI, and the dev, build, preview, tauri, test and graph scripts."
     },
     {
       "id": "pkg:@vitejs/plugin-react",
@@ -402,6 +397,11 @@
     },
     {
       "id": "pkg:vite",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:vitest",
       "type": "package",
       "layer": "external"
     },
@@ -430,10 +430,10 @@
       "purpose": "Cargo build script running tauri_build to generate the app context and capability schemas."
     },
     {
-      "id": "src-tauri/capabilities/default.json",
+      "id": "src-tauri/capabilities/main.json",
       "type": "file",
       "layer": "platform",
-      "purpose": "Capability for the main window granting only core:default; narrowed to an explicit allow-list in C2.2."
+      "purpose": "Capability for the main window granting no IPC permissions; export permissions are added in C7.4."
     },
     {
       "id": "src-tauri/icons/**",
@@ -458,7 +458,7 @@
       "id": "src-tauri/tauri.conf.json",
       "type": "file",
       "layer": "platform",
-      "purpose": "Tauri config: product name, identifier, Vite dev/build wiring, the main window (1280x800, min 1024x640) and bundle icons; CSP is set in C2.2."
+      "purpose": "Tauri config: product, identifier, Vite wiring, main window (1280x800, min 1024x640, drag-drop off), no global Tauri object, release CSP and devCsp, frozen prototype, asset protocol off, capabilities listed explicitly."
     },
     {
       "id": "src/engine/README.md",
@@ -521,6 +521,36 @@
       "purpose": "Layer rule: the engine worker and typed protocol; only client.ts constructs a Worker and only Safe data is posted to the UI."
     },
     {
+      "id": "tests/config/capabilities.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config tests: the capability files and their permissions equal an explicit allow-list, with no remote access."
+    },
+    {
+      "id": "tests/config/dependencies.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins, and no Tauri plugin is declared or initialised on the Rust or npm side."
+    },
+    {
+      "id": "tests/config/mcp.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": ".mcp.json tests: it registers exactly the servers documented in docs/MCP.md and holds no header, credential-like name or value, or URL credential."
+    },
+    {
+      "id": "tests/config/read.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config-test helpers: read repo files from the repository root and parse a Tauri CSP (string or directive map) into directive to sources."
+    },
+    {
+      "id": "tests/config/tauri-conf.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins."
+    },
+    {
       "id": "tools/repo_graph/build.mjs",
       "type": "file",
       "layer": "tools",
@@ -560,21 +590,16 @@
       "id": "tsconfig.node.json",
       "type": "file",
       "layer": "config",
-      "purpose": "TypeScript project for build tooling files run by Node (vite.config.ts)."
+      "purpose": "TypeScript project for build tooling run by Node (vite.config.ts), with JSON module imports for tauri.conf.json."
     },
     {
       "id": "vite.config.ts",
       "type": "file",
       "layer": "config",
-      "purpose": "Vite config: React plugin, fixed dev port 1420 with strictPort to match tauri.conf.json devUrl, src-tauri excluded from the watcher."
+      "purpose": "Vite config: React plugin, fixed dev port 1420 (tauri.conf.json devUrl) and preview port 1421, dev and preview servers send the devCsp and release CSP read from tauri.conf.json."
     }
   ],
   "edges": [
-    {
-      "from": "src-tauri/capabilities/default.json",
-      "to": "perm:core:default",
-      "kind": "permission"
-    },
     {
       "from": "src/main.tsx",
       "to": "pkg:react",
@@ -588,6 +613,61 @@
     {
       "from": "src/main.tsx",
       "to": "src/ui/App.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/capabilities.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/capabilities.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/dependencies.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/dependencies.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/mcp.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/mcp.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/read.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/read.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/read.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tauri-conf.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tauri-conf.test.ts",
+      "to": "tests/config/read.ts",
       "kind": "import"
     },
     {
@@ -658,6 +738,11 @@
     {
       "from": "vite.config.ts",
       "to": "pkg:vite",
+      "kind": "import"
+    },
+    {
+      "from": "vite.config.ts",
+      "to": "src-tauri/tauri.conf.json",
       "kind": "import"
     }
   ],

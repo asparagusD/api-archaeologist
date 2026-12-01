@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Main window: no IPC permissions are needed yet; export arrives in C7.4.",
+  "windows": ["main"],
+  "permissions": []
+}
