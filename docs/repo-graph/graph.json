@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2116,
+  "fileCount": 2117,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -227,6 +227,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Data model sketches: ids, diagnostics, NormalizedEntry, provenance and evidence levels, analysis structures, Safe types and view-models, worker protocol, export bundle, policy table and a worked example."
+    },
+    {
+      "id": "docs/architecture/THREAT_MODEL.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T15 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
     },
     {
       "id": "docs/design/SKILL_NOTES.md",

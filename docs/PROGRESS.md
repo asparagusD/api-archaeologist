@@ -34,7 +34,7 @@ Gate: G0
 
 - [x] C1.1 architecture + spec amendments
 - [x] C1.2 data model + policy
-- [ ] C1.3 threat model
+- [x] C1.3 threat model
 - [ ] C1.4 decisions D1–D8 and ADRs
 - [ ] C1.5 test strategy
 - [ ] C1.G gate G0
