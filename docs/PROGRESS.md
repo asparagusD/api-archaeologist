@@ -278,9 +278,13 @@ ms": the detector tests use 100,000-character strings (the C5.4 brief's size), e
 
 ## C6 schemas
 
-Time: planned 2.0 h / actual ≈ 0.6 h of commits by timestamps (UTC+6): first C6 commit
-`4a683e5` at 04:02, C6.4 `184f72a` at 04:25, gate record after; the plan turn before 04:02 is not
-in git, so the total is recorded when the chunk closes. Under plan: no cuts.
+Time: planned 1.75 h (the closing brief's figure; 2.0 h had been written at C6.1) / actual ≈ 0.85 h
+measured by timestamps (UTC+6): branch created at 03:51 on 2026-12-02 (reflog), first C6 commit
+`4a683e5` at 04:02, gate record `122d77e`, close fix `b20a7eb`, merge `1b083d5` at 04:41. About 50%
+under plan: no cuts. Where the time went: three second opinions (plan review, ADR-0018, ADR-0019),
+two Ajv limits isolated with the debug protocol, splitting C6.3 in three, the G4 hostile and
+benchmark scripts, and two CI runs of about 4 min.
+Closed by PR #6 (merged with `--merge`, branch deleted).
 Gate: G4
 
 - [x] C6.1 body classification (`schema/classifyBody.ts`; display still uses `safeBody`. Moved
