@@ -350,7 +350,9 @@ scratchpad and deleted test copies, not committed):
 Time: planned — / actual —
 Gate: G5
 
-- [ ] C7.1 OpenAPI builder
+- [ ] C7.1 OpenAPI builder (a: `export/openapi.ts` frame, servers, paths, path parameters,
+  observed responses, `export/evidence.ts` x-archaeologist, omitted counts; b: query and header
+  parameters, request bodies, response content and schemas)
 - [ ] C7.2 JSON + YAML + validation
 - [ ] C7.3 Markdown
 - [ ] C7.4 export port + options

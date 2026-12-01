@@ -368,7 +368,8 @@ interface ExportBundle {
   files: { name: string; mediaType: string; text: ExportText }[];   // app-chosen names only
   report: {
     redacted: { location: string; name: SafeText; rule: string; count: number }[];  // ADR-0007
-    omitted: { what: "hidden-class" | "observed-values" | "no-response" | "binary-body"; count: number }[];
+    omitted: { what: "hidden-class" | "observed-values" | "no-response" | "status-unknown"
+             | "unsupported-method" | "path-key-collision" | "binary-body"; count: number }[];  // C7.1
     sampled: { endpointId: EndpointId; used: number; observed: number }[];
     options: { includeObservedValues: boolean; includeOriginals: boolean; includeHidden: boolean };
   };

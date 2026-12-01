@@ -89,6 +89,12 @@ export interface Policy {
     /** C6.4: schema tree nodes per body group in the schema view; the rest are counted. */
     readonly maxSchemaNodes: number;
   };
+  readonly export: {
+    /** C7.1: find numbers listed per claim in an export; the omitted rest is counted. */
+    readonly findNumbersPerClaim: number;
+    /** SPEC F8: `info.version`, a placeholder that names no version of the API. */
+    readonly placeholderVersion: string;
+  };
 }
 
 /** Path segment rules (SPEC Feature 2, ADR-0005, A11, A19). Patterns are anchored and linear. */
@@ -149,7 +155,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.17.0",
+  version: "0.18.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -391,5 +397,11 @@ export const policy: Policy = Object.freeze({
     maxEntryIdsPerView: 500,
     /** C6.4, no ADR (message size only; omitted nodes are counted and the schema is unchanged). */
     maxSchemaNodes: 2_000,
+  }),
+  export: Object.freeze({
+    /** C7.1, no ADR (file size only; the count of every claim stays exact). */
+    findNumbersPerClaim: 20,
+    /** SPEC F8 example value; info.description says it is not the API version. */
+    placeholderVersion: "0.0.0-observed",
   }),
 });

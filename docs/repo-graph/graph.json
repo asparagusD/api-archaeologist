@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2326,
+  "fileCount": 2329,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -684,6 +684,24 @@
       "type": "file",
       "layer": "engine",
       "purpose": "parseRequestUrl: origin from the guarded WHATWG parse (default port explicit), raw path, segments and query pairs cut from the URL text without decoding, credentials flag; non-HTTP schemes and texts the parser reads differently are excluded with value-free diagnostics (ADR-0012)."
+    },
+    {
+      "id": "src/engine/export/evidence.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "xEvidence: the x-archaeologist object for one claim from its provenance alone: classification, derived indicator, observations, rule and k-of-n support for inferences, conflict and limit marks, find numbers capped by policy.export with the rest counted."
+    },
+    {
+      "id": "src/engine/export/openapi.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "OpenAPI builder tests: one per SPEC F8 generation rule covered so far (servers, no auth model, no invented endpoints or codes, no default, errors-only operations, inferred marks), per-origin documents, fixed key order and determinism, omitted counts, includeHidden, find-number cap, __proto__ path key, no claim-upgrading prose."
+    },
+    {
+      "id": "src/engine/export/openapi.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "buildOpenApi: one OpenAPI 3.1 document object per observed origin (SPEC F8): placeholder info version and reading guide, the origin as the only server, null-prototype paths by Safe template, operations only for observed standard methods, path parameters, observed status codes only, auth reported as k of n; hidden classes, status 0, unknown statuses, other methods and key collisions left out and counted."
     },
     {
       "id": "src/engine/har/evidenceStore.ts",
@@ -1783,6 +1801,96 @@
       "from": "src/engine/endpoints/url.ts",
       "to": "src/engine/model/ids.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/engine/export/evidence.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/evidence.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.test.ts",
+      "to": "src/engine/export/openapi.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.test.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/export/evidence.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/params/extractParameters.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/openapi.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
     },
     {
       "from": "src/engine/har/evidenceStore.ts",
