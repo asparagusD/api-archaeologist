@@ -9,7 +9,7 @@ import {
   type WorkerRequest,
   type WorkerResponse,
 } from "../../src/worker/protocol";
-import { harText } from "../fixtures/builder";
+import { har } from "../../tools/fixtures/harBuilder.ts";
 
 const CANARY = "CANARY-protocol-url-1";
 
@@ -29,7 +29,14 @@ function terminal(posted: WorkerResponse[]) {
 
 describe("import request", () => {
   it("answers a valid HAR with progress, then ready and the count", async () => {
-    const posted = await run(fileOf(harText([{ url: `https://a.test/${CANARY}` }, {}])));
+    const posted = await run(
+      fileOf(
+        har()
+          .entry((e) => e.get(`https://a.test/${CANARY}`))
+          .entry((e) => e.get("https://a.test/2"))
+          .text(),
+      ),
+    );
     expect(posted[0]?.type).toBe("progress");
     expect(terminal(posted)).toEqual({ type: "ready", sessionId: 4, requestId: 9, entryCount: 2 });
   });
@@ -63,7 +70,13 @@ describe("import request", () => {
   });
 
   it("echoes the ids on every message, and every message is a valid, value-free response", async () => {
-    for (const text of [harText([{ url: `https://a.test/${CANARY}` }]), CANARY, "[]"]) {
+    for (const text of [
+      har()
+        .entry((e) => e.get(`https://a.test/${CANARY}`))
+        .text(),
+      CANARY,
+      "[]",
+    ]) {
       const posted = await run(fileOf(text), { sessionId: 2, requestId: 31 });
       for (const m of posted) {
         expect(m).toMatchObject({ sessionId: 2, requestId: 31 });

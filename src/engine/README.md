@@ -1,1 +1,1 @@
-# engine — pure TypeScript analysis: no React, DOM, Tauri or `node:*` imports, and nothing from ui, state, worker or platform (layer rule 1).
+# engine — pure TypeScript analysis: no React, DOM, Tauri or `node:*` imports, and nothing from ui, state, worker or platform (layer rule 1); imports between engine files carry the `.ts` extension and use erasable syntax only, so plain Node runs it (`npm run analyze`).

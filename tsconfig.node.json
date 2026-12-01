@@ -8,6 +8,8 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
     "allowJs": true,
@@ -21,5 +23,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "eslint.config.js", "tools/run-steps.mjs", "tests"]
+  "include": ["vite.config.ts", "eslint.config.js", "tools/run-steps.mjs", "tools/**/*.ts", "tests"]
 }

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,8 @@
     "build:web": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "analyze": "node tools/cli/analyze.ts",
+    "fixtures": "node tools/fixtures/write.ts",
     "lint": "eslint .",
     "typecheck": "node tools/run-steps.mjs typecheck:app typecheck:node",
     "typecheck:app": "tsc -p tsconfig.json",

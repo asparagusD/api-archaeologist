@@ -68,7 +68,9 @@ Time: planned 3.5 h / actual —
 - [x] C2.4 worker skeleton + platform port
   - The parse-memory spike (ADR-0003, G0 P3) moves to C2.5: it needs the `large-synthetic`
     generator that C2.5 adds to the fixture builder.
-- [ ] C2.5 CLI + fixture builder
+- [x] C2.5 CLI + fixture builder
+- [ ] C2.5b parse-memory spike (moved from C2.4; ADR-0003, G0 P3): `large-synthetic` generator
+  on the builder's seed, peak worker heap during `JSON.parse` measured, `docs/BENCHMARKS.md`
 - [ ] C2.6 CI
 - [ ] C2.7 desktop MCP bridge (development profile only)
 

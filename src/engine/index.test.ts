@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { entries, harText } from "../../tests/fixtures/builder";
+import { entries, har } from "../../tools/fixtures/harBuilder.ts";
 import { countEntries } from "./index";
 
 describe("countEntries", () => {
   it("counts the entries of a valid HAR", () => {
-    expect(countEntries(harText(entries(3)))).toEqual({ ok: true, entries: 3 });
+    expect(countEntries(entries(3).text())).toEqual({ ok: true, entries: 3 });
   });
 
   it("counts zero entries without error", () => {
-    expect(countEntries(harText([]))).toEqual({ ok: true, entries: 0 });
+    expect(countEntries(har().text())).toEqual({ ok: true, entries: 0 });
   });
 
   it("reports text that is not JSON", () => {
