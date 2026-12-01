@@ -34,13 +34,20 @@ export default defineConfig({
     // `vite preview` serves the production build under the release CSP.
     headers: { "Content-Security-Policy": cspHeader(tauriConf.app.security.csp) },
   },
+  // client.ts starts the engine worker with { type: "module" }; emit it as an ES module to match.
+  worker: { format: "es" },
   test: {
     projects: [
       {
         test: {
           name: "node",
           environment: "node",
-          include: ["tests/**/*.test.ts", "src/engine/**/*.test.ts", "src/worker/**/*.test.ts"],
+          include: [
+            "tests/**/*.test.ts",
+            "src/engine/**/*.test.ts",
+            "src/worker/**/*.test.ts",
+            "src/platform/**/*.test.ts",
+          ],
         },
       },
       {

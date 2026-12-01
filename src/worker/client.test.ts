@@ -1,0 +1,134 @@
+import { describe, expect, it, vi } from "vitest";
+import { createEngineClient, type WorkerLike } from "./client";
+import type { WorkerRequest } from "./protocol";
+
+/** A fake worker that records requests and can deliver replies, even after terminate(). */
+class FakeWorker implements WorkerLike {
+  onmessage: ((event: { data: unknown }) => void) | null = null;
+  onerror: ((event: unknown) => void) | null = null;
+  readonly sent: WorkerRequest[] = [];
+  terminated = false;
+  private handler: ((event: { data: unknown }) => void) | null = null;
+
+  postMessage(message: WorkerRequest): void {
+    this.sent.push(message);
+    this.handler = this.onmessage;
+  }
+  terminate(): void {
+    this.terminated = true;
+  }
+  /** Delivers through the handler captured at send time: a message already in flight. */
+  reply(data: unknown): void {
+    this.handler?.({ data });
+  }
+}
+
+function setup() {
+  const workers: FakeWorker[] = [];
+  const order: string[] = [];
+  const client = createEngineClient(() => {
+    order.push(`create ${workers.length + 1}`);
+    const w = new FakeWorker();
+    const terminate = w.terminate.bind(w);
+    w.terminate = () => {
+      order.push(`terminate ${workers.indexOf(w) + 1}`);
+      terminate();
+    };
+    workers.push(w);
+    return w;
+  });
+  return { client, workers, order };
+}
+
+const file = () => new File(["{}"], "a.har");
+
+describe("engine client", () => {
+  it("sends one import per worker and resolves with the matching reply", async () => {
+    const { client, workers } = setup();
+    const done = client.importFile(file());
+    const sent = workers[0]?.sent[0];
+    expect(sent?.type).toBe("import");
+    workers[0]?.reply({ ...sent, file: undefined, type: "ready", entryCount: 5 });
+    expect(await done).toEqual({ kind: "ready", entryCount: 5 });
+  });
+
+  it("terminates the previous worker before creating the next one", () => {
+    const { client, workers, order } = setup();
+    void client.importFile(file());
+    void client.importFile(file());
+    expect(order).toEqual(["create 1", "terminate 1", "create 2"]);
+    expect(workers[0]?.terminated).toBe(true);
+  });
+
+  it("drops a reply from an old session and settles the old request as superseded", async () => {
+    const { client, workers } = setup();
+    const first = client.importFile(file());
+    const second = client.importFile(file());
+    expect(await first).toEqual({ kind: "superseded" });
+
+    const old = workers[0]?.sent[0];
+    workers[0]?.reply({
+      sessionId: old?.sessionId,
+      requestId: old?.requestId,
+      type: "ready",
+      entryCount: 99,
+    });
+    const current = workers[1]?.sent[0];
+    // Only the session check can stop this one: the request id is the current request's.
+    workers[1]?.reply({
+      sessionId: old?.sessionId,
+      requestId: current?.requestId,
+      type: "ready",
+      entryCount: 98,
+    });
+    workers[1]?.reply({
+      sessionId: current?.sessionId,
+      requestId: current?.requestId,
+      type: "ready",
+      entryCount: 2,
+    });
+    expect(await second).toEqual({ kind: "ready", entryCount: 2 });
+  });
+
+  it("ignores malformed replies and replies for unknown requests", async () => {
+    const { client, workers } = setup();
+    const done = client.importFile(file());
+    const sent = workers[0]?.sent[0];
+    const settled = vi.fn();
+    void done.then(settled);
+    workers[0]?.reply({ ...sent, type: "ready", entryCount: "lots" });
+    workers[0]?.reply({
+      sessionId: sent?.sessionId,
+      requestId: 12345,
+      type: "ready",
+      entryCount: 1,
+    });
+    await Promise.resolve();
+    expect(settled).not.toHaveBeenCalled();
+    workers[0]?.reply({
+      sessionId: sent?.sessionId,
+      requestId: sent?.requestId,
+      type: "invalid",
+      reason: "no-log",
+    });
+    expect(await done).toEqual({ kind: "invalid", reason: "no-log" });
+  });
+
+  it("reports progress and a worker crash", async () => {
+    const { client, workers } = setup();
+    const progress = vi.fn();
+    const done = client.importFile(file(), progress);
+    const sent = workers[0]?.sent[0];
+    workers[0]?.reply({
+      sessionId: sent?.sessionId,
+      requestId: sent?.requestId,
+      type: "progress",
+      phase: "read",
+      done: 0,
+      total: 2,
+    });
+    expect(progress).toHaveBeenCalledWith({ phase: "read", done: 0, total: 2 });
+    workers[0]?.onerror?.({});
+    expect(await done).toEqual({ kind: "failed", reason: "worker-error" });
+  });
+});

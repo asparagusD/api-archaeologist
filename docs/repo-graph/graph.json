@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2179,
+  "fileCount": 2189,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -521,6 +521,24 @@
       "purpose": "Layer rule: the engine is pure TypeScript with no React, DOM, Tauri or node imports and nothing from the layers above."
     },
     {
+      "id": "src/engine/index.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Unit tests for countEntries: valid, empty, not JSON, no log, no entries, prototype keys ignored, 100,000-deep nesting does not throw."
+    },
+    {
+      "id": "src/engine/index.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Engine entry for the skeleton: countEntries(text) parses JSON and returns the log.entries count or not-json / no-log / no-entries, reading own properties only and never throwing."
+    },
+    {
+      "id": "src/engine/policy.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Versioned engine policy: limits.fileRefuseBytes (500,000,000 bytes, SPEC 5.4); C3 adds the rest of the table."
+    },
+    {
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
@@ -581,6 +599,36 @@
       "purpose": "Layer rule: the engine worker and typed protocol; only client.ts constructs a Worker and only Safe data is posted to the UI."
     },
     {
+      "id": "src/worker/client.test.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Client tests with a fake worker: request and reply, terminate-before-create order, stale-session reply dropped, malformed and unknown replies ignored, progress and crash."
+    },
+    {
+      "id": "src/worker/client.ts",
+      "type": "file",
+      "layer": "worker-client",
+      "purpose": "Engine client and the only Worker constructor: one worker per session, terminates the previous one first, one promise per request, drops stale or malformed replies, settles superseded requests."
+    },
+    {
+      "id": "src/worker/engine.worker.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Engine worker entry: accepts only valid requests and hands them to the handler, posting its responses back."
+    },
+    {
+      "id": "src/worker/handler.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Worker-side import handler: refuses files over the size limit unread, reads the File text, calls countEntries and posts value-free responses; thrown errors become failed codes."
+    },
+    {
+      "id": "src/worker/protocol.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Typed worker protocol: import request, progress / ready / invalid / failed responses with session and request ids and only numbers and fixed codes, plus strict runtime validators."
+    },
+    {
       "id": "tests/config/capabilities.test.ts",
       "type": "file",
       "layer": "tests",
@@ -609,6 +657,18 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins."
+    },
+    {
+      "id": "tests/contract/protocol.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Worker protocol contract tests: progress then one terminal response per import with echoed ids, size refusal unread, value-free read failure, canary never crosses, validators."
+    },
+    {
+      "id": "tests/fixtures/builder.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Typed, deterministic builder for synthetic HAR 1.2 captures (entries with method, URL and status); C2.5 extends it."
     },
     {
       "id": "tests/tools/run-steps.test.ts",
@@ -668,7 +728,7 @@
       "id": "vite.config.ts",
       "type": "file",
       "layer": "config",
-      "purpose": "Vite and Vitest config: React plugin, dev port 1420 and preview port 1421 sending the devCsp and release CSP from tauri.conf.json, and the node and jsdom test projects."
+      "purpose": "Vite and Vitest config: React plugin, ES-module worker output, dev port 1420 and preview port 1421 sending the devCsp and release CSP from tauri.conf.json, and the node and jsdom test projects."
     }
   ],
   "edges": [
@@ -695,6 +755,21 @@
     {
       "from": "eslint.config.js",
       "to": "pkg:typescript-eslint",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.test.ts",
+      "to": "src/engine/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.test.ts",
+      "to": "tests/fixtures/builder.ts",
       "kind": "import"
     },
     {
@@ -726,6 +801,56 @@
       "from": "src/ui/App.test.tsx",
       "to": "src/ui/App.tsx",
       "kind": "import"
+    },
+    {
+      "from": "src/worker/client.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/client.test.ts",
+      "to": "src/worker/client.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/client.test.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/client.ts",
+      "to": "src/worker/engine.worker.ts",
+      "kind": "worker"
+    },
+    {
+      "from": "src/worker/client.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/engine.worker.ts",
+      "to": "src/worker/handler.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/engine.worker.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
     },
     {
       "from": "tests/config/capabilities.test.ts",
@@ -780,6 +905,26 @@
     {
       "from": "tests/config/tauri-conf.test.ts",
       "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
+      "to": "src/worker/handler.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
+      "to": "tests/fixtures/builder.ts",
       "kind": "import"
     },
     {
@@ -888,9 +1033,18 @@
       "kind": "import"
     }
   ],
-  "workerConstructors": [],
+  "workerConstructors": [
+    "src/worker/client.ts"
+  ],
   "workerMessages": {
-    "sent": {},
-    "handled": {}
+    "sent": {
+      "src/worker/client.ts": [
+        "import",
+        "module"
+      ]
+    },
+    "handled": {
+      "src/worker/engine.worker.ts": []
+    }
   }
 }

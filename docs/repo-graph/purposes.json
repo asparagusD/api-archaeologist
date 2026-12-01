@@ -61,7 +61,7 @@
   "tools/repo_graph/rules.json": "Forbidden-edge rules checked by check.mjs: pure engine, Tauri only in the platform module, type-only engine imports from UI/state, one Worker constructor.",
   "package-lock.json": "Generated npm lockfile pinning the exact dependency tree installed by npm ci.",
   "index.html": "Vite HTML entry: the page title and the root element, loading src/main.tsx as a module.",
-  "vite.config.ts": "Vite and Vitest config: React plugin, dev port 1420 and preview port 1421 sending the devCsp and release CSP from tauri.conf.json, and the node and jsdom test projects.",
+  "vite.config.ts": "Vite and Vitest config: React plugin, ES-module worker output, dev port 1420 and preview port 1421 sending the devCsp and release CSP from tauri.conf.json, and the node and jsdom test projects.",
   "tsconfig.json": "TypeScript project for src/: strict plus noUncheckedIndexedAccess and exactOptionalPropertyTypes, DOM libs, bundler resolution, React JSX, no emit.",
   "tsconfig.node.json": "TypeScript project for Node-run code (vite.config.ts, eslint.config.js, tools/run-steps.mjs via checkJs, tests/): the same strict options with Node types.",
   "src/main.tsx": "App entry: mounts the React root into #root under StrictMode and renders the UI shell.",
@@ -94,5 +94,15 @@
   "tools/run-steps.mjs": "Step runner for npm scripts: runs npm run <step> in order as node + npm-cli.js without a shell, fails fast and names the failing step (ADR-0010).",
   "tests/tools/run-steps.test.ts": "Tests for tools/run-steps.mjs with a fake spawn: order, no shell, fail-fast with the step named, signal and spawn errors, missing npm_execpath.",
   "src/ui/App.test.tsx": "jsdom smoke test: the placeholder App renders the product name as its level-1 heading.",
-  "docs/adr/ADR-0010-cross-spawn-advisory-and-step-runner.md": "ADR-0010 (C2.3): critical cross-spawn advisory under the age rule: drop npm-run-all2 for a no-shell Node step runner, keep eslint 7.0.6 until 7.1.x is two weeks old, revisit 2026-12-13."
+  "docs/adr/ADR-0010-cross-spawn-advisory-and-step-runner.md": "ADR-0010 (C2.3): critical cross-spawn advisory under the age rule: drop npm-run-all2 for a no-shell Node step runner, keep eslint 7.0.6 until 7.1.x is two weeks old, revisit 2026-12-13.",
+  "src/engine/index.ts": "Engine entry for the skeleton: countEntries(text) parses JSON and returns the log.entries count or not-json / no-log / no-entries, reading own properties only and never throwing.",
+  "src/engine/index.test.ts": "Unit tests for countEntries: valid, empty, not JSON, no log, no entries, prototype keys ignored, 100,000-deep nesting does not throw.",
+  "src/engine/policy.ts": "Versioned engine policy: limits.fileRefuseBytes (500,000,000 bytes, SPEC 5.4); C3 adds the rest of the table.",
+  "src/worker/protocol.ts": "Typed worker protocol: import request, progress / ready / invalid / failed responses with session and request ids and only numbers and fixed codes, plus strict runtime validators.",
+  "src/worker/handler.ts": "Worker-side import handler: refuses files over the size limit unread, reads the File text, calls countEntries and posts value-free responses; thrown errors become failed codes.",
+  "src/worker/engine.worker.ts": "Engine worker entry: accepts only valid requests and hands them to the handler, posting its responses back.",
+  "src/worker/client.ts": "Engine client and the only Worker constructor: one worker per session, terminates the previous one first, one promise per request, drops stale or malformed replies, settles superseded requests.",
+  "src/worker/client.test.ts": "Client tests with a fake worker: request and reply, terminate-before-create order, stale-session reply dropped, malformed and unknown replies ignored, progress and crash.",
+  "tests/fixtures/builder.ts": "Typed, deterministic builder for synthetic HAR 1.2 captures (entries with method, URL and status); C2.5 extends it.",
+  "tests/contract/protocol.test.ts": "Worker protocol contract tests: progress then one terminal response per import with echoed ids, size refusal unread, value-free read failure, canary never crosses, validators."
 }
