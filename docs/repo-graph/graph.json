@@ -345,6 +345,12 @@
       "purpose": "ADR-0016 (C5.4): value detectors (bearer, basic, jwt, cited vendor key prefixes, one-case hex, base64url) and coverage (JSON keys, cookie names, URLs anywhere, name-preceded text tokens, malformed JSON as text, cookie names kept per A24, fragments); path-versus-value reason."
     },
     {
+      "id": "docs/adr/ADR-0017-ui-imports-only-view-types.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0017 (C5.5c): src/ui and src/state import from the engine only types of src/engine/view/types.ts (one exact path, never widened) and from the worker only types of client.ts and protocol.ts; src/engine/types.ts removed."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -873,12 +879,6 @@
       "purpose": "Secret value detectors (ADR-0007, ADR-0016): detectSecretValue returns bearer, basic, jwt, key-prefix, opaque-hex or opaque-base64url for a whole value; bounded policy patterns and hand-written linear scans; also the opaque base64url, padding and JWT helpers the path report shares."
     },
     {
-      "id": "src/engine/types.ts",
-      "type": "file",
-      "layer": "engine",
-      "purpose": "The engine's view types, the only engine module UI and state may import (type-only): session summary, diagnostic group and codes, severities, HAR field names, read error kinds, ingest phases, find numbers."
-    },
-    {
       "id": "src/engine/view/build.test.ts",
       "type": "file",
       "layer": "engine",
@@ -906,7 +906,7 @@
       "id": "src/engine/view/types.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "View-model types the worker sends the UI: SessionView, EndpointRow, EndpointDetail, ParameterView, ValueView with reveal references, ClaimView, EvidenceView (one entry redacted), FieldView, BodyView, FieldRef; every capture-derived string is SafeText."
+      "purpose": "The single UI and state contract (ADR-0017): view-model types the worker sends the UI plus value-free re-exports of the diagnostic, summary and phase types: SessionView, EndpointRow, EndpointDetail, ParameterView, ValueView with reveal references, ClaimView, EvidenceView (one entry redacted), FieldView, BodyView, FieldRef; every capture-derived string is SafeText."
     },
     {
       "id": "src/engine/view/visible.ts",
@@ -2251,31 +2251,6 @@
       "kind": "import"
     },
     {
-      "from": "src/engine/types.ts",
-      "to": "src/engine/har/evidenceStore.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/engine/types.ts",
-      "to": "src/engine/har/openCapture.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/engine/types.ts",
-      "to": "src/engine/har/readCapture.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/engine/types.ts",
-      "to": "src/engine/model/diagnostic.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/engine/types.ts",
-      "to": "src/engine/model/ids.ts",
-      "kind": "type-import"
-    },
-    {
       "from": "src/engine/view/build.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -2432,7 +2407,22 @@
     },
     {
       "from": "src/engine/view/types.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
       "to": "src/engine/model/claim.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
+      "to": "src/engine/model/diagnostic.ts",
       "kind": "type-import"
     },
     {
@@ -2522,7 +2512,7 @@
     },
     {
       "from": "src/ui/App.test.tsx",
-      "to": "src/engine/types.ts",
+      "to": "src/engine/view/types.ts",
       "kind": "type-import"
     },
     {
@@ -2587,7 +2577,7 @@
     },
     {
       "from": "src/ui/ImportResult.tsx",
-      "to": "src/engine/types.ts",
+      "to": "src/engine/view/types.ts",
       "kind": "type-import"
     },
     {
@@ -2607,7 +2597,7 @@
     },
     {
       "from": "src/ui/importText.ts",
-      "to": "src/engine/types.ts",
+      "to": "src/engine/view/types.ts",
       "kind": "type-import"
     },
     {
@@ -3082,7 +3072,7 @@
     },
     {
       "from": "tests/support/viewModels.ts",
-      "to": "src/engine/types.ts",
+      "to": "src/engine/view/types.ts",
       "kind": "type-import"
     },
     {

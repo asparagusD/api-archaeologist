@@ -1,6 +1,7 @@
 // View-model types: what the worker sends the UI (DATA_MODEL "Safe data", I2). Every
 // capture-derived string is SafeText; everything else is a number, a fixed code or a find number.
-// The UI and state layers import engine types only from this file (tools/repo_graph/rules.json).
+// The single UI and state contract (ADR-0017, tools/repo_graph/rules.json): new UI-facing types
+// go here. The diagnostic, summary and phase types are value-free re-exports.
 import type { SessionSummary } from "../har/evidenceStore.ts";
 import type { EvidenceLevel } from "../model/claim.ts";
 import type { EntryId } from "../model/ids.ts";
@@ -9,6 +10,16 @@ import type { BodyState, SafeText } from "./safe.ts";
 export type { EvidenceLevel } from "../model/claim.ts";
 export type { EntryId, EndpointId } from "../model/ids.ts";
 export type { BodyState, RevealedValue, SafeText } from "./safe.ts";
+export type { DiagnosticGroup, SessionSummary } from "../har/evidenceStore.ts";
+export type { IngestPhase } from "../har/openCapture.ts";
+export type { ReadErrorKind } from "../har/readCapture.ts";
+export type {
+  Detail,
+  Diagnostic,
+  DiagnosticCode,
+  HarField,
+  Severity,
+} from "../model/diagnostic.ts";
 
 /** The value-free session summary plus endpoint counts and the observed origins. */
 export interface SessionView extends SessionSummary {

@@ -24,10 +24,17 @@
     },
     {
       "id": "ui-state-engine-view-types-only",
-      "description": "src/ui and src/state may import from src/engine only type-only imports of its public view types (provisional file name, confirmed when the engine API exists).",
+      "description": "src/ui and src/state may import from src/engine only type-only imports of src/engine/view/types.ts, the single UI and state contract (ADR-0017); new UI-facing types go into that file, never a wider allow-list.",
       "from": ["src/ui/**", "src/state/**"],
       "to": ["src/engine/**"],
-      "allowTypeOnlyTo": ["src/engine/types.ts"]
+      "allowTypeOnlyTo": ["src/engine/view/types.ts"]
+    },
+    {
+      "id": "ui-state-worker-types-only",
+      "description": "src/ui and src/state may import from src/worker only type-only imports of the client and the protocol (ADR-0017); src/main.tsx wires the client.",
+      "from": ["src/ui/**", "src/state/**"],
+      "to": ["src/worker/**"],
+      "allowTypeOnlyTo": ["src/worker/client.ts", "src/worker/protocol.ts"]
     },
     {
       "id": "single-worker-constructor",

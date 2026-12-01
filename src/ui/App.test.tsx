@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { group } from "../../tests/support/viewModels.ts";
-import type { SessionSummary } from "../engine/types";
+import type { SessionSummary } from "../engine/view/types";
 import { browserPlatform } from "../platform/browser";
 import type { EngineClient, ImportOutcome } from "../worker/client";
 import type { Progress } from "../worker/protocol";

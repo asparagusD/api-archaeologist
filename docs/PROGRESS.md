@@ -215,6 +215,9 @@ Commit-message errata (pushed history is not rewritten):
   0.11.0 also covered C5.3's rows. C5.4b bumps to 0.12.0.
 - `77817cd` (C5.5a): says "Policy 0.12.0 view rows"; the view rows were added without a bump. C5.5b
   bumps to 0.13.0.
+- `daaf0dd` (C5.5c): holds only the deletion of `src/engine/types.ts`; `git add` stopped on that
+  already-staged path and the commit ran anyway, so this commit alone does not build. The rest of
+  C5.5c, which its message describes, is in the next commit.
 
 - [x] C5.1 scalar types (ADR-0015, A23: one entry cannot narrow a type; withheld types marked)
 - [x] C5.2 parameters (a: path and query; b: request headers with A21 grouping, cookie names)
@@ -222,7 +225,8 @@ Commit-message errata (pushed history is not rewritten):
   one known miss, `XAPIKey`, pinned in `names.test.ts`)
 - [x] C5.4 value patterns + traversal (a: detectors; b: headers, cookies, URLs, query, form, text;
   c: JSON bodies; ADR-0016, A24)
-- [ ] C5.5 Safe view-models + reveal
+- [x] C5.5 Safe view-models + reveal (a: safe.ts and builders; b: worker requests and reveal; c: UI
+  imports only view types, ADR-0017)
 - [ ] C5.6 canary harness
 - [ ] C5.G gate G3
 

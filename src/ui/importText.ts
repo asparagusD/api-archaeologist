@@ -2,7 +2,7 @@
 // text here. Inputs are value-free (codes, HAR field names, numbers), so nothing from a capture
 // can reach this text. Copy states what was observed in this file, never what the API does
 // (evidence-integrity rule 8).
-import type { DiagnosticCode, DiagnosticGroup, ReadErrorKind } from "../engine/types";
+import type { DiagnosticCode, DiagnosticGroup, ReadErrorKind } from "../engine/view/types";
 import type { ImportOutcome } from "../worker/client";
 import type { Phase } from "../worker/protocol";
 
