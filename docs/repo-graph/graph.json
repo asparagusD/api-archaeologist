@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2102,
+  "fileCount": 2106,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -53,6 +53,18 @@
       "fileCount": 1
     },
     {
+      "id": ".claude/skills/atomic-commit/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project skill: the steps before every commit (checks, graph, progress, explicit staging, diff and secret review, size, exact message format, push)."
+    },
+    {
+      "id": ".claude/skills/debug-protocol/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project skill: reproduce, isolate by layer, at most three hypotheses, test-first fix, verify, record in docs/DEBUG_LOG.md; stop rule and forbidden shortcuts."
+    },
+    {
       "id": ".claude/skills/design-taste-frontend/**",
       "type": "group",
       "layer": "agent",
@@ -94,6 +106,12 @@
       "purpose": "Project skill: when to use each MCP server, the desktop-check procedure, safety rules and how to record MCP evidence in commits."
     },
     {
+      "id": ".claude/skills/repo-graph/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project skill: keep purposes.json and the generated graph current, query dependents before risky edits, treat forbidden edges as design problems."
+    },
+    {
       "id": ".claude/skills/review-animations/**",
       "type": "group",
       "layer": "agent",
@@ -131,6 +149,12 @@
       "type": "file",
       "layer": "config",
       "purpose": "Project MCP server registry: claude-code-docs, context7, playwright, chrome-devtools, windows-mcp and tauri, with pinned versions and telemetry off."
+    },
+    {
+      "id": "CLAUDE.md",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Project instructions loaded every session: sources of truth, roles, safe-to-cut list, commands, the eight hard constraints, working method, commit and git workflow, shared concepts, skills and MCP routing."
     },
     {
       "id": "docs/MCP.md",
