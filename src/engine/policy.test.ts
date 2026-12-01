@@ -49,6 +49,10 @@ describe("policy", () => {
     expect(policy.export).toEqual({
       findNumbersPerClaim: 20,
       placeholderVersion: "0.0.0-observed",
+      maxOriginalPathsListed: 20,
+      maxValuesPerParameter: 5,
+      maxValueChars: 80,
+      maxExampleBodyChars: 2_000,
     });
     expect(Object.isFrozen(policy.export)).toBe(true);
   });

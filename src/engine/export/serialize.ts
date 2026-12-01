@@ -22,6 +22,11 @@ export class EncodeError extends Error {
   }
 }
 
+/** A Markdown document from lines that markdown.ts built with the encode.ts encoders only. */
+export function markdownText(lines: readonly string[]): ExportText {
+  return `${lines.join("\n")}\n` as ExportText;
+}
+
 export function toJson(doc: JsonObject): ExportText {
   try {
     return `${JSON.stringify(doc, null, 2)}\n` as ExportText;

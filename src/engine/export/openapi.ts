@@ -148,6 +148,7 @@ function operation(
     responses: responses(c, store, ctx),
     "x-archaeologist": {
       ...xEvidence(c.template.provenance),
+      endpoint: c.id, // engine-written ep-<n>, the same id the UI shows
       requests: n,
       ...(headers.length > 0 ? { observedHeaders: headers } : {}),
       ...(authorization > 0 ? { authorization: { seenIn: authorization, of: n } } : {}),

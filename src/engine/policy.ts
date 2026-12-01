@@ -94,6 +94,14 @@ export interface Policy {
     readonly findNumbersPerClaim: number;
     /** SPEC F8: `info.version`, a placeholder that names no version of the API. */
     readonly placeholderVersion: string;
+    /** C7.3 (A7): original paths listed per endpoint in Markdown; the rest are counted. */
+    readonly maxOriginalPathsListed: number;
+    /** C7.3 (A7): observed values shown per parameter when the option is on; the rest counted. */
+    readonly maxValuesPerParameter: number;
+    /** C7.3 (A7): characters kept of one observed value; longer values are marked truncated. */
+    readonly maxValueChars: number;
+    /** C7.3 (A7): characters kept of one example body; longer bodies are marked truncated. */
+    readonly maxExampleBodyChars: number;
   };
 }
 
@@ -155,7 +163,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.18.0",
+  version: "0.19.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -403,5 +411,10 @@ export const policy: Policy = Object.freeze({
     findNumbersPerClaim: 20,
     /** SPEC F8 example value; info.description says it is not the API version. */
     placeholderVersion: "0.0.0-observed",
+    /** C7.3, no ADR (file size and readability only; every count stays exact). */
+    maxOriginalPathsListed: 20,
+    maxValuesPerParameter: 5,
+    maxValueChars: 80,
+    maxExampleBodyChars: 2_000,
   }),
 });
