@@ -15,6 +15,25 @@ describe("policy", () => {
     expect(policy.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it("holds the C6.1 body-kind rows (SPEC F5, A4)", () => {
+    expect(policy.bodies).toEqual({
+      binaryMediaPrefixes: ["image/", "audio/", "video/", "font/"],
+      binaryMediaTypes: ["application/octet-stream"],
+      htmlMediaTypes: ["text/html", "application/xhtml+xml"],
+      formMediaTypes: ["application/x-www-form-urlencoded", "multipart/form-data"],
+      textMediaPrefixes: ["text/"],
+      textMediaTypes: [
+        "application/x-www-form-urlencoded",
+        "application/xml",
+        "application/javascript",
+        "application/xhtml+xml",
+      ],
+      textMediaSuffixes: ["+xml"],
+      sniffMediaTypes: ["text/plain"],
+    });
+    expect(Object.isFrozen(policy.bodies)).toBe(true);
+  });
+
   it("is frozen at every level, so no code can change a threshold at run time", () => {
     expect(Object.isFrozen(policy)).toBe(true);
     expect(Object.isFrozen(policy.limits)).toBe(true);

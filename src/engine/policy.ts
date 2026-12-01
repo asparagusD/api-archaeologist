@@ -24,6 +24,7 @@ export interface Policy {
     readonly findNumbersPerGroup: number;
   };
   readonly normalize: NormalizePolicy;
+  readonly bodies: BodiesPolicy;
   readonly params: {
     /** ADR-0015: observations needed before a type narrower than string is inferred. */
     readonly minSamplesForType: number;
@@ -97,6 +98,20 @@ export interface NormalizePolicy {
   readonly extensionMaxLength: number;
 }
 
+/** Body kinds (SPEC F5, C6.1). Lower-case media type essences; JSON uses `classify.json*`. */
+export interface BodiesPolicy {
+  readonly binaryMediaPrefixes: readonly string[];
+  readonly binaryMediaTypes: readonly string[];
+  readonly htmlMediaTypes: readonly string[];
+  readonly formMediaTypes: readonly string[];
+  /** Decoded from base64 as strict UTF-8 (A4); JSON-family types are textual too. */
+  readonly textMediaPrefixes: readonly string[];
+  readonly textMediaTypes: readonly string[];
+  readonly textMediaSuffixes: readonly string[];
+  /** Declared types whose text is tried as JSON: an object or array is `json-sniffed` (inferred). */
+  readonly sniffMediaTypes: readonly string[];
+}
+
 /** Traffic classes (A3, refined in C4.2). Media types are compared as lower-case essences. */
 export interface ClassifyPolicy {
   /** First matching rule wins; `A3-default` (other) applies when none matches. */
@@ -120,7 +135,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.13.0",
+  version: "0.14.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -242,6 +257,24 @@ export const policy: Policy = Object.freeze({
     placeholder: "[REDACTED]",
     /** ADR-0009 (A20): `redact.urlFields` headers; other headers' URLs are found in their text. */
     urlHeaders: list(["referer", "location", "content-location", "origin"]),
+  }),
+  bodies: Object.freeze({
+    /** SPEC F5: image, audio, video, font and octet-stream bodies are binary. */
+    binaryMediaPrefixes: list(["image/", "audio/", "video/", "font/"]),
+    binaryMediaTypes: list(["application/octet-stream"]),
+    htmlMediaTypes: list(["text/html", "application/xhtml+xml"]),
+    formMediaTypes: list(["application/x-www-form-urlencoded", "multipart/form-data"]),
+    /** A4: these are decoded from base64; every other base64 body stays binary. */
+    textMediaPrefixes: list(["text/"]),
+    textMediaTypes: list([
+      "application/x-www-form-urlencoded",
+      "application/xml",
+      "application/javascript",
+      "application/xhtml+xml",
+    ]),
+    textMediaSuffixes: list(["+xml"]),
+    /** C6.1, no ADR (a labelled inference; schema inference stays unavailable, SPEC F5). */
+    sniffMediaTypes: list(["text/plain"]),
   }),
   classify: Object.freeze({
     /**

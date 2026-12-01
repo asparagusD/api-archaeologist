@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2311,
+  "fileCount": 2313,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -877,6 +877,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "Secret value detectors (ADR-0007, ADR-0016): detectSecretValue returns bearer, basic, jwt, key-prefix, opaque-hex or opaque-base64url for a whole value; bounded policy patterns and hand-written linear scans; also the opaque base64url, padding and JWT helpers the path report shares."
+    },
+    {
+      "id": "src/engine/schema/classifyBody.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Body classification tests: every kind, the unavailable note, no content type never parsed, base64 decoding and invalid UTF-8, malformed JSON, depth and size caps, __proto__ keys, and the two pinned number precision limits."
+    },
+    {
+      "id": "src/engine/schema/classifyBody.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "classifyBody: one captured body as a Claim of its kind (json, json-sniffed inferred by F5-json-sniff, form, text, html, binary, empty, too-large) with its declared type, base64 decoded only for textual types as strict UTF-8, size in UTF-8 bytes and depth checked before a guarded JSON.parse; value-free diagnostics; parseJsonGuarded."
     },
     {
       "id": "src/engine/view/build.test.ts",
@@ -2271,6 +2283,56 @@
     },
     {
       "from": "src/engine/redact/valuePatterns.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "src/engine/schema/classifyBody.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/har/jsonText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
       "to": "src/engine/policy.ts",
       "kind": "import"
     },

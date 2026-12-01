@@ -79,13 +79,9 @@ interface NormalizedEntry {
 
 interface Origin { scheme: "http" | "https"; host: string; port: number }  // C4.1, explicit port (A1); src/engine/endpoints/url.ts, raw path per ADR-0012
 
-interface BodyRef {                 // C3.4 / C6.1
+interface BodyRef {                 // sketch; as built in C6.1: ClassifiedBody below
   kind: "json" | "malformed-json" | "text" | "binary" | "not-captured" | "too-large" | "too-deep" | "none";
-  mediaType?: string;               // essence, lower-cased, parameters dropped (A2)
-  declaredMimeType?: string;        // as observed, for display
-  size?: number;                    // bytes, when known
-  text?: TextRef;                   // index into the session's text table; absent for binary
-  decodedFromBase64?: boolean;      // A4
+  mediaType?: string; declaredMimeType?: string; size?: number; text?: TextRef; decodedFromBase64?: boolean;
 }
 ```
 
@@ -100,6 +96,35 @@ interface BodyRef {                 // C3.4 / C6.1
   other `_` fields, and the text of binary bodies (size and media type kept; F5 forbids decoding
   them for display). JSON bodies are parsed only while summarising, then released.
 - Capture-keyed maps are `Map`s, never plain objects (untrusted-input rule 3).
+
+### Body kinds (C6.1, as built)
+
+`src/engine/schema/classifyBody.ts` returns a `ClassifiedBody`: `kind: Claim<BodyKind>` with
+`BodyKind` = `json` | `json-sniffed` | `form` | `text` | `html` | `binary` | `empty` | `too-large`,
+plus the lower-cased `mediaType`, the observed `declaredMimeType`, the text (absent for binary,
+empty and too-large), `decodedFromBase64`, a `parse` outcome (kind `json` only: the value, or
+`malformed-json` / `body-too-deep`) and value-free diagnostics. Every kind is observed (from the
+declared type and encoding) except `json-sniffed`: a `policy.bodies.sniffMediaTypes` body
+(`text/plain`) that parses as an object or array, inferred by rule `F5-json-sniff`, 1 of 1, so
+Uncertain. Every kind but `json` and `empty` carries "automatic schema inference unavailable"
+(SPEC F5), `json-sniffed` included: only a JSON-family declared type is summarised. No content
+type means `text`, never parsed. Base64 is decoded only for textual types (`policy.bodies.text*`
+and the JSON family) as strict UTF-8; invalid base64 or UTF-8 stays `binary` (A4). The size
+check counts UTF-8 bytes, after decoding. `JSON.parse` runs only after the depth pre-scan.
+
+### Number precision limits (C6.1, pinned in `classifyBody.test.ts`)
+
+Bodies are parsed with `JSON.parse` into IEEE-754 doubles, so the summary sees what a double
+holds, not the captured digits (display is unaffected: A15 re-indents the captured tokens):
+
+- **P1, magnitude**: integers beyond 2^53 become the nearest double (`9007199254740993` reads as
+  `9007199254740992`) and are still typed `integer`; a fractional literal that large
+  (`9007199254740993.5`) has no fraction left and is typed `integer`.
+- **P2, fraction**: a fraction finer than double precision vanishes (`1.0000000000000001` reads
+  as `1`, typed `integer`); `1.0` and `1e2` are integers by value (ADR-0006); `1e400` overflows
+  to `Infinity`, which is not an integer, so it is typed `number`.
+
+Changing the parser or these readings changes inferred types: the tests fail first.
 
 ## Provenance and claims
 
@@ -361,6 +386,10 @@ owns it.
 | `redact.allCookies` | true | Every request and response cookie value is redacted | Session cookies have arbitrary names (`PHPSESSID`) | ADR-0007 |
 | `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |
 | `redact.basic`, `keyPrefixes`, `keyPrefixMinTail`/`MaxTail`, `valueHexMinLength`/`MaxLength`, `placeholder` | `^[Bb][Aa][Ss][Ii][Cc] [A-Za-z0-9+/]{4,4096}={0,2}$`; Stripe, GitHub, GitLab, Slack, AWS and npm prefixes confirmed on vendor pages; 16, 512; 32, 512 (one case, a letter a–f and a digit); `[REDACTED]` | Detectors `basic`, `key-prefix`, `opaque-hex`, plus `opaque-base64url` (the ADR-0014 shape) on values (C5.4: `src/engine/redact/valuePatterns.ts`) | Identifiers (UUID, ULID, 24-hex) stay visible in values; placeholder from SPEC §5.2 | ADR-0016 |
+| `bodies.binaryMediaPrefixes`, `binaryMediaTypes` | `image/`, `audio/`, `video/`, `font/`; `application/octet-stream` | `binary` kind: never decoded or parsed | SPEC F5 | C6.1 |
+| `bodies.htmlMediaTypes`, `formMediaTypes` | `text/html`, `application/xhtml+xml`; `application/x-www-form-urlencoded`, `multipart/form-data` | `html` and `form` kinds, shown as text only | SPEC F5 | C6.1 |
+| `bodies.textMediaPrefixes`, `textMediaTypes`, `textMediaSuffixes` | `text/`; form-encoded, `application/xml`, `application/javascript`, `application/xhtml+xml`; `+xml` | With the JSON family, the types decoded from base64 as strict UTF-8 | A4 | C6.1 |
+| `bodies.sniffMediaTypes` | `text/plain` | Tried as JSON; an object or array is `json-sniffed` (inferred, Uncertain, still no schema) | Labels JSON mislabelled as text without claiming a schema | C6.1 |
 | `classify.ruleOrder` | websocket, preflight, graphql, no-response, resource-api, json-response, json-request, resource-static, static-media, static-extension; none → `other` (`A3-default`) | First matching rule names the entry's inferred class | Every API signal before every static one, so an API call is never hidden | A3 (C4.2) |
 | `classify.apiResourceTypes`, `jsonMediaTypes`, `jsonMediaSuffixes` | `xhr`, `fetch`; `application/json`, `text/json`; `+json` | `api` class | Script-issued requests and JSON bodies | A3 (C4.2) |
 | `classify.staticResourceTypes`, `staticExtensions` | `document`, `stylesheet`, `script`, `image`, `font`, `media`, `manifest`, `texttrack`; `js`, `mjs`, `css`, `map`, images, fonts, audio and video extensions | `static-asset` class | A3 | A3 (C4.2) |

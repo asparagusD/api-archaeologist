@@ -278,10 +278,11 @@ ms": the detector tests use 100,000-character strings (the C5.4 brief's size), e
 
 ## C6 schemas
 
-Time: planned — / actual —
+Time: planned 2.0 h / actual —
 Gate: G4
 
-- [ ] C6.1 body classification
+- [x] C6.1 body classification (`schema/classifyBody.ts`; display still uses `safeBody`, switched
+  to the classifier in C6.4, which also closes the §9.1 "malformed JSON body labelled" item in the UI)
 - [ ] C6.2 summary merge
 - [ ] C6.3 emit schema
 - [ ] C6.4 per-endpoint wiring
