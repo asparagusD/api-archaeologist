@@ -78,6 +78,70 @@ describe("view requests", () => {
     for (const m of [rows, detail, evidence, login]) expect(leaks(m)).toEqual([]);
   });
 
+  it("schemas replies are Safe, valid and carry the tree with evidence (C6.4)", async () => {
+    const { session } = await opened();
+    const rows = await ask(session, { type: "list" });
+    if (rows.type !== "rows") throw new Error("expected rows");
+    const [login, users] = rows.rows;
+    const reply = await ask(session, { type: "schemas", endpointId: users?.id });
+    if (reply.type !== "schemas") throw new Error("expected schemas");
+    expect(reply.groups).toHaveLength(1);
+    const [g] = reply.groups;
+    expect(g).toMatchObject({
+      direction: "response",
+      status: 200,
+      mediaType: "application/json",
+      state: "inferred",
+      bodies: 2,
+      sampled: { observed: 2, chosen: 2, parsed: 2 },
+      omittedNodes: 0,
+      entryIds: [1, 2],
+      entryCount: 2,
+    });
+    expect(g?.nodes.map((n) => [n.depth, n.role, n.name ?? "", n.type, n.required ?? ""])).toEqual([
+      [0, "root", "", "object", ""],
+      [1, "property", "id", "integer", true],
+    ]);
+    expect(g?.nodes[0]?.claim).toMatchObject({
+      level: "Inferred from multiple samples",
+      rule: "F6-type",
+      support: 2,
+      outOf: 2,
+    });
+    const loginSchemas = await ask(session, { type: "schemas", endpointId: login?.id });
+    if (loginSchemas.type !== "schemas") throw new Error("expected schemas");
+    const request = loginSchemas.groups.find((x) => x.direction === "request");
+    expect(request?.nodes.find((n) => n.role === "property")).toMatchObject({
+      name: "password",
+      type: "string",
+      presence: { present: 1, of: 1 },
+      required: false,
+      requiredWithheld: true,
+    });
+    for (const m of [reply, loginSchemas]) expect(leaks(m)).toEqual([]);
+    expect(await ask(session, { type: "schemas", endpointId: "ep-99" })).toMatchObject({
+      type: "refused",
+      reason: "unknown-endpoint",
+    });
+  });
+
+  it("the validator rejects a schema group with an unknown key or a free-text note", () => {
+    const env = { sessionId: 1, requestId: 1, type: "schemas", endpointId: "ep-1" };
+    const group = {
+      entryIds: [1],
+      entryCount: 1,
+      direction: "response",
+      state: "unavailable",
+      bodies: 1,
+      kinds: [],
+      nodes: [],
+      omittedNodes: 0,
+    };
+    expect(isWorkerResponse({ ...env, groups: [group] })).toBe(true);
+    expect(isWorkerResponse({ ...env, groups: [{ ...group, body: "x" }] })).toBe(false);
+    expect(isWorkerResponse({ ...env, groups: [{ ...group, note: "anything" }] })).toBe(false);
+  });
+
   it("refuses unknown endpoints and entries, and requests before an import", async () => {
     const { session } = await opened();
     expect(await ask(session, { type: "detail", endpointId: "ep-99" })).toMatchObject({

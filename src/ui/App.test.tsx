@@ -17,6 +17,7 @@ function controlledClient() {
       new Promise((resolve) => calls.push({ resolve, progress: (p) => onProgress?.(p) })),
     list: () => Promise.resolve({ type: "no-session" }),
     detail: () => Promise.resolve({ type: "no-session" }),
+    schemas: () => Promise.resolve({ type: "no-session" }),
     evidence: () => Promise.resolve({ type: "no-session" }),
     reveal: () => Promise.resolve({ type: "no-session" }),
     dispose: () => undefined,

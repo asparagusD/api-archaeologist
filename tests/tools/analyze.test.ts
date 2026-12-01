@@ -129,6 +129,21 @@ describe("npm run analyze", () => {
     );
   });
 
+  it("adds schema counts to the --summary table and node support to --explain (C6.4)", () => {
+    expect(run(SPEC, "--summary").stdout).toContain(
+      "  ep-6 GET /people/{id} https://schemas.example.com:443 ×2 200×2 api\n    schemas 1 group: 1 inferred, 0 unavailable\n",
+    );
+    const lines = run(SPEC, "--explain", "GET /people/{id}").stdout.split("\n");
+    const at = lines.findIndex((l) => l.startsWith("  schema "));
+    expect(lines.slice(at, at + 5)).toEqual([
+      "  schema    response 200 application/json: inferred, 2 bodies, 2 parsed of 2 sampled of 2 observed",
+      "    $  object  F6-type 2 of 2 (Inferred from multiple samples)",
+      "    $.active  boolean  F6-type 1 of 1 (Uncertain); present 1 of 2",
+      "    $.id  integer  F6-type 2 of 2 (Inferred from multiple samples); present 2 of 2, required",
+      "    $.name  string  F6-type 2 of 2 (Inferred from multiple samples); present 2 of 2, required",
+    ]);
+  });
+
   it("explains the rules and find numbers behind a template or an original path", () => {
     const r = run(SPEC, "--explain", "GET /products/{id}");
     expect(r.status).toBe(0);

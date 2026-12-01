@@ -108,19 +108,28 @@ function claimText<T>(claim: Claim<T>): string {
 }
 
 /** `--explain "<METHOD> <path or template>"`: candidates matching the method and a raw original path or the template. */
-export function explain(
+/** Candidates matching "<METHOD> <template or original path>", in list order. */
+export function matchEndpoints(
   endpoints: readonly EndpointCandidate[],
   query: string,
-): string[] | undefined {
+): EndpointCandidate[] {
   const space = query.indexOf(" ");
-  if (space <= 0) return undefined;
+  if (space <= 0) return [];
   const method = query.slice(0, space);
   const path = query.slice(space + 1);
-  const matches = endpoints.filter(
+  return endpoints.filter(
     (c) =>
       c.method.value === method &&
       (templateText(c.template.value.segments) === path || c.originalPaths.has(path)),
   );
+}
+
+export function explain(
+  endpoints: readonly EndpointCandidate[],
+  query: string,
+  extra: (c: EndpointCandidate) => readonly string[] = () => [],
+): string[] | undefined {
+  const matches = matchEndpoints(endpoints, query);
   if (matches.length === 0) return undefined;
   const w = new Withheld();
   const ids = (list: readonly EntryId[]) => list.join(", ");
@@ -146,6 +155,7 @@ export function explain(
       `  paths     ${c.originalPaths.size} original path${c.originalPaths.size === 1 ? "" : "s"}`,
       `  entries   find ${ids(c.entryIds)}`,
       `  class     ${cls.value}: ${why}; ${claimText(cls)}`,
+      ...extra(c),
     ];
   });
 }

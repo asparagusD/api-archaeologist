@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2311,
+  "fileCount": 2326,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -282,7 +282,7 @@
       "id": "docs/adr/ADR-0006-schema-inference.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "ADR-0006 (D6): order-independent counting summary, oneOf per SPEC F6 (no type arrays), required needs two distinct bodies, first-100 sampling per key."
+      "purpose": "ADR-0006 (D6): order-independent counting summary, oneOf per SPEC F6 (no type arrays), required needs two distinct bodies; its first-100 sampling is superseded by ADR-0019."
     },
     {
       "id": "docs/adr/ADR-0007-redaction-and-export-defaults.md",
@@ -349,6 +349,18 @@
       "type": "file",
       "layer": "docs",
       "purpose": "ADR-0017 (C5.5c): src/ui and src/state import from the engine only types of src/engine/view/types.ts (one exact path, never widened) and from the worker only types of client.ts and protocol.ts; src/engine/types.ts removed."
+    },
+    {
+      "id": "docs/adr/ADR-0018-ajv-stays-in-tests.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0018 (C6.3c): Ajv, a dev dependency that compiles with new Function, may not be imported from src/ (tests included), and shipped src/ imports nothing from tests/; a dist/ bundle scan is owned by C11."
+    },
+    {
+      "id": "docs/adr/ADR-0019-stratified-body-sampling.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0019 (C6.4): over schema.maxSamples bodies, one body per find-number window with the first and last fixed (no stride aliasing), chosen/parsed/observed recorded, limit-samples on every claim of the group; supersedes ADR-0006's first-100 rule."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -486,6 +498,11 @@
     },
     {
       "id": "pkg:@vitejs/plugin-react",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:ajv",
       "type": "package",
       "layer": "external"
     },
@@ -879,6 +896,60 @@
       "purpose": "Secret value detectors (ADR-0007, ADR-0016): detectSecretValue returns bearer, basic, jwt, key-prefix, opaque-hex or opaque-base64url for a whole value; bounded policy patterns and hand-written linear scans; also the opaque base64url, padding and JWT helpers the path report shares."
     },
     {
+      "id": "src/engine/schema/classifyBody.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Body classification tests: every kind, the unavailable note, no content type never parsed, base64 decoding and invalid UTF-8, malformed JSON, depth and size caps, __proto__ keys, and the two pinned number precision limits."
+    },
+    {
+      "id": "src/engine/schema/classifyBody.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "classifyBody: one captured body as a Claim of its kind (json, json-sniffed inferred by F5-json-sniff, form, text, html, binary, empty, too-large) with its declared type, base64 decoded only for textual types as strict UTF-8, size in UTF-8 bytes and depth checked before a guarded JSON.parse; value-free diagnostics; parseJsonGuarded."
+    },
+    {
+      "id": "src/engine/schema/emit.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Emit tests: one per SPEC F6 rule, both F6 examples in A5 form (one body withholds required), one body of many objects, per-node evidence and levels, oneOf branch counts, depth cut to {}, partial and truncated labels, withheld keys, nothing invented (no $ref, format, enum, bounds, additionalProperties), __proto__ property names."
+    },
+    {
+      "id": "src/engine/schema/emit.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "emitSchema: a TypeSummary as a SchemaNode tree with per-node evidence (F6-type, F6-required k of n) and notes, following ADR-0006 (oneOf per kind, integer+number = number, required needs every object and minSamplesForRequired bodies, empty arrays without items, depth cut = {}); toJsonSchema: plain JSON Schema 2020-12 with null-prototype properties."
+    },
+    {
+      "id": "src/engine/schema/endpointSchemas.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Endpoint schema tests: two statuses, two content types under one status, non-JSON note, malformed bodies counted, no body no group, window sampling with ends fixed, alternating shapes at twice the cap, limit-samples on every node and required claim."
+    },
+    {
+      "id": "src/engine/schema/endpointSchemas.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "endpointSchemas: an endpoint's bodies grouped by direction, status and media type (A2), JSON groups summarized and emitted, others marked unavailable with their type; sampleEvenly picks one body per find-number window with both ends fixed (ADR-0019) and every claim of a sampled group carries limit-samples."
+    },
+    {
+      "id": "src/engine/schema/schemaReport.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Value-free CLI lines for schemas: group counts for the summary table and each node's type, support, level, limits and presence for --explain; names withheld when secret-shaped."
+    },
+    {
+      "id": "src/engine/schema/summary.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Summary tests: the two-sample fold (present 1 of 2), nesting, integers apart from numbers, null, mixed types, empty arrays, one body with many objects, empty() neutral, __proto__ keys, and each limit: code-unit property cap, withheld secret-shaped keys, depth (5,000 levels), array elements."
+    },
+    {
+      "id": "src/engine/schema/summary.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Counting TypeSummary (ADR-0006): summarize one body iteratively (counts per JSON type, properties in sorted Maps with presence, merged array items, empty and partial arrays, deep values beyond maxDepth, code-unit property cap, secret-shaped keys withheld); merge (commutative, associative) and empty()."
+    },
+    {
       "id": "src/engine/view/build.test.ts",
       "type": "file",
       "layer": "engine",
@@ -901,6 +972,12 @@
       "type": "file",
       "layer": "engine",
       "purpose": "The only SafeText constructor (I2): wrappers that run the redactors then escape (tokens, URLs, templates, header, named, cookie and segment values, bodies with states), safeLiteral for engine text, ViewContext (redaction report, REDACTED-n numbers per origin), and revealValue for the single RevealedValue a reveal returns."
+    },
+    {
+      "id": "src/engine/view/schemaView.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "buildSchemaGroups: an endpoint's schema groups as SchemaGroupViews, the tree flattened in pre-order with an explicit stack and capped at view.maxSchemaNodes; property names and media types through safeToken; claims as ClaimViews."
     },
     {
       "id": "src/engine/view/types.ts",
@@ -1209,6 +1286,18 @@
       "purpose": "Canary leak harness: drives a worker session through import, list, every detail, every entry's evidence and a reveal of every redacted field, captures console calls, scans every reply and any extra text outputs for canaries case-insensitively (reported by id and output label), checks every control value is shown, and that each reveal returns canaries of exactly one field and every revealable canary."
     },
     {
+      "id": "tests/helpers/jsonSchema.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Test-only strict Ajv 2020-12 validator: meta-schema check and compiled validators, with property names renamed to hex in schema and data alike around Ajv's __proto__ and lone-surrogate limits."
+    },
+    {
+      "id": "tests/property/emitSoundness.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Property test: emitted schemas are valid 2020-12 under strict Ajv and accept every sample used (arrays cut by the test's own code), independent of sample order, with policy and tiny limits; fixed depth-cut and hostile-name cases; pins the two Ajv limits."
+    },
+    {
       "id": "tests/property/normalizeEntry.test.ts",
       "type": "file",
       "layer": "tests",
@@ -1219,6 +1308,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Property test, fixed seed, 1,000 runs: random captures from a segment pool covering N1-N4, look-alikes, versions, slugs, empty segments and braces give byte-identical path templates in any entry order."
+    },
+    {
+      "id": "tests/property/summary.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Property test: summary merge is commutative and associative with empty() neutral, and any order of the same bodies gives the same summary, with policy and tiny limits, on generated JSON with hostile keys."
     },
     {
       "id": "tests/support/viewModels.ts",
@@ -1326,7 +1421,7 @@
       "id": "tools/repo_graph/rules.json",
       "type": "file",
       "layer": "tools",
-      "purpose": "Forbidden-edge rules checked by check.mjs: pure engine, Tauri only in the platform module, type-only engine imports from UI/state, one Worker constructor."
+      "purpose": "Forbidden-edge rules checked by check.mjs: pure engine, Tauri only in the platform module, type-only engine imports from UI/state, one Worker constructor, Ajv only in tests and no tests/ imports from shipped src (ADR-0018)."
     },
     {
       "id": "tools/run-steps.mjs",
@@ -2275,6 +2370,256 @@
       "kind": "import"
     },
     {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.test.ts",
+      "to": "src/engine/schema/classifyBody.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/har/jsonText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/classifyBody.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.test.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.test.ts",
+      "to": "src/engine/schema/endpointSchemas.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/schema/classifyBody.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/endpointSchemas.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/schemaReport.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/schemaReport.ts",
+      "to": "src/engine/redact/valuePatterns.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/schemaReport.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/schemaReport.ts",
+      "to": "src/engine/schema/endpointSchemas.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/schemaReport.ts",
+      "to": "src/engine/view/visible.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.test.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/summary.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.ts",
+      "to": "src/engine/redact/valuePatterns.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/engine/view/build.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -2423,6 +2768,36 @@
       "from": "src/engine/view/safe.ts",
       "to": "src/engine/view/visible.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/view/schemaView.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/schemaView.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/schemaView.ts",
+      "to": "src/engine/schema/endpointSchemas.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/schemaView.ts",
+      "to": "src/engine/view/build.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/schemaView.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/schemaView.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/engine/view/types.ts",
@@ -2726,6 +3101,11 @@
     },
     {
       "from": "src/worker/handler.ts",
+      "to": "src/engine/schema/endpointSchemas.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
       "to": "src/engine/view/build.ts",
       "kind": "import"
     },
@@ -2733,6 +3113,16 @@
       "from": "src/worker/handler.ts",
       "to": "src/engine/view/safe.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/view/schemaView.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/worker/handler.ts",
@@ -3095,6 +3485,46 @@
       "kind": "type-import"
     },
     {
+      "from": "tests/helpers/jsonSchema.ts",
+      "to": "pkg:ajv",
+      "kind": "import"
+    },
+    {
+      "from": "tests/helpers/jsonSchema.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "tests/helpers/jsonSchema.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/property/normalizeEntry.test.ts",
       "to": "pkg:fast-check",
       "kind": "import"
@@ -3147,6 +3577,26 @@
     {
       "from": "tests/property/normalizePaths.test.ts",
       "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/summary.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/summary.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/summary.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/summary.test.ts",
+      "to": "src/engine/schema/summary.ts",
       "kind": "import"
     },
     {
@@ -3293,6 +3743,16 @@
       "from": "tools/cli/analyze.ts",
       "to": "src/engine/model/ids.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "src/engine/schema/endpointSchemas.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "src/engine/schema/schemaReport.ts",
+      "kind": "import"
     },
     {
       "from": "tools/desktop/launch.ts",
@@ -3460,6 +3920,7 @@
         "no-session",
         "reveal",
         "rows",
+        "schemas",
         "superseded"
       ]
     },

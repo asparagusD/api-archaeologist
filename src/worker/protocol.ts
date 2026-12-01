@@ -10,6 +10,7 @@ import type {
   EvidenceView,
   FieldRef,
   RevealedValue,
+  SchemaGroupView,
   SessionView,
 } from "../engine/view/types";
 import type { ReadErrorKind } from "../engine/har/readCapture";
@@ -30,6 +31,7 @@ export type WorkerRequest = Envelope &
     | { type: "list" }
     | { type: "detail"; endpointId: string }
     | { type: "evidence"; entryId: number }
+    | { type: "schemas"; endpointId: string }
     | { type: "reveal"; entryId: number; field: FieldRef }
   );
 
@@ -50,6 +52,7 @@ export type WorkerResponse = Envelope &
     | { type: "rows"; rows: readonly EndpointRow[] }
     | { type: "detail"; detail: EndpointDetail }
     | { type: "evidence"; evidence: EvidenceView }
+    | { type: "schemas"; endpointId: string; groups: readonly SchemaGroupView[] }
     | {
         type: "revealed";
         entryId: number;
@@ -274,6 +277,53 @@ const EVIDENCE: Shape = {
   },
   optional: ["response"],
 };
+const JSON_TYPES = ["null", "boolean", "integer", "number", "string", "object", "array"];
+const SCHEMA_NODE: Shape = {
+  obj: {
+    depth: "count",
+    role: { oneOf: ["root", "property", "items", "branch"] },
+    name: "string",
+    type: { oneOf: ["any", "oneOf", ...JSON_TYPES] },
+    presence: { obj: { present: "count", of: "count" } },
+    required: "boolean",
+    requiredWithheld: "boolean",
+    requiredClaim: CLAIM,
+    withheld: "count",
+    notes: {
+      list: {
+        oneOf: ["depth limit reached", "partial array", "properties truncated", "keys withheld"],
+      },
+    },
+    claim: CLAIM,
+  },
+  optional: ["name", "presence", "required", "requiredWithheld", "requiredClaim", "withheld"],
+};
+const SCHEMA_GROUP: Shape = {
+  obj: {
+    direction: { oneOf: ["request", "response"] },
+    status: "count",
+    mediaType: "string",
+    state: { oneOf: ["inferred", "unavailable"] },
+    note: { oneOf: ["automatic schema inference unavailable"] },
+    bodies: "count",
+    entryIds: { list: "id" },
+    entryCount: "count",
+    kinds: {
+      list: {
+        obj: {
+          kind: {
+            oneOf: ["json", "json-sniffed", "form", "text", "html", "binary", "empty", "too-large"],
+          },
+          count: "count",
+        },
+      },
+    },
+    sampled: { obj: { observed: "count", chosen: "count", parsed: "count" } },
+    nodes: { list: SCHEMA_NODE },
+    omittedNodes: "count",
+  },
+  optional: ["status", "mediaType", "note", "sampled"],
+};
 const REFUSED: readonly string[] = [
   "no-capture",
   "unknown-endpoint",
@@ -293,6 +343,8 @@ export function isWorkerRequest(value: unknown): value is WorkerRequest {
       return onlyKeys(value, [...envelope, "endpointId"]) && check(value["endpointId"], "string");
     case "evidence":
       return onlyKeys(value, [...envelope, "entryId"]) && check(value["entryId"], "id");
+    case "schemas":
+      return onlyKeys(value, [...envelope, "endpointId"]) && check(value["endpointId"], "string");
     case "reveal":
       return (
         onlyKeys(value, [...envelope, "entryId", "field"]) &&
@@ -339,6 +391,12 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
       return onlyKeys(value, [...envelope, "detail"]) && check(value["detail"], DETAIL);
     case "evidence":
       return onlyKeys(value, [...envelope, "evidence"]) && check(value["evidence"], EVIDENCE);
+    case "schemas":
+      return (
+        onlyKeys(value, [...envelope, "endpointId", "groups"]) &&
+        check(value["endpointId"], "string") &&
+        check(value["groups"], { list: SCHEMA_GROUP })
+      );
     case "revealed":
       return (
         onlyKeys(value, [...envelope, "entryId", "field", "value", "revealCount"]) &&

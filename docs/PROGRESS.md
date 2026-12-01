@@ -278,14 +278,68 @@ ms": the detector tests use 100,000-character strings (the C5.4 brief's size), e
 
 ## C6 schemas
 
-Time: planned — / actual —
+Time: planned 2.0 h / actual ≈ 0.6 h of commits by timestamps (UTC+6): first C6 commit
+`4a683e5` at 04:02, C6.4 `184f72a` at 04:25, gate record after; the plan turn before 04:02 is not
+in git, so the total is recorded when the chunk closes. Under plan: no cuts.
 Gate: G4
 
-- [ ] C6.1 body classification
-- [ ] C6.2 summary merge
-- [ ] C6.3 emit schema
-- [ ] C6.4 per-endpoint wiring
-- [ ] C6.G gate G4
+- [x] C6.1 body classification (`schema/classifyBody.ts`; display still uses `safeBody`. Moved
+  from C6.4 to C9.6: switching display to the classifier decodes base64 JSON bodies, which
+  `secrets-everywhere` shows only as binary today, so it needs its own canary review)
+- [x] C6.2 summary merge (`schema/summary.ts`; merge laws and order independence as properties)
+- [x] C6.3 emit schema (a: `schema/emit.ts`; b: Ajv 8.20.0 dev-only, validity and soundness
+  properties; c: ADR-0018, graph rules keeping Ajv and `tests/` out of `src/`; a `dist/` scan owned by C11). C7: Ajv skips `__proto__` in `properties`
+  and throws on lone-surrogate names (DEBUG_LOG); the export validator must not be trusted there
+- [x] C6.4 per-endpoint wiring (`schema/endpointSchemas.ts`, ADR-0019 stratified sampling,
+  `view/schemaView.ts` and the `schemas` worker request, CLI schema counts and node support)
+- [x] C6.G gate G4
+
+G4: PASS (2026-12-02), against the C6.G checklist (checks run on `184f72a`; throwaway files in the
+scratchpad and deleted test copies, not committed):
+
+- Algebraic and soundness properties at 500 runs each, on seeds 20261206, 1, 7 and 424242 (copies
+  of the two property files with `RUNS = 500`): 60 of 60 pass. Per seed: commutative, associative,
+  `empty()` neutral and order-independent, each with policy and with tiny limits (8), and the
+  soundness file (7: valid 2020-12 and every used sample accepted, order-independent, with both
+  limits; the depth-cut and hostile-name cases; the pinned Ajv limits). The committed suites run
+  1,000 runs on their own seeds.
+- SPEC F6 rules → tests (all in `src/engine/schema/emit.test.ts` > "SPEC F6 rules", passing):
+
+  | Rule | Test |
+  |---|---|
+  | 1 string, no format | "1: a string is a string; no format is inferred" |
+  | 2, 3 integer, number | "2 and 3: integers and non-integers" |
+  | 4, 5 boolean, null | "4 and 5: boolean and null" |
+  | 6 object properties | "6: an object lists every observed property, sorted by name" |
+  | 7 array items merged | "7: array items are merged from every element" |
+  | 8 nesting | "8: nesting applies the same rules" |
+  | 9 required (null counts) | "9: required when present in every sample (null counts) and in enough bodies" |
+  | 10 missing → not required | "10: a property missing from any sample is not required" |
+  | 11 oneOf; integer + number | "11: different types give oneOf; integer with number gives number" |
+  | 12 empty arrays | "12: an array seen only empty has no items; empty arrays do not constrain items" |
+
+  Both F6 examples (A5 form) and the one-body array case pass under "SPEC F6 examples"; limits
+  under "evidence per node"; `userId` under "nothing invented".
+- Output search, every committed fixture (hostile, malformed-entries, messy, minimal,
+  secrets-everywhere, spec-examples) plus a gate-only hostile capture: 26 groups (19 inferred, 7
+  unavailable), 156 schema nodes. In the serialized schemas: 0 `additionalProperties` (false or
+  otherwise), 0 `format`, 0 `enum`. 8 `required` lists, each from at least 2 distinct bodies; 0
+  from a single sample (each object node's body set checked).
+- Hostile: the committed fixture plus a synthetic capture with real 5,000-deep JSON bodies,
+  `__proto__`/`constructor` keys nested 20 deep and at the root, and a 12 MB JSON body. No
+  exception. The 5,000-deep bodies are refused before parsing (chosen, not parsed: "1 parsed of 2
+  sampled"); the 60- and 40-deep ones end in one `{}` node "depth limit reached" at depth 32; the
+  12 MB body is `too-large`, unavailable; the `__proto__` chain is an ordinary property tree.
+  `Object.prototype` and `Array.prototype` property names unchanged, `({}).polluted` undefined.
+- Benchmark in `docs/BENCHMARKS.md` ("Schema summary and merge"): 10,000 medium samples
+  summarize in 264 ms; a one-at-a-time merge fold takes 12.4 s (quadratic find-number lists), a
+  balanced fold 190 ms with the same result; the app's path (100 samples per group, ADR-0019)
+  1.7 ms. Not a G4 criterion; a balanced fold for any larger caller is owned by C11.2.
+- Precision limits P1 (magnitude beyond 2^53) and P2 (fractions finer than a double; `1e400`
+  overflows) documented in DATA_MODEL "Number precision limits" and pinned by the two passing
+  tests in `classifyBody.test.ts` > "number precision limits (DATA_MODEL, pinned)".
+- Standing gate checks: `npm run verify` green (649 tests), `graph:check` clean, canary harness 0
+  leaks with schema requests included (C6.4).
 
 ## C7 exports
 

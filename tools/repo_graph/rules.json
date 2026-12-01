@@ -42,6 +42,19 @@
       "kind": "worker-construct",
       "from": ["**"],
       "except": ["src/worker/client.ts"]
+    },
+    {
+      "id": "ajv-tests-only",
+      "description": "Ajv compiles validators with new Function (constraint 3): it and its plugins are dev dependencies used only from tests/; nothing in src/, its test files included, imports them (ADR-0018).",
+      "from": ["src/**"],
+      "to": ["pkg:ajv", "pkg:ajv-*"]
+    },
+    {
+      "id": "src-code-never-imports-tests",
+      "description": "Shipped code in src/ imports nothing from tests/, so a test-only dependency (Ajv, ADR-0018) cannot reach the bundle through a helper; src test files may use tests/ fixtures.",
+      "from": ["src/**"],
+      "except": ["src/**/*.test.ts", "src/**/*.test.tsx"],
+      "to": ["tests/**"]
     }
   ]
 }

@@ -139,3 +139,45 @@ export interface EvidenceView {
     readonly body: BodyView;
   };
 }
+
+/** One node of a schema tree, flattened in pre-order (C6.4); no captured values, names are Safe. */
+export interface SchemaNodeView {
+  readonly depth: number;
+  readonly role: "root" | "property" | "items" | "branch";
+  /** Property name; present only for `property` nodes. */
+  readonly name?: SafeText;
+  /** `any` is the unconstrained `{}`; `oneOf` has its branches as children. */
+  readonly type:
+    "any" | "oneOf" | "null" | "boolean" | "integer" | "number" | "string" | "object" | "array";
+  /** Properties: objects that had it, of all objects at the parent ("present in k of n"). */
+  readonly presence?: { readonly present: number; readonly of: number };
+  readonly required?: boolean;
+  /** Present in every object but from too few bodies to call it required (A5). */
+  readonly requiredWithheld?: boolean;
+  readonly requiredClaim?: ClaimView;
+  readonly withheld?: number;
+  readonly notes: readonly string[];
+  readonly claim: ClaimView;
+}
+
+/** One request or response body group of an endpoint (A2) and its schema, if inferred. */
+export interface SchemaGroupView {
+  readonly direction: "request" | "response";
+  readonly status?: number;
+  readonly mediaType?: SafeText;
+  readonly state: "inferred" | "unavailable";
+  readonly note?: string;
+  readonly bodies: number;
+  /** The group's bodies by find number (evidence-integrity rule 2), capped at view.maxEntryIdsPerView. */
+  readonly entryIds: readonly EntryId[];
+  readonly entryCount: number;
+  readonly kinds: readonly { readonly kind: string; readonly count: number }[];
+  readonly sampled?: {
+    readonly observed: number;
+    readonly chosen: number;
+    readonly parsed: number;
+  };
+  readonly nodes: readonly SchemaNodeView[];
+  /** Nodes beyond view.maxSchemaNodes, not sent. */
+  readonly omittedNodes: number;
+}

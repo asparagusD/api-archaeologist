@@ -79,13 +79,9 @@ interface NormalizedEntry {
 
 interface Origin { scheme: "http" | "https"; host: string; port: number }  // C4.1, explicit port (A1); src/engine/endpoints/url.ts, raw path per ADR-0012
 
-interface BodyRef {                 // C3.4 / C6.1
+interface BodyRef {                 // sketch; as built in C6.1: ClassifiedBody below
   kind: "json" | "malformed-json" | "text" | "binary" | "not-captured" | "too-large" | "too-deep" | "none";
-  mediaType?: string;               // essence, lower-cased, parameters dropped (A2)
-  declaredMimeType?: string;        // as observed, for display
-  size?: number;                    // bytes, when known
-  text?: TextRef;                   // index into the session's text table; absent for binary
-  decodedFromBase64?: boolean;      // A4
+  mediaType?: string; declaredMimeType?: string; size?: number; text?: TextRef; decodedFromBase64?: boolean;
 }
 ```
 
@@ -100,6 +96,35 @@ interface BodyRef {                 // C3.4 / C6.1
   other `_` fields, and the text of binary bodies (size and media type kept; F5 forbids decoding
   them for display). JSON bodies are parsed only while summarising, then released.
 - Capture-keyed maps are `Map`s, never plain objects (untrusted-input rule 3).
+
+### Body kinds (C6.1, as built)
+
+`src/engine/schema/classifyBody.ts` returns a `ClassifiedBody`: `kind: Claim<BodyKind>` with
+`BodyKind` = `json` | `json-sniffed` | `form` | `text` | `html` | `binary` | `empty` | `too-large`,
+plus the lower-cased `mediaType`, the observed `declaredMimeType`, the text (absent for binary,
+empty and too-large), `decodedFromBase64`, a `parse` outcome (kind `json` only: the value, or
+`malformed-json` / `body-too-deep`) and value-free diagnostics. Every kind is observed (from the
+declared type and encoding) except `json-sniffed`: a `policy.bodies.sniffMediaTypes` body
+(`text/plain`) that parses as an object or array, inferred by rule `F5-json-sniff`, 1 of 1, so
+Uncertain. Every kind but `json` and `empty` carries "automatic schema inference unavailable"
+(SPEC F5), `json-sniffed` included: only a JSON-family declared type is summarised. No content
+type means `text`, never parsed. Base64 is decoded only for textual types (`policy.bodies.text*`
+and the JSON family) as strict UTF-8; invalid base64 or UTF-8 stays `binary` (A4). The size
+check counts UTF-8 bytes, after decoding. `JSON.parse` runs only after the depth pre-scan.
+
+### Number precision limits (C6.1, pinned in `classifyBody.test.ts`)
+
+Bodies are parsed with `JSON.parse` into IEEE-754 doubles, so the summary sees what a double
+holds, not the captured digits (display is unaffected: A15 re-indents the captured tokens):
+
+- **P1, magnitude**: integers beyond 2^53 become the nearest double (`9007199254740993` reads as
+  `9007199254740992`) and are still typed `integer`; a fractional literal that large
+  (`9007199254740993.5`) has no fraction left and is typed `integer`.
+- **P2, fraction**: a fraction finer than double precision vanishes (`1.0000000000000001` reads
+  as `1`, typed `integer`); `1.0` and `1e2` are integers by value (ADR-0006); `1e400` overflows
+  to `Infinity`, which is not an integer, so it is typed `number`.
+
+Changing the parser or these readings changes inferred types: the tests fail first.
 
 ## Provenance and claims
 
@@ -172,21 +197,40 @@ non-numeric, non-boolean text give `string` with no conflict. A narrower type fr
 type can be used without keeping its content (§5.2):
 
 ```ts
-interface TypeSummary {
-  samples: number; entryIds: EntryId[];
+interface TypeSummary {             // as built in C6.2: src/engine/schema/summary.ts
+  samples: number; entryIds: EntryId[];                           // sorted, distinct
   counts: { null: number; boolean: number; integer: number; number: number; string: number };
-  object?: { count: number; bodies: number; truncated: boolean;   // bodies: distinct entry ids
-             properties: Map<string, { present: number; summary: TypeSummary }> };
-  array?: { count: number; empty: number; partial: boolean; items?: TypeSummary };
-  limits: Set<LimitCode>;
+  deep: number;                                                   // values beyond schema.maxDepth
+  object?: { count: number; bodies: EntryId[];                    // distinct find numbers (A5)
+             truncated: boolean; withheld: number;                // secret-shaped keys (ADR-0016)
+             properties: Map<string, { present: number; summary: TypeSummary }> };  // sorted by name
+  array?: { count: number; empty: number; partial: number; items?: TypeSummary };
 }
+
+// Limits are counts, not a set: `deep`, `partial` and `truncated` become limit-depth,
+// limit-array-elements and limit-properties when emitted (C6.3). merge adds counts, unions find
+// numbers and keeps maps sorted, so it is commutative and associative with empty() neutral; it is
+// not idempotent (counts double). The property cap keeps the names first by UTF-16 code unit:
+// top-k of a union equals top-k of the parts' top-ks, so kept names and counts are exact in any
+// order. Secret-shaped keys are withheld before the cap. Memory is bounded by (body, path) pairs
+// of the parsed bodies used, each within limits.maxBodyBytes.
 
 interface SchemaClaim {
   direction: "request" | "response"; status?: number; mediaType: string;  // A2
   schema: SchemaNode;               // JSON Schema subset; every node has its own Provenance
-  sampled: { used: number; observed: number };                            // F6 sample limit
+  sampled: { observed: number; chosen: number; parsed: number };          // F6 limit, ADR-0019
 }
 ```
+
+As built in C6.3 (`src/engine/schema/emit.ts`), `SchemaClaim.schema` is a `SchemaNode` tree:
+`kind` (`any` = `{}`, `type`, `oneOf` with `branches`), `type`, `properties` (a sorted Map of
+`{ node, present, of, required: Claim<boolean>, requiredWithheld }`), `required`, `items`,
+`withheld`, `notes` ("depth limit reached", "partial array", "properties truncated", "keys
+withheld") and `evidence` (rule `F6-type`, support = outOf = samples at the node, find numbers,
+`conflict` for oneOf, limit codes). A branch's support is its kind's count of the node's samples;
+an object branch lists its bodies. `toJsonSchema` gives plain JSON Schema 2020-12 with
+null-prototype `properties`. Any depth-cut value makes the whole node `{}`, so every examined
+sample stays valid (tests/property/emitSoundness.test.ts).
 
 Emitting follows F6 (ADR-0006): integer + number gives `number`; any other mix gives `oneOf`
 with one single-type branch per kind and `conflict: true`, and nullable is always a
@@ -261,6 +305,17 @@ the one raw type, `RevealedValue`, appears only in the reveal answer and is acce
 reveal component. A cast (`as SafeText`) would bypass the brand; C2.3 adds a lint rule banning
 it outside `safe.ts`, and the canary harness (G3) catches anything that slips through (I2).
 
+### Schema view (C6.4, as built)
+
+`src/engine/schema/endpointSchemas.ts` groups an endpoint's bodies (request by media type,
+response by status and media type, A2; no body, no group) and infers a schema for JSON groups;
+other groups keep their media type and "automatic schema inference unavailable".
+`src/engine/view/schemaView.ts` sends each group as a `SchemaGroupView`: direction, status, Safe
+media type, state, note, body count, the bodies' find numbers (capped at
+`view.maxEntryIdsPerView`, with the total), body kinds with counts, `sampled`, and the tree flattened in
+pre-order as `SchemaNodeView`s (depth, role, Safe property name, type, presence k of n, required,
+required withheld, notes, `ClaimView`s), capped at `view.maxSchemaNodes`. No body value crosses.
+
 ## Worker protocol
 
 ```ts
@@ -270,6 +325,7 @@ type WorkerRequest = Envelope & (
   | { type: "import"; file: File }
   | { type: "list" }
   | { type: "detail"; endpointId: EndpointId }
+  | { type: "schemas"; endpointId: EndpointId }                      // C6.4, built on first request
   | { type: "originals"; endpointId: EndpointId; offset: number }   // paging (G0 review)
   | { type: "search"; text: string }                // app input, not capture text; matches originals
   | { type: "reveal"; valueId: ValueId }
@@ -282,6 +338,7 @@ type WorkerResponse = Envelope & (
   | { type: "invalid"; error: ReadErrorKind; diagnostic: Diagnostic }   // fatal (C3.4)
   | { type: "rows"; rows: EndpointRow[] }
   | { type: "detail"; detail: EndpointDetail }
+  | { type: "schemas"; endpointId: EndpointId; groups: SchemaGroupView[] }  // C6.4 (below)
   | { type: "originalsPage"; endpointId: EndpointId; offset: number; total: number; urls: SafeText[] }
   | { type: "searchHits"; endpointIds: EndpointId[] }
   | { type: "revealed"; valueId: ValueId; value: RevealedValue }      // A13, the only raw value
@@ -337,7 +394,7 @@ owns it.
 | `limits.maxBodyBytes` | 10 MB | Bodies above are not parsed or displayed | SPEC §5.4 | ADR-0003 |
 | `limits.maxBodyJsonDepth` | 64 | Deeper bodies are `too-deep`, not parsed | SPEC §5.4 | ADR-0003 |
 | `schema.maxDepth` | 32 | Deeper values become `{}`, Uncertain | SPEC F6 | ADR-0006 |
-| `schema.maxSamples` | 100 | First bodies by find number used per endpoint, direction, status, media type | SPEC F6, A2 | ADR-0006 |
+| `schema.maxSamples` | 100 | Bodies used per endpoint, direction, status, media type: one per find-number window, first and last fixed; every claim of a sampled group carries `limit-samples` | SPEC F6, A2 | ADR-0019 |
 | `schema.maxArrayElements` | 1,000 | Elements examined per array | SPEC F6 | ADR-0006 |
 | `schema.maxProperties` | 1,000 | Properties kept per object; more marks it truncated | Bounds memory on hostile objects (A18) | ADR-0006 |
 | `schema.minSamplesForRequired` | 2 | Distinct bodies needed before `required` is emitted | One body cannot show optionality (A5) | ADR-0006 |
@@ -361,6 +418,10 @@ owns it.
 | `redact.allCookies` | true | Every request and response cookie value is redacted | Session cookies have arbitrary names (`PHPSESSID`) | ADR-0007 |
 | `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |
 | `redact.basic`, `keyPrefixes`, `keyPrefixMinTail`/`MaxTail`, `valueHexMinLength`/`MaxLength`, `placeholder` | `^[Bb][Aa][Ss][Ii][Cc] [A-Za-z0-9+/]{4,4096}={0,2}$`; Stripe, GitHub, GitLab, Slack, AWS and npm prefixes confirmed on vendor pages; 16, 512; 32, 512 (one case, a letter a–f and a digit); `[REDACTED]` | Detectors `basic`, `key-prefix`, `opaque-hex`, plus `opaque-base64url` (the ADR-0014 shape) on values (C5.4: `src/engine/redact/valuePatterns.ts`) | Identifiers (UUID, ULID, 24-hex) stay visible in values; placeholder from SPEC §5.2 | ADR-0016 |
+| `bodies.binaryMediaPrefixes`, `binaryMediaTypes` | `image/`, `audio/`, `video/`, `font/`; `application/octet-stream` | `binary` kind: never decoded or parsed | SPEC F5 | C6.1 |
+| `bodies.htmlMediaTypes`, `formMediaTypes` | `text/html`, `application/xhtml+xml`; `application/x-www-form-urlencoded`, `multipart/form-data` | `html` and `form` kinds, shown as text only | SPEC F5 | C6.1 |
+| `bodies.textMediaPrefixes`, `textMediaTypes`, `textMediaSuffixes` | `text/`; form-encoded, `application/xml`, `application/javascript`, `application/xhtml+xml`; `+xml` | With the JSON family, the types decoded from base64 as strict UTF-8 | A4 | C6.1 |
+| `bodies.sniffMediaTypes` | `text/plain` | Tried as JSON; an object or array is `json-sniffed` (inferred, Uncertain, still no schema) | Labels JSON mislabelled as text without claiming a schema | C6.1 |
 | `classify.ruleOrder` | websocket, preflight, graphql, no-response, resource-api, json-response, json-request, resource-static, static-media, static-extension; none → `other` (`A3-default`) | First matching rule names the entry's inferred class | Every API signal before every static one, so an API call is never hidden | A3 (C4.2) |
 | `classify.apiResourceTypes`, `jsonMediaTypes`, `jsonMediaSuffixes` | `xhr`, `fetch`; `application/json`, `text/json`; `+json` | `api` class | Script-issued requests and JSON bodies | A3 (C4.2) |
 | `classify.staticResourceTypes`, `staticExtensions` | `document`, `stylesheet`, `script`, `image`, `font`, `media`, `manifest`, `texttrack`; `js`, `mjs`, `css`, `map`, images, fonts, audio and video extensions | `static-asset` class | A3 | A3 (C4.2) |
@@ -373,6 +434,7 @@ owns it.
 | `view.maxSearchPathsPerRow` | 50 | Distinct original paths carried per row for UI search; beyond it the worker searches | Keeps `rows` small with 150,000 originals (G0 review) | ADR-0008 |
 | `view.maxOriginalsPerPage` | 500 | Original URLs per `originalsPage` | Detail opens fast; all originals stay reachable (constraint 6) | ADR-0008 |
 | `view.maxEntryIdsPerView` | 500 | Find numbers per `EvidenceView`; `entryCount` gives the total | Bounds message size | ADR-0008 |
+| `view.maxSchemaNodes` | 2,000 | Schema tree nodes per body group in a `schemas` reply; the rest counted in `omittedNodes` | Bounds message size; the schema itself is unchanged | C6.4 |
 | `reveal.autoHideSeconds` | 30 | A revealed value hides itself after this | §5.3 hides on leaving; a timer also covers a forgotten reveal (A13) | ADR-0008 |
 
 ## Worked example

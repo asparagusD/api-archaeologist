@@ -35,8 +35,10 @@ the schema shows used/observed, and this ADR records the position bias.
 
 ## Consequences
 - `TypeSummary.object` gains `bodies` (distinct entry ids); policy `schema.maxSamples` takes the
-  first 100 bodies by find number. C6.2, C6.3.
+  first 100 bodies by find number (superseded by ADR-0019: stratified windows). C6.2, C6.3.
 - Any `oneOf` marks the node Uncertain (F7). DATA_MODEL emit rules and A5 updated.
+- C6.2: `bodies` is a find-number set; the A18 cap keeps names first by code unit (order-free);
+  secret-shaped keys are withheld first; merge laws exclude idempotence.
 
 ## Revisit when
 A consumer of the exports is shown to need type arrays, or golden captures show sampling bias.

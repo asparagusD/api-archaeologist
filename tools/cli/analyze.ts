@@ -3,13 +3,16 @@
 // analyze (openCapture, the function the worker calls, then endpoint grouping) and prints the
 // value-free SessionSummary (or the read error) and endpoint rows: counts, codes, field names,
 // find numbers, and templates with opaque segments withheld (report.ts), never query strings,
-// headers or bodies (hard constraint 4). `--explain` prints the rules and find numbers behind the
-// matching candidates. Imports only the engine and Node built-ins. Exit codes: 0 opened, 1 the
+// headers or bodies (hard constraint 4). The table adds schema group counts per endpoint (C6.4);
+// `--explain` prints the rules and find numbers behind the matching candidates and each schema
+// node's support (schemaReport.ts). Imports only the engine and Node built-ins. Exit codes: 0 opened, 1 the
 // file did not open as a HAR, 2 usage error, 3 `--explain` matched no endpoint.
 import { readFileSync, statSync } from "node:fs";
 import { checkSize } from "../../src/engine/har/readCapture.ts";
 import { analyze as analyzeCapture } from "../../src/engine/analyze.ts";
 import { endpointRows, explain, type EndpointRow } from "../../src/engine/endpoints/report.ts";
+import { endpointSchemas } from "../../src/engine/schema/endpointSchemas.ts";
+import { schemaCounts, schemaLines } from "../../src/engine/schema/schemaReport.ts";
 import type { EntryId } from "../../src/engine/model/ids.ts";
 import {
   policy,
@@ -70,7 +73,8 @@ function table(result: Result): string {
     row("skipped", String(s.skipped));
   const rows = result.endpoints.map(
     (e) =>
-      `  ${e.id} ${e.method} ${e.template} ${e.origin} ×${e.count} ${e.statuses} ${e.trafficClass}\n`,
+      `  ${e.id} ${e.method} ${e.template} ${e.origin} ×${e.count} ${e.statuses} ${e.trafficClass}\n` +
+      `    schemas ${schemas.get(e.id) ?? "0 groups"}\n`,
   );
   return (
     head +
@@ -86,6 +90,8 @@ function cannotRead(): never {
 }
 
 let explanation: string[] | undefined;
+/** Schema group counts per endpoint id, for the --summary table only (JSON output unchanged). */
+const schemas = new Map<string, string>();
 
 function analyze(file: string, query: string | undefined): Result {
   let size: number;
@@ -110,7 +116,12 @@ function analyze(file: string, query: string | undefined): Result {
   // Decode like the app's Blob.text(): UTF-8, byte-order mark removed, invalid bytes replaced.
   const opened = analyzeCapture(new TextDecoder("utf-8").decode(bytes), size);
   if (!opened.ok) return { ok: false, error: opened.error, diagnostic: opened.diagnostic };
-  if (query !== undefined) explanation = explain(opened.endpoints, query);
+  for (const c of opened.endpoints)
+    schemas.set(c.id, schemaCounts(endpointSchemas(c, opened.store)));
+  if (query !== undefined)
+    explanation = explain(opened.endpoints, query, (c) =>
+      schemaLines(endpointSchemas(c, opened.store)),
+    );
   return {
     ok: true,
     summary: opened.summary,
