@@ -218,7 +218,8 @@ Commit-message errata (pushed history is not rewritten):
 - [x] C5.2 parameters (a: path and query; b: request headers with A21 grouping, cookie names)
 - [x] C5.3 name rules (word match per ADR-0007 plus the whole name; accepted false positives and
   one known miss, `XAPIKey`, pinned in `names.test.ts`)
-- [ ] C5.4 value patterns + traversal
+- [x] C5.4 value patterns + traversal (a: detectors; b: headers, cookies, URLs, query, form, text;
+  c: JSON bodies; ADR-0016, A24)
 - [ ] C5.5 Safe view-models + reveal
 - [ ] C5.6 canary harness
 - [ ] C5.G gate G3
