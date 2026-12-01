@@ -16,6 +16,18 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C2 close · CLI and app disagree on a HAR with a byte-order mark
+- Reproduce: a `{"log":{"entries":[1]}}` file prefixed with EF BB BF; `npm run analyze -- bom.har`
+  printed `{"error": "not-json", "ok": false}`, exit 1; `new Blob([bytes]).text()` (the worker's
+  path) strips the BOM, `readFileSync(file, "utf8")` keeps U+FEFF (both checked in Node 24).
+  Found by the C2 close code review, together with a raw stack trace for a directory path.
+- Layer: tools (CLI input decoding), not the engine
+- Root cause: the CLI decoded the file differently from the app; JSON.parse rejects U+FEFF.
+- Fix: read bytes and decode with `TextDecoder("utf-8")` (strips the BOM, like Blob.text);
+  reject non-files and read errors with exit 2. Tests: BOM file → 1 entry; directory → exit 2
+  without a stack trace. Commit: C2 close fix (CLI).
+- Recognize it next time: CLI and app disagree on the same file; check how each decodes text.
+
 ## 2026-12-01 · C2.3 · Rust smoke test does not compile: runtime type not inferred
 - Reproduce: `npm run verify` → `test:rust` → error[E0283] "type annotations needed for `W`"
   at `let context = tauri::generate_context!();` in the new `#[cfg(test)]` module of lib.rs.

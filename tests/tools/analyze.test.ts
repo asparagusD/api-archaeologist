@@ -61,6 +61,19 @@ describe("npm run analyze", () => {
     expect([s.status, s.stdout]).toEqual([1, "result   no-log\n"]);
   });
 
+  it("reads a file with a UTF-8 byte-order mark as the app does (Blob.text strips it)", () => {
+    const file = path.join(mkdtempSync(path.join(tmpdir(), "aa-cli-")), "bom.har");
+    writeFileSync(file, Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), readFileSync(MINIMAL)]));
+    const r = run(file);
+    expect([r.status, r.stdout]).toEqual([0, '{\n  "entries": 1,\n  "ok": true\n}\n']);
+  });
+
+  it("reports a directory or unreadable path as a usage error, without a stack trace", () => {
+    const r = run(path.join(root, "tests", "fixtures"));
+    expect(r.status).toBe(2);
+    expect(r.stderr).not.toMatch(/\n\s+at /);
+  });
+
   it("reports usage errors with exit 2", () => {
     expect(run().status).toBe(2);
     expect(run("--summary").status).toBe(2);

@@ -41,16 +41,29 @@ function table(result: Result): string {
   return rows.map(([k, v]) => `${k.padEnd(LABEL_WIDTH)}${v}\n`).join("");
 }
 
+function cannotRead(): never {
+  process.stderr.write("analyze: cannot read the file (does it exist, and is it a file?)\n");
+  process.exit(2);
+}
+
 function analyze(file: string): Result {
   let size: number;
   try {
-    size = statSync(file).size;
+    const stat = statSync(file);
+    if (!stat.isFile()) cannotRead();
+    size = stat.size;
   } catch {
-    process.stderr.write("analyze: cannot read the file (does it exist?)\n");
-    process.exit(2);
+    cannotRead();
   }
   if (size > policy.limits.fileRefuseBytes) return { ok: false, error: "too-large" };
-  return countEntries(readFileSync(file, "utf8"));
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync(file);
+  } catch {
+    cannotRead();
+  }
+  // Decode like the app's Blob.text(): UTF-8, byte-order mark removed, invalid bytes replaced.
+  return countEntries(new TextDecoder("utf-8").decode(bytes));
 }
 
 const args = process.argv.slice(2);
