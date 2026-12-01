@@ -5,9 +5,8 @@ Status: accepted, 2026-12-02 (C5.1). Amendment A23.
 ## Context
 How should a parameter's scalar type be inferred from very few observations? SPEC F4 narrows
 whenever every value fits (`page=2`, one request, is integer); F7 labels it Uncertain. The C5.1
-brief asks that one observation stays string. Checked in the files: F4, F7, A5 per ADR-0006 (a
-sample is a distinct body), A16, required `ParameterClaim.type`. Not checked: that OpenAPI
-generators ignore `x-archaeologist`.
+brief asks that one observation stays string. Checked in files: F4, F7, A5 per ADR-0006, A16,
+required `ParameterClaim.type`. Not checked: that generators ignore `x-archaeologist`.
 
 ## Options
 A. SPEC as written: narrowest fitting type from any number of samples, Uncertain below 2.

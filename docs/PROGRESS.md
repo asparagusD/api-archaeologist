@@ -209,6 +209,8 @@ Commit-message errata (pushed history is not rewritten):
 
 - `85c866e` (C5.1): the subject starts with a UTF-8 byte order mark, written by PowerShell 5.1's
   `Set-Content -Encoding utf8`; later messages are written without one.
+- `f50359b` (C5.1): says ADR-0015 is 44 lines; it was 45 (one over the limit), fixed in the next
+  commit.
 
 - [x] C5.1 scalar types (ADR-0015, A23: one entry cannot narrow a type; withheld types marked)
 - [ ] C5.2 parameters
