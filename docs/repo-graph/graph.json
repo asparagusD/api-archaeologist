@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2115,
+  "fileCount": 2116,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -221,6 +221,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, invariants I1-I3, layer rules, session lifecycle, platform port, performance budgets, non-goals and tradeoffs."
+    },
+    {
+      "id": "docs/architecture/DATA_MODEL.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Data model sketches: ids, diagnostics, NormalizedEntry, provenance and evidence levels, analysis structures, Safe types and view-models, worker protocol, export bundle, policy table and a worked example."
     },
     {
       "id": "docs/design/SKILL_NOTES.md",
