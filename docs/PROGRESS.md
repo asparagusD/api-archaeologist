@@ -58,7 +58,17 @@ Time: planned — / actual —
 
 ## C2 scaffold
 
-Time: planned 3.5 h / actual —
+Time: planned 1.75 h (the closing brief's figure; 3.5 h had been written at C2.1) / actual
+≈ 3.9 h measured by timestamps (UTC+6): C2 kickoff ≈ 17:00, just after C1 closed at 16:56 (the
+scaffold was generated at 17:02), to the merge `09d58a0` at 20:51 on 2026-12-01. 122% over the
+brief's figure. Where the time went: work added inside the chunk (the parse-memory spike moved
+in from C2.4 and measured twice, ASCII and non-ASCII; two decisions with second opinions,
+ADR-0010 and ADR-0011, the second reversing the brief's bridge plan after a spike), dependency
+age audits of every npm package and crate, and two CI runs of ~11 min each.
+Cuts: none. The overrun was measured at the close, and no safe-to-cut item belongs to C2 (the
+README demo, animation, title bar, JSON Schema toggle, MSI, extra detectors and header
+parameters are all later chunks). For C3: split subchunks at ~200 lines by default.
+Closed by PR #2 (merged with `--merge`, branch deleted).
 
 - [x] C2.1 Tauri scaffold
 - [x] C2.2 security baseline
