@@ -130,8 +130,8 @@ Notes:
   values never appear in it.
 - **Policy**: a named, versioned set of thresholds and rules (limits, redaction names,
   normalization rules) that code reads instead of hard-coding.
-- **Line grammar**: the fixed text pattern each claim is rendered with in the UI and Markdown, so
-  wording is consistent and never free-form; defined with the first renderer.
+- **Line grammar**: the visual encoding of evidence in the UI: solid = observed, dashed =
+  inferred, hatched = withheld, dotted = uncertain; never used decoratively.
 - **Repo graph**: `docs/repo-graph/` (purposes, graph, map), built and checked by
   `tools/repo_graph/`.
 
@@ -144,7 +144,9 @@ Notes:
 | Files added, removed, renamed or imports changed; start of a chunk; before a risky edit | repo-graph |
 | Library docs, browser or desktop checks, performance/console/network evidence | mcp-usage |
 | Architectural choice (hard to reverse, cross-module, security/privacy, policy threshold, runtime dependency) | decision-record → `docs/adr/`, reviewed by the `second-opinion` subagent |
-| Guardrails | added in C0.7 |
+| Code in `src/engine`, export code, UI showing analysis results | evidence-integrity |
+| Code that reads, stores, displays or exports HAR content | untrusted-input |
+| Every UI subchunk | design-review (loads impeccable, design-taste-frontend, emil-design-eng) |
 | UI design and critique | impeccable; web-design-guidelines for a11y and keyboard review |
 | Motion | animate, review-animations (by name), emil-design-eng, find-animation-opportunities |
 | Design-specific workflow skills | added in C8 |

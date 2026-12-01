@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2107,
+  "fileCount": 2110,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -71,6 +71,12 @@
       "purpose": "Project skill: decide architectural choices yourself: options, fact checks, a second opinion, a fixed priority order, and an ADR under docs/adr/."
     },
     {
+      "id": ".claude/skills/design-review/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project skill: per-UI-subchunk review: design skills, line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, findings by severity."
+    },
+    {
       "id": ".claude/skills/design-taste-frontend/**",
       "type": "group",
       "layer": "agent",
@@ -83,6 +89,12 @@
       "layer": "agent",
       "purpose": "Vendored Emil Kowalski skill (MIT): design-engineering philosophy for interaction polish, easing, durations and performance.",
       "fileCount": 1
+    },
+    {
+      "id": ".claude/skills/evidence-integrity/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project guardrail skill: every shown or exported value is a Claim with provenance; derived evidence levels, policy-only thresholds, weaker reading, deterministic output, no upgraded UI copy."
     },
     {
       "id": ".claude/skills/find-animation-opportunities/**",
@@ -130,6 +142,12 @@
       "layer": "agent",
       "purpose": "Vendored Stageshow 1.1.1 skill (MIT): builds faux product UI and cursor walkthrough animations for marketing and docs, with a React kit and filming scripts.",
       "fileCount": 372
+    },
+    {
+      "id": ".claude/skills/untrusted-input/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project guardrail skill: capture content is hostile and secret: worker-only raw values, safe maps, bounded recursion, linear regexes, escaped display, encoders, canaries, no new capabilities."
     },
     {
       "id": ".claude/skills/web-design-guidelines/**",
