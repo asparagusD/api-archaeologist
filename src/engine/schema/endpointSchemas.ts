@@ -29,7 +29,8 @@ export interface SchemaGroup {
   /** Lower-cased essence; absent when no content type was declared. */
   readonly mediaType?: string;
   readonly state: "inferred" | "unavailable";
-  readonly note?: "automatic schema inference unavailable";
+  /** Not JSON (SPEC F5), or JSON of which no chosen body parsed (too deep, malformed; C7.G). */
+  readonly note?: "automatic schema inference unavailable" | "no body could be parsed";
   /** Bodies in the group, and their find numbers. */
   readonly bodies: number;
   readonly entryIds: readonly EntryId[];
@@ -182,12 +183,16 @@ function buildGroup(
     parsed++;
     summary = merge(summary, summarize(r.value, b.id));
   }
+  const sampled = { observed: json.length, chosen: chosen.length, parsed };
+  // No sample, no claim: an empty schema from zero bodies would say "anything" without evidence.
+  if (parsed === 0)
+    return { ...base, state: "unavailable", note: "no body could be parsed", sampled };
   const emitted = emitSchema(summary);
   const schema = json.length > chosen.length ? markAll(emitted, "limit-samples") : emitted;
   return {
     ...base,
     state: "inferred",
-    sampled: { observed: json.length, chosen: chosen.length, parsed },
+    sampled,
     schema,
   };
 }

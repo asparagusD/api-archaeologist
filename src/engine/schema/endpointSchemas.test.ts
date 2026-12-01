@@ -77,6 +77,37 @@ describe("endpointSchemas (A2)", () => {
   });
 });
 
+describe("JSON groups with no parsable body (C7.G)", () => {
+  const deep = `${"[".repeat(policy.limits.maxBodyJsonDepth + 6)}${"]".repeat(policy.limits.maxBodyJsonDepth + 6)}`;
+
+  it("get no schema and say no body could be parsed, keeping the counts", () => {
+    const [g] = groupsOf((h) =>
+      h.entry((e) =>
+        e.post(`${A}/deep`).textBody(deep, "application/json").responseText("", "text/plain"),
+      ),
+    );
+    expect(g).toMatchObject({
+      direction: "request",
+      mediaType: "application/json",
+      state: "unavailable",
+      note: "no body could be parsed",
+      bodies: 1,
+      sampled: { observed: 1, chosen: 1, parsed: 0 },
+    });
+    expect(g?.schema).toBeUndefined();
+  });
+
+  it("still infer from the bodies that parsed when only some did", () => {
+    const [g] = groupsOf((h) =>
+      h
+        .entry((e) => e.post(`${A}/deep`).textBody(deep, "application/json"))
+        .entry((e) => e.post(`${A}/deep`).jsonBody({ a: 1 })),
+    );
+    expect(g).toMatchObject({ state: "inferred", sampled: { observed: 2, chosen: 2, parsed: 1 } });
+    expect(schemaText(g)).toBe('{"type":"object","properties":{"a":{"type":"integer"}}}');
+  });
+});
+
 describe("sampling (ADR-0019)", () => {
   it("sampleEvenly takes one item per window, first and last fixed, deterministically", () => {
     const items = Array.from({ length: 10 }, (_, i) => i + 1);

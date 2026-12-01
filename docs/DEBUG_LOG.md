@@ -261,3 +261,19 @@ Template:
   fix(schema) commit before C7.5.
 - Recognize it next time: an inference that names a count must name the samples behind that count,
   not the samples of its parent.
+## 2026-12-02 · C7.G · An empty schema exported for a body that never parsed
+- Reproduce: `npm run analyze -- tests/fixtures/hostile.har --out <folder>`; the 5,000-deep JSON
+  request body appeared as `"schema": {}` with x-archaeologist "0 of 0 samples", and the Markdown
+  said "Inferred schema (0 of 0 samples, Uncertain)". Expected: no schema, and the reason.
+- Layer: engine (`src/engine/schema/endpointSchemas.ts` buildGroup); the exporters printed the
+  group as it came.
+- Hypotheses: (1) a JSON group whose chosen bodies all fail to parse is still marked inferred and
+  emits the summary of zero samples: confirmed (`parsed: 0`, `state: "inferred"`, schema `{}`;
+  a failing endpointSchemas test). Not needed: (2) the export drops a note, (3) classifyBody calls
+  a too-deep body json (it does, by its text; parsing is where depth is checked).
+- Root cause: buildGroup emitted a schema whatever the number of parsed bodies.
+- Fix: with no parsed body the group is unavailable with the note "no body could be parsed" and
+  keeps its sampled counts; OpenAPI lists the media type without a schema and with the note; the
+  Markdown says no body could be parsed; the worker validator accepts the new note. Partial
+  parses still infer from the parsed bodies. Commit: the fix(schema) commit in C7.G.
+- Recognize it next time: a claim with zero samples is not Uncertain, it is absent.

@@ -1046,7 +1046,7 @@
       "id": "src/engine/schema/endpointSchemas.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "endpointSchemas: an endpoint's bodies grouped by direction, status and media type (A2), JSON groups summarized and emitted, others marked unavailable with their type; sampleEvenly picks one body per find-number window with both ends fixed (ADR-0019) and every claim of a sampled group carries limit-samples."
+      "purpose": "endpointSchemas: an endpoint's bodies grouped by direction, status and media type (A2), JSON groups summarized and emitted, others marked unavailable with their type, JSON groups with no parsed body unavailable with \"no body could be parsed\" and no schema; sampleEvenly picks one body per find-number window with both ends fixed (ADR-0019) and every claim of a sampled group carries limit-samples."
     },
     {
       "id": "src/engine/schema/schemaReport.ts",

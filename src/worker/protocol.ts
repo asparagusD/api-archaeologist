@@ -309,7 +309,7 @@ const SCHEMA_GROUP: Shape = {
     status: "count",
     mediaType: "string",
     state: { oneOf: ["inferred", "unavailable"] },
-    note: { oneOf: ["automatic schema inference unavailable"] },
+    note: { oneOf: ["automatic schema inference unavailable", "no body could be parsed"] },
     bodies: "count",
     entryIds: { list: "id" },
     entryCount: "count",

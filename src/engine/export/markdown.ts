@@ -254,7 +254,11 @@ function content(map: unknown, empty: string): string[] {
     const bodies = plural(num(ev.bodies), "body", "bodies");
     if (media_.schema === undefined) {
       out.push(
-        `${label}: ${bodies} observed. Schema inference unavailable for this content type.`,
+        `${label}: ${bodies} observed. ${
+          ev.note === "no body could be parsed"
+            ? "No body could be parsed (too deep or malformed JSON), so no schema was inferred."
+            : "Schema inference unavailable for this content type."
+        }`,
         "",
       );
       continue;

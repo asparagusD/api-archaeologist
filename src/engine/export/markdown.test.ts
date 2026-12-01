@@ -264,3 +264,16 @@ describe("buildMarkdown: hostile strings keep the structure (T7, T9)", () => {
     });
   }
 });
+
+describe("buildMarkdown: bodies that could not be parsed (C7.G)", () => {
+  it("says why there is no schema instead of showing an empty one", () => {
+    const deep = `${"[".repeat(policy.limits.maxBodyJsonDepth + 6)}${"]".repeat(policy.limits.maxBodyJsonDepth + 6)}`;
+    const { text } = md({}, (h) =>
+      h.entry((e) => e.post(`${A}/deep`).textBody(deep, "application/json").responseJson({})),
+    );
+    const body = sub(section(text, "### `POST /deep`"), "Request Body");
+    expect(body).toBe(
+      "Content type `application/json`: 1 body observed. No body could be parsed (too deep or malformed JSON), so no schema was inferred.",
+    );
+  });
+});

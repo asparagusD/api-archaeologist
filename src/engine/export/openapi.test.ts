@@ -358,3 +358,21 @@ describe("buildOpenApi: bodies and schemas (SPEC F5, F6, F8)", () => {
     expect(({} as Obj).type).toBeUndefined();
   });
 });
+
+describe("buildOpenApi: bodies that could not be parsed (C7.G)", () => {
+  it("lists the observed media type with no schema and says no body could be parsed", () => {
+    const deep = `${"[".repeat(policy.limits.maxBodyJsonDepth + 6)}${"]".repeat(policy.limits.maxBodyJsonDepth + 6)}`;
+    const x = docFor(
+      build({}, (h) =>
+        h.entry((e) => e.post(`${B}/deep`).textBody(deep, "application/json").responseJson({})),
+      ),
+      B,
+    );
+    const media = obj(obj(obj(op(x, "/deep", "post").requestBody).content)["application/json"]);
+    expect(media.schema).toBeUndefined();
+    expect(obj(media["x-archaeologist"])).toMatchObject({
+      note: "no body could be parsed",
+      sampled: { observed: 1, chosen: 1, parsed: 0 },
+    });
+  });
+});
