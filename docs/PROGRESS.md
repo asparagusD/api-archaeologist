@@ -148,7 +148,12 @@ TEST_STRATEGY's G1 lists more than the C3.G checklist; these are open and owned 
 
 ## C4 endpoints
 
-Time: planned — / actual —
+Time: planned 1.75 h (the closing brief's figure) / actual ≈ 0.8 h measured by timestamps
+(UTC+6): C4 kickoff just after C3 closed at 23:15 on 2026-12-01, first C4 commit `6feb674` at
+23:26, gate record `70348f9` at 23:55, merge `9692410` at 00:02 on 2026-12-02. Under plan: no
+cuts. Where the time went: three decision records with second opinions (ADR-0012, -0013, -0014),
+the real-world capture and its review in C4.G, one CI run of about 3 min.
+Closed by PR #4 (merged with `--merge`, branch deleted).
 Gate: G2
 
 - [x] C4.1 URL + origin
