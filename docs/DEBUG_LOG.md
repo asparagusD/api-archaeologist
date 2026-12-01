@@ -16,6 +16,32 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C3.5 · Typecheck fails on plain numbers as find numbers in UI tests
+- Reproduce: `npx tsc -p tsconfig.json`: `src/ui/App.test.tsx: Type 'number' is not assignable
+  to type 'EntryId'` (12 places) after the screen tests built diagnostic groups by hand.
+- Layer: UI (test source)
+- Root cause: `DiagnosticGroup.entryIds` holds branded `EntryId`s; the UI may not import engine
+  values (layer rule) and id casts are banned outside `ids.ts`, so a UI test cannot make one.
+- Fix: `tests/support/viewModels.ts` builds groups with the engine's real constructor; the UI
+  test imports that helper. No rule relaxed. Commit: C3.5 commit.
+- Recognize it next time: a UI test that needs a branded engine value; add a test-support
+  builder instead of a cast.
+
+## 2026-12-01 · C3.4 · Two small test failures while changing the protocol (recorded late)
+- Reproduce: (1) `src/worker/client.test.ts` "sends one import per worker" timed out after the
+  validators started rejecting unknown keys; (2) `npx tsc -p tsconfig.node.json`:
+  `src/worker/client.ts: 'Worker' only refers to a type` once `tests/contract/sessions.test.ts`
+  imported the client.
+- Layer: worker (test source)
+- Root cause: (1) the fake reply spread the request, so it carried a `file` key and the strict
+  validator dropped it, as designed; (2) `tests/` is typechecked with Node types, which have no
+  `Worker` value.
+- Fix: (1) the fake reply sends only the envelope keys; (2) the isolation test moved to
+  `src/worker/sessions.test.ts`, typechecked with DOM types. Commit: C3.4 commit `084e6e4`;
+  these two entries were promised in that commit message and are added here in C3.5.
+- Recognize it next time: a test reply built by spreading a request; a test under `tests/` that
+  imports browser-only code.
+
 ## 2026-12-01 · C3.4 · Browser and CLI disagree on the skipped count of one fixture
 - Reproduce: browser build (`npm run dev`, Playwright MCP, Chromium 158) importing
   `tests/fixtures/malformed-entries.har` showed "12 entries, 9 skipped"; `npm run analyze` and

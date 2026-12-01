@@ -103,7 +103,7 @@ Gate: G1
 - [x] C3.2 read + limits
 - [x] C3.3 normalize entries (a: request side, b: response side and property test)
 - [x] C3.4 evidence store + sessions
-- [ ] C3.5 plain import screen
+- [x] C3.5 plain import screen
 - [ ] C3.G gate G1
 
 ## C4 endpoints
