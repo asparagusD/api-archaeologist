@@ -1,0 +1,45 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+*.tsbuildinfo
+
+# Rust / Tauri
+target/
+src-tauri/gen/schemas/
+
+# Vite / build output
+dist/
+dist-ssr/
+*.local
+coverage/
+
+# Environment files (secrets)
+.env*
+!.env.example
+
+# HAR captures: real captures contain secrets and must never be committed.
+# Only synthetic fixtures under tests/fixtures/ are allowed.
+*.har
+!tests/fixtures/**/*.har
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editor folders
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
