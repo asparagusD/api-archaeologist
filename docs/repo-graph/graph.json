@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2284,
+  "fileCount": 2285,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -327,6 +327,12 @@
       "purpose": "ADR-0013 (C4.4): N4 siblings compare other positions as written; hex and ULID never count together; positions that only vary together stay apart (clarifies ADR-0005, A19)."
     },
     {
+      "id": "docs/adr/ADR-0014-padded-and-file-stem-opaque-segments.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0014 (C4.G): opaque path segments include base64url with up to two = or %3D padding and file names with an opaque stem (extension kept); whole segment tested first; supersedes ADR-0009's base64url shape."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -612,13 +618,13 @@
       "id": "src/engine/endpoints/report.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Report tests: opaque shapes withheld and words, numbers and slugs shown, REDACTED numbering by distinct value, braces encoded, control and bidi characters made visible."
+      "purpose": "Report tests: opaque shapes withheld and words, numbers and slugs shown, padded tokens and opaque file stems withheld with JWTs tested whole first, REDACTED numbering by distinct value, braces encoded, control and bidi characters made visible."
     },
     {
       "id": "src/engine/endpoints/report.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Value-free CLI endpoint reports: rows and --explain lines (origin, template claim, per-segment rule and kind, distinct counts, possibly-dynamic notes, find numbers, class); opaque segments withheld as REDACTED-n (ADR-0009), control and bidi characters made visible."
+      "purpose": "Value-free CLI endpoint reports: rows and --explain lines (origin, template claim, per-segment rule and kind, distinct counts, possibly-dynamic notes, find numbers, class); opaque segments withheld as REDACTED-n, padded tokens and opaque file stems included (ADR-0009, ADR-0014), control and bidi characters made visible."
     },
     {
       "id": "src/engine/endpoints/segmentPatterns.test.ts",

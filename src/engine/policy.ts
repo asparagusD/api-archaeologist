@@ -28,6 +28,10 @@ export interface Policy {
     /** ADR-0009 opaque base64url path segments: length bounds; upper, lower and a digit required. */
     readonly opaqueBase64urlMinLength: number;
     readonly opaqueBase64urlMaxLength: number;
+    /** ADR-0014: trailing `=` (or `%3D` as captured) allowed after the base64url body. */
+    readonly opaqueMaxPadding: number;
+    /** ADR-0014: a file name's stem is tested too; the extension stays visible. */
+    readonly opaqueTestFileStem: boolean;
     /** ADR-0007 JWT value pattern, run on every path segment (A20). */
     readonly jwt: string;
   };
@@ -77,7 +81,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.6.0",
+  version: "0.7.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -128,6 +132,9 @@ export const policy: Policy = Object.freeze({
     /** ADR-0009 (A20). The rest of the redact rows arrive with C5. */
     opaqueBase64urlMinLength: 32,
     opaqueBase64urlMaxLength: 512,
+    /** ADR-0014 (C4.G): padded tokens seen in a real capture printed in clear. */
+    opaqueMaxPadding: 2,
+    opaqueTestFileStem: true,
     /** ADR-0007; anchored, bounded, no nested quantifiers. */
     jwt: "^eyJ[A-Za-z0-9_-]{4,4096}\\.[A-Za-z0-9_-]{4,8192}\\.[A-Za-z0-9_-]{0,8192}$",
   }),

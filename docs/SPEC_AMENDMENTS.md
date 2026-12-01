@@ -224,7 +224,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   as `REDACTED-<n>`, numbered per origin by distinct value.
 - **Why**: a one-off `/password-reset/<token>` would otherwise reach exports in clear
   (constraint 4); original paths stay visible in redacted form with a reveal (Features 2, 9).
-- **Status**: accepted (ADR-0009, from the G0 review).
+- **Status**: accepted (ADR-0009, from the G0 review). Changed by ADR-0014 (C4.G): base64url tokens may end in up to two `=` or `%3D`, and a file name whose stem is opaque is shown as `REDACTED-<n>.<ext>`.
 
 ## A21 Browser-managed headers are labelled
 

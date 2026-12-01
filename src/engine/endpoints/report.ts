@@ -1,7 +1,8 @@
 // Value-free endpoint reports for the CLI (`npm run analyze`, `--explain`; debug ladder: URL →
 // segment classification → sibling evidence → naming → grouping key). Literal path segments of
-// an opaque shape (the N4 shapes, base64url with upper case, lower case and a digit, or a JWT;
-// ADR-0009, A20) are withheld as REDACTED-<n>, numbered by distinct value per report; other
+// an opaque shape (the N4 shapes, a JWT, or base64url with upper case, lower case and a digit,
+// padded or not; ADR-0009, A20, ADR-0014) are withheld as REDACTED-<n>, numbered by distinct
+// value per report; a file name with an opaque stem keeps its extension; other
 // text is printed with control and bidirectional characters made visible. Query strings,
 // userinfo, headers and bodies are never printed. C5's Safe view-models replace this for the UI.
 import { evidenceLevel, type Claim, type EvidenceLevel } from "../model/claim.ts";
@@ -32,14 +33,26 @@ export function visible(text: string): string {
 const isAlnum = (c: number) =>
   (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
 
+/** The body without at most `opaqueMaxPadding` trailing `=` or `%3D` (as captured, not decoded). */
+function withoutPadding(s: string): string {
+  let body = s;
+  for (let i = 0; i < policy.redact.opaqueMaxPadding; i++) {
+    if (body.endsWith("=")) body = body.slice(0, -1);
+    else if (body.slice(-3).toUpperCase() === "%3D") body = body.slice(0, -3);
+    else break;
+  }
+  return body;
+}
+
 function isOpaqueBase64url(s: string): boolean {
   const { opaqueBase64urlMinLength: min, opaqueBase64urlMaxLength: max } = policy.redact;
-  if (s.length < min || s.length > max) return false;
+  const body = withoutPadding(s);
+  if (body.length < min || body.length > max) return false;
   let upper = false;
   let lower = false;
   let digit = false;
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
+  for (let i = 0; i < body.length; i++) {
+    const c = body.charCodeAt(i);
     if (!isAlnum(c) && c !== 45 && c !== 95) return false; // - _
     upper ||= c >= 65 && c <= 90;
     lower ||= c >= 97 && c <= 122;
@@ -50,23 +63,42 @@ function isOpaqueBase64url(s: string): boolean {
 
 const jwt = new RegExp(policy.redact.jwt); // a policy string, never capture text
 
-/** True when a literal segment must be withheld (ADR-0009, A20). */
-export function isOpaque(segment: string): boolean {
+function isOpaqueWhole(segment: string): boolean {
   const kind = classifySegment(segment).kind;
-  return kind === "ulid" || kind === "hex" || isOpaqueBase64url(segment) || jwt.test(segment);
+  return kind === "ulid" || kind === "hex" || jwt.test(segment) || isOpaqueBase64url(segment);
 }
+
+/** The stem of a file-name segment (ADR-0014), or undefined when the segment is not one. */
+function fileStem(segment: string): string | undefined {
+  if (!policy.redact.opaqueTestFileStem || classifySegment(segment).kind !== "file")
+    return undefined;
+  return segment.slice(0, segment.lastIndexOf("."));
+}
+
+/** How a literal segment is shown: whole, withheld whole, or withheld but for its extension. */
+function opacity(segment: string): "shown" | "whole" | "stem" {
+  if (isOpaqueWhole(segment)) return "whole"; // first, so a JWT's dots are never read as an extension
+  const stem = fileStem(segment);
+  return stem !== undefined && isOpaqueWhole(stem) ? "stem" : "shown";
+}
+
+/** True when a literal segment must be withheld, whole or but for its extension (ADR-0009, ADR-0014). */
+export const isOpaque = (segment: string): boolean => opacity(segment) !== "shown";
 
 /** Numbers withheld values by first appearance in a sorted report. */
 export class Withheld {
   private readonly numbers = new Map<string, number>();
   segment(text: string): string {
-    if (!isOpaque(text)) return visible(text).replaceAll("{", "%7B").replaceAll("}", "%7D");
-    let n = this.numbers.get(text);
+    const how = opacity(text);
+    if (how === "shown") return visible(text).replaceAll("{", "%7B").replaceAll("}", "%7D");
+    const dot = text.lastIndexOf(".");
+    const value = how === "whole" ? text : text.slice(0, dot);
+    let n = this.numbers.get(value);
     if (n === undefined) {
       n = this.numbers.size + 1;
-      this.numbers.set(text, n);
+      this.numbers.set(value, n);
     }
-    return `REDACTED-${n}`;
+    return how === "whole" ? `REDACTED-${n}` : `REDACTED-${n}${visible(text.slice(dot))}`;
   }
   template(segments: readonly TemplateSegment[]): string {
     return `/${segments.map((s) => (s.kind === "param" ? `{${s.name}}` : this.segment(s.text))).join("/")}`;
