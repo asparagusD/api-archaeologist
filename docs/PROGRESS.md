@@ -202,7 +202,14 @@ Open findings, owned as stated (rules followed as written, not changed here):
 
 ## C5 params + redaction
 
-Time: planned 2.5 h / actual —
+Time: planned 2.0 h (the closing brief's figure; 2.5 h had been written at C5.1) / actual ≈ 1.5 h
+measured by timestamps (UTC+6): C5 kickoff just after C4 closed at 00:02 on 2026-12-02, first C5
+commit `85c866e` at 00:23, gate record `d130d46`, close fix `980029a` at 01:30, merge `07da6e2` at
+01:35. 25% under plan: no cuts. Where the time went: three decision records with second opinions
+(ADR-0015, -0016, -0017) and the review-driven coverage changes in C5.4, a vendor-prefix check
+against official pages, splitting large subchunks (C5.2, C5.4, C5.5), the canary harness, and one
+CI run of about 3 min.
+Closed by PR #5 (merged with `--merge`, branch deleted).
 Gate: G3
 
 Commit-message errata (pushed history is not rewritten):
