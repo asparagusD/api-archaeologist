@@ -1,8 +1,9 @@
 # Spec amendments
 
 Amendments to `docs/SPEC.md` (CLAUDE.md: the spec as amended here is the source of truth).
-Each one states what the spec says, what we propose, and why. Status is `proposed` until
-C1.4 decides it (decision-record skill); then `accepted` (with its ADR) or `rejected`.
+Each one states what the spec says, what we propose, and why. Each status was
+decided in C1.4 (decision-record skill): `accepted`, `changed` (the decided form is in the status)
+or `dropped`, with the ADR that owns it. The proposal text is kept as written for the record.
 Every number named here becomes a policy entry (`DATA_MODEL.md`), never a literal in code.
 
 ## A1 Group by origin, not host
@@ -14,7 +15,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   filter and list rows use origin. Each export has exactly one server.
 - **Why**: `http://a` and `https://a` can be different services; merging them is the stronger
   claim (constraint 2). One origin per export also keeps OpenAPI path keys from colliding.
-- **Status**: proposed.
+- **Status**: accepted (ADR-0007): one document per origin; the host filter and rows show origins.
 
 ## A2 Response schemas keyed by status code and content type
 
@@ -23,7 +24,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   media type compared without parameters, lower-cased. OpenAPI `content` is already keyed so.
 - **Why**: one status can return JSON and HTML (an error page); one schema per status would
   mix them or drop one (constraints 1, 6).
-- **Status**: proposed.
+- **Status**: accepted (ADR-0006).
 
 ## A3 Traffic classes as an inferred label
 
@@ -37,7 +38,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `info.description`, and never deleted from the capture.
 - **Why**: a real capture is mostly assets; burying API calls under them hurts the core job,
   while deleting them would lose evidence (constraint 6). The label is inferred and visible.
-- **Status**: proposed.
+- **Status**: accepted in C1.4 without an ADR: hiding is counted and reversible, deleting would break constraint 6; the classifier is a C4.2 detail, reversible by policy.
 
 ## A4 HAR details the spec model omits
 
@@ -59,7 +60,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   - Chrome's `_resourceType` (and other `_` fields) are observed metadata used only by A3.
 - **Why**: real Chrome and Firefox exports contain all of these; ignoring them either drops
   observed data or labels JSON as binary.
-- **Status**: proposed.
+- **Status**: accepted (ADR-0004). Changed in one detail: a status other than 0 (no response) and outside the integers 100 to 599 makes the response status-unknown (diagnostic `status-out-of-range`) and is not grouped on.
 
 ## A5 Required only with at least 2 samples
 
@@ -69,7 +70,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `policy.schema.minSamplesForRequired` (2) samples; with fewer, omit it and record "present in
   1 of 1 samples". Amend the one-object example and its §9.3 test to match.
 - **Why**: one sample cannot distinguish required from optional; omitting is the weaker claim.
-- **Status**: proposed.
+- **Status**: changed (ADR-0006): `required` needs the object in at least 2 distinct bodies (entry ids), not 2 occurrences; one body holding an array of objects is one sample.
 
 ## A6 Path parameter names unique and safe within a template
 
@@ -79,7 +80,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   captured path can never become a placeholder. No name is derived from neighbouring segments.
 - **Why**: a captured `/a/{x}` must not turn into a parameter (constraint 3); `userId`-style
   naming would be an invented label (Feature 6, §10 relationship detection).
-- **Status**: proposed.
+- **Status**: accepted (ADR-0005).
 
 ## A7 Exports carry structure by default; observed values are opt-in
 
@@ -92,7 +93,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   stays separate and requires it.
 - **Why**: bodies hold personal data no name list catches (emails, names, addresses); exports
   are what people share (constraint 4).
-- **Status**: proposed.
+- **Status**: accepted (ADR-0007).
 
 ## A8 Authentication is reported, never modelled
 
@@ -102,7 +103,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `Cookie`) in the description and `x-archaeologist`; the scheme word (`Bearer`, `Basic`) is
   part of the redacted value and not reported.
 - **Why**: k of n is a fact; a scheme is a model of the API's rules (constraint 1).
-- **Status**: proposed.
+- **Status**: accepted (ADR-0007).
 
 ## A9 Entries identified by find number
 
@@ -110,7 +111,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Proposal**: one identifier everywhere (UI, exports, diagnostics, tests): find number =
   0-based position + 1. Skipped entries keep theirs; nothing is renumbered.
 - **Why**: one id avoids off-by-one tracing errors between UI, files and the HAR viewer.
-- **Status**: proposed.
+- **Status**: accepted (ADR-0004).
 
 ## A10 The app also runs in a plain browser
 
@@ -120,7 +121,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   about. Releases are Tauri only.
 - **Why**: Playwright, Chrome DevTools and e2e tests need a page they can drive; WebView2 is
   Chromium, so behaviour carries over (`ARCHITECTURE.md`, Ports and adapters).
-- **Status**: proposed.
+- **Status**: accepted (ADR-0002).
 
 ## A11 N3 compares segments after N1 and N2
 
@@ -130,7 +131,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: `/orders/12345/items/1` and `/orders/67890/items/2` differ only in segments the
   spec already treats as identifiers; comparing raw would never normalize nested resources.
   Weaker alternative (raw comparison) recorded in C1.4.
-- **Status**: proposed.
+- **Status**: accepted (ADR-0005), extended: the order is N1, N2, N4 (A19) compared after N1/N2, then N3 compared after all three, applied once.
 
 ## A12 CSP allows Tauri IPC only
 
@@ -139,7 +140,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `http://ipc.localhost`); no `http:`/`https:` origin, no `*`, in any directive.
 - **Why**: Tauri 2 commands travel over these local schemes; without them the save dialog
   cannot work. They never leave the process (Tauri CSP docs, checked in C1.1).
-- **Status**: proposed.
+- **Status**: accepted (ADR-0002): `save_export` travels over IPC, as do the window controls if the custom title bar ships (ADR-0008).
 
 ## A13 Reveal moves one raw value to the UI
 
@@ -148,7 +149,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `RevealedValue` held only in component state, dropped on endpoint change, never in the store,
   logs or exports. It is the only raw value that crosses the boundary.
 - **Why**: the spec requires reveal; naming the single exception keeps the boundary checkable.
-- **Status**: proposed.
+- **Status**: changed (ADR-0008): the revealed value lives only in the reveal component's local state, never in the store; it hides on selection or session change and after `reveal.autoHideSeconds`.
 
 ## A14 Wider redaction than the name list
 
@@ -159,7 +160,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   prefix) that redact regardless of name. Every extra rule is listed in the Overview.
 - **Why**: `X-API-Key` would otherwise be displayed and exported in clear (constraint 4).
   Over-redaction hides a value; under-redaction leaks one. Value patterns are safe-to-cut 6.
-- **Status**: proposed.
+- **Status**: changed (ADR-0007): word matching replaces whole-name matching. Names are split ASCII-only on non-alphanumerics, lower-to-upper and letter-digit boundaries (acronym runs kept: `APIKey` -> `api`, `key`); a word or two adjacent words joined equal to a term redacts; names over 256 characters are redacted outright. A superset of SPEC 5.2 that still leaves `tokenizer` and `passwordless` alone (9.4). Every cookie value is redacted; `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials` are added; each redaction records its rule.
 
 ## A15 Bodies are displayed from their captured text
 
@@ -168,7 +169,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `JSON.stringify(JSON.parse(text))`; redaction replaces value tokens.
 - **Why**: re-serializing changes what was observed: integers above 2^53 lose digits,
   `1.0` becomes `1`, duplicate keys collapse (constraint 1).
-- **Status**: proposed.
+- **Status**: accepted in C1.4 without an ADR: it follows from constraint 1 and changes no output contract.
 
 ## A16 Scalar literal grammar for parameter types
 
@@ -177,7 +178,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `true`/`false` in any case; anything else, including leading zeros (`007`), `+1`, ` 1`,
   `1e3` for integer, and the empty string, is `string`.
 - **Why**: `007` is usually a code, not a number; widening to string is the weaker claim.
-- **Status**: proposed.
+- **Status**: accepted in C1.4 without an ADR: the weaker typing (string) on any doubt follows constraint 2; reversible by policy.
 
 ## A17 Supported size below the hard limit
 
@@ -188,7 +189,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   whether parsing streams.
 - **Why**: reading 500 MB into one string and parsing it may need several GB (not yet
   measured); claiming support we have not run breaks constraint 8.
-- **Status**: proposed.
+- **Status**: changed (ADR-0003): 500 MB stays the refusal limit; between the measured `supportedFileBytes` and 500 MB the import warns and asks to continue; out-of-memory is handled per ADR-0001.
 
 ## A18 Caps on collections built from capture keys
 
@@ -199,4 +200,15 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   exact.
 - **Why**: one hostile body with a million keys would otherwise exhaust worker memory
   (§5.4 "never crash"); the label keeps the omission visible (constraint 2).
-- **Status**: proposed.
+- **Status**: accepted (ADR-0006).
+
+## A19 Long alphanumeric identifiers with sibling evidence (N4)
+
+- **Spec**: Feature 2 keeps every segment outside N1-N3 literal, including any segment that
+  mixes letters and digits.
+- **Proposal**: a segment matching a ULID (`^[0-7][0-9A-HJKMNP-TV-Z]{25}$`) or hex of 24-128
+  characters is normalized only when at least 2 distinct values occur in that position with
+  origin, method and all other segments identical (after N1/N2). Never on one sample.
+- **Why**: MongoDB- and ULID-keyed APIs would otherwise give one endpoint per resource; requiring
+  sibling evidence keeps it a weaker claim than N1/N2 (constraint 2), originals are kept.
+- **Status**: accepted (ADR-0005). Hyphen-less UUIDs fall under N4 and need two samples.

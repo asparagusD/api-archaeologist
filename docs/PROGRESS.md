@@ -35,7 +35,7 @@ Gate: G0
 - [x] C1.1 architecture + spec amendments
 - [x] C1.2 data model + policy
 - [x] C1.3 threat model
-- [ ] C1.4 decisions D1–D8 and ADRs
+- [x] C1.4 decisions D1–D8 and ADRs
 - [ ] C1.5 test strategy
 - [ ] C1.G gate G0
 
@@ -178,21 +178,24 @@ Gate: G7
 
 ## Decisions
 
-Status of every item: to be decided in C1.4 (decision-record skill, ADR per decision).
+D1–D8 were renumbered by the C1.4 brief and decided in C1.4 (decision-record skill, second
+opinion each). Amendment decisions are in `docs/SPEC_AMENDMENTS.md`.
 
-| ID | Decision | Starting position |
-|---|---|---|
-| D1 | Target platform | Windows 10/11 x64 first |
-| D2 | Where the analysis engine runs | In a Web Worker, pure TypeScript |
-| D3 | How a HAR file is read | Web File API |
-| D4 | How exports are written | Tauri save dialog |
-| D5 | Fonts and assets | Bundled locally |
-| D6 | Repository | Private GitHub repo `api-archaeologist` |
-| D7 | UI primitives | Headless accessible primitives styled from our own tokens |
-| D8 | YAML library for `openapi.yaml` | None chosen yet; a maintained library (SPEC §3) |
+| ID | Decision | Chosen | ADR |
+|---|---|---|---|
+| D1 | Where the engine runs | One pure-TS Web Worker per capture, out-of-memory handled | ADR-0001 |
+| D2 | How files get in and out | File API import; Rust `save_export` command, no fs plugin (changed) | ADR-0002 |
+| D3 | Parsing strategy | `JSON.parse` behind `parseHar`; 500 MB refusal; measured supported size (changed) | ADR-0003 |
+| D4 | Validation | Hand-written tolerant normalizer with one wrong-type rule table | ADR-0004 |
+| D5 | Path normalization | SPEC N1–N3 plus N4 (ULID, 24+ hex) with sibling evidence (changed) | ADR-0005 |
+| D6 | Schema inference | Counting summary; `oneOf` per F6, no type arrays; required needs 2 bodies (changed) | ADR-0006 |
+| D7 | Redaction and export defaults | Boundary redaction; word-match names, all cookies; structure-only exports per origin (changed) | ADR-0007 |
+| D8 | UI state and window chrome | Hand-written store, latest-request-wins; native frame unless C8.5 check passes (changed) | ADR-0008 |
 
-D1–D7 are the starting positions given in the C0 brief; their numbering and D8 were assigned in
-C0.7 and may be renumbered in C1.4.
+Earlier positions no longer numbered as decisions: Windows 10/11 x64 first and the private repo
+are fixed by CLAUDE.md and C0; bundled fonts and assets follow from hard constraint 5; the UI
+primitives decision gets its own ADR in C8; the YAML library for `openapi.yaml` gets its own ADR
+in C7 (SPEC §3: maintained, no network).
 
 ## Cuts
 

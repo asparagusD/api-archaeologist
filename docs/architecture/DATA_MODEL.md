@@ -39,7 +39,7 @@ to the UI, exports and logs unredacted (untrusted-input rule 7). The UI turns a 
 |---|---|
 | fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
 | skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url` |
-| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `query-string-mismatch`, `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
+| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
 | info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic` |
 
 ## NormalizedEntry
@@ -128,7 +128,7 @@ interface EndpointCandidate {
   trafficClass: Claim<"api" | "static-asset" | "preflight" | "unsupported">;  // inferred (A3)
 }
 type Segment = { kind: "literal"; text: string }
-             | { kind: "param"; name: string; rule: "N1" | "N2" | "N3" };  // id, id2 ... (A6)
+             | { kind: "param"; name: string; rule: "N1" | "N2" | "N3" | "N4" };  // A6, A19
 
 interface ParameterClaim {
   name: string;                                            // first observed spelling
@@ -147,7 +147,7 @@ type can be used without keeping its content (§5.2):
 interface TypeSummary {
   samples: number; entryIds: EntryId[];
   counts: { null: number; boolean: number; integer: number; number: number; string: number };
-  object?: { count: number; truncated: boolean;
+  object?: { count: number; bodies: number; truncated: boolean;   // bodies: distinct entry ids
              properties: Map<string, { present: number; summary: TypeSummary }> };
   array?: { count: number; empty: number; partial: boolean; items?: TypeSummary };
   limits: Set<LimitCode>;
@@ -160,9 +160,11 @@ interface SchemaClaim {
 }
 ```
 
-Emitting follows F6: integer + number gives `number`; any other mix gives `oneOf` with
-`conflict: true`; a property is required when `present === object.count` and
-`object.count >= minSamplesForRequired` (A5); an array seen only empty has no `items`.
+Emitting follows F6 (ADR-0006): integer + number gives `number`; any other mix gives `oneOf`
+with one single-type branch per kind and `conflict: true`, and nullable is always a
+`{ "type": "null" }` branch, never a type array; a property is required when
+`present === object.count` and `object.bodies >= minSamplesForRequired` (A5 as changed: one
+body holding many objects is one sample); an array seen only empty has no `items`.
 
 ## Safe data
 
@@ -245,7 +247,9 @@ type Phase = "read" | "validate" | "normalize" | "classify" | "group"
 Progress counts come from the loops doing the work (bytes read, entries normalized, endpoints
 summarised); `total` is `null` where no honest total exists, and the UI then shows an
 indeterminate state (evidence-integrity rule 9). There is no cancel message: a new import
-terminates the worker. `includeOriginals` is rejected unless `includeObservedValues` is set
+terminates the worker. The UI store applies a reply only if its `sessionId` is current and its
+`requestId` is the latest for that request type and target; `revealed` goes to the reveal
+component's local state, never to the store (ADR-0008). `includeOriginals` is rejected unless `includeObservedValues` is set
 (A7) and resets after every export (§5.3).
 
 ## Export bundle
@@ -254,7 +258,7 @@ terminates the worker. `includeOriginals` is rejected unless `includeObservedVal
 interface ExportBundle {
   files: { name: string; mediaType: string; text: ExportText }[];   // app-chosen names only
   report: {
-    redacted: { location: string; name: SafeText; count: number }[];
+    redacted: { location: string; name: SafeText; rule: string; count: number }[];  // ADR-0007
     omitted: { what: "hidden-class" | "observed-values" | "no-response" | "binary-body"; count: number }[];
     sampled: { endpointId: EndpointId; used: number; observed: number }[];
     options: { includeObservedValues: boolean; includeOriginals: boolean; includeHidden: boolean };
@@ -270,29 +274,35 @@ sampled.
 
 All thresholds live in `src/engine/policy.ts` as one versioned object (evidence-integrity rule
 4); `policy.version` is written into every export so a reader knows which rules produced it.
-The owner is the decision (D1–D8, `docs/PROGRESS.md`) or amendment that C1.4 settles.
+The owner is the ADR that decided the value (`docs/adr/`), or the amendment where no ADR
+owns it.
 
 | Name | Default | Controls | Why this value | Owner |
 |---|---|---|---|---|
-| `limits.fileRefuseBytes` | 500 MB | Files above are rejected, naming the limit | SPEC §5.4 | D3 |
-| `limits.fileWarnBytes` | 100 MB, provisional | Above it the import warns it may run out of memory | Replaced by the measured `supportedFileBytes` | D3, A17 |
-| `limits.maxHarDepth` | 64 | Nesting pre-scan of the whole file before `JSON.parse` | §5.4 depth rule applied to the file itself | D3 |
-| `limits.maxBodyBytes` | 10 MB | Bodies above are not parsed or displayed | SPEC §5.4 | D2 |
-| `limits.maxBodyJsonDepth` | 64 | Deeper bodies are `too-deep`, not parsed | SPEC §5.4 | D2 |
-| `schema.maxDepth` | 32 | Deeper values become `{}`, Uncertain | SPEC F6 | D2 |
-| `schema.maxSamples` | 100 | Bodies used per endpoint, direction, status, media type | SPEC F6, A2 | D2 |
-| `schema.maxArrayElements` | 1,000 | Elements examined per array | SPEC F6 | D2 |
-| `schema.maxProperties` | 1,000 | Properties kept per object; more marks it truncated | Bounds memory on hostile objects | A18 |
-| `schema.minSamplesForRequired` | 2 | Objects needed before `required` is emitted | One sample cannot show optionality | A5 |
-| `params.maxDistinctValues` | 100 | Distinct values kept per parameter; the rest counted | Bounds memory; counts stay exact | A18 |
-| `normalize.n1Uuid` | `^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$` | N1 | SPEC F2; anchored, linear | F2 |
-| `normalize.n2MinDigits` | 5 | N2 all-digit length | SPEC F2 | F2 |
-| `normalize.n3MinDistinct` | 2 | N3 distinct final values | SPEC F2, compared after N1/N2 (A11) | A11 |
-| `redact.headerNames` | `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, plus the parameter list | Header values replaced | SPEC §5.2, A14 | A14 |
-| `redact.paramNames` | `token`, `access_token`, `refresh_token`, `api_key`, `apikey`, `password`, `secret`, `session`, plus `x-api-key`, `x-auth-token`, `x-csrf-token`, `csrf_token`, `client_secret`, `id_token`, `sessionid`, `private_key` | Whole-name, case-insensitive matches in query, form, JSON, cookies, headers | SPEC §5.2, A14 | A14 |
-| `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | A14 |
+| `limits.fileRefuseBytes` | 500 MB | Files above are rejected, naming the limit | SPEC §5.4 | ADR-0003 |
+| `limits.supportedFileBytes` | measured in C3 and C11.2; 100 MB until then | Above it the import warns it may run out of memory and asks to continue (`file-above-supported`) | Only measured sizes are promised (constraint 8, A17) | ADR-0003 |
+| `limits.maxHarDepth` | 64 | String-aware nesting pre-scan of the whole file before `JSON.parse` | §5.4 depth rule applied to the file itself | ADR-0003 |
+| `limits.maxBodyBytes` | 10 MB | Bodies above are not parsed or displayed | SPEC §5.4 | ADR-0003 |
+| `limits.maxBodyJsonDepth` | 64 | Deeper bodies are `too-deep`, not parsed | SPEC §5.4 | ADR-0003 |
+| `schema.maxDepth` | 32 | Deeper values become `{}`, Uncertain | SPEC F6 | ADR-0006 |
+| `schema.maxSamples` | 100 | First bodies by find number used per endpoint, direction, status, media type | SPEC F6, A2 | ADR-0006 |
+| `schema.maxArrayElements` | 1,000 | Elements examined per array | SPEC F6 | ADR-0006 |
+| `schema.maxProperties` | 1,000 | Properties kept per object; more marks it truncated | Bounds memory on hostile objects (A18) | ADR-0006 |
+| `schema.minSamplesForRequired` | 2 | Distinct bodies needed before `required` is emitted | One body cannot show optionality (A5) | ADR-0006 |
+| `params.maxDistinctValues` | 100 | Distinct values kept per parameter; the rest counted | Bounds memory; counts stay exact (A18) | ADR-0006 |
+| `normalize.n1Uuid` | `^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$` | N1 | SPEC F2; anchored, linear | ADR-0005 |
+| `normalize.n2MinDigits` | 5 | N2 all-digit length | SPEC F2 | ADR-0005 |
+| `normalize.n4Ulid` | `^[0-7][0-9A-HJKMNP-TV-Z]{25}$` | N4 ULID shape (upper case only) | A19; anchored, linear | ADR-0005 |
+| `normalize.n4Hex` | `^[0-9a-fA-F]{24,128}$` | N4 hex shape | A19; 24 = MongoDB ObjectId length, bounded | ADR-0005 |
+| `normalize.n4MinDistinct` | 2 | N4 distinct values in one position | Never merge on one sample (constraint 2) | ADR-0005 |
+| `normalize.n3MinDistinct` | 2 | N3 distinct final values, compared after N1, N2, N4 | SPEC F2, A11 | ADR-0005 |
+| `redact.headerNames` | `authorization`, `proxy-authorization`, `cookie`, `set-cookie`; other headers by the name terms | Header values replaced | SPEC §5.2, A14 | ADR-0007 |
+| `redact.nameTerms` | `token`, `access_token`, `refresh_token`, `api_key`, `apikey`, `password`, `secret`, `session`, plus `csrf`, `client_secret`, `id_token`, `sessionid`, `private_key`, `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials` | Word match: a word or two adjacent words joined equal a term, in query, form, JSON, headers | SPEC §5.2 superset; `tokenizer` stays visible (§9.4) | ADR-0007 |
+| `redact.maxNameLength` | 256 | Longer names are redacted without splitting | Bounds splitter work on hostile keys | ADR-0007 |
+| `redact.allCookies` | true | Every request and response cookie value is redacted | Session cookies have arbitrary names (`PHPSESSID`) | ADR-0007 |
+| `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |
 | `classify.staticMediaPrefixes` | `image/`, `font/`, `audio/`, `video/`, `text/css`, `text/javascript`, `application/javascript` | `static-asset` class, with `_resourceType` | A3 | A3 |
-| `reveal.autoHideSeconds` | 30 | A revealed value hides itself after this | §5.3 hides on leaving; a timer also covers a forgotten reveal | A13 |
+| `reveal.autoHideSeconds` | 30 | A revealed value hides itself after this | §5.3 hides on leaving; a timer also covers a forgotten reveal (A13) | ADR-0008 |
 
 ## Worked example
 
@@ -353,14 +363,14 @@ template, method):
 
 ```ts
 { samples: 2, entryIds: [1, 2], counts: { /* all 0 */ },
-  object: { count: 2, truncated: false, properties: Map {
+  object: { count: 2, bodies: 2, truncated: false, properties: Map {
     "id"    => { present: 2, summary: { samples: 2, counts: { integer: 2 } } },
     "name"  => { present: 2, summary: { samples: 2, counts: { string: 2 } } },
     "email" => { present: 1, summary: { samples: 1, counts: { string: 1 } } } } },
   limits: Set {} }
 ```
 
-`id` and `name` are present in 2 of 2 objects and `object.count` ≥ 2, so they are required;
+`id` and `name` are present in 2 of 2 objects from 2 distinct bodies (≥ 2), so they are required;
 `email` (1 of 2) is not, and its own claim is Uncertain (support 1). `ep-1` has one request and
 one response sample: `required` is omitted (A5) and both schemas are Uncertain; the password
 and token properties keep their type (`string`) and no value.

@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2121,
+  "fileCount": 2125,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -214,7 +214,7 @@
       "id": "docs/SPEC_AMENDMENTS.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Proposed spec amendments A1-A18: what SPEC says, the proposal, why and status; decided in C1.4."
+      "purpose": "Spec amendments A1-A19: what SPEC says, the proposal, why, and the C1.4 decision (accepted or changed) with its ADR."
     },
     {
       "id": "docs/adr/ADR-0001-engine-in-a-web-worker.md",
@@ -239,6 +239,30 @@
       "type": "file",
       "layer": "docs",
       "purpose": "ADR-0004 (D4): hand-written tolerant normalizer with one wrong-type rule table and value-free diagnostics; no schema library."
+    },
+    {
+      "id": "docs/adr/ADR-0005-path-normalization.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0005 (D5): SPEC N1-N3 plus N4 for ULID and 24+ hex segments only with sibling evidence, in a fixed rule order."
+    },
+    {
+      "id": "docs/adr/ADR-0006-schema-inference.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0006 (D6): order-independent counting summary, oneOf per SPEC F6 (no type arrays), required needs two distinct bodies, first-100 sampling per key."
+    },
+    {
+      "id": "docs/adr/ADR-0007-redaction-and-export-defaults.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0007 (D7): boundary redaction with a specified word-match splitter, all cookies redacted, rule recorded per redaction, structure-only exports per origin."
+    },
+    {
+      "id": "docs/adr/ADR-0008-ui-state-and-window-chrome.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0008 (D8): hand-written useSyncExternalStore store applying only current-session latest replies, reveal kept local, native frame unless the C8.5 desktop check passes."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",

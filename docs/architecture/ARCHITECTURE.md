@@ -24,7 +24,7 @@ flowchart LR
 flowchart TB
   subgraph shell["Tauri shell (Rust)"]
     win["Window + CSP + capabilities"]
-    dlg["dialog:save + fs:write_file"]
+    dlg["save_export: dialog + one write"]
   end
   subgraph webview["WebView2 page"]
     ui["UI thread: React + state (Safe only)"]
@@ -41,7 +41,7 @@ flowchart TB
 
 | Container | Responsibility | Must never |
 |---|---|---|
-| Tauri shell | Window, CSP (A12), capability list, native save dialog and one write to the chosen path (§3.1) | Read a HAR, analyse, persist anything, load http/shell/opener plugins |
+| Tauri shell | Window, CSP (A12), capability list, one `save_export` command that opens the save dialog and writes once, never returning the path (§3.1, ADR-0002) | Read a HAR, analyse, persist anything, load fs/http/shell/opener plugins |
 | UI thread | Render Safe view-models, keyboard and pointer input, search/filter/sort over Safe rows (Feature 3, §6) | Parse capture data, hold raw values (except a `RevealedValue`, A13), render captured text as markup (§5.4) |
 | Engine worker | Own the Capture and EvidenceStore, run the pipeline, answer queries, build export bytes (§7) | Touch DOM, network or Tauri; post a raw value (except A13) |
 | Platform port | `saveFile(name, filters, bytes)` behind one interface (Feature 8, A10) | Read files, open URLs, expose a general file system |
@@ -69,14 +69,14 @@ internal error; the UI stays usable.
 
 | Stage | Input → output | On bad input | Serves |
 |---|---|---|---|
-| read | `File` → text | Over `limits.fileBytes`: fatal diagnostic naming the limit; read error: fatal | F1, §5.4, A17 |
-| validate | text → HAR root | Not JSON (line, column), no `log`, no `log.entries`, too deep: fatal `InvalidHar` | F1, §6.6 |
-| normalize | HAR entries → `Entry[]` + skipped | Missing request/method/url, bad URL: entry skipped with find number; body kinds (json, malformed-json, text, binary, not-captured, too-large, too-deep) | F1, F5, A4, A9 |
+| read | `File` → text | Over `limits.fileRefuseBytes` (500 MB): fatal, naming the limit; over the measured `supportedFileBytes`: warn and ask to continue; read error: fatal | F1, §5.4, A17, ADR-0003 |
+| validate | text → HAR root | String-aware depth pre-scan first; not JSON (line, column from our own scanner, never the engine message), no `log`, no `log.entries`, too deep: fatal `InvalidHar`; the text is released after parsing | F1, §6.6, ADR-0003 |
+| normalize | HAR entries → `Entry[]` + skipped | Wrong types count as absent, never coerced (ADR-0004); missing request/method/url, bad URL: entry skipped with find number; body kinds (json, malformed-json, text, binary, not-captured, too-large, too-deep) | F1, F5, A4, A9 |
 | classify | `Entry` → traffic class + sensitivity marks | Unknown signals → `api`; marks never change a value | A3, §5.2, A14 |
-| group | `Entry[]` → `EndpointCandidate[]` | Doubt keeps paths separate | F2, A1, A6, A11 |
+| group | `Entry[]` → `EndpointCandidate[]` | Doubt keeps paths separate; N1, N2, N4, N3 in that order | F2, A1, A6, A11, A19, ADR-0005 |
 | parameters | candidate → parameter claims | Unparseable value → `string` | F4, A16 |
-| schemas | JSON bodies → schema claims per (direction, status, media type) | Limits → `{}` + Uncertain | F6, A2, A5 |
-| redact | claims + marks → Safe view-models | Unknown → redacted | §5.2, §5.3, A13 |
+| schemas | JSON bodies → schema claims per (direction, status, media type) | Limits → `{}` + Uncertain; mixes → `oneOf` | F6, A2, A5, ADR-0006 |
+| redact | claims + marks → Safe view-models | Unknown → redacted; word-match names, all cookies | §5.2, §5.3, A13, A14, ADR-0007 |
 | view / export | Safe → list/detail messages; Safe → OpenAPI object → JSON, YAML, Markdown encoders → bytes | Encoder escapes all captured text | F3, F7, F8, F9, §5.4, A7 |
 
 Redaction is a projection, not a mutation: classify marks what is secret early, so schemas can
@@ -109,7 +109,7 @@ export (§5.3) (§5.2, constraint 4).
 **I3 Network silence.** The app opens no connection (§2.2, §5.1, constraint 5).
 - *Why users care*: captures describe private systems; local-only is the reason to trust it.
 - *Enforced by*: no network API in `src/` (verify grep), CSP with IPC-only `connect-src`
-  (A12), no http/shell/opener plugin in capabilities, fonts bundled.
+  (A12), no fs/http/shell/opener plugin in capabilities, fonts bundled.
 - *Tested at*: G1 onwards (network request list empty during import and export), G7 on the
   release build with networking disabled (§9.6).
 
@@ -145,11 +145,14 @@ sequenceDiagram
   W1--xC: late message for session 1: dropped
 ```
 
-One worker per capture, at most one alive. A second import terminates the old worker before the
-new one starts; termination discards its whole heap, so no state, cache or raw value from one
-capture can reach the next, and memory returns without relying on our own cleanup. Every
-message carries a session id; the client drops answers for old sessions. A crashed worker
-(for example out of memory, A17) reports a value-free error and the UI offers a new import.
+One worker per capture, at most one alive (ADR-0001). A second import terminates the old worker
+and drops every reference to it before the new one is created; termination discards its whole
+heap, so no state, cache or raw value from one capture can reach the next, and memory returns
+without relying on our own cleanup. Every message carries a session id and a request id; the
+store applies a reply only if its session is current and it answers the latest request of its
+kind and target (ADR-0008). A crashed worker (for example out of memory, A17) reports a
+value-free error and the UI offers a new import; if an out-of-memory takes down the whole
+renderer, the shell reloads the window with a value-free message (to be verified in C3).
 
 > **Tradeoff: terminate, never reuse.** Gain: isolation and memory release by construction.
 > Pay: worker start-up per import (tens of milliseconds, to be measured).
@@ -161,17 +164,19 @@ saved, cancelled or a value-free error. Opening needs no port: both builds use t
 
 | Adapter | How it saves | Used by |
 |---|---|---|
-| Tauri (`src/platform/tauri.ts`) | `dialog.save()` then `fs.writeFile(path, bytes)` | Desktop app |
+| Tauri (`src/platform/tauri.ts`) | `invoke('save_export', …)` with the bytes; Rust opens the dialog and writes; no path returned | Desktop app |
 | Browser (`src/platform/browser.ts`) | Blob + object URL + download, which the browser confirms | Dev server, Playwright, e2e, MCP checks |
 
 The browser build exists so every behaviour except the shell can be tested automatically in
 Chromium, the engine WebView2 uses (A10). Desktop-only parts (window, dialog, capabilities) are
 covered by the desktop check (mcp-usage skill).
 
-> **Tradeoff: save dialog plus fs write.** Gain: the user picks every path (Feature 8); no
-> fixed file scope is granted. Pay: two plugins in the shell. Checked (context7,
-> plugins-workspace v2 `dialog/src/commands.rs` and `fs/guest-js`): `save()` adds the chosen
-> path to the fs scope for this run; `writeFile` accepts a `Uint8Array`.
+> **Tradeoff: one Rust `save_export` command (ADR-0002).** Gain: the user picks every path
+> (Feature 8); every write needs a fresh dialog; the page never holds a writable path; no fs
+> plugin. Pay: a few dozen lines of Rust that do file access only. Checked (context7,
+> plugins-workspace v2 `dialog/src/commands.rs`): the JS `save()` would add the chosen path to
+> the fs scope for the rest of the run, which is what this avoids; the Rust dialog API offers
+> `blocking_save_file()`. Not checked: whether app commands need an ACL entry (C2.2).
 
 ## Performance budgets
 
