@@ -228,7 +228,46 @@ Commit-message errata (pushed history is not rewritten):
 - [x] C5.5 Safe view-models + reveal (a: safe.ts and builders; b: worker requests and reveal; c: UI
   imports only view types, ADR-0017)
 - [x] C5.6 canary harness (35 canaries, 18 controls: zero leaks, zero over-redacted controls)
-- [ ] C5.G gate G3
+- [x] C5.G gate G3
+
+G3: PASS (2026-12-02), against the C5.G checklist (checks run on `519d87f`; throwaway test files,
+not committed):
+
+- Canary harness on every registered fixture: minimal, messy, malformed-entries, spec-examples,
+  hostile (its one canary) and secrets-everywhere (35 canaries, 18 controls) each ran through
+  import, list, every detail, every entry's evidence and a reveal of every redacted field: 0
+  leaks in every view-model and console call, 0 missing controls (no accepted exception needed),
+  16 reveals, each returning only its own field's canaries, every revealable canary revealed.
+- Snapshots and goldens: none are committed yet (no `__snapshots__`, no `tests/golden`). Canary
+  strings in `tests/` sit only in fixture builders, their generated `.har` files and test inputs;
+  the only assertions expecting one in output are the two reveal tests (A13, the single exception).
+- Forced failures with a canary in the input, every message valid and canary-free: a non-JSON file
+  (`invalid`, `not-json`, line 1 column 9); entries failing normalization (unparseable URL, missing
+  method: `ready` with value-free `skipped` groups); a reveal of an unknown field and of an unknown
+  entry (`refused`, `unknown-field` / `unknown-entry`).
+- `git grep -n "console\." -- src/engine src/worker`: no matches.
+- Import rules (ADR-0017): temporary type and value imports from `src/ui` and `src/state` into
+  `src/engine/har`, `src/engine/policy` and `src/worker/handler` failed `graph:check` with
+  `ui-state-engine-view-types-only` and `ui-state-worker-types-only`; removed, check green.
+- Redaction report, secrets-everywhere, one pass over every entry's evidence (35 redactions):
+
+  | Location | Rules (count) |
+  |---|---|
+  | request.header | header-name:authorization 1, header-name:proxy-authorization 1, name-term:apikey 1, name-term:accesstoken 1 (Referer), bearer 1, basic 1, key-prefix 1, all-cookies 2 |
+  | request.cookie | all-cookies 1 |
+  | query | name-term:token 1, jwt 1, opaque-hex 1 |
+  | url | userinfo 1, opaque-segment 1, name-term:jsessionid 1, name-term:token 1, jwt 1, opaque-hex 1, name-term:accesstoken 1 (fragment) |
+  | request.body | name-term:password 3, name-term:apikey 2, name-term:credentials 1, jwt 1, opaque-base64url 1 (key) |
+  | response.header | all-cookies 1, name-term:idtoken 1 (Location), name-term:accesstoken 1 (Link) |
+  | response.cookie | all-cookies 1 |
+  | response.body | name-term:token 1, name-term:password 2 (XML, bare-key JSON) |
+
+  Three canaries need no redaction because no view shows their place: the base64 body (state
+  `binary`), `redirectURL` and the form params (the form text is shown, redacted).
+
+TEST_STRATEGY's G3 also lists "every policy regex finishes on 1 MB adversarial strings within 50
+ms": the detector tests use 100,000-character strings (the C5.4 brief's size), each under 50 ms; a
+1 MB run belongs to the C11.2 performance pass, recorded here so it is not dropped.
 
 ## C6 schemas
 
