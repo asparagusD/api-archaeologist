@@ -43,3 +43,6 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 *~
+
+# MCP tool output (Playwright MCP snapshots, logs)
+.playwright-mcp/
