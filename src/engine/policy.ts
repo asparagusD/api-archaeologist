@@ -102,6 +102,8 @@ export interface Policy {
     readonly maxValueChars: number;
     /** C7.3 (A7): characters kept of one example body; longer bodies are marked truncated. */
     readonly maxExampleBodyChars: number;
+    /** C7.4 (T8): longest export file name, suffix and collision counter included. */
+    readonly maxFileNameChars: number;
   };
 }
 
@@ -163,7 +165,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.19.0",
+  version: "0.20.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -416,5 +418,7 @@ export const policy: Policy = Object.freeze({
     maxValuesPerParameter: 5,
     maxValueChars: 80,
     maxExampleBodyChars: 2_000,
+    /** C7.4, no ADR: well under the 255-character limit of common file systems. */
+    maxFileNameChars: 100,
   }),
 });

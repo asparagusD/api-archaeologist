@@ -467,13 +467,22 @@ function document(x: OpenApiExport, byId: Map<string, EndpointCandidate>, k: Con
   ];
 }
 
+/** Markdown for OpenAPI documents already built with the same input and context (bundle.ts). */
+export function markdownFor(
+  x: OpenApiExport,
+  input: OpenApiInput,
+  ctx: ViewContext,
+  options: MarkdownOptions = {},
+): MarkdownExport {
+  const byId = new Map<string, EndpointCandidate>(input.endpoints.map((c) => [c.id, c]));
+  const k: Context = { ctx, input, values: options.includeObservedValues === true };
+  return { origin: x.origin, text: markdownText(document(x, byId, k)) };
+}
+
 export function buildMarkdown(
   input: OpenApiInput,
   ctx: ViewContext,
   options: MarkdownOptions = {},
 ): MarkdownExport[] {
-  const exports = buildOpenApi(input, ctx, options);
-  const byId = new Map<string, EndpointCandidate>(input.endpoints.map((c) => [c.id, c]));
-  const k: Context = { ctx, input, values: options.includeObservedValues === true };
-  return exports.map((x) => ({ origin: x.origin, text: markdownText(document(x, byId, k)) }));
+  return buildOpenApi(input, ctx, options).map((x) => markdownFor(x, input, ctx, options));
 }

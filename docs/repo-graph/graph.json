@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2340,
+  "fileCount": 2345,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -708,6 +708,18 @@
       "purpose": "parseRequestUrl: origin from the guarded WHATWG parse (default port explicit), raw path, segments and query pairs cut from the URL text without decoding, credentials flag; non-HTTP schemes and texts the parser reads differently are excluded with value-free diagnostics (ADR-0012)."
     },
     {
+      "id": "src/engine/export/bundle.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Bundle tests: files per origin and format with portable names and media types, JSON equals YAML, determinism, format and origin selection, observed values only in Markdown, includeHidden, report counts (endpoints, omissions, observed-values), value-free redaction counts, sampled groups."
+    },
+    {
+      "id": "src/engine/export/bundle.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "exportBundle: the chosen origins and formats as files (one fresh ViewContext per bundle, so REDACTED-n agree across files) and a value-free report: endpoints written per origin, redactions by location and rule, omissions and why, sampled body groups, options; OpenAPI stays value-free, observed values only in Markdown with the A7 option."
+    },
+    {
       "id": "src/engine/export/encode.test.ts",
       "type": "file",
       "layer": "engine",
@@ -726,6 +738,18 @@
       "purpose": "xEvidence: the x-archaeologist object for one claim from its provenance alone: classification, derived indicator, observations, rule and k-of-n support for inferences, conflict and limit marks, find numbers capped by policy.export with the rest counted."
     },
     {
+      "id": "src/engine/export/fileName.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "File-name tests: host, port and scheme naming, hostile origins (.., slashes, backslashes, CON, NUL, LPT1, IPv6, escapes, redacted userinfo, trailing dots, empty, punycode), length cap, collision counter, and a portability and uniqueness property."
+    },
+    {
+      "id": "src/engine/export/fileName.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "exportFileName: a portable, unique file name per origin and format (T8): a-z, 0-9, - and single dots only, edges trimmed, Windows device names prefixed with host-, length capped by policy.export.maxFileNameChars, collisions numbered -2, -3."
+    },
+    {
       "id": "src/engine/export/markdown.test.ts",
       "type": "file",
       "layer": "engine",
@@ -735,7 +759,7 @@
       "id": "src/engine/export/markdown.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "buildMarkdown: one Markdown document per origin generated from the OpenAPI documents (SPEC F9): How to read this document (observed, inferred, k of n, indicators, find numbers, redaction rules that fired, values policy), Overview with left-out counts, Base URLs, and per endpoint the F9 sections with k-of-n evidence tables, schemas as code, type-skeleton examples by default and redacted, truncated values only with Include observed values; every captured string through encode.ts."
+      "purpose": "buildMarkdown and markdownFor: one Markdown document per origin generated from the OpenAPI documents (SPEC F9): How to read this document (observed, inferred, k of n, indicators, find numbers, redaction rules that fired, values policy), Overview with left-out counts, Base URLs, and per endpoint the F9 sections with k-of-n evidence tables, schemas as code, type-skeleton examples by default and redacted, truncated values only with Include observed values; every captured string through encode.ts."
     },
     {
       "id": "src/engine/export/openapi.test.ts",
@@ -1216,6 +1240,12 @@
       "type": "file",
       "layer": "worker",
       "purpose": "Session isolation tests with an in-process worker running the real session: a second import's session view equals a fresh analysis and the first worker is terminated; the first session's late replies are dropped."
+    },
+    {
+      "id": "tests/canary/exports.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Canary suite for exports: no canary in any file or report of the secrets-everywhere bundle for every option combination (values and hidden on and off); exactly the controls exports have no place for are absent; a positive control."
     },
     {
       "id": "tests/canary/views.test.ts",
@@ -1879,6 +1909,71 @@
       "kind": "type-import"
     },
     {
+      "from": "src/engine/export/bundle.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.test.ts",
+      "to": "pkg:yaml",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.test.ts",
+      "to": "src/engine/export/bundle.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.ts",
+      "to": "src/engine/export/fileName.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.ts",
+      "to": "src/engine/export/fileName.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/export/bundle.ts",
+      "to": "src/engine/export/markdown.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.ts",
+      "to": "src/engine/export/openapi.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.ts",
+      "to": "src/engine/export/serialize.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/bundle.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/engine/export/encode.test.ts",
       "to": "pkg:fast-check",
       "kind": "import"
@@ -1900,6 +1995,31 @@
     },
     {
       "from": "src/engine/export/evidence.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/fileName.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/fileName.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/fileName.test.ts",
+      "to": "src/engine/export/fileName.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/fileName.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/fileName.ts",
       "to": "src/engine/policy.ts",
       "kind": "import"
     },
@@ -3561,6 +3681,31 @@
     {
       "from": "src/worker/sessions.test.ts",
       "to": "tests/fixtures/minimal.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/canary/exports.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/canary/exports.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/canary/exports.test.ts",
+      "to": "src/engine/export/bundle.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/canary/exports.test.ts",
+      "to": "tests/fixtures/secrets-everywhere.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/canary/exports.test.ts",
+      "to": "tests/helpers/canary.ts",
       "kind": "import"
     },
     {

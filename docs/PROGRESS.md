@@ -359,7 +359,8 @@ Gate: G5
   escaped by `visible()`, npm runtime allow-list with licences)
 - [x] C7.3 Markdown (a: `export/encode.ts` Markdown encoders; b: `export/markdown.ts`, generated
   from the OpenAPI documents, type-skeleton examples, values only with the A7 option)
-- [ ] C7.4 export port + options
+- [ ] C7.4 export port + options (a: `export/bundle.ts`, `export/fileName.ts`, export canary suite;
+  b: worker, platform adapters, `save_export`, export screen)
 - [ ] C7.5 golden tests
 - [ ] C7.G gate G5
 

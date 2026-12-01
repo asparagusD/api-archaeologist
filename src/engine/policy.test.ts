@@ -53,6 +53,7 @@ describe("policy", () => {
       maxValuesPerParameter: 5,
       maxValueChars: 80,
       maxExampleBodyChars: 2_000,
+      maxFileNameChars: 100,
     });
     expect(Object.isFrozen(policy.export)).toBe(true);
   });

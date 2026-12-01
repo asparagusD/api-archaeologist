@@ -364,16 +364,18 @@ component's local state, never to the store (ADR-0008). `includeOriginals` is re
 ## Export bundle
 
 ```ts
-interface ExportBundle {
-  files: { name: string; mediaType: string; text: ExportText }[];   // app-chosen names only
+interface ExportBundle {                                    // C7.4, src/engine/export/bundle.ts
+  files: { name: string; mediaType: string; format: ExportFormat; origin: SafeText; text: ExportText }[];
   report: {
-    redacted: { location: string; name: SafeText; rule: string; count: number }[];  // ADR-0007
-    omitted: { what: "hidden-class" | "observed-values" | "no-response" | "status-unknown"
-             | "unsupported-method" | "path-key-collision" | "binary-body"; count: number }[];  // C7.1
+    endpoints: number;                                      // written, all origins
+    origins: { origin: SafeText; endpoints: number; omitted: { what: OmittedReason; count: number }[] }[];
+    redacted: { location: string; rule: string; count: number }[];  // ADR-0007, this export only
+    omitted: { what: OmittedReason | "observed-values"; count: number }[];
     sampled: { endpointId: EndpointId; used: number; observed: number }[];
-    options: { includeObservedValues: boolean; includeOriginals: boolean; includeHidden: boolean };
+    options: { formats: ExportFormat[]; includeObservedValues: boolean; includeHidden: boolean };
   };
 }
+// OmittedReason: hidden-class | no-response | status-unknown | unsupported-method | path-key-collision
 ```
 
 `ExportText` is a brand produced only by the JSON, YAML and Markdown encoders (untrusted-input
