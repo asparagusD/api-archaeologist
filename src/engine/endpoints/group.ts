@@ -1,6 +1,6 @@
 // Endpoint candidates (SPEC Features 2 and 3, A1, A3): entries grouped by origin, method and path
-// template, each candidate keeping every original path, its find numbers, and observed counts
-// (statuses, captured bodies, known durations), plus its traffic class as an inference with k of
+// template, each candidate keeping every original path and its find numbers, and observed facts
+// (statuses, captured bodies, known durations) each with the find numbers they were seen in, plus its traffic class as an inference with k of
 // n support. Entries outside endpoint discovery (non-HTTP schemes, ambiguous URLs) are listed with
 // their diagnostics, so candidates plus excluded entries account for every kept entry. Output is
 // sorted by (origin, template, method) and numbered ep-1, ep-2, ... after sorting (DATA_MODEL).
@@ -14,12 +14,12 @@ import { normalizePaths, type PathSample, type Template } from "./normalizePaths
 import { originKey, parseRequestUrl, type Origin } from "./url.ts";
 
 export interface StatusCounts {
-  /** Observed status codes, ascending, with how many entries returned each. */
-  readonly counts: readonly { readonly status: number; readonly count: number }[];
+  /** Observed status codes, ascending, with the entries that returned each; count = length. */
+  readonly counts: readonly { readonly status: number; readonly entryIds: readonly EntryId[] }[];
   /** Status 0 or no response (F1). */
-  readonly noResponse: number;
+  readonly noResponse: readonly EntryId[];
   /** A response whose status was not an integer from 100 to 599 (ADR-0004). */
-  readonly unknown: number;
+  readonly unknown: readonly EntryId[];
 }
 
 export interface EndpointCandidate {
@@ -32,10 +32,14 @@ export interface EndpointCandidate {
   readonly entryIds: readonly EntryId[];
   readonly statuses: StatusCounts;
   /** Entries whose request or response body text was captured, of all entries. */
-  readonly bodies: { readonly request: number; readonly response: number; readonly of: number };
-  /** Milliseconds over the entries whose time is known; absent when none is. */
+  readonly bodies: {
+    readonly request: readonly EntryId[];
+    readonly response: readonly EntryId[];
+    readonly of: number;
+  };
+  /** Milliseconds over the entries whose time is known (`entryIds`); absent when none is. */
   readonly durations?: {
-    readonly count: number;
+    readonly entryIds: readonly EntryId[];
     readonly min: number;
     readonly median: number;
     readonly max: number;
@@ -90,29 +94,36 @@ function candidateClass(claims: readonly Claim<TrafficClass>[]): Claim<TrafficCl
 }
 
 function statusCounts(entries: readonly NormalizedEntry[]): StatusCounts {
-  const counts = new Map<number, number>();
-  let noResponse = 0;
-  let unknown = 0;
+  const byStatus = new Map<number, EntryId[]>();
+  const noResponse: EntryId[] = [];
+  const unknown: EntryId[] = [];
+  // Entries arrive in find-number order, so every list below is ascending.
   for (const e of entries) {
-    if (e.response === undefined) noResponse++;
-    else if (e.response.status === undefined) unknown++;
-    else counts.set(e.response.status, (counts.get(e.response.status) ?? 0) + 1);
+    if (e.response === undefined) noResponse.push(e.id);
+    else if (e.response.status === undefined) unknown.push(e.id);
+    else {
+      const list = byStatus.get(e.response.status);
+      if (list === undefined) byStatus.set(e.response.status, [e.id]);
+      else list.push(e.id);
+    }
   }
-  const list = [...counts].sort(([a], [b]) => a - b).map(([status, count]) => ({ status, count }));
-  return { counts: list, noResponse, unknown };
+  const counts = [...byStatus]
+    .sort(([a], [b]) => a - b)
+    .map(([status, entryIds]) => ({ status, entryIds }));
+  return { counts, noResponse, unknown };
 }
 
 const requestCaptured = (e: NormalizedEntry) =>
   (e.request.postData?.text ?? "") !== "" || (e.request.postData?.params?.length ?? 0) > 0;
 
 function durations(entries: readonly NormalizedEntry[]): EndpointCandidate["durations"] {
-  const times = entries.flatMap((e) => (e.meta.time === undefined ? [] : [e.meta.time]));
-  if (times.length === 0) return undefined;
-  times.sort((a, b) => a - b);
+  const known = entries.filter((e) => e.meta.time !== undefined);
+  if (known.length === 0) return undefined;
+  const times = known.map((e) => e.meta.time as number).sort((a, b) => a - b);
   // The lower middle value, so the median is always an observed time.
   const median = times[Math.floor((times.length - 1) / 2)] as number;
   return {
-    count: times.length,
+    entryIds: known.map((e) => e.id),
     min: times[0] as number,
     median,
     max: times[times.length - 1] as number,
@@ -152,8 +163,8 @@ export function groupEndpoints(entries: Iterable<NormalizedEntry>): Grouping {
       entryIds: t.entryIds,
       statuses: statusCounts(members),
       bodies: {
-        request: members.filter(requestCaptured).length,
-        response: members.filter((e) => e.response?.content?.text !== undefined).length,
+        request: members.filter(requestCaptured).map((e) => e.id),
+        response: members.filter((e) => e.response?.content?.text !== undefined).map((e) => e.id),
         of: members.length,
       },
       ...(time === undefined ? {} : { durations: time }),

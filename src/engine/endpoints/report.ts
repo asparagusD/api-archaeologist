@@ -127,9 +127,9 @@ export function endpointRows(
   return endpoints.map((c) => {
     const s = c.statuses;
     const statuses = [
-      ...s.counts.map((x) => `${x.status}×${x.count}`),
-      ...(s.noResponse > 0 ? [`none×${s.noResponse}`] : []),
-      ...(s.unknown > 0 ? [`unknown×${s.unknown}`] : []),
+      ...s.counts.map((x) => `${x.status}×${x.entryIds.length}`),
+      ...(s.noResponse.length > 0 ? [`none×${s.noResponse.length}`] : []),
+      ...(s.unknown.length > 0 ? [`unknown×${s.unknown.length}`] : []),
     ].join(" ");
     return {
       id: c.id,

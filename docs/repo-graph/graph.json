@@ -600,7 +600,7 @@
       "id": "src/engine/endpoints/group.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "groupEndpoints: EndpointCandidates by origin, method and template with observed origin and method claims, template claim, original paths, find numbers, status counts, captured-body counts, known-duration stats and an aggregated traffic class claim; excluded entries with diagnostics; sorted, ep-n ids."
+      "purpose": "groupEndpoints: EndpointCandidates by origin, method and template with observed origin and method claims, template claim, original paths, find numbers, statuses, captured bodies and known-duration stats each with their find numbers, and an aggregated traffic class claim; excluded entries with diagnostics; sorted, ep-n ids."
     },
     {
       "id": "src/engine/endpoints/normalizePaths.test.ts",

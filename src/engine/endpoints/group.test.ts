@@ -98,16 +98,17 @@ describe("groupEndpoints: observed facts per candidate", () => {
     );
     expect(r.endpoints).toHaveLength(1);
     const c = r.endpoints[0] as EndpointCandidate;
+    // Every observed fact carries the find numbers it was seen in (evidence-integrity rule 1).
     expect(c.statuses).toEqual({
       counts: [
-        { status: 201, count: 2 },
-        { status: 409, count: 1 },
+        { status: 201, entryIds: [1, 2] },
+        { status: 409, entryIds: [3] },
       ],
-      noResponse: 1,
-      unknown: 0,
+      noResponse: [4],
+      unknown: [],
     });
-    expect(c.bodies).toEqual({ request: 1, response: 2, of: 4 });
-    expect(c.durations?.count).toBe(3);
+    expect(c.bodies).toEqual({ request: [1], response: [1, 3], of: 4 });
+    expect(c.durations?.entryIds).toEqual([1, 2, 3]);
     expect(c.durations?.min).toBeLessThanOrEqual(c.durations?.median ?? -1);
     expect(c.durations?.median).toBeLessThanOrEqual(c.durations?.max ?? -1);
   });

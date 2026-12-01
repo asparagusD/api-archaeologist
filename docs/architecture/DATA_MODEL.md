@@ -137,9 +137,9 @@ interface EndpointCandidate {
   template: Claim<{ segments: Segment[]; rules: Rule[] }>; // observed if all literal, else inferred, rule F2-template, n of n (C4.4)
   originalPaths: Map<string, EntryId[]>;                   // every path kept (F2, constraint 6)
   entryIds: EntryId[];
-  statuses: { counts: { status: number; count: number }[]; noResponse: number; unknown: number };  // observed (C4.5)
-  bodies: { request: number; response: number; of: number };   // entries with captured body text (C4.5)
-  durations?: { count: number; min: number; median: number; max: number };  // ms, known times; median = lower middle value
+  statuses: { counts: { status: number; entryIds: EntryId[] }[]; noResponse: EntryId[]; unknown: EntryId[] };  // observed (C4.5)
+  bodies: { request: EntryId[]; response: EntryId[]; of: number };   // entries with captured body text (C4.5)
+  durations?: { entryIds: EntryId[]; min: number; median: number; max: number };  // ms over entries with known time; median = lower middle value
   trafficClass: Claim<"api" | "static-asset" | "preflight" | "no-response" | "unsupported" | "other">;
   // inferred (A3): most frequent visible class, else most frequent hidden one; k of n; mixed = conflict
 }
