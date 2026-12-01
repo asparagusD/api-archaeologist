@@ -1,0 +1,31 @@
+{
+  "rules": [
+    {
+      "id": "engine-is-pure",
+      "description": "src/engine is pure TypeScript: no React, no Tauri, no Node built-ins, and no imports from the layers above it.",
+      "from": ["src/engine/**"],
+      "to": ["pkg:react", "pkg:react-dom", "pkg:@tauri-apps/*", "node:*", "src/ui/**", "src/state/**", "src/worker/**", "src/platform/**"]
+    },
+    {
+      "id": "tauri-only-in-platform",
+      "description": "Only src/platform/tauri.ts may import @tauri-apps/*.",
+      "from": ["**"],
+      "except": ["src/platform/tauri.ts"],
+      "to": ["pkg:@tauri-apps/*"]
+    },
+    {
+      "id": "ui-state-engine-view-types-only",
+      "description": "src/ui and src/state may import from src/engine only type-only imports of its public view types (provisional file name, confirmed when the engine API exists).",
+      "from": ["src/ui/**", "src/state/**"],
+      "to": ["src/engine/**"],
+      "allowTypeOnlyTo": ["src/engine/types.ts"]
+    },
+    {
+      "id": "single-worker-constructor",
+      "description": "Only src/worker/client.ts may construct a Worker.",
+      "kind": "worker-construct",
+      "from": ["**"],
+      "except": ["src/worker/client.ts"]
+    }
+  ]
+}
