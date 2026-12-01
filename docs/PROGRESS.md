@@ -72,7 +72,10 @@ Time: planned 3.5 h / actual —
 - [x] C2.5b parse-memory spike (moved from C2.4; ADR-0003, G0 P3): `large-synthetic` generator,
   release-build measurement harness, results and findings in `docs/BENCHMARKS.md` (up to
   499.5 MB imports on M1; ~6× file size with non-ASCII text; 8 GB machine still unmeasured, C3)
-- [ ] C2.6 CI
+- [x] C2.6 CI
+  - Open, not in this brief: a CI dependency audit with the scoped, expiring cross-spawn exception
+    (ADR-0010) and a lockfile age check (C2.1 DEBUG_LOG entry); both land with the 2026-12-13
+    cross-spawn revisit at the latest.
 - [ ] C2.7 desktop MCP bridge (development profile only)
 
 ## C3 HAR ingest

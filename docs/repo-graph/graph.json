@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2210,
+  "fileCount": 2211,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -161,6 +161,12 @@
       "type": "file",
       "layer": "config",
       "purpose": "Git attributes: LF line endings for text, CRLF for Windows scripts, binary for images, icons and fonts."
+    },
+    {
+      "id": ".github/workflows/ci.yml",
+      "type": "file",
+      "layer": "config",
+      "purpose": "CI workflow: on pushes to main and chunk/** and on pull requests, runs npm ci and npm run verify on windows-latest with Node 22, stable Rust (clippy, rustfmt) and a Rust cache; read-only token, actions pinned to release tags."
     },
     {
       "id": ".gitignore",
