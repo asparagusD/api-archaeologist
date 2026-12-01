@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2117,
+  "fileCount": 2121,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -215,6 +215,30 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Proposed spec amendments A1-A18: what SPEC says, the proposal, why and status; decided in C1.4."
+    },
+    {
+      "id": "docs/adr/ADR-0001-engine-in-a-web-worker.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0001 (D1): analysis runs in one pure-TypeScript Web Worker per capture, terminated on the next import, with out-of-memory handling."
+    },
+    {
+      "id": "docs/adr/ADR-0002-file-in-and-out.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0002 (D2): import through the web File API with Tauri drag-drop off; export through one Rust save_export command that never returns the path."
+    },
+    {
+      "id": "docs/adr/ADR-0003-parsing-strategy.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0003 (D3): JSON.parse in the worker behind parseHar, string-aware depth pre-scan, 500 MB refusal, measured supported size, streaming fallback."
+    },
+    {
+      "id": "docs/adr/ADR-0004-tolerant-normalizer.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0004 (D4): hand-written tolerant normalizer with one wrong-type rule table and value-free diagnostics; no schema library."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
