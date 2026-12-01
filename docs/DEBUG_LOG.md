@@ -201,3 +201,15 @@ Template:
 - Fix: `jsessionid` and `phpsessid` added to `redact.nameTerms` (ADR-0016). Commit: C5.4b.
 - Recognize it next time: a secret named by one fused word needs that word as a term; the canary
   harness (C5.6) lists every such place.
+
+## 2026-12-02 · C5 close · A token containing "http" was cut in two in text redaction
+- Reproduce: self-review of `redactText`; test `redactText("id xY7http<30 base64url chars> end")`
+  expected `id [REDACTED] end`, actual the token in clear.
+- Layer: engine (`src/engine/redact/redact.ts`, `redactText`).
+- Hypotheses: (1) the loop cuts the text at every "http", URL or not, so a token is tested as two
+  halves that are each too short for a detector: confirmed by the failing test. No other needed.
+- Root cause: a bare "http" advanced the cut position instead of only the search position.
+- Fix: skip non-URL "http" by moving the search index only; the URL branch also moves the search
+  index past the URL. Commit: the C5 close fix commit.
+- Recognize it next time: a scanner that looks ahead for a marker must not split tokens at a
+  marker it then rejects.

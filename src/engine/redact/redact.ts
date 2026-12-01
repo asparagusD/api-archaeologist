@@ -240,25 +240,22 @@ export function redactText(
   const lower = asciiLower(text);
   let out = "";
   let from = 0;
+  let search = 0;
   for (;;) {
-    const http = lower.indexOf("http", from);
-    const start =
-      http < 0
-        ? -1
-        : lower.startsWith("http://", http) || lower.startsWith("https://", http)
-          ? http
-          : -2;
-    if (start === -2) {
-      out += redactTokens(text.slice(from, http + 4), location, report);
-      from = http + 4;
+    // The next real URL start; a bare "http" inside a token is skipped, never cut (C5 close).
+    const http = lower.indexOf("http", search);
+    if (http >= 0 && !lower.startsWith("http://", http) && !lower.startsWith("https://", http)) {
+      search = http + 4;
       continue;
     }
+    const start = http;
     if (start < 0) return out + redactTokens(text.slice(from), location, report);
     let end = start;
     while (end < text.length && !" \t\r\n\"'<>`".includes(text.charAt(end))) end++;
     out += redactTokens(text.slice(from, start), location, report);
     out += redactUrl(text.slice(start, end), report, numbers, location);
     from = end;
+    search = end;
   }
 }
 

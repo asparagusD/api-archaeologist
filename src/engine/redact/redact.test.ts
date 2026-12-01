@@ -194,6 +194,12 @@ describe("redactText (other text bodies: pattern replacement)", () => {
     ).toBe(`see "https://x.test/r?access_token=${R}" now`);
   });
 
+  it("keeps a token whole when it contains 'http' without being a URL", () => {
+    const token = `xY7http${run("xY7", 30)}`; // opaque base64url; each half alone is too short
+    expect(redactText(`id ${token} end`, "response", fresh())).toBe(`id ${R} end`);
+    expect(redactText(`password: abchttpdef`, "request", fresh())).toBe(`password: ${R}`);
+  });
+
   it("accepted false positive: prose after a name term", () => {
     expect(redactText("the password policy changed", "response", fresh())).toBe(
       `the password ${R} changed`,
