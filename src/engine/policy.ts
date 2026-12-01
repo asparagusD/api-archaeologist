@@ -61,6 +61,8 @@ export interface Policy {
     readonly valueHexMaxLength: number;
     /** SPEC §5.2: the fixed text that replaces a redacted value. */
     readonly placeholder: string;
+    /** ADR-0009 (A20): lower-case header names whose values are redacted as URLs. */
+    readonly urlHeaders: readonly string[];
   };
   readonly classify: ClassifyPolicy;
   readonly view: {
@@ -112,7 +114,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.11.0",
+  version: "0.12.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -187,6 +189,9 @@ export const policy: Policy = Object.freeze({
       "otp",
       "signature",
       "credentials",
+      // ADR-0016: session cookie names also carried in URLs (`;jsessionid=`, `?PHPSESSID=`, T16)
+      "jsessionid",
+      "phpsessid",
     ]),
     /** ADR-0007: bounds splitter work on hostile keys. */
     maxNameLength: 256,
@@ -229,6 +234,8 @@ export const policy: Policy = Object.freeze({
     valueHexMinLength: 32,
     valueHexMaxLength: 512,
     placeholder: "[REDACTED]",
+    /** ADR-0009 (A20): `redact.urlFields` headers; other headers' URLs are found in their text. */
+    urlHeaders: list(["referer", "location", "content-location", "origin"]),
   }),
   classify: Object.freeze({
     /**

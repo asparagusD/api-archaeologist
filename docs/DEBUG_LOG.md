@@ -189,3 +189,15 @@ Template:
 - Fix: test the whole name with separators removed against the terms first, then words;
   expectations for `access_token` and `refresh_token` corrected. Commit: C5.3 commit.
 - Recognize it next time: any splitter change must rerun the §5.2 case-variant table.
+
+## 2026-12-02 · C5.4b · A `;jsessionid=` path parameter was not redacted
+- Reproduce: `npx vitest run src/engine/redact`; expected `/a;jsessionid=[REDACTED]`, actual the
+  canary in clear.
+- Layer: engine (`redact.ts` path parameters → `names.ts` name terms).
+- Hypotheses: (1) the `;` parameter is not parsed: refuted, the query and fragment in the same
+  URL were redacted and the segment kept its `;` structure. (2) `jsessionid` matches no term:
+  confirmed, it is one word, and ADR-0007 covered session cookies only as cookies.
+- Root cause: session cookie names carried in URLs (THREAT_MODEL T16) were missing from the terms.
+- Fix: `jsessionid` and `phpsessid` added to `redact.nameTerms` (ADR-0016). Commit: C5.4b.
+- Recognize it next time: a secret named by one fused word needs that word as a term; the canary
+  harness (C5.6) lists every such place.

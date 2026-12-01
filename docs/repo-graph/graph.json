@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2295,
+  "fileCount": 2297,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -835,6 +835,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "Sensitive-name rules (SPEC §5.2, ADR-0007): isSensitiveName(name, location) returns the rule that fired (header-name, name-term with its term, all-cookies, long-name) from policy lists; ASCII word splitter (separators, letter-digit, camel and acronym boundaries); whole name or a word or two adjacent words joined equal a term; linear, no regex, value-free result."
+    },
+    {
+      "id": "src/engine/redact/redact.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Structured redaction tests: headers by name, term and pattern; cookies with names kept and segments without =; URL-valued and Link headers; query and form by name and shape; URLs with userinfo, ;jsessionid, fragments as pairs or paths, numbering and extensions, decoded values, slugs and UUIDs kept; XML, multipart and key=value text; accepted prose false positive; idempotence; deep-frozen inputs; report order."
+    },
+    {
+      "id": "src/engine/redact/redact.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Redaction of structured locations and text (ADR-0007, ADR-0009, ADR-0016, A20, A24): pure functions returning redacted copies of headers, Cookie and Set-Cookie (names kept), cookie lists, decoded query pairs, whole URLs (userinfo, REDACTED-n path segments, ;params, query, fragment), form params and form text, and free text (embedded URLs, name-preceded and secret-shaped tokens); RedactionReport counts by location and rule; SegmentNumbers numbers withheld segments."
     },
     {
       "id": "src/engine/redact/valuePatterns.test.ts",
@@ -2066,6 +2078,51 @@
     {
       "from": "src/engine/redact/names.ts",
       "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/redact.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/redact.test.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/redact/redact.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/redact.test.ts",
+      "to": "src/engine/redact/redact.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/redact.ts",
+      "to": "src/engine/endpoints/report.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/redact.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/redact/redact.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/redact.ts",
+      "to": "src/engine/redact/names.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/redact.ts",
+      "to": "src/engine/redact/valuePatterns.ts",
       "kind": "import"
     },
     {
