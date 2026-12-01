@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2331,
+  "fileCount": 2336,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -363,6 +363,12 @@
       "purpose": "ADR-0019 (C6.4): over schema.maxSamples bodies, one body per find-number window with the first and last fixed (no stride aliasing), chosen/parsed/observed recorded, limit-samples on every claim of the group; supersedes ADR-0006's first-100 rule."
     },
     {
+      "id": "docs/adr/ADR-0020-yaml-library.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0020: openapi.yaml is written with the yaml library 2.9.1 (ISC) at run time: YAML 1.2, no aliases, no folding, YAML 1.1-compatible quoting, silent log; U+2028/U+2029 escaped by visible()."
+    },
+    {
       "id": "docs/adr/ADR-0021-openapi-validator-stays-in-tests.md",
       "type": "file",
       "layer": "docs",
@@ -493,6 +499,11 @@
       "layer": "external"
     },
     {
+      "id": "pkg:@seriousme/openapi-schema-validator",
+      "type": "package",
+      "layer": "external"
+    },
+    {
       "id": "pkg:@tauri-apps/api",
       "type": "package",
       "layer": "external"
@@ -549,6 +560,11 @@
     },
     {
       "id": "pkg:vitest",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:yaml",
       "type": "package",
       "layer": "external"
     },
@@ -714,6 +730,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "OpenAPI operation parts from claims (F4, F5, F6, A22): query and application-header parameters (never required, deduplicated after redaction), observedHeaders for browser-set headers and Accept/Content-Type/Authorization/Cookie, content maps per media type (*/* when none was declared) with JSON Schema only for JSON groups, x-archaeologist on every node with presence, notes and withheld counts, Safe property names in null-prototype objects; no values written."
+    },
+    {
+      "id": "src/engine/export/serialize.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Encoder tests: JSON and YAML parse back (through UTF-8 bytes) to equal objects under YAML 1.2 and 1.1 readers for YAML-keyword, numeric, syntax, __proto__, lone-surrogate and Unicode names and values, 1.2 MB strings unfolded, no anchors, a string-pair property, value-free errors."
+    },
+    {
+      "id": "src/engine/export/serialize.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "The export encoders, the only producers of ExportText: JSON.stringify two-space with a final newline in builder key order; YAML via the yaml library (ADR-0020): YAML 1.2, no aliases, no folding, YAML 1.1-safe quoting, silent log; failures as a value-free EncodeError."
     },
     {
       "id": "src/engine/har/evidenceStore.ts",
@@ -995,7 +1023,7 @@
       "id": "src/engine/view/safe.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Safe constructor tests: a plain string is not assignable to SafeText and safeLiteral refuses plain strings (type level), control and bidi characters escaped, every constructor shows the placeholder and reports value-free rules, body states, per-origin segment numbering."
+      "purpose": "Safe constructor tests: a plain string is not assignable to SafeText and safeLiteral refuses plain strings (type level), control, bidi and Unicode line separator characters escaped, every constructor shows the placeholder and reports value-free rules, body states, per-origin segment numbering."
     },
     {
       "id": "src/engine/view/safe.ts",
@@ -1019,7 +1047,7 @@
       "id": "src/engine/view/visible.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Display escaping shared by the Safe constructors and the CLI report: control, DEL, C1, zero-width and bidirectional characters become \\u{..}."
+      "purpose": "Display escaping shared by the Safe constructors, the CLI report and exports: control, DEL, C1, zero-width, bidirectional and U+2028/U+2029 line separator characters become \\u{..}."
     },
     {
       "id": "src/main.tsx",
@@ -1181,7 +1209,7 @@
       "id": "tests/config/dependencies.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins, and no Tauri plugin is declared or initialised on the Rust or npm side."
+      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins; no Tauri plugin on the Rust or npm side; npm runtime dependencies equal an allow-list with exact versions and licences, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
     },
     {
       "id": "tests/config/mcp.test.ts",
@@ -1200,6 +1228,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins."
+    },
+    {
+      "id": "tests/contract/openapiValid.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Every committed fixture's per-origin documents (default and includeHidden) written as JSON and YAML parse back equal and validate as OpenAPI 3.1, with each Schema Object compiling strictly; the validator rejects known-invalid documents and checks /__proto__ paths."
     },
     {
       "id": "tests/contract/protocol.test.ts",
@@ -1319,7 +1353,13 @@
       "id": "tests/helpers/jsonSchema.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Test-only strict Ajv 2020-12 validator: meta-schema check and compiled validators, with property names renamed to hex in schema and data alike around Ajv's __proto__ and lone-surrogate limits."
+      "purpose": "Test-only strict Ajv 2020-12 validator: meta-schema check and compiled validators, with property names renamed to hex in schema and data alike around Ajv's __proto__ and lone-surrogate limits; x-archaeologist registered as an annotation keyword."
+    },
+    {
+      "id": "tests/helpers/openapi.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Test-only OpenAPI 3.1 validation (ADR-0021): @seriousme/openapi-schema-validator error list, the Schema Objects of a document, and strict Ajv 2020 compiles of each."
     },
     {
       "id": "tests/property/emitSoundness.test.ts",
@@ -1953,6 +1993,36 @@
       "from": "src/engine/export/openapiParts.ts",
       "to": "src/engine/view/safe.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/export/serialize.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/serialize.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/serialize.test.ts",
+      "to": "pkg:yaml",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/serialize.test.ts",
+      "to": "src/engine/export/serialize.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/serialize.ts",
+      "to": "pkg:yaml",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/serialize.ts",
+      "to": "src/engine/export/openapiParts.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/engine/har/evidenceStore.ts",
@@ -3460,6 +3530,46 @@
       "kind": "import"
     },
     {
+      "from": "tests/contract/openapiValid.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/openapiValid.test.ts",
+      "to": "pkg:yaml",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/openapiValid.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/openapiValid.test.ts",
+      "to": "src/engine/export/openapi.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/openapiValid.test.ts",
+      "to": "src/engine/export/serialize.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/openapiValid.test.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/openapiValid.test.ts",
+      "to": "tests/fixtures/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/openapiValid.test.ts",
+      "to": "tests/helpers/openapi.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/contract/protocol.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -3663,6 +3773,21 @@
       "from": "tests/helpers/jsonSchema.ts",
       "to": "src/engine/schema/emit.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "tests/helpers/openapi.ts",
+      "to": "pkg:@seriousme/openapi-schema-validator",
+      "kind": "import"
+    },
+    {
+      "from": "tests/helpers/openapi.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "tests/helpers/openapi.ts",
+      "to": "tests/helpers/jsonSchema.ts",
+      "kind": "import"
     },
     {
       "from": "tests/property/emitSoundness.test.ts",

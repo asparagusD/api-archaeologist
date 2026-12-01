@@ -354,7 +354,9 @@ Gate: G5
   observed responses, `export/evidence.ts` x-archaeologist, omitted counts; b: `export/openapiParts.ts`
   query and application-header parameters, A22 observedHeaders, request bodies, response content
   and schemas)
-- [ ] C7.2 JSON + YAML + validation
+- [x] C7.2 JSON + YAML + validation (a: ADR-0021, validator dev-only with its graph rule; b:
+  `export/serialize.ts`, ADR-0020 yaml 2.9.1, every fixture validates in both formats, U+2028/2029
+  escaped by `visible()`, npm runtime allow-list with licences)
 - [ ] C7.3 Markdown
 - [ ] C7.4 export port + options
 - [ ] C7.5 golden tests
@@ -429,11 +431,13 @@ opinion each). Amendment decisions are in `docs/SPEC_AMENDMENTS.md`.
 | D6 | Schema inference | Counting summary; `oneOf` per F6, no type arrays; required needs 2 bodies (changed) | ADR-0006 |
 | D7 | Redaction and export defaults | Boundary redaction; word-match names, all cookies; structure-only exports per origin (changed) | ADR-0007 |
 | D8 | UI state and window chrome | Hand-written store, latest-request-wins; native frame unless C8.5 check passes (changed) | ADR-0008 |
+| D20 | YAML library | `yaml` 2.9.1 at run time, YAML 1.1-compatible quoting | ADR-0020 |
+| D21 | OpenAPI validator | `@seriousme/openapi-schema-validator` 2.12.0, tests only, own graph rule | ADR-0021 |
 
 Earlier positions no longer numbered as decisions: Windows 10/11 x64 first and the private repo
 are fixed by CLAUDE.md and C0; bundled fonts and assets follow from hard constraint 5; the UI
-primitives decision gets its own ADR in C8; the YAML library for `openapi.yaml` gets its own ADR
-in C7 (SPEC §3: maintained, no network).
+primitives decision gets its own ADR in C8; the YAML library for `openapi.yaml` is ADR-0020
+(C7.2; SPEC §3: maintained, no network).
 
 ## Cuts
 
