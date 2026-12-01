@@ -1028,13 +1028,13 @@
       "id": "src/engine/schema/emit.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Emit tests: one per SPEC F6 rule, both F6 examples in A5 form (one body withholds required), one body of many objects, per-node evidence and levels, oneOf branch counts, depth cut to {}, partial and truncated labels, withheld keys, nothing invented (no $ref, format, enum, bounds, additionalProperties), __proto__ property names."
+      "purpose": "Emit tests: one per SPEC F6 rule, both F6 examples in A5 form (one body withholds required), one body of many objects, per-node evidence and levels, oneOf branch counts and each branch's own bodies, depth cut to {}, partial and truncated labels, withheld keys, nothing invented (no $ref, format, enum, bounds, additionalProperties), __proto__ property names."
     },
     {
       "id": "src/engine/schema/emit.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "emitSchema: a TypeSummary as a SchemaNode tree with per-node evidence (F6-type, F6-required k of n) and notes, following ADR-0006 (oneOf per kind, integer+number = number, required needs every object and minSamplesForRequired bodies, empty arrays without items, depth cut = {}); toJsonSchema: plain JSON Schema 2020-12 with null-prototype properties."
+      "purpose": "emitSchema: a TypeSummary as a SchemaNode tree with per-node evidence (each oneOf branch naming the bodies of its kind) (F6-type, F6-required k of n) and notes, following ADR-0006 (oneOf per kind, integer+number = number, required needs every object and minSamplesForRequired bodies, empty arrays without items, depth cut = {}); toJsonSchema: plain JSON Schema 2020-12 with null-prototype properties."
     },
     {
       "id": "src/engine/schema/endpointSchemas.test.ts",
@@ -1064,7 +1064,7 @@
       "id": "src/engine/schema/summary.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Counting TypeSummary (ADR-0006): summarize one body iteratively (counts per JSON type, properties in sorted Maps with presence, merged array items, empty and partial arrays, deep values beyond maxDepth, code-unit property cap, secret-shaped keys withheld); merge (commutative, associative) and empty()."
+      "purpose": "Counting TypeSummary (ADR-0006): summarize one body iteratively (counts per JSON type, properties in sorted Maps with presence, merged array items, empty and partial arrays, deep values beyond maxDepth, the bodies per scalar kind and per array, code-unit property cap, secret-shaped keys withheld); merge (commutative, associative) and empty()."
     },
     {
       "id": "src/engine/view/build.test.ts",

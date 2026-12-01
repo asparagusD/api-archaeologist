@@ -75,6 +75,9 @@ const evidence = (
   conflict = false,
 ) => inferred(null, { rule: "F6-type", support, outOf, entryIds, conflict, limits }).provenance;
 
+const unionSorted = (a: readonly EntryId[], b: readonly EntryId[]): EntryId[] =>
+  [...new Set([...a, ...b])].sort((x, y) => x - y);
+
 const limitsOf = (p: Provenance): readonly LimitCode[] => (p.kind === "inferred" ? p.limits : []);
 
 /** One single-type schema for `type` at this summary node. */
@@ -117,11 +120,17 @@ function branch(s: TypeSummary, type: JsonType, count: number, min: number): Sch
       ...(o.withheld > 0 ? { withheld: o.withheld } : {}),
     };
   } else if (type === "array" && a !== undefined) {
+    ids = a.bodies;
     if (a.partial > 0) {
       notes.push("partial array");
       limits.push("limit-array-elements");
     }
     if (a.items !== undefined) extra = { items: emitSchema(a.items) };
+  } else if (type === "number") {
+    // integer with number is number (rule 11): the bodies of both kinds.
+    ids = unionSorted(s.scalarBodies.integer, s.scalarBodies.number);
+  } else if (type !== "object" && type !== "array") {
+    ids = s.scalarBodies[type];
   }
   return { kind: "type", type, ...extra, notes, evidence: evidence(count, s.samples, ids, limits) };
 }

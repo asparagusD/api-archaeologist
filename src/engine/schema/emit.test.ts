@@ -158,6 +158,30 @@ describe("evidence per node", () => {
     ]);
   });
 
+  it("each branch names the bodies that had its type (C7.5 traceability)", () => {
+    // Bodies 1..6 by find number: "x", 1, 2.5, null, [1], {"a":1}; then 7 holds [] and 8 holds 3.
+    const n = emitSchema(fold(['"x"', "1", "2.5", "null", "[1]", '{"a":1}', "[]", "3"]));
+    const ids = (b: SchemaNode) => (b.evidence.kind === "inferred" ? [...b.evidence.entryIds] : []);
+    expect(n.branches?.map((b) => [b.type, ids(b)])).toEqual([
+      ["null", [4]],
+      ["number", [2, 3, 8]], // integer with number gives number: both kinds' bodies
+      ["string", [1]],
+      ["object", [6]],
+      ["array", [5, 7]],
+    ]);
+    const items = n.branches?.find((b) => b.type === "array")?.items;
+    expect(items?.evidence.entryIds).toEqual([5]);
+  });
+
+  it("a branch of one integer kind keeps only the integer bodies", () => {
+    const n = emitSchema(fold(['"x"', "1", '"y"', "2"]));
+    const ids = (b: SchemaNode) => (b.evidence.kind === "inferred" ? [...b.evidence.entryIds] : []);
+    expect(n.branches?.map((b) => [b.type, ids(b)])).toEqual([
+      ["integer", [2, 4]],
+      ["string", [1, 3]],
+    ]);
+  });
+
   it("a depth cut makes the whole node {} with limit-depth, even beside other types", () => {
     const tiny = { maxDepth: 2, maxArrayElements: 10, maxProperties: 10 };
     const n = emitSchema(fold(['{"a":{"b":1}}', '{"a":"s"}'], tiny));

@@ -244,3 +244,20 @@ Template:
 - Fix: `splitting` walks UTF-16 code units; a regression test pins the counterexample. Commit:
   C7.3a.
 - Recognize it next time: never index a string with positions from `[...str]` or `for...of`.
+## 2026-12-02 · C7.5 · oneOf branches carried no find numbers
+- Reproduce: `npx vitest run tests/contract/traceability.test.ts` on the new mixed-types fixture;
+  7 problems such as `responses[200][application/json].schema.properties["v"].oneOf[0]:
+  observations without find numbers`. Expected every schema node to name the bodies it rests on.
+- Layer: engine (`src/engine/schema/emit.ts`, `summary.ts`), not the export: the OpenAPI builder
+  copies each node's provenance as it is. A first run had also flagged observedHeaders; that was
+  the test reading nested evidence where it is inline, fixed in the test.
+- Hypotheses: (1) `branch()` gives scalar and array kinds an empty id list because the summary
+  keeps bodies only per node and per object: confirmed by reading `branch()` (`ids` stays `[]`
+  except for objects) and by two new emit tests failing. Not needed: (2) the export drops ids,
+  (3) the find-number cap empties short lists.
+- Root cause: TypeSummary counted values per scalar kind but did not record which bodies had them.
+- Fix: TypeSummary.scalarBodies and ArraySummary.bodies (sorted unions in merge, so the merge laws
+  hold); a branch uses its kind's bodies, `number` the union of integer and number. Commit: the
+  fix(schema) commit before C7.5.
+- Recognize it next time: an inference that names a count must name the samples behind that count,
+  not the samples of its parent.
