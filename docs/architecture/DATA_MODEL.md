@@ -134,13 +134,14 @@ interface EndpointCandidate {
   id: EndpointId;
   origin: Claim<Origin>;                                   // observed
   method: Claim<string>;                                   // observed
-  template: Claim<Segment[]>;                              // observed if all literal, else inferred
+  template: Claim<{ segments: Segment[]; rules: Rule[] }>; // observed if all literal, else inferred, rule F2-template, n of n (C4.4)
   originalPaths: Map<string, EntryId[]>;                   // every path kept (F2, constraint 6)
   entryIds: EntryId[];
   trafficClass: Claim<"api" | "static-asset" | "preflight" | "no-response" | "unsupported" | "other">;  // inferred (A3, C4.2)
 }
-type Segment = { kind: "literal"; text: string }
-             | { kind: "param"; name: string; rule: "N1" | "N2" | "N3" | "N4" };  // A6, A19
+type Rule = "N1" | "N2" | "N3" | "N4";
+type Segment = { kind: "literal"; text: string; possiblyDynamic?: "N3" | "N4" }   // weak candidate left literal
+             | { kind: "param"; name: string; rules: Rule[]; distinct: number };  // A6, A19, ADR-0013
 
 interface ParameterClaim {
   name: string;                                            // first observed spelling
@@ -401,7 +402,7 @@ template, method):
 | Id | Candidate | Entries | Template provenance | Level |
 |---|---|---|---|---|
 | `ep-1` | `POST /login` | 3 | observed, entryIds [3] | Observed once |
-| `ep-2` | `GET /users/{id}` | 1, 2 | inferred, rule N2, support 2 of 2 | Inferred from multiple samples |
+| `ep-2` | `GET /users/{id}` | 1, 2 | inferred, rule F2-template (rules [N2]), support 2 of 2 | Inferred from multiple samples |
 
 **parameters**:
 

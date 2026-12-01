@@ -211,7 +211,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   origin, method and all other segments identical (after N1/N2). Never on one sample.
 - **Why**: MongoDB- and ULID-keyed APIs would otherwise give one endpoint per resource; requiring
   sibling evidence keeps it a weaker claim than N1/N2 (constraint 2), originals are kept.
-- **Status**: accepted (ADR-0005). Hyphen-less UUIDs fall under N4 and need two samples.
+- **Status**: accepted (ADR-0005). Hyphen-less UUIDs fall under N4 and need two samples. Clarified by ADR-0013: other N4 positions compare as written, hex and ULID values never count together, and positions that only vary together stay apart.
 
 ## A20 Secrets in URL paths, userinfo and URL-valued fields
 

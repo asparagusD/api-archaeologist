@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2275,
+  "fileCount": 2278,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -321,6 +321,12 @@
       "purpose": "ADR-0012 (C4.1): endpoint paths are cut from the URL text, not the parser's rewritten pathname, under a strict guard; mismatches are excluded with ambiguous-url; decoded request.query stays the inference source."
     },
     {
+      "id": "docs/adr/ADR-0013-n4-sibling-comparison.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0013 (C4.4): N4 siblings compare other positions as written; hex and ULID never count together; positions that only vary together stay apart (clarifies ADR-0005, A19)."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -571,6 +577,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "classifyTraffic: first matching rule in policy.classify.ruleOrder labels an entry api, static-asset, preflight, no-response, unsupported (WebSocket, GraphQL) or other as an inferred Claim with its rule; fixed rule explanations; hiddenByDefault view setting."
+    },
+    {
+      "id": "src/engine/endpoints/normalizePaths.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Path template tests: SPEC Feature 2 examples, a never-merge table, N3/N4 sibling evidence incl. the two-hex case, hex beside ULID, one template per entry, claim provenance and levels, original paths, brace encoding."
+    },
+    {
+      "id": "src/engine/endpoints/normalizePaths.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "normalizePaths: per origin and method, N1/N2 on one sample, then N4 and N3 from distinct sibling values (ADR-0005, ADR-0013), positional {id} names, possibly-dynamic notes, one template Claim per group with every original path; output sorted; templateText encodes braces (A6)."
     },
     {
       "id": "src/engine/endpoints/segmentPatterns.test.ts",
@@ -1220,6 +1238,51 @@
     },
     {
       "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.ts",
+      "to": "src/engine/endpoints/segmentPatterns.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.ts",
       "to": "src/engine/policy.ts",
       "kind": "import"
     },

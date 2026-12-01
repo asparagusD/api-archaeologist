@@ -1,6 +1,6 @@
 # ADR-0005 Path normalization
 
-Status: accepted, 2026-12-01 (C1.4). Decision D5.
+Status: accepted, 2026-12-01 (C1.4). Decision D5. Two-hex case clarified by ADR-0013 (C4.4).
 
 ## Context
 Which path segments become placeholders? Feature 2 allows only N1 (UUID), N2 (5+ digits) and N3

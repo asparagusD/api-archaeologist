@@ -21,7 +21,9 @@ export type TrafficRule =
   | "A3-default";
 
 /** Rules that may produce an inference; later chunks add theirs here. */
-export type RuleId = "N1" | "N2" | "N3" | "N4" | TrafficRule | "F4-type" | "F6-required";
+/** `F2-template`: a path template whose placeholders came from the N rules it lists (C4.4). */
+export type RuleId =
+  "N1" | "N2" | "N3" | "N4" | "F2-template" | TrafficRule | "F4-type" | "F6-required";
 
 export type Provenance =
   | { readonly kind: "observed"; readonly entryIds: NonEmpty<EntryId> }
