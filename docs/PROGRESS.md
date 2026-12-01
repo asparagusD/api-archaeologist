@@ -96,9 +96,15 @@ Closed by PR #2 (merged with `--merge`, branch deleted).
 
 ## C3 HAR ingest
 
-Time: planned 6 h (set at the C3 kickoff, 2026-12-01) / actual ≈ 1.6 h measured by timestamps
-(UTC+6): C3 kickoff ≈ 20:55, just after C2 closed at 20:52, first C3 commit `963875f` at 21:06,
-gate record at ≈ 22:30 on 2026-12-01. Under plan; no cuts. The PR and merge are not done yet.
+Time: planned 1.75 h (the closing brief's figure; 6 h had been written at the C3 kickoff) /
+actual ≈ 2.3 h measured by timestamps (UTC+6): C3 kickoff ≈ 20:55, just after C2 closed at
+20:52, first C3 commit `963875f` at 21:06, gate record `33a9f55` at ≈ 22:30, merge `be88ec0` at
+23:15 on 2026-12-01. 33% over the brief's figure, under the 50% cut threshold: no cuts. Where the
+time went: the browser and desktop checks of every fixture (C3.4, C3.5), the release build and
+benchmark runs (C3.G), two CI runs of about 3 min each, and the closing MCP checks (context7
+for JSON.parse and structured clone; chrome-devtools heap snapshots: the UI heap grew 2.2 to
+2.8 MB on a 50 MB import and holds no capture host).
+Closed by PR #3 (merged with `--merge`, branch deleted).
 Gate: G1
 
 G1: PASS (2026-12-01), against the C3.G checklist:
