@@ -31,7 +31,8 @@
     "graph": "node tools/repo_graph/build.mjs",
     "graph:query": "node tools/repo_graph/query.mjs",
     "graph:check": "node tools/repo_graph/check.mjs",
-    "verify": "node tools/run-steps.mjs lint typecheck test format:check rust:fmt rust:lint graph:check"
+    "verify": "node tools/run-steps.mjs lint typecheck test format:check rust:fmt rust:lint graph:check",
+    "golden:update": "node tools/golden/update.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "2.12.5",

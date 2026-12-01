@@ -362,7 +362,9 @@ Gate: G5
 - [x] C7.4 export port + options (a: `export/bundle.ts`, `export/fileName.ts`, export canary suite;
   b: worker `export` request, platform adapters, Rust `save_export` with `allow-save-export` only,
   plain export screen; browser and desktop checks against the engine bundle)
-- [ ] C7.5 golden tests
+- [x] C7.5 golden tests (fixtures two-origins and mixed-types, `tests/golden/out/` for four fixtures,
+  `npm run golden:update` with a readable diff, traceability test, `analyze --out`; the
+  traceability test found oneOf branches without find numbers, fixed first)
 - [ ] C7.G gate G5
 
 ## C8 design system

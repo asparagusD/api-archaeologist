@@ -76,11 +76,12 @@ key of each revealable one; `tests/helpers/canary.ts` runs the harness and accep
 | 9.4 every name in every case variant; all locations; `tokenizer` not redacted | `src/engine/redact-names.test.ts` |
 | 9.4 no export contains a redacted value by default | `tests/canary/exports.test.ts` |
 | 9.4 reveal shows one value, not persisted; originals option off and reset | `src/ui/reveal.test.tsx`, `tests/e2e/reveal.spec.ts`, `src/engine/export/options.test.ts` |
-| 9.5 JSON and YAML same document, both valid OpenAPI 3.1 | `tests/golden/openapi.test.ts` |
+| 9.5 JSON and YAML same document, both valid OpenAPI 3.1 | `tests/contract/openapiValid.test.ts`, `tests/golden/exports.test.ts` |
 | 9.5 only observed hosts, endpoints, codes; no `securitySchemes`, `default`, invented bodies | `src/engine/export/openapi.test.ts` |
 | 9.5 inferred items carry `x-archaeologist` | `src/engine/export/openapi.test.ts` |
-| 9.5 Markdown skeleton and "nothing observed" | `src/engine/export/markdown.test.ts`, `tests/golden/markdown.test.ts` |
-| 9.5 control characters do not change structure | `tests/golden/injection.test.ts` |
+| 9.5 Markdown skeleton and "nothing observed" | `src/engine/export/markdown.test.ts`, `tests/golden/exports.test.ts` |
+| 9.5 control characters do not change structure | `src/engine/export/serialize.test.ts`, `src/engine/export/encode.test.ts`, `src/engine/export/markdown.test.ts` |
+| 9.5 every exported item traces back to entries (C7.5) | `tests/contract/traceability.test.ts` |
 | 9.5 several hosts need a choice; one origin exported | `src/engine/export/openapi.test.ts`, `tests/e2e/export.spec.ts` |
 | 9.6 malformed, binary, large, deep import without crashing | `tests/property/ingest.test.ts`, `src/engine/parse.test.ts` (`hostile`) |
 | 9.6 near the size limit without freezing | `tests/e2e/large.spec.ts` + benchmark |

@@ -13,6 +13,8 @@ export interface Prediction {
 export const PREDICTIONS: Readonly<Record<string, Prediction>> = {
   minimal: { entries: 1, kept: 1, skipped: 0, diagnostics: [] },
   "spec-examples": { entries: 13, kept: 13, skipped: 0, diagnostics: [] },
+  "two-origins": { entries: 16, kept: 16, skipped: 0, diagnostics: [] },
+  "mixed-types": { entries: 3, kept: 3, skipped: 0, diagnostics: [] },
   "secrets-everywhere": {
     entries: 6,
     kept: 6,

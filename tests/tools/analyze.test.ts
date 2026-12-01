@@ -1,7 +1,7 @@
 // The CLI harness runs the engine in plain Node: no DOM, no bundler, no Vitest transform. These
 // tests spawn the real `node` binary on tools/cli/analyze.ts.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -196,5 +196,48 @@ describe("npm run analyze", () => {
     const specifiers = [...source.matchAll(/^import\s[^;]*?from\s+"([^"]+)"/gms)].map((m) => m[1]);
     expect(specifiers.length).toBeGreaterThan(0);
     for (const s of specifiers) expect(s, s).toMatch(/^(node:|\.\.\/\.\.\/src\/engine\/)/);
+  });
+});
+
+describe("analyze --out (C7.5)", () => {
+  const golden = (fixture: string, name: string) =>
+    readFileSync(path.join(root, "tests", "golden", "out", fixture, name), "utf8");
+
+  it("writes the default export bundle, byte for byte the golden files", () => {
+    const out = path.join(mkdtempSync(path.join(tmpdir(), "aa-out-")), "exports");
+    const r = run(SPEC, "--out", out);
+    expect(r.status).toBe(0);
+    const names = readdirSync(out).sort();
+    expect(names).toEqual(
+      readdirSync(path.join(root, "tests", "golden", "out", "spec-examples")).sort(),
+    );
+    for (const name of names)
+      expect(readFileSync(path.join(out, name), "utf8")).toBe(golden("spec-examples", name));
+    expect(r.stdout).toContain("wrote api.example.com.openapi.json");
+    expect(r.stdout).toMatch(/endpoints\s+\d+/);
+  });
+
+  it("never overwrites: an existing file stops the export before anything is written", () => {
+    const out = mkdtempSync(path.join(tmpdir(), "aa-out-"));
+    writeFileSync(path.join(out, "api.example.com.md"), "mine\n");
+    const r = run(MINIMAL, "--out", out);
+    expect(r.status).toBe(4);
+    expect(r.stderr).toContain("api.example.com.md already exists");
+    expect(readdirSync(out)).toEqual(["api.example.com.md"]);
+    expect(readFileSync(path.join(out, "api.example.com.md"), "utf8")).toBe("mine\n");
+  });
+
+  it("needs a folder and cannot be combined with --explain", () => {
+    expect(run(MINIMAL, "--out").status).toBe(2);
+    expect(run(MINIMAL, "--out", "x", "--explain", "GET /users/1").status).toBe(2);
+  });
+
+  it("writes nothing for a file that does not open as a HAR", () => {
+    const out = path.join(mkdtempSync(path.join(tmpdir(), "aa-out-")), "exports");
+    expect(run(MALFORMED, "--out", out).status).toBe(0);
+    const bad = tempFile("not json");
+    const r = run(bad, "--out", out + "-bad");
+    expect(r.status).toBe(1);
+    expect(existsSync(out + "-bad")).toBe(false);
   });
 });
