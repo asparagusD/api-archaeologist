@@ -12,9 +12,5 @@ skills-lock.json
 .playwright-mcp/
 design/
 
-# C0 repo-graph tools use single quotes; reformatting them (~430 lines) gets its own
-# style-only commit so it does not hide real changes. Remove this line in that commit.
-tools/repo_graph/
-
 # Prose is wrapped by hand at 100 columns; Prettier would re-align tables in reviewed docs.
 *.md

@@ -178,7 +178,7 @@
       "id": ".prettierignore",
       "type": "file",
       "layer": "config",
-      "purpose": "Prettier exclusions: generated, vendored and lock files, hand-wrapped Markdown, and the repo-graph tools until their style-only reformat."
+      "purpose": "Prettier exclusions: generated, vendored and lock files, design screenshots, and hand-wrapped Markdown."
     },
     {
       "id": ".prettierrc.json",

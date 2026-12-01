@@ -244,7 +244,7 @@ flowchart LR
 | `.gitattributes` | config | Git attributes: LF line endings for text, CRLF for Windows scripts, binary for images, icons and fonts. | — | — |
 | `.gitignore` | config | Git ignore rules: Node, Rust/Tauri and Vite outputs, .env files, real HAR captures outside tests/fixtures, Claude local settings, Playwright MCP output, OS and editor files. | — | — |
 | `.mcp.json` | config | Project MCP server registry: claude-code-docs, context7, playwright, chrome-devtools, windows-mcp and tauri, with pinned versions and telemetry off. | — | — |
-| `.prettierignore` | config | Prettier exclusions: generated, vendored and lock files, hand-wrapped Markdown, and the repo-graph tools until their style-only reformat. | — | — |
+| `.prettierignore` | config | Prettier exclusions: generated, vendored and lock files, design screenshots, and hand-wrapped Markdown. | — | — |
 | `.prettierrc.json` | config | Prettier options: 100-column print width, defaults otherwise. | — | — |
 | `CLAUDE.md` | config | Project instructions loaded every session: sources of truth, roles, safe-to-cut list, commands, the eight hard constraints, working method, commit and git workflow, shared concepts, skills and MCP routing. | — | — |
 | `design/shots/desktop/**` (1 file) | docs | Desktop-check screenshots of the running Tauri window, captured with windows-mcp. | — | — |

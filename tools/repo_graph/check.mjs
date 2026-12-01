@@ -1,15 +1,27 @@
 // Regenerates the graph in memory and fails on drift, missing purposes or
 // forbidden edges. Usage: node tools/repo_graph/check.mjs [--root <dir>] [--rules <file>]
-import path from 'node:path';
-import { GRAPH_FILE, MAP_FILE, buildGraph, checkPurposes, checkRules, parseArgs, readNormalized, renderGraphJson, renderMap } from './lib.mjs';
+import path from "node:path";
+import {
+  GRAPH_FILE,
+  MAP_FILE,
+  buildGraph,
+  checkPurposes,
+  checkRules,
+  parseArgs,
+  readNormalized,
+  renderGraphJson,
+  renderMap,
+} from "./lib.mjs";
 
 const { root, rules } = parseArgs(process.argv.slice(2));
 const built = buildGraph(root);
 const { graph } = built;
 const failures = [];
 
-if (readNormalized(path.join(root, GRAPH_FILE)) !== renderGraphJson(graph)) failures.push(`drift: ${GRAPH_FILE} is out of date (run npm run graph)`);
-if (readNormalized(path.join(root, MAP_FILE)) !== renderMap(graph)) failures.push(`drift: ${MAP_FILE} is out of date (run npm run graph)`);
+if (readNormalized(path.join(root, GRAPH_FILE)) !== renderGraphJson(graph))
+  failures.push(`drift: ${GRAPH_FILE} is out of date (run npm run graph)`);
+if (readNormalized(path.join(root, MAP_FILE)) !== renderMap(graph))
+  failures.push(`drift: ${MAP_FILE} is out of date (run npm run graph)`);
 
 const p = checkPurposes(built);
 for (const f of p.missing) failures.push(`purpose missing: ${f}`);

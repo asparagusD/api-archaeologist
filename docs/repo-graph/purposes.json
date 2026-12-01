@@ -90,7 +90,7 @@
   "tests/config/mcp.test.ts": ".mcp.json tests: it registers exactly the servers documented in docs/MCP.md and holds no header, credential-like name or value, or URL credential.",
   "eslint.config.js": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage and SafeText-cast APIs in src/ (console too in engine and worker), each citing its constraint.",
   ".prettierrc.json": "Prettier options: 100-column print width, defaults otherwise.",
-  ".prettierignore": "Prettier exclusions: generated, vendored and lock files, hand-wrapped Markdown, and the repo-graph tools until their style-only reformat.",
+  ".prettierignore": "Prettier exclusions: generated, vendored and lock files, design screenshots, and hand-wrapped Markdown.",
   "tools/run-steps.mjs": "Step runner for npm scripts: runs npm run <step> in order as node + npm-cli.js without a shell, fails fast and names the failing step (ADR-0010).",
   "tests/tools/run-steps.test.ts": "Tests for tools/run-steps.mjs with a fake spawn: order, no shell, fail-fast with the step named, signal and spawn errors, missing npm_execpath.",
   "src/ui/App.test.tsx": "jsdom smoke test: the placeholder App renders the product name as its level-1 heading.",
