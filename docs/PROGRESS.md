@@ -6,7 +6,18 @@ CLAUDE.md and record the cut under the chunk.
 
 ## C0 foundation
 
-Time: planned — / actual —
+Time: planned 1.5 h / actual ≈ 0.9 h measured (first commit 15:26 to close 16:18, 2026-12-01,
+UTC+6); spec drafting and C0 planning before the first commit were not timestamped, and the
+measured span includes waits on the owner for repo visibility, push permission and the restart.
+
+Commit-message errata (pushed history is not rewritten):
+
+- `a00d883` (C0.2): notes are under "Notes (versions):" instead of "Notes:".
+- `11aae8d` (C0.4 fix): no "Alternatives:" or "Notes:" sections. Alternative considered:
+  setting Playwright MCP `--output-dir` outside the repo; rejected because ignoring the
+  default folder keeps the `.mcp.json` command as documented.
+- `eefd553` (C0.3, 82 chars) and `2773f2b` (C0.7a, 74 chars): headers exceed 72 characters;
+  both are the headers given verbatim in the briefs.
 
 - [x] C0.1 environment + repo
 - [x] C0.2 design skills
