@@ -28,6 +28,16 @@ Template:
   without a stack trace. Commit: C2 close fix (CLI).
 - Recognize it next time: CLI and app disagree on the same file; check how each decodes text.
 
+## 2026-12-01 · C2 close · A Worker that cannot be created leaves the UI on "Reading…"
+- Reproduce: `createEngineClient(() => { throw … }).importFile(file)` threw synchronously;
+  App's `void open(file)` became an unhandled rejection and the status never left "Reading the
+  file…". Found by the C2 close code review.
+- Layer: worker client
+- Root cause: `factory()` ran outside the returned promise.
+- Fix: catch the factory error and resolve `{ kind: "failed", reason: "worker-error" }`.
+  Test: throwing factory → failed outcome. Commit: C2 close fix (client).
+- Recognize it next time: any synchronous step before a returned promise in the client.
+
 ## 2026-12-01 · C2.3 · Rust smoke test does not compile: runtime type not inferred
 - Reproduce: `npm run verify` → `test:rust` → error[E0283] "type annotations needed for `W`"
   at `let context = tauri::generate_context!();` in the new `#[cfg(test)]` module of lib.rs.

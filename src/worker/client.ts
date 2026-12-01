@@ -98,7 +98,14 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
       endCurrent();
       const sessionId = ++lastSession;
       const requestId = ++lastRequest;
-      const worker = factory();
+      let worker: WorkerLike;
+      try {
+        worker = factory();
+      } catch {
+        // A worker that cannot start is reported like one that crashes; the error is not kept
+        // (value-free outcomes only).
+        return Promise.resolve({ kind: "failed", reason: "worker-error" });
+      }
       current = { worker, sessionId };
       worker.onmessage = (event) => onReply(event.data);
       worker.onerror = () => {

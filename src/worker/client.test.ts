@@ -114,6 +114,16 @@ describe("engine client", () => {
     expect(await done).toEqual({ kind: "invalid", reason: "no-log" });
   });
 
+  it("reports a worker that cannot be created as failed instead of throwing", async () => {
+    const client = createEngineClient(() => {
+      throw new Error("blocked");
+    });
+    await expect(client.importFile(file())).resolves.toEqual({
+      kind: "failed",
+      reason: "worker-error",
+    });
+  });
+
   it("reports progress and a worker crash", async () => {
     const { client, workers } = setup();
     const progress = vi.fn();
