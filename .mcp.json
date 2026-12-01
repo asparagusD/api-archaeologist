@@ -11,14 +11,7 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@0.0.86",
-        "--browser",
-        "chrome",
-        "--headless",
-        "--isolated"
-      ],
+      "args": ["-y", "@playwright/mcp@0.0.86", "--browser", "chrome", "--headless", "--isolated"],
       "env": {}
     },
     "chrome-devtools": {
@@ -38,20 +31,21 @@
     "windows-mcp": {
       "type": "stdio",
       "command": "uvx",
-      "args": [
-        "windows-mcp==0.9.0",
-        "serve"
-      ],
+      "args": ["windows-mcp==0.9.0", "serve"],
       "env": {
         "ANONYMIZED_TELEMETRY": "false"
       }
     },
-    "tauri": {
+    "webview-cdp": {
       "type": "stdio",
       "command": "npx",
       "args": [
         "-y",
-        "@hypothesi/tauri-mcp-server@0.13.2"
+        "chrome-devtools-mcp@1.14.0",
+        "--browserUrl",
+        "http://127.0.0.1:9340",
+        "--no-usage-statistics",
+        "--no-performance-crux"
       ],
       "env": {}
     }

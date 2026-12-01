@@ -4,7 +4,16 @@
       "id": "engine-is-pure",
       "description": "src/engine is pure TypeScript: no React, no Tauri, no Node built-ins, and no imports from the layers above it.",
       "from": ["src/engine/**"],
-      "to": ["pkg:react", "pkg:react-dom", "pkg:@tauri-apps/*", "node:*", "src/ui/**", "src/state/**", "src/worker/**", "src/platform/**"]
+      "to": [
+        "pkg:react",
+        "pkg:react-dom",
+        "pkg:@tauri-apps/*",
+        "node:*",
+        "src/ui/**",
+        "src/state/**",
+        "src/worker/**",
+        "src/platform/**"
+      ]
     },
     {
       "id": "tauri-only-in-platform",

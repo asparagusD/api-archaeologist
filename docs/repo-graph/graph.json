@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2128,
+  "fileCount": 2216,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -121,7 +121,7 @@
       "id": ".claude/skills/mcp-usage/SKILL.md",
       "type": "file",
       "layer": "agent",
-      "purpose": "Project skill: when to use each MCP server, the desktop-check procedure, safety rules and how to record MCP evidence in commits."
+      "purpose": "Project skill: when to use each MCP server, the desktop-check procedure (launcher with the WebView2 DevTools port, webview-cdp, windows-mcp), safety rules and how to record MCP evidence in commits."
     },
     {
       "id": ".claude/skills/repo-graph/SKILL.md",
@@ -163,22 +163,54 @@
       "purpose": "Git attributes: LF line endings for text, CRLF for Windows scripts, binary for images, icons and fonts."
     },
     {
+      "id": ".github/workflows/ci.yml",
+      "type": "file",
+      "layer": "config",
+      "purpose": "CI workflow: on pushes to main and chunk/** and on pull requests, runs npm ci and npm run verify on windows-latest with Node 22, stable Rust (clippy, rustfmt) and a Rust cache; read-only token, actions pinned to release tags."
+    },
+    {
       "id": ".gitignore",
       "type": "file",
       "layer": "config",
-      "purpose": "Git ignore rules: Node, Rust/Tauri and Vite outputs, .env files, real HAR captures outside tests/fixtures, Claude local settings, Playwright MCP output, OS and editor files."
+      "purpose": "Git ignore rules: Node, Rust/Tauri and Vite outputs, .env files, real HAR captures outside tests/fixtures, generated benchmark fixtures in .cache/, Claude local settings, Playwright MCP output, OS and editor files."
     },
     {
       "id": ".mcp.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Project MCP server registry: claude-code-docs, context7, playwright, chrome-devtools, windows-mcp and tauri, with pinned versions and telemetry off."
+      "purpose": "Project MCP server registry: claude-code-docs, context7, playwright, chrome-devtools, windows-mcp and webview-cdp (chrome-devtools-mcp attached to the WebView2 DevTools port), with pinned versions and telemetry off."
+    },
+    {
+      "id": ".prettierignore",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Prettier exclusions: generated, vendored and lock files, design screenshots, and hand-wrapped Markdown."
+    },
+    {
+      "id": ".prettierrc.json",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Prettier options: 100-column print width, defaults otherwise."
     },
     {
       "id": "CLAUDE.md",
       "type": "file",
       "layer": "config",
       "purpose": "Project instructions loaded every session: sources of truth, roles, safe-to-cut list, commands, the eight hard constraints, working method, commit and git workflow, shared concepts, skills and MCP routing."
+    },
+    {
+      "id": "design/shots/browser/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "Browser-build check screenshots of the running app, captured with Playwright MCP.",
+      "fileCount": 1
+    },
+    {
+      "id": "design/shots/desktop/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "Desktop-check screenshots of the running Tauri window, captured with windows-mcp.",
+      "fileCount": 4
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -196,7 +228,7 @@
       "id": "docs/MCP.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "MCP server documentation: what each server gives, the human check it replaces, fallbacks, exact install commands, maintenance check and safety rules."
+      "purpose": "MCP server documentation: what each server gives, the human check it replaces, fallbacks, exact install commands, maintenance check, the C2.7 switch from the tauri bridge to webview-cdp, and safety rules."
     },
     {
       "id": "docs/PROGRESS.md",
@@ -271,6 +303,18 @@
       "purpose": "ADR-0009 (G0): userinfo, path parameters and opaque literal path segments redacted in every URL-valued field, withheld segments numbered per origin as REDACTED-n."
     },
     {
+      "id": "docs/adr/ADR-0010-cross-spawn-advisory-and-step-runner.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0010 (C2.3): critical cross-spawn advisory under the age rule: drop npm-run-all2 for a no-shell Node step runner, keep eslint 7.0.6 until 7.1.x is two weeks old, revisit 2026-12-13."
+    },
+    {
+      "id": "docs/adr/ADR-0011-desktop-checks-over-webview2-devtools.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0011 (C2.7): desktop checks drive the WebView2 DevTools endpoint (one process, loopback, web origins rejected) with chrome-devtools-mcp and windows-mcp; no bridge plugin; tauri MCP server removed."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -298,7 +342,7 @@
       "id": "docs/architecture/THREAT_MODEL.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T15 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
+      "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
     },
     {
       "id": "docs/design/SKILL_NOTES.md",
@@ -331,7 +375,24 @@
       "purpose": "Hand-written one-line purpose for every file; keys ending in /** cover a vendored or asset folder."
     },
     {
+      "id": "eslint.config.js",
+      "type": "file",
+      "layer": "config",
+      "purpose": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage and SafeText-cast APIs in src/ (console too in engine and worker), each citing its constraint."
+    },
+    {
+      "id": "index.html",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Vite HTML entry: the page title and the root element, loading src/main.tsx as a module."
+    },
+    {
       "id": "node:child_process",
+      "type": "builtin",
+      "layer": "external"
+    },
+    {
+      "id": "node:events",
       "type": "builtin",
       "layer": "external"
     },
@@ -346,6 +407,11 @@
       "layer": "external"
     },
     {
+      "id": "node:os",
+      "type": "builtin",
+      "layer": "external"
+    },
+    {
       "id": "node:path",
       "type": "builtin",
       "layer": "external"
@@ -356,16 +422,414 @@
       "layer": "external"
     },
     {
+      "id": "package-lock.json",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Generated npm lockfile pinning the exact dependency tree installed by npm ci."
+    },
+    {
       "id": "package.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Root npm manifest: private package, Node >= 22, and the graph, graph:query and graph:check scripts."
+      "purpose": "Root npm manifest: private package, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api and dev tooling, and the build, tauri, tauri:dev:cdp, desktop:cdp, analyze, fixtures, lint, typecheck, test, format, rust, graph and verify scripts."
+    },
+    {
+      "id": "pkg:@eslint/js",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:@tauri-apps/api",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:@testing-library/react",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:@vitejs/plugin-react",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:eslint",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:eslint-plugin-react-hooks",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:globals",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:react",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:react-dom",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:typescript-eslint",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:vitest",
+      "type": "package",
+      "layer": "external"
     },
     {
       "id": "skills-lock.json",
       "type": "file",
       "layer": "config",
       "purpose": "skills CLI lock file: source repository, commit, path and content hash of each skill installed with npx skills."
+    },
+    {
+      "id": "src-tauri/Cargo.lock",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Generated Cargo lockfile pinning the exact Rust dependency tree of the desktop shell."
+    },
+    {
+      "id": "src-tauri/Cargo.toml",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Rust crate manifest for the desktop shell: tauri and tauri-build pinned exactly (two-week age rule), lib/bin split for Windows, size-optimised release profile."
+    },
+    {
+      "id": "src-tauri/build.rs",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Cargo build script running tauri_build to generate the app context and capability schemas."
+    },
+    {
+      "id": "src-tauri/capabilities/main.json",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Capability for the main window granting no IPC permissions; export permissions are added in C7.4."
+    },
+    {
+      "id": "src-tauri/icons/**",
+      "type": "group",
+      "layer": "platform",
+      "purpose": "Default Tauri app icons generated by create-tauri-app, in the sizes the Windows, macOS and Linux bundles need.",
+      "fileCount": 16
+    },
+    {
+      "id": "src-tauri/src/lib.rs",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Desktop shell library: builds the Tauri app with no plugins and no commands and runs it; a unit test checks the generated context carries the app identity."
+    },
+    {
+      "id": "src-tauri/src/main.rs",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Desktop binary entry: hides the console window in release builds and calls the library run()."
+    },
+    {
+      "id": "src-tauri/tauri.conf.json",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Tauri config: product, identifier, Vite wiring, main window (1280x800, min 1024x640, drag-drop off), no global Tauri object, release CSP and devCsp, frozen prototype, asset protocol off, capabilities listed explicitly."
+    },
+    {
+      "id": "src/engine/README.md",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Layer rule: the engine is pure TypeScript with no React, DOM, Tauri or node imports and nothing from the layers above; .ts import extensions and erasable syntax so plain Node runs it."
+    },
+    {
+      "id": "src/engine/index.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Unit tests for countEntries (built with the fixture builder): valid, empty, not JSON, no log, no entries, prototype keys ignored, 100,000-deep nesting does not throw."
+    },
+    {
+      "id": "src/engine/index.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Engine entry for the skeleton: countEntries(text) parses JSON and returns the log.entries count or not-json / no-log / no-entries, reading own properties only and never throwing."
+    },
+    {
+      "id": "src/engine/policy.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Versioned engine policy: limits.fileRefuseBytes (500,000,000 bytes, SPEC 5.4); C3 adds the rest of the table."
+    },
+    {
+      "id": "src/main.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "App entry: creates the engine client and selects the platform adapter once, then mounts App under StrictMode."
+    },
+    {
+      "id": "src/motion/README.md",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Layer rule: motion primitives for the line grammar that honour reduced motion and are never decorative."
+    },
+    {
+      "id": "src/platform/README.md",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Layer rule: the platform port and adapters; only tauri.ts imports @tauri-apps/*."
+    },
+    {
+      "id": "src/platform/browser.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Browser adapter of the platform port; saving is not implemented until C7.4."
+    },
+    {
+      "id": "src/platform/index.test.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Tests for platform selection and the not-implemented save on both adapters."
+    },
+    {
+      "id": "src/platform/index.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Selects the Tauri or browser platform adapter once at startup."
+    },
+    {
+      "id": "src/platform/port.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Platform port interface: isDesktop and saveTextFiles(files) with a saved / cancelled / failed / not-implemented result."
+    },
+    {
+      "id": "src/platform/tauri.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Tauri adapter and the only @tauri-apps/* importer: isTauri detection without IPC; saving is not implemented until C7.4."
+    },
+    {
+      "id": "src/state/README.md",
+      "type": "file",
+      "layer": "state",
+      "purpose": "Layer rule: the UI store holds Safe view-models only and imports only engine types."
+    },
+    {
+      "id": "src/styles/README.md",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Layer rule: design tokens and CSS only, with fonts and assets bundled locally."
+    },
+    {
+      "id": "src/ui/App.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "jsdom tests for the import screen with a fake client: heading and input label, count after a drop, not-a-HAR message, one-file rule."
+    },
+    {
+      "id": "src/ui/App.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Walking-skeleton import screen: file input and drop area (window-level drops blocked), sends one File to the engine client and shows the entry count or a value-free error in a live status."
+    },
+    {
+      "id": "src/ui/README.md",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Layer rule: React components render Safe view-models as text and import only engine types."
+    },
+    {
+      "id": "src/vite-env.d.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Ambient Vite client type declarations for the browser build."
+    },
+    {
+      "id": "src/worker/README.md",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Layer rule: the engine worker and typed protocol; only client.ts constructs a Worker and only Safe data is posted to the UI."
+    },
+    {
+      "id": "src/worker/client.test.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Client tests with a fake worker: request and reply, terminate-before-create order, stale-session reply dropped, malformed and unknown replies ignored, progress and crash."
+    },
+    {
+      "id": "src/worker/client.ts",
+      "type": "file",
+      "layer": "worker-client",
+      "purpose": "Engine client and the only Worker constructor: one worker per session, terminates the previous one first, one promise per request, drops stale or malformed replies, settles superseded requests."
+    },
+    {
+      "id": "src/worker/engine.worker.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Engine worker entry: accepts only valid requests and hands them to the handler, posting its responses back."
+    },
+    {
+      "id": "src/worker/handler.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Worker-side import handler: refuses files over the size limit unread, reads the File text, calls countEntries and posts value-free responses; thrown errors become failed codes."
+    },
+    {
+      "id": "src/worker/protocol.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Typed worker protocol: import request, progress / ready / invalid / failed responses with session and request ids and only numbers and fixed codes, plus strict runtime validators."
+    },
+    {
+      "id": "tests/config/capabilities.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config tests: the capability files and their permissions equal an explicit allow-list, with no remote access."
+    },
+    {
+      "id": "tests/config/dependencies.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins, and no Tauri plugin is declared or initialised on the Rust or npm side."
+    },
+    {
+      "id": "tests/config/mcp.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": ".mcp.json tests: it registers exactly the servers documented in docs/MCP.md and holds no header, credential-like name or value, or URL credential."
+    },
+    {
+      "id": "tests/config/read.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config-test helpers: read repo files from the repository root and parse a Tauri CSP (string or directive map) into directive to sources."
+    },
+    {
+      "id": "tests/config/tauri-conf.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins."
+    },
+    {
+      "id": "tests/contract/protocol.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Worker protocol contract tests: progress then one terminal response per import with echoed ids, size refusal unread, value-free read failure, canary never crosses, validators."
+    },
+    {
+      "id": "tests/fixtures/fixtures.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Fixture tests: each committed .har equals its builder output, and spec-examples contains and tags every SPEC section 4 example request."
+    },
+    {
+      "id": "tests/fixtures/index.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Registry of committed fixtures (name to builder) used by the writer and the drift test."
+    },
+    {
+      "id": "tests/fixtures/minimal.har",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Generated by npm run fixtures from tests/fixtures/minimal.ts; never edited by hand."
+    },
+    {
+      "id": "tests/fixtures/minimal.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Fixture minimal: one GET with a JSON 200 body."
+    },
+    {
+      "id": "tests/fixtures/spec-examples.har",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Generated by npm run fixtures from tests/fixtures/spec-examples.ts; never edited by hand."
+    },
+    {
+      "id": "tests/fixtures/spec-examples.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Fixture spec-examples: every SPEC section 4 example (Feature 2 paths, Feature 4 path and query parameters, Feature 6 bodies, Feature 8 fragment) on per-example hosts, tagged with example ids."
+    },
+    {
+      "id": "tests/tools/analyze.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "CLI tests spawning plain node: engine imports and runs with no DOM, key-sorted JSON, --summary table, invalid input exit 1 without capture content, usage exit 2, engine-only imports."
+    },
+    {
+      "id": "tests/tools/harBuilder.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Builder tests: HAR 1.2 required fields, seed determinism, query/headers/bodies/status, base64 binary, break helpers, refusal of prototype and missing paths."
+    },
+    {
+      "id": "tests/tools/largeSynthetic.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Tests for streamHar (same text as build) and large-synthetic (seed determinism, traffic mix, stops at the target size with valid JSON)."
+    },
+    {
+      "id": "tests/tools/launch.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Launcher and webview-cdp tests: port set only on a copy of the env, MCP entry on the same loopback port with the pinned package and telemetry/CrUX off, no tauri server, no port in tauri.conf.json or other scripts."
+    },
+    {
+      "id": "tests/tools/run-steps.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Tests for tools/run-steps.mjs with a fake spawn: order, no shell, fail-fast with the step named, signal and spawn errors, missing npm_execpath."
+    },
+    {
+      "id": "tools/bench/parseMemory.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Parse-memory spike harness: starts the release exe with a WebView2 debug port, sets the file input over CDP, times the final status and samples WebView2 renderer private bytes from the OS; prints numbers and app status only."
+    },
+    {
+      "id": "tools/cli/analyze.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "npm run analyze CLI: runs the engine in plain Node on a HAR file and prints the result as key-sorted JSON or a --summary table; counts and codes only; imports only the engine and node built-ins."
+    },
+    {
+      "id": "tools/desktop/launch.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Desktop launcher for checks: starts tauri dev or the release exe with the WebView2 DevTools port set for that one child process (ADR-0011)."
+    },
+    {
+      "id": "tools/fixtures/harBuilder.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Fluent, seeded, deterministic builder for synthetic HAR 1.2 captures (request, query, headers, bodies, status, response headers, base64 binary, timings, drop/set break helpers refusing prototype paths), plus streamHar for writing large captures entry by entry."
+    },
+    {
+      "id": "tools/fixtures/largeSynthetic.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Fixture large-synthetic: endless seeded stream of realistic entries (JSON reads with ids and queries, JSON posts, scripts, HTML, base64 images) and untilBytes to stop at a target size."
+    },
+    {
+      "id": "tools/fixtures/write.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "npm run fixtures: writes every registered fixture to tests/fixtures/<name>.har."
+    },
+    {
+      "id": "tools/fixtures/writeLarge.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "npm run fixtures:large -- <MB> [seed]: streams a large-synthetic HAR of at least that size to .cache/fixtures/ (never committed)."
     },
     {
       "id": "tools/repo_graph/build.mjs",
@@ -396,9 +860,523 @@
       "type": "file",
       "layer": "tools",
       "purpose": "Forbidden-edge rules checked by check.mjs: pure engine, Tauri only in the platform module, type-only engine imports from UI/state, one Worker constructor."
+    },
+    {
+      "id": "tools/run-steps.mjs",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Step runner for npm scripts: runs npm run <step> in order as node + npm-cli.js without a shell, fails fast and names the failing step (ADR-0010)."
+    },
+    {
+      "id": "tsconfig.json",
+      "type": "file",
+      "layer": "config",
+      "purpose": "TypeScript project for src/: strict plus noUncheckedIndexedAccess, exactOptionalPropertyTypes and erasableSyntaxOnly, DOM libs, bundler resolution, React JSX, no emit."
+    },
+    {
+      "id": "tsconfig.node.json",
+      "type": "file",
+      "layer": "config",
+      "purpose": "TypeScript project for Node-run code (vite.config.ts, eslint.config.js, tools/**/*.ts, tools/run-steps.mjs via checkJs, tests/): the same strict options, erasable syntax and .ts imports, Node types."
+    },
+    {
+      "id": "vite.config.ts",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Vite and Vitest config: React plugin, ES-module worker output, dev port 1420 and preview port 1421 sending the devCsp and release CSP from tauri.conf.json, and the node and jsdom test projects."
     }
   ],
   "edges": [
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:@eslint/js",
+      "kind": "import"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:eslint",
+      "kind": "import"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:eslint-plugin-react-hooks",
+      "kind": "import"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:globals",
+      "kind": "import"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:typescript-eslint",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.test.ts",
+      "to": "src/engine/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "pkg:react-dom",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "src/platform/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "src/ui/App.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/browser.ts",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/platform/index.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/index.test.ts",
+      "to": "src/platform/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/index.ts",
+      "to": "src/platform/browser.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/index.ts",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/platform/index.ts",
+      "to": "src/platform/tauri.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/tauri.ts",
+      "to": "pkg:@tauri-apps/api",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/tauri.ts",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "src/platform/browser.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "src/ui/App.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/client.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/client.test.ts",
+      "to": "src/worker/client.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/client.test.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/client.ts",
+      "to": "src/worker/engine.worker.ts",
+      "kind": "worker"
+    },
+    {
+      "from": "src/worker/client.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/engine.worker.ts",
+      "to": "src/worker/handler.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/engine.worker.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "tests/config/capabilities.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/capabilities.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/dependencies.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/dependencies.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/mcp.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/mcp.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/read.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/read.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/read.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tauri-conf.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tauri-conf.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
+      "to": "src/worker/handler.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/fixtures.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/fixtures.test.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/fixtures.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/fixtures.test.ts",
+      "to": "tests/fixtures/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/fixtures.test.ts",
+      "to": "tests/fixtures/spec-examples.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/index.ts",
+      "to": "tests/fixtures/minimal.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/index.ts",
+      "to": "tests/fixtures/spec-examples.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/minimal.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/spec-examples.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/analyze.test.ts",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/analyze.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/analyze.test.ts",
+      "to": "node:os",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/analyze.test.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/analyze.test.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/analyze.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/harBuilder.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/harBuilder.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/largeSynthetic.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/largeSynthetic.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/largeSynthetic.test.ts",
+      "to": "tools/fixtures/largeSynthetic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/launch.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/launch.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/launch.test.ts",
+      "to": "tools/desktop/launch.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/run-steps.test.ts",
+      "to": "node:events",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/run-steps.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/run-steps.test.ts",
+      "to": "tools/run-steps.mjs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/bench/parseMemory.ts",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tools/bench/parseMemory.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/bench/parseMemory.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "src/engine/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/desktop/launch.ts",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tools/desktop/launch.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/desktop/launch.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/desktop/launch.ts",
+      "to": "tools/run-steps.mjs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/largeSynthetic.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/write.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/write.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/write.ts",
+      "to": "tests/fixtures/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/writeLarge.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/writeLarge.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/writeLarge.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/writeLarge.ts",
+      "to": "tools/fixtures/largeSynthetic.ts",
+      "kind": "import"
+    },
     {
       "from": "tools/repo_graph/build.mjs",
       "to": "node:fs",
@@ -458,11 +1436,50 @@
       "from": "tools/repo_graph/query.mjs",
       "to": "tools/repo_graph/lib.mjs",
       "kind": "import"
+    },
+    {
+      "from": "tools/run-steps.mjs",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tools/run-steps.mjs",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tools/run-steps.mjs",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "vite.config.ts",
+      "to": "pkg:@vitejs/plugin-react",
+      "kind": "import"
+    },
+    {
+      "from": "vite.config.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "vite.config.ts",
+      "to": "src-tauri/tauri.conf.json",
+      "kind": "import"
     }
   ],
-  "workerConstructors": [],
+  "workerConstructors": [
+    "src/worker/client.ts"
+  ],
   "workerMessages": {
-    "sent": {},
-    "handled": {}
+    "sent": {
+      "src/worker/client.ts": [
+        "import",
+        "module"
+      ]
+    },
+    "handled": {
+      "src/worker/engine.worker.ts": []
+    }
   }
 }

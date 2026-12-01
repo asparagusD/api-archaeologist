@@ -58,15 +58,31 @@ Time: planned — / actual —
 
 ## C2 scaffold
 
-Time: planned — / actual —
+Time: planned 3.5 h / actual —
 
-- [ ] C2.1 Tauri scaffold
-- [ ] C2.2 security baseline
-- [ ] C2.3 verify gate
-- [ ] C2.4 worker skeleton + platform port (includes the parse-memory spike, ADR-0003, G0 P3)
-- [ ] C2.5 CLI + fixture builder
-- [ ] C2.6 CI
-- [ ] C2.7 desktop MCP bridge (development profile only)
+- [x] C2.1 Tauri scaffold
+- [x] C2.2 security baseline
+- [x] C2.3 verify gate
+  - Revisit 2026-12-13 (ADR-0010): upgrade eslint's cross-spawn to the newest 7.1.x that is two
+    weeks old that day (`npm update`, after reviewing its diff); remove the C2.6 audit exception.
+- [x] C2.4 worker skeleton + platform port
+  - The parse-memory spike (ADR-0003, G0 P3) moves to C2.5: it needs the `large-synthetic`
+    generator that C2.5 adds to the fixture builder.
+- [x] C2.5 CLI + fixture builder
+- [x] C2.5b parse-memory spike (moved from C2.4; ADR-0003, G0 P3): `large-synthetic` generator,
+  release-build measurement harness, results and findings in `docs/BENCHMARKS.md` (up to
+  499.5 MB imports on M1; ~6× file size with non-ASCII text; 8 GB machine still unmeasured, C3)
+- [x] C2.6 CI
+  - First run green on `ab7c9ad` in 10 m 34 s (Node 22.23.5, rustc 1.100.1, all 7 verify steps):
+    https://github.com/asparagusD/api-archaeologist/actions/runs/46662326618
+  - CI's `stable` Rust floats (1.100.1, released 2026-11-25) while local is 1.99.1; pin the
+    toolchain (`rust-toolchain.toml`) if the two ever disagree on fmt or clippy.
+  - Open, not in this brief: a CI dependency audit with the scoped, expiring cross-spawn exception
+    (ADR-0010) and a lockfile age check (C2.1 DEBUG_LOG entry); both land with the 2026-12-13
+    cross-spawn revisit at the latest.
+- [x] C2.7 desktop MCP access: decided in ADR-0011 as the WebView2 DevTools endpoint
+  (`webview-cdp` + `npm run tauri:dev:cdp` / `desktop:cdp`) instead of a bridge plugin; the
+  `webview-cdp` server needs approval after the next Claude Code restart
 
 ## C3 HAR ingest
 

@@ -11,6 +11,9 @@ pnpm-debug.log*
 target/
 src-tauri/gen/schemas/
 
+# Generated benchmark fixtures (large-synthetic)
+.cache/
+
 # Vite / build output
 dist/
 dist-ssr/

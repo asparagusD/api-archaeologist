@@ -1,14 +1,61 @@
 {
   "name": "api-archaeologist",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18.0"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "node tools/run-steps.mjs typecheck:app build:web",
+    "build:web": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev:cdp": "node tools/desktop/launch.ts dev",
+    "desktop:cdp": "node tools/desktop/launch.ts release",
+    "analyze": "node tools/cli/analyze.ts",
+    "fixtures": "node tools/fixtures/write.ts",
+    "fixtures:large": "node tools/fixtures/writeLarge.ts",
+    "lint": "eslint .",
+    "typecheck": "node tools/run-steps.mjs typecheck:app typecheck:node",
+    "typecheck:app": "tsc -p tsconfig.json",
+    "typecheck:node": "tsc -p tsconfig.node.json",
+    "test": "node tools/run-steps.mjs test:ts test:rust",
+    "test:ts": "vitest run",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --locked",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "rust:fmt": "cargo fmt --manifest-path src-tauri/Cargo.toml --check",
+    "rust:lint": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings",
     "graph": "node tools/repo_graph/build.mjs",
     "graph:query": "node tools/repo_graph/query.mjs",
-    "graph:check": "node tools/repo_graph/check.mjs"
+    "graph:check": "node tools/repo_graph/check.mjs",
+    "verify": "node tools/run-steps.mjs lint typecheck test format:check rust:fmt rust:lint graph:check"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.12.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@tauri-apps/cli": "2.12.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "fast-check": "4.10.2",
+    "globals": "17.14.0",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
   }
 }

@@ -16,4 +16,48 @@ Template:
 
 ## Entries
 
-None yet.
+## 2026-12-01 · C2 close · CLI and app disagree on a HAR with a byte-order mark
+- Reproduce: a `{"log":{"entries":[1]}}` file prefixed with EF BB BF; `npm run analyze -- bom.har`
+  printed `{"error": "not-json", "ok": false}`, exit 1; `new Blob([bytes]).text()` (the worker's
+  path) strips the BOM, `readFileSync(file, "utf8")` keeps U+FEFF (both checked in Node 24).
+  Found by the C2 close code review, together with a raw stack trace for a directory path.
+- Layer: tools (CLI input decoding), not the engine
+- Root cause: the CLI decoded the file differently from the app; JSON.parse rejects U+FEFF.
+- Fix: read bytes and decode with `TextDecoder("utf-8")` (strips the BOM, like Blob.text);
+  reject non-files and read errors with exit 2. Tests: BOM file → 1 entry; directory → exit 2
+  without a stack trace. Commit: C2 close fix (CLI).
+- Recognize it next time: CLI and app disagree on the same file; check how each decodes text.
+
+## 2026-12-01 · C2 close · A Worker that cannot be created leaves the UI on "Reading…"
+- Reproduce: `createEngineClient(() => { throw … }).importFile(file)` threw synchronously;
+  App's `void open(file)` became an unhandled rejection and the status never left "Reading the
+  file…". Found by the C2 close code review.
+- Layer: worker client
+- Root cause: `factory()` ran outside the returned promise.
+- Fix: catch the factory error and resolve `{ kind: "failed", reason: "worker-error" }`.
+  Test: throwing factory → failed outcome. Commit: C2 close fix (client).
+- Recognize it next time: any synchronous step before a returned promise in the client.
+
+## 2026-12-01 · C2.3 · Rust smoke test does not compile: runtime type not inferred
+- Reproduce: `npm run verify` → `test:rust` → error[E0283] "type annotations needed for `W`"
+  at `let context = tauri::generate_context!();` in the new `#[cfg(test)]` module of lib.rs.
+- Layer: shell
+- Root cause: `generate_context!` yields `tauri::Context<R: Runtime>`; outside
+  `Builder::run` nothing fixes `R`.
+- Fix: annotate `tauri::Context<tauri::Wry>` (the default runtime). Commit: C2.3 commit.
+- Recognize it next time: E0283 on a Tauri macro used outside the builder chain.
+
+## 2026-12-01 · C2.1 · Cargo resolved crates younger than two weeks
+- Reproduce: after `npm create tauri-app` and the first `npm run tauri dev`, a crates.io
+  publish-date audit of every registry crate in `src-tauri/Cargo.lock` (cutoff 2026-11-17)
+  listed 40 of 434 crates as too new, including tauri 2.13.0, wry 0.58.2 and tao 0.38.0
+  (constraint 8). npm was not affected: `npm install --before=2026-11-17` resolves the whole
+  tree by date.
+- Layer: shell (dependency resolution)
+- Root cause: the template's `version = "2"` ranges let Cargo pick the newest compatible crates,
+  and Cargo has no date-based resolution.
+- Fix: exact pins `tauri = "=2.12.6"` and `tauri-build = "=2.7.5"`, then
+  `cargo update -p <crate>@<version> --precise <newest older compatible>` per flagged crate,
+  dependents before dependencies; re-audit shows none too new. Commit: C2.1 scaffold commit.
+- Recognize it next time: any `cargo update` or new crate; rerun the age audit before
+  committing a changed `Cargo.lock` (C2.3 turns it into a check).

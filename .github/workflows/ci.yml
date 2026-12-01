@@ -1,0 +1,48 @@
+# CI: runs the standard checks (`npm run verify`) on Windows, the first-class platform, for every
+# push to main or a chunk branch and for every pull request. Read-only token; actions pinned to
+# released version tags at least two weeks old (constraint 8).
+name: CI
+
+on:
+  push:
+    branches: [main, "chunk/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # rustup is preinstalled on the runner; no third-party toolchain action is needed.
+      - name: Rust toolchain (stable, clippy, rustfmt)
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      # After the toolchain step: the cache key includes the rustc version.
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      - run: npm run verify
