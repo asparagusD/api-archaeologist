@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2211,
+  "fileCount": 2212,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -309,6 +309,12 @@
       "purpose": "ADR-0010 (C2.3): critical cross-spawn advisory under the age rule: drop npm-run-all2 for a no-shell Node step runner, keep eslint 7.0.6 until 7.1.x is two weeks old, revisit 2026-12-13."
     },
     {
+      "id": "docs/adr/ADR-0011-desktop-checks-over-webview2-devtools.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0011 (C2.7): desktop checks drive the WebView2 DevTools endpoint (one process, loopback, web origins rejected) with chrome-devtools-mcp and windows-mcp; no bridge plugin; tauri MCP server removed."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -336,7 +342,7 @@
       "id": "docs/architecture/THREAT_MODEL.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T15 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
+      "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
     },
     {
       "id": "docs/design/SKILL_NOTES.md",

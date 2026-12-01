@@ -46,7 +46,7 @@
   "docs/architecture/DATA_MODEL.md": "Data model sketches: ids, diagnostics, NormalizedEntry, provenance and evidence levels, analysis structures, Safe types and view-models, worker protocol, export bundle, policy table and a worked example.",
   "docs/architecture/TEST_STRATEGY.md": "Test strategy: layers and what each proves, the code-built fixture catalogue, SPEC 9 test-to-file map, exact pass conditions of gates G1-G7, performance measurement.",
   "docs/architecture/G0_REVIEW.md": "Gate G0 record: pre-mortem P1-P7 with the design changes made, answers to the independent review, the consistency mismatches found and fixed, and the PASS verdict.",
-  "docs/architecture/THREAT_MODEL.md": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T15 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary.",
+  "docs/architecture/THREAT_MODEL.md": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary.",
   "docs/design/SKILL_NOTES.md": "Design and motion skill notes: inventory with versions and licences, exact commands and settings, cautions, and extra-skill decisions.",
   "docs/design/disabled-hooks/design-taste-frontend.stop-hook.yaml": "Verbatim copy of the taste skill's Stop hook removed in C0.2, kept so C8.1 can decide whether to restore it.",
   "docs/repo-graph/REPO_MAP.md": "Generated repository map: directory tree, Mermaid layer flowchart and inventory table (Path, Layer, Purpose, Imports, Imported by).",
@@ -125,5 +125,6 @@
   "tools/fixtures/writeLarge.ts": "npm run fixtures:large -- <MB> [seed]: streams a large-synthetic HAR of at least that size to .cache/fixtures/ (never committed).",
   "tools/bench/parseMemory.ts": "Parse-memory spike harness: starts the release exe with a WebView2 debug port, sets the file input over CDP, times the final status and samples WebView2 renderer private bytes from the OS; prints numbers and app status only.",
   "tests/tools/largeSynthetic.test.ts": "Tests for streamHar (same text as build) and large-synthetic (seed determinism, traffic mix, stops at the target size with valid JSON).",
-  ".github/workflows/ci.yml": "CI workflow: on pushes to main and chunk/** and on pull requests, runs npm ci and npm run verify on windows-latest with Node 22, stable Rust (clippy, rustfmt) and a Rust cache; read-only token, actions pinned to release tags."
+  ".github/workflows/ci.yml": "CI workflow: on pushes to main and chunk/** and on pull requests, runs npm ci and npm run verify on windows-latest with Node 22, stable Rust (clippy, rustfmt) and a Rust cache; read-only token, actions pinned to release tags.",
+  "docs/adr/ADR-0011-desktop-checks-over-webview2-devtools.md": "ADR-0011 (C2.7): desktop checks drive the WebView2 DevTools endpoint (one process, loopback, web origins rejected) with chrome-devtools-mcp and windows-mcp; no bridge plugin; tauri MCP server removed."
 }
