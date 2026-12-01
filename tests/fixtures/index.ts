@@ -4,6 +4,7 @@ import { hostile } from "./hostile.ts";
 import { malformedEntries } from "./malformed-entries.ts";
 import { messy } from "./messy.ts";
 import { minimal } from "./minimal.ts";
+import { secretsEverywhere } from "./secrets-everywhere.ts";
 import { specExamples } from "./spec-examples.ts";
 
 export const FIXTURES: Readonly<Record<string, () => string>> = {
@@ -12,4 +13,5 @@ export const FIXTURES: Readonly<Record<string, () => string>> = {
   "malformed-entries": malformedEntries,
   "spec-examples": specExamples,
   hostile,
+  "secrets-everywhere": secretsEverywhere,
 };

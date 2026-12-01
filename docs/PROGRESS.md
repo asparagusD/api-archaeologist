@@ -227,7 +227,7 @@ Commit-message errata (pushed history is not rewritten):
   c: JSON bodies; ADR-0016, A24)
 - [x] C5.5 Safe view-models + reveal (a: safe.ts and builders; b: worker requests and reveal; c: UI
   imports only view types, ADR-0017)
-- [ ] C5.6 canary harness
+- [x] C5.6 canary harness (35 canaries, 18 controls: zero leaks, zero over-redacted controls)
 - [ ] C5.G gate G3
 
 ## C6 schemas
