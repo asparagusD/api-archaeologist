@@ -24,6 +24,25 @@ describe("policy", () => {
     }).toThrow(TypeError);
   });
 
+  it("holds the ADR-0005 normalization rows and the C4.3 never-a-parameter bounds", () => {
+    expect(policy.normalize).toEqual({
+      n1Uuid: "^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$",
+      n2MinDigits: 5,
+      n3MinDistinct: 2,
+      n4Ulid: "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      n4HexMinLength: 24,
+      n4HexMaxLength: 128,
+      n4MinDistinct: 2,
+      versionMaxParts: 3,
+      versionPartMaxDigits: 4,
+      extensionMaxLength: 8,
+    });
+    expect(Object.isFrozen(policy.normalize)).toBe(true);
+    for (const pattern of [policy.normalize.n1Uuid, policy.normalize.n4Ulid]) {
+      expect(pattern.startsWith("^") && pattern.endsWith("$")).toBe(true);
+    }
+  });
+
   it("orders every traffic class rule once, with other as the fallback (A3, C4.2)", () => {
     const order = policy.classify.ruleOrder;
     expect(new Set(order).size).toBe(order.length);

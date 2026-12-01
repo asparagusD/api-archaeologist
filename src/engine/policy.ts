@@ -23,10 +23,32 @@ export interface Policy {
     readonly normalizeProgressStep: number;
     readonly findNumbersPerGroup: number;
   };
+  readonly normalize: NormalizePolicy;
   readonly classify: ClassifyPolicy;
   readonly view: {
     readonly hiddenTrafficClasses: readonly TrafficClass[];
   };
+}
+
+/** Path segment rules (SPEC Feature 2, ADR-0005, A11, A19). Patterns are anchored and linear. */
+export interface NormalizePolicy {
+  /** N1, applied to one sample. */
+  readonly n1Uuid: string;
+  /** N2: an all-digit segment at least this long, applied to one sample. */
+  readonly n2MinDigits: number;
+  /** N3: distinct final all-digit values needed, compared after N1, N2 and N4. */
+  readonly n3MinDistinct: number;
+  /** N4 ULID shape (upper case only); needs sibling evidence. */
+  readonly n4Ulid: string;
+  /** N4 hex shape `^[0-9a-fA-F]{min,max}$`; needs sibling evidence. */
+  readonly n4HexMinLength: number;
+  readonly n4HexMaxLength: number;
+  readonly n4MinDistinct: number;
+  /** Never a parameter (C4.3): `v1`, `v1.2`, `v1.2.3` within these bounds. */
+  readonly versionMaxParts: number;
+  readonly versionPartMaxDigits: number;
+  /** Never a parameter (C4.3): a file name whose extension has a letter and at most this many letters and digits. */
+  readonly extensionMaxLength: number;
 }
 
 /** Traffic classes (A3, refined in C4.2). Media types are compared as lower-case essences. */
@@ -48,7 +70,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.4.0",
+  version: "0.5.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -75,6 +97,25 @@ export const policy: Policy = Object.freeze({
      * the session summary, the first ones in file order.
      */
     findNumbersPerGroup: 5,
+  }),
+  normalize: Object.freeze({
+    /** ADR-0005 N1 (SPEC F2); the length is checked before the pattern runs. */
+    n1Uuid: "^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$",
+    /** ADR-0005 N2 (SPEC F2). */
+    n2MinDigits: 5,
+    /** ADR-0005 N3 (SPEC F2, A11). */
+    n3MinDistinct: 2,
+    /** ADR-0005 N4 (A19); upper case only, lower case stays literal. */
+    n4Ulid: "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+    /** ADR-0005 N4 (A19): 24 is the MongoDB ObjectId length; the maximum keeps the shape bounded. */
+    n4HexMinLength: 24,
+    n4HexMaxLength: 128,
+    /** ADR-0005 N4: never merge on one sample (constraint 2). */
+    n4MinDistinct: 2,
+    /** C4.3, no ADR (a label; these segments are never placeholders under N1-N4 anyway). */
+    versionMaxParts: 3,
+    versionPartMaxDigits: 4,
+    extensionMaxLength: 8,
   }),
   classify: Object.freeze({
     /**
