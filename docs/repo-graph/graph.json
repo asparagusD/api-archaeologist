@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2285,
+  "fileCount": 2288,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -331,6 +331,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "ADR-0014 (C4.G): opaque path segments include base64url with up to two = or %3D padding and file names with an opaque stem (extension kept); whole segment tested first; supersedes ADR-0009's base64url shape."
+    },
+    {
+      "id": "docs/adr/ADR-0015-minimum-observations-for-parameter-types.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0015 (C5.1): a parameter type narrower than string needs every value to match the A16 grammar and at least params.minSamplesForType (2) observations; samples are distinct entries; a withheld type is string marked limit-type-samples (A23 changes the SPEC F4 page=2 example); input is non-empty; why JSON body typing differs."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -777,6 +783,18 @@
       "purpose": "Branded EntryId, EndpointId, SessionId and TextRef with their only, range-checked constructors (find number = position + 1, ep-<n>)."
     },
     {
+      "id": "src/engine/params/inferScalarType.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Scalar type tests: A16 grammar per value (leading zeros, signs, spaces, exponents, booleans in any case, 1 MB values), integer/number/boolean/string claims with n-of-n support, stray word and empty value conflicts, single observation and a repeated key in one request stay string marked withheld, empty list refused, limits and value order."
+    },
+    {
+      "id": "src/engine/params/inferScalarType.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Parameter scalar type claim (F4-type, A16, ADR-0015): per-value kind by linear scans (integer, JSON number, any-case boolean, else string); narrower than string only when every value matches and distinct entries reach params.minSamplesForType, else string marked limit-type-samples; mixed kinds widen to string with a conflict; input is non-empty by type."
+    },
+    {
       "id": "src/engine/policy.test.ts",
       "type": "file",
       "layer": "engine",
@@ -786,7 +804,7 @@
       "id": "src/engine/policy.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size), ingest reporting (normalize progress step, find numbers per diagnostic group), path segment normalization rules (ADR-0005), traffic class rules and lists, and hidden-by-default classes, each citing its owner; C4-C6 add their rows."
+      "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size), ingest reporting (normalize progress step, find numbers per diagnostic group), path segment normalization rules (ADR-0005), the parameter type minimum (ADR-0015), traffic class rules and lists, and hidden-by-default classes, each citing its owner; C4-C6 add their rows."
     },
     {
       "id": "src/engine/types.ts",
@@ -1836,6 +1854,51 @@
     {
       "from": "src/engine/model/ids.test.ts",
       "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.test.ts",
+      "to": "src/engine/params/inferScalarType.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/params/inferScalarType.ts",
+      "to": "src/engine/policy.ts",
       "kind": "import"
     },
     {

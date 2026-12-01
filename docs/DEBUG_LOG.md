@@ -161,3 +161,16 @@ Template:
   dependents before dependencies; re-audit shows none too new. Commit: C2.1 scaffold commit.
 - Recognize it next time: any `cargo update` or new crate; rerun the age audit before
   committing a changed `Cargo.lock` (C2.3 turns it into a check).
+
+## 2026-12-02 · C5.1 · New limit code missing from the UI's diagnostic text table
+- Reproduce: `npm run verify` after adding `limit-type-samples` to `DIAGNOSTIC_CODES`; expected
+  green, actual `typecheck:app` TS2741 in `src/ui/importText.ts`: property missing in the
+  `Record<DiagnosticCode, string>` table.
+- Layer: UI (copy table typed over every diagnostic code).
+- Hypotheses: (1) the table is exhaustive by type, so every new code needs its text: confirmed
+  by the error naming only that key. No other hypothesis needed.
+- Root cause: new code added in the engine without its UI text.
+- Fix: text "Narrower type withheld: too few requests"; verify green. Commit: C5.1 commit (the
+  fix belongs to the change that added the code; a separate commit would leave one red).
+- Recognize it next time: any new `DiagnosticCode` needs its `importText.ts` entry; the type
+  check is the guard working as intended.

@@ -43,6 +43,11 @@ describe("policy", () => {
     }
   });
 
+  it("holds the parameter rows (ADR-0015)", () => {
+    expect(policy.params).toEqual({ minSamplesForType: 2 });
+    expect(Object.isFrozen(policy.params)).toBe(true);
+  });
+
   it("holds the redact rows the CLI report uses (ADR-0007, ADR-0009)", () => {
     expect(policy.redact.opaqueBase64urlMinLength).toBe(32);
     expect(policy.redact.opaqueBase64urlMaxLength).toBe(512);

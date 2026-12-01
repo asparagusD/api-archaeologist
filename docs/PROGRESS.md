@@ -202,10 +202,10 @@ Open findings, owned as stated (rules followed as written, not changed here):
 
 ## C5 params + redaction
 
-Time: planned — / actual —
+Time: planned 2.5 h / actual —
 Gate: G3
 
-- [ ] C5.1 scalar types
+- [x] C5.1 scalar types (ADR-0015, A23: one entry cannot narrow a type; withheld types marked)
 - [ ] C5.2 parameters
 - [ ] C5.3 name rules
 - [ ] C5.4 value patterns + traversal

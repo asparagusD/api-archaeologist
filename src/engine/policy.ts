@@ -24,6 +24,10 @@ export interface Policy {
     readonly findNumbersPerGroup: number;
   };
   readonly normalize: NormalizePolicy;
+  readonly params: {
+    /** ADR-0015: observations needed before a type narrower than string is inferred. */
+    readonly minSamplesForType: number;
+  };
   readonly redact: {
     /** ADR-0009 opaque base64url path segments: length bounds; upper, lower and a digit required. */
     readonly opaqueBase64urlMinLength: number;
@@ -81,7 +85,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.7.0",
+  version: "0.8.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -127,6 +131,10 @@ export const policy: Policy = Object.freeze({
     versionMaxParts: 3,
     versionPartMaxDigits: 4,
     extensionMaxLength: 8,
+  }),
+  params: Object.freeze({
+    /** ADR-0015 (A23): one observation cannot narrow a type (constraint 2). */
+    minSamplesForType: 2,
   }),
   redact: Object.freeze({
     /** ADR-0009 (A20). The rest of the redact rows arrive with C5. */

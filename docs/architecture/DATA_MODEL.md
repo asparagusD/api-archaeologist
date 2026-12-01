@@ -40,7 +40,7 @@ to the UI, exports and logs unredacted (untrusted-input rule 7). The UI turns a 
 |---|---|
 | fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `probably-truncated` (C3.2: the text ends before the JSON value does), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
 | skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url`, `entry-internal-error` (C3.3: a bug while reading one entry skips only that entry) |
-| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values`, `ambiguous-url` (ADR-0012: excluded from endpoint discovery) |
+| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values`, `limit-type-samples` (ADR-0015: a provenance limit on a parameter type withheld for too few entries, never posted per parameter), `ambiguous-url` (ADR-0012: excluded from endpoint discovery) |
 | info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic`, `non-http-scheme` (C4.1: excluded from endpoint discovery) |
 
 ## NormalizedEntry
@@ -159,10 +159,12 @@ interface ParameterClaim {
 ```
 
 A parameter carries two separate claims, shown and exported separately (G0 review): `type` is
-inferred (rule `F4-type`, support = values consistent with the type, outOf = values seen) and
+inferred (rule `F4-type`, support = samples consistent with the type, outOf = samples, a sample
+being one distinct entry with a value; ADR-0015) and
 `presence` is an observed count (F7 "seen in all requests"). Widening is a conflict: values that
 mix kinds (`12` and `abc`) give `string` with `conflict: true`, so Uncertain; values that are all
-non-numeric, non-boolean text give `string` with no conflict.
+non-numeric, non-boolean text give `string` with no conflict. A narrower type from fewer than
+`params.minSamplesForType` entries is withheld: `string` with `limit-type-samples` (A23).
 
 `TypeSummary` is what schemas are emitted from. It stores counts, never values, so a secret's
 type can be used without keeping its content (§5.2):
@@ -333,6 +335,7 @@ owns it.
 | `schema.maxProperties` | 1,000 | Properties kept per object; more marks it truncated | Bounds memory on hostile objects (A18) | ADR-0006 |
 | `schema.minSamplesForRequired` | 2 | Distinct bodies needed before `required` is emitted | One body cannot show optionality (A5) | ADR-0006 |
 | `params.maxDistinctValues` | 100 | Distinct values kept per parameter; the rest counted | Bounds memory; counts stay exact (A18) | ADR-0006 |
+| `params.minSamplesForType` | 2 | Distinct entries needed before a parameter type narrower than `string`; fewer gives `string` with `limit-type-samples` | Wire values are untyped text; one request cannot narrow (A23) | ADR-0015 |
 | `normalize.n1Uuid` | `^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$` | N1 | SPEC F2; anchored, linear | ADR-0005 |
 | `normalize.n2MinDigits` | 5 | N2 all-digit length | SPEC F2 | ADR-0005 |
 | `normalize.n4Ulid` | `^[0-7][0-9A-HJKMNP-TV-Z]{25}$` | N4 ULID shape (upper case only) | A19; anchored, linear | ADR-0005 |
