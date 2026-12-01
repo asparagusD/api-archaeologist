@@ -285,7 +285,7 @@ Gate: G4
   to the classifier in C6.4, which also closes the §9.1 "malformed JSON body labelled" item in the UI)
 - [x] C6.2 summary merge (`schema/summary.ts`; merge laws and order independence as properties)
 - [x] C6.3 emit schema (a: `schema/emit.ts`; b: Ajv 8.20.0 dev-only, validity and soundness
-  properties; c: graph rule keeping Ajv out of `src/`). C7: Ajv skips `__proto__` in `properties`
+  properties; c: ADR-0018, graph rules keeping Ajv and `tests/` out of `src/`; a `dist/` scan owned by C11). C7: Ajv skips `__proto__` in `properties`
   and throws on lone-surrogate names (DEBUG_LOG); the export validator must not be trusted there
 - [ ] C6.4 per-endpoint wiring
 - [ ] C6.G gate G4
