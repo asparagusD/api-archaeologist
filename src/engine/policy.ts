@@ -1,6 +1,7 @@
 // The engine's thresholds in one versioned, frozen object (evidence-integrity rule 4; DATA_MODEL
 // "Policy"). Code reads these values and never hard-codes them. This is the ingest part of the
-// table; C4–C6 add the normalize, schema, params, redact, classify, view and reveal rows.
+// table plus the ingest reporting rows; C4–C6 add normalize, schema, params, redact, classify,
+// view and reveal.
 // Sizes are decimal: 1 MB = 1,000,000 bytes, as SPEC §5.4's 500 MB is read.
 
 export interface Policy {
@@ -13,10 +14,14 @@ export interface Policy {
     readonly maxBodyBytes: number;
     readonly maxBodyJsonDepth: number;
   };
+  readonly ingest: {
+    readonly normalizeProgressStep: number;
+    readonly findNumbersPerGroup: number;
+  };
 }
 
 export const policy: Policy = Object.freeze({
-  version: "0.2.0",
+  version: "0.3.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -31,5 +36,17 @@ export const policy: Policy = Object.freeze({
     maxBodyBytes: 10_000_000,
     /** ADR-0003 (SPEC §5.4): deeper bodies are not parsed (`too-deep`). */
     maxBodyJsonDepth: 64,
+  }),
+  ingest: Object.freeze({
+    /**
+     * C3.4, no ADR (message rate only, no claim depends on it): normalize progress is posted
+     * every this many entries and at the last one, so a 150,000-entry capture posts ~150 events.
+     */
+    normalizeProgressStep: 1_000,
+    /**
+     * C3.4, no ADR (display only; counts stay exact): find numbers kept per diagnostic group in
+     * the session summary, the first ones in file order.
+     */
+    findNumbersPerGroup: 5,
   }),
 });

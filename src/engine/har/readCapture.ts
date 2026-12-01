@@ -15,6 +15,8 @@ export type ReadLimits = Pick<
 export interface RawEntrySource {
   readonly count: number;
   at(position: number): unknown;
+  /** Drops the reference to the parsed entries, so the tree can be collected; `at` then returns undefined. */
+  release(): void;
 }
 
 export interface NameVersion {
@@ -125,7 +127,7 @@ export function readCapture(
     if (version !== "1.2") diagnostics.push(info("version-not-1.2", { field: "log.version" }));
     const creator = nameVersion(own(log, "creator"));
     const browser = nameVersion(own(log, "browser"));
-    const entries: readonly unknown[] = list;
+    let entries: readonly unknown[] | undefined = list;
     return {
       ok: true,
       header: {
@@ -133,7 +135,13 @@ export function readCapture(
         ...(creator === undefined ? {} : { creator }),
         ...(browser === undefined ? {} : { browser }),
       },
-      entries: { count: entries.length, at: (position) => entries[position] },
+      entries: {
+        count: list.length,
+        at: (position) => entries?.[position],
+        release: () => {
+          entries = undefined;
+        },
+      },
       diagnostics,
     };
   } catch {

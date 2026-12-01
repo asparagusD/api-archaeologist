@@ -1,8 +1,8 @@
 // Contract tests for the worker protocol (DATA_MODEL, ADR-0001): every import request gets
-// progress and then exactly one terminal response carrying its session and request ids, every
-// message passes the response validator, and no captured text ever crosses (I2).
+// progress for real phases only and then exactly one terminal response carrying its session and
+// request ids; every message passes the response validator, and no captured text crosses (I2).
 import { describe, expect, it } from "vitest";
-import { handleRequest } from "../../src/worker/handler";
+import { createWorkerSession } from "../../src/worker/handler";
 import {
   isWorkerRequest,
   isWorkerResponse,
@@ -10,12 +10,13 @@ import {
   type WorkerResponse,
 } from "../../src/worker/protocol";
 import { har } from "../../tools/fixtures/harBuilder.ts";
+import { malformedEntries } from "../fixtures/malformed-entries.ts";
 
 const CANARY = "CANARY-protocol-url-1";
 
 async function run(file: File, ids = { sessionId: 4, requestId: 9 }) {
   const posted: WorkerResponse[] = [];
-  await handleRequest({ type: "import", ...ids, file }, (m) => posted.push(m));
+  await createWorkerSession().handle({ type: "import", ...ids, file }, (m) => posted.push(m));
   return posted;
 }
 
@@ -24,11 +25,12 @@ const fileOf = (text: string) => new File([text], "capture.har", { type: "applic
 function terminal(posted: WorkerResponse[]) {
   const ends = posted.filter((m) => m.type !== "progress");
   expect(ends).toHaveLength(1);
+  expect(posted.at(-1)).toBe(ends[0]);
   return ends[0];
 }
 
 describe("import request", () => {
-  it("answers a valid HAR with progress, then ready and the count", async () => {
+  it("answers a valid HAR with progress, then ready and the session summary", async () => {
     const posted = await run(
       fileOf(
         har()
@@ -37,28 +39,56 @@ describe("import request", () => {
           .text(),
       ),
     );
-    expect(posted[0]?.type).toBe("progress");
-    expect(terminal(posted)).toEqual({ type: "ready", sessionId: 4, requestId: 9, entryCount: 2 });
+    expect(terminal(posted)).toEqual({
+      type: "ready",
+      sessionId: 4,
+      requestId: 9,
+      summary: { entries: 2, kept: 2, skipped: 0, diagnostics: [] },
+    });
   });
 
-  it("answers invalid input with a reason code", async () => {
+  it("reports real phases in order, each adding up: read bytes, parse, normalize k of n", async () => {
+    const text = malformedEntries();
+    const file = fileOf(text);
+    const progress = (await run(file)).flatMap((m) =>
+      m.type === "progress" ? [[m.phase, m.done, m.total]] : [],
+    );
+    expect(progress[0]).toEqual(["read", 0, file.size]);
+    expect(progress[1]).toEqual(["read", file.size, file.size]);
+    expect(progress[2]).toEqual(["parse", 0, null]);
+    const normalize = progress.slice(3);
+    expect(normalize.every(([phase]) => phase === "normalize")).toBe(true);
+    const done = normalize.map(([, d]) => d as number);
+    expect(done).toEqual([...done].sort((a, b) => a - b));
+    expect(normalize.at(-1)).toEqual(["normalize", 12, 12]);
+  });
+
+  it("answers invalid input with its error kind and value-free diagnostic", async () => {
     expect(terminal(await run(fileOf(`{"x": "${CANARY}"`)))).toMatchObject({
       type: "invalid",
-      reason: "not-json",
+      error: "probably-truncated",
+      diagnostic: { code: "probably-truncated", severity: "fatal" },
     });
     expect(terminal(await run(fileOf(`{"x": "${CANARY}"}`)))).toMatchObject({
       type: "invalid",
-      reason: "no-log",
+      error: "not-a-har",
+      diagnostic: { code: "missing-log", field: "log" },
     });
   });
 
-  it("refuses a file above the size limit without reading it", async () => {
+  it("refuses a file above the size limit without reading it, naming the limit", async () => {
     const huge = fileOf("{}");
     Object.defineProperty(huge, "size", { value: 500_000_001 });
     Object.defineProperty(huge, "text", {
       value: () => Promise.reject(new Error("must not be read")),
     });
-    expect(terminal(await run(huge))).toMatchObject({ type: "invalid", reason: "too-large" });
+    const posted = await run(huge);
+    expect(posted.map((m) => m.type)).toEqual(["progress", "invalid"]);
+    expect(terminal(posted)).toMatchObject({
+      type: "invalid",
+      error: "too-large",
+      diagnostic: { code: "file-too-large", detail: { limit: 500_000_000, actual: 500_000_001 } },
+    });
   });
 
   it("turns a read failure into a value-free failed response", async () => {
@@ -66,16 +96,23 @@ describe("import request", () => {
     Object.defineProperty(broken, "text", {
       value: () => Promise.reject(new Error(`disk said ${CANARY}`)),
     });
-    expect(terminal(await run(broken))).toMatchObject({ type: "failed", reason: "read-error" });
+    expect(terminal(await run(broken))).toEqual({
+      type: "failed",
+      sessionId: 4,
+      requestId: 9,
+      diagnostic: { code: "file-read-failed", severity: "fatal" },
+    });
   });
 
   it("echoes the ids on every message, and every message is a valid, value-free response", async () => {
     for (const text of [
       har()
         .entry((e) => e.get(`https://a.test/${CANARY}`))
+        .entry((e) => e.set("request.url", `${CANARY} not a url`))
         .text(),
       CANARY,
       "[]",
+      malformedEntries(),
     ]) {
       const posted = await run(fileOf(text), { sessionId: 2, requestId: 31 });
       for (const m of posted) {
@@ -88,6 +125,16 @@ describe("import request", () => {
 });
 
 describe("validators", () => {
+  const env = { sessionId: 1, requestId: 1 };
+  const summary = {
+    entries: 3,
+    kept: 2,
+    skipped: 1,
+    diagnostics: [
+      { code: "missing-url", severity: "skipped", field: "request.url", count: 1, entryIds: [2] },
+    ],
+  };
+
   it("accept well-formed requests only", () => {
     const ok: WorkerRequest = { type: "import", sessionId: 1, requestId: 1, file: fileOf("{}") };
     expect(isWorkerRequest(ok)).toBe(true);
@@ -97,14 +144,44 @@ describe("validators", () => {
     expect(isWorkerRequest(null)).toBe(false);
   });
 
-  it("reject malformed responses", () => {
-    const env = { sessionId: 1, requestId: 1 };
-    expect(isWorkerResponse({ ...env, type: "ready", entryCount: 3 })).toBe(true);
-    expect(isWorkerResponse({ ...env, type: "ready", entryCount: "3" })).toBe(false);
-    expect(isWorkerResponse({ ...env, type: "invalid", reason: "anything" })).toBe(false);
+  it("accept a well-formed summary and reject anything that could carry text", () => {
+    expect(isWorkerResponse({ ...env, type: "ready", summary })).toBe(true);
+    const group = summary.diagnostics[0];
+    const bad = [
+      { ...summary, entries: "3" },
+      { ...summary, note: CANARY },
+      { ...summary, diagnostics: [{ ...group, code: "anything" }] },
+      { ...summary, diagnostics: [{ ...group, severity: "fatal" }] },
+      { ...summary, diagnostics: [{ ...group, field: `request.${CANARY} x` }] },
+      { ...summary, diagnostics: [{ ...group, entryIds: ["2"] }] },
+      { ...summary, diagnostics: [{ ...group, detail: { line: CANARY } }] },
+      { ...summary, diagnostics: [{ ...group, extra: 1 }] },
+    ];
+    for (const s of bad)
+      expect(isWorkerResponse({ ...env, type: "ready", summary: s })).toBe(false);
+  });
+
+  it("reject malformed progress, invalid and failed responses", () => {
+    const fatal = { code: "not-json", severity: "fatal", detail: { line: 1, column: 2 } };
     expect(
-      isWorkerResponse({ ...env, type: "progress", phase: "read", done: 1, total: null }),
+      isWorkerResponse({ ...env, type: "invalid", error: "not-json", diagnostic: fatal }),
     ).toBe(true);
-    expect(isWorkerResponse({ type: "ready", entryCount: 3 })).toBe(false);
+    expect(
+      isWorkerResponse({ ...env, type: "invalid", error: "anything", diagnostic: fatal }),
+    ).toBe(false);
+    expect(
+      isWorkerResponse({
+        ...env,
+        type: "failed",
+        diagnostic: { code: "missing-url", severity: "skipped" },
+      }),
+    ).toBe(false);
+    expect(
+      isWorkerResponse({ ...env, type: "progress", phase: "normalize", done: 1, total: 2 }),
+    ).toBe(true);
+    expect(isWorkerResponse({ ...env, type: "progress", phase: "guess", done: 1, total: 2 })).toBe(
+      false,
+    );
+    expect(isWorkerResponse({ type: "ready", summary })).toBe(false);
   });
 });

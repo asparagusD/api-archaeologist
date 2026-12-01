@@ -22,6 +22,8 @@ describe("readCapture", () => {
     expect(r.entries.count).toBe(3);
     expect(r.entries.at(0)).toMatchObject({ request: { method: "GET" } });
     expect(r.entries.at(3)).toBeUndefined();
+    r.entries.release();
+    expect([r.entries.count, r.entries.at(0)]).toEqual([3, undefined]);
     expect(r.header).toEqual({
       version: "1.2",
       creator: { name: "api-archaeologist-fixture-builder", version: "1" },

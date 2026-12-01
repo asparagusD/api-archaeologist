@@ -19,21 +19,35 @@ function message(status: Status): string {
     case "drop-one":
       return "Drop one file at a time.";
     case "done": {
+      // Minimal copy until the C3.5 import screen: counts and codes only, never capture text.
       const o = status.outcome;
-      if (o.kind === "ready") return `${o.entryCount} ${o.entryCount === 1 ? "entry" : "entries"}`;
+      if (o.kind === "ready") {
+        const { entries, skipped } = o.summary;
+        const kept = `${entries} ${entries === 1 ? "entry" : "entries"}`;
+        return skipped === 0 ? kept : `${kept}, ${skipped} skipped`;
+      }
       if (o.kind === "invalid") {
-        switch (o.reason) {
+        const d = o.diagnostic;
+        switch (o.error) {
           case "too-large":
-            return "This file is larger than 500 MB, the most the app can open.";
+            return d.code === "file-too-large"
+              ? `This file is larger than ${(d.detail?.limit ?? 0) / 1_000_000} MB, the most the app can open.`
+              : "This file is too large to open in the memory available.";
+          case "too-deep":
+            return "This file nests too deeply to open safely.";
           case "not-json":
             return "This file is not valid JSON, so it is not a HAR file.";
-          case "no-log":
-            return "This JSON is not a HAR file: it has no log object.";
-          case "no-entries":
-            return "This JSON is not a HAR file: its log has no entries list.";
+          case "probably-truncated":
+            return "This file ends too early; it was probably cut off while saving.";
+          case "not-a-har":
+            return d.code === "missing-log"
+              ? "This JSON is not a HAR file: it has no log object."
+              : "This JSON is not a HAR file: its log has no entries list.";
+          case "internal":
+            return "The analysis stopped unexpectedly. Try opening the file again.";
         }
       }
-      return o.reason === "read-error"
+      return o.code === "file-read-failed"
         ? "The file could not be read. Try opening it again."
         : "The analysis stopped unexpectedly. Try opening the file again.";
     }

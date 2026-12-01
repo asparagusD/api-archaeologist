@@ -102,7 +102,7 @@ Gate: G1
 - [x] C3.1 model types
 - [x] C3.2 read + limits
 - [x] C3.3 normalize entries (a: request side, b: response side and property test)
-- [ ] C3.4 evidence store + sessions
+- [x] C3.4 evidence store + sessions
 - [ ] C3.5 plain import screen
 - [ ] C3.G gate G1
 

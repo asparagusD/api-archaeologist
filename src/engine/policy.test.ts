@@ -10,12 +10,14 @@ describe("policy", () => {
       maxBodyBytes: 10_000_000,
       maxBodyJsonDepth: 64,
     });
+    expect(policy.ingest).toEqual({ normalizeProgressStep: 1_000, findNumbersPerGroup: 5 });
     expect(policy.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
   it("is frozen at every level, so no code can change a threshold at run time", () => {
     expect(Object.isFrozen(policy)).toBe(true);
     expect(Object.isFrozen(policy.limits)).toBe(true);
+    expect(Object.isFrozen(policy.ingest)).toBe(true);
     expect(() => {
       (policy.limits as { maxHarDepth: number }).maxHarDepth = 1_000;
     }).toThrow(TypeError);

@@ -1,12 +1,23 @@
 // `npm run analyze -- <file.har> [--summary]`: runs the engine on a capture in plain Node (no DOM,
-// no bundler; Node's built-in type stripping). Prints only engine results, which today are counts
-// and fixed codes; capture content is never printed (hard constraint 4). Imports only the engine
-// and Node built-ins. Exit codes: 0 result ok, 1 engine reported invalid input, 2 usage error.
+// no bundler; Node's built-in type stripping). It calls openCapture, the same engine function the
+// worker calls, and prints the same value-free SessionSummary (or the read error) the app shows:
+// counts, codes, field names and find numbers only, never capture content (hard constraint 4).
+// Imports only the engine and Node built-ins. Exit codes: 0 opened, 1 the file did not open as a
+// HAR, 2 usage error.
 import { readFileSync, statSync } from "node:fs";
-import { countEntries, type CountResult } from "../../src/engine/index.ts";
-import { policy } from "../../src/engine/policy.ts";
+import { checkSize } from "../../src/engine/har/readCapture.ts";
+import {
+  openCapture,
+  policy,
+  type DiagnosticGroup,
+  type ReadErrorKind,
+  type SessionSummary,
+} from "../../src/engine/index.ts";
+import { fatal, type Detail, type Diagnostic } from "../../src/engine/model/diagnostic.ts";
 
-type Result = CountResult | { ok: false; error: "too-large" };
+type Result =
+  | { ok: true; summary: SessionSummary }
+  | { ok: false; error: ReadErrorKind; diagnostic: Diagnostic };
 
 const USAGE = "usage: npm run analyze -- <file.har> [--summary]\n";
 
@@ -27,18 +38,32 @@ function stableJson(value: unknown): string {
   return `${JSON.stringify(sort(value), null, 2)}\n`;
 }
 
-const LABELS = ["result", "entries"] as const;
-/** One label column width for every result, so summaries of different files line up. */
-const LABEL_WIDTH = Math.max(...LABELS.map((l) => l.length)) + 2;
+const LABEL_WIDTH = "diagnostic".length + 2;
+const row = (label: string, value: string) => `${label.padEnd(LABEL_WIDTH)}${value}\n`;
+
+function where(d: { readonly field?: string; readonly detail?: Detail }): string {
+  const detail = Object.entries(d.detail ?? {}).map(([k, v]) => `${k}=${v}`);
+  return [d.field ?? "", ...detail].filter((s) => s !== "").join(" ");
+}
+
+function group(g: DiagnosticGroup): string {
+  const more = g.count > g.entryIds.length && g.entryIds.length > 0 ? ", …" : "";
+  const ids = g.entryIds.length > 0 ? ` (find ${g.entryIds.join(", ")}${more})` : "";
+  return `  ${g.severity} ${g.code} ${where(g)} ×${g.count}${ids}`.replace(/ {2,}×/, " ×");
+}
 
 function table(result: Result): string {
-  const rows: [(typeof LABELS)[number], string][] = result.ok
-    ? [
-        ["result", "ok"],
-        ["entries", String(result.entries)],
-      ]
-    : [["result", result.error]];
-  return rows.map(([k, v]) => `${k.padEnd(LABEL_WIDTH)}${v}\n`).join("");
+  if (!result.ok) {
+    const d = result.diagnostic;
+    return row("result", result.error) + row("diagnostic", `${d.code} ${where(d)}`.trim());
+  }
+  const s = result.summary;
+  const head =
+    row("result", "ok") +
+    row("entries", String(s.entries)) +
+    row("kept", String(s.kept)) +
+    row("skipped", String(s.skipped));
+  return head + s.diagnostics.map((g) => `${group(g)}\n`).join("");
 }
 
 function cannotRead(): never {
@@ -55,7 +80,11 @@ function analyze(file: string): Result {
   } catch {
     cannotRead();
   }
-  if (size > policy.limits.fileRefuseBytes) return { ok: false, error: "too-large" };
+  // Refused unread, as the worker does.
+  if (checkSize(size, policy.limits) === "refuse") {
+    const detail = { limit: policy.limits.fileRefuseBytes, actual: size };
+    return { ok: false, error: "too-large", diagnostic: fatal("file-too-large", detail) };
+  }
   let bytes: Buffer;
   try {
     bytes = readFileSync(file);
@@ -63,7 +92,10 @@ function analyze(file: string): Result {
     cannotRead();
   }
   // Decode like the app's Blob.text(): UTF-8, byte-order mark removed, invalid bytes replaced.
-  return countEntries(new TextDecoder("utf-8").decode(bytes));
+  const opened = openCapture(new TextDecoder("utf-8").decode(bytes), size);
+  return opened.ok
+    ? { ok: true, summary: opened.summary }
+    : { ok: false, error: opened.error, diagnostic: opened.diagnostic };
 }
 
 const args = process.argv.slice(2);

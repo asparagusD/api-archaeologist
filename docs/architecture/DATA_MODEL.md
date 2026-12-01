@@ -205,11 +205,15 @@ Only `src/engine/safe.ts` creates `SafeText`:
 | `` safeLiteral`...` `` | app-authored text; interpolations must be numbers or `SafeText` |
 
 ```ts
-interface SessionSummary {
-  sessionId: SessionId; fileName: SafeText; harVersion: SafeText; versionNotice: boolean;
-  entries: number; skipped: number; endpoints: number;
-  hidden: Record<"static-asset" | "preflight" | "unsupported", number>;   // A3
-  origins: SafeText[]; diagnostics: Diagnostic[];
+interface SessionSummary {        // C3.4 builds the value-free part (src/engine/har/evidenceStore.ts)
+  entries: number; kept: number; skipped: number;
+  diagnostics: DiagnosticGroup[];   // fatal, skipped, warning, info; then code; then field
+  // added when safe.ts exists (C4, C5): fileName, harVersion, endpoints, hidden (A3), origins
+}
+interface DiagnosticGroup {         // one per (code, field): exact count, first find numbers
+  code: DiagnosticCode; severity: Severity; field?: HarField; count: number;
+  entryIds: EntryId[];              // ascending, at most ingest.findNumbersPerGroup
+  detail?: Detail;                  // file-level groups only (no find numbers)
 }
 interface EndpointRow {
   id: EndpointId; method: SafeText; template: SafeText; origin: SafeText;
@@ -261,18 +265,22 @@ type WorkerRequest = Envelope & (
 type WorkerResponse = Envelope & (
   | { type: "progress"; phase: Phase; done: number; total: number | null }
   | { type: "ready"; summary: SessionSummary }
-  | { type: "invalid"; diagnostic: Diagnostic }
+  | { type: "invalid"; error: ReadErrorKind; diagnostic: Diagnostic }   // fatal (C3.4)
   | { type: "rows"; rows: EndpointRow[] }
   | { type: "detail"; detail: EndpointDetail }
   | { type: "originalsPage"; endpointId: EndpointId; offset: number; total: number; urls: SafeText[] }
   | { type: "searchHits"; endpointIds: EndpointId[] }
   | { type: "revealed"; valueId: ValueId; value: RevealedValue }      // A13, the only raw value
   | { type: "exported"; bundle: ExportBundle }
-  | { type: "failed"; diagnostic: Diagnostic });
+  | { type: "failed"; diagnostic: Diagnostic });   // file-read-failed or internal-error
 
-type Phase = "read" | "validate" | "normalize" | "classify" | "group"
-           | "parameters" | "schemas";
+type Phase = "read" | "parse" | "normalize"        // C3.4: read bytes, parse (total null), entries k of n
+           | "classify" | "group" | "parameters" | "schemas";
 ```
+
+C3.4: the worker's validator checks every response exactly and rejects unknown keys, codes not
+in the diagnostic table, a severity that does not match its code, and field names that are not
+dotted HAR identifiers, so a message that could carry captured text is dropped, not shown.
 
 Progress counts come from the loops doing the work (bytes read, entries normalized, endpoints
 summarised); `total` is `null` where no honest total exists, and the UI then shows an
@@ -336,6 +344,8 @@ owns it.
 | `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |
 | `classify.staticMediaPrefixes` | `image/`, `font/`, `audio/`, `video/`, `text/css`, `text/javascript`, `application/javascript` | `static-asset` class, with `_resourceType` | A3 | A3 |
 | `classify.browserManagedHeaders` | `accept-encoding`, `accept-language`, `user-agent`, `connection`, `host`, `referer`, `origin`, `dnt`, `priority`, `cache-control`, `pragma`, and names starting `sec-` | Header parameters labelled "set by the browser" (inferred) and collapsed in the UI; still reported and exported | Keeps API-specific headers visible (A21) | A21 |
+| `ingest.normalizeProgressStep` | 1,000 | Normalize progress posted every this many entries and at the last | Message rate only; no claim depends on it | C3.4 |
+| `ingest.findNumbersPerGroup` | 5 | Find numbers kept per diagnostic group in the session summary; counts stay exact | Display only | C3.4 |
 | `view.maxSearchPathsPerRow` | 50 | Distinct original paths carried per row for UI search; beyond it the worker searches | Keeps `rows` small with 150,000 originals (G0 review) | ADR-0008 |
 | `view.maxOriginalsPerPage` | 500 | Original URLs per `originalsPage` | Detail opens fast; all originals stay reachable (constraint 6) | ADR-0008 |
 | `view.maxEntryIdsPerView` | 500 | Find numbers per `EvidenceView`; `entryCount` gives the total | Bounds message size | ADR-0008 |

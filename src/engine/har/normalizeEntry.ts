@@ -26,6 +26,7 @@ import {
   readString,
   type Read,
 } from "./readers.ts";
+import { parseAbsoluteUrl } from "./url.ts";
 
 export interface NormalizeResult {
   readonly entry?: NormalizedEntry;
@@ -243,14 +244,6 @@ function response(entry: object, r: Reader): NormalizedResponse | undefined {
   };
 }
 
-function parseUrl(url: string): URL | undefined {
-  try {
-    return new URL(url);
-  } catch {
-    return undefined; // the message may quote the URL; only the fact is kept
-  }
-}
-
 /** `position` is the 0-based index in `log.entries`; the entry's id is its find number. */
 export function normalizeEntry(raw: unknown, position: number): NormalizeResult {
   const id = entryIdFromPosition(position);
@@ -267,7 +260,7 @@ export function normalizeEntry(raw: unknown, position: number): NormalizeResult 
       return skip("missing-method", "request.method");
     const url = readString(req, "url");
     if (url.state !== "ok" || url.value === "") return skip("missing-url", "request.url");
-    const parsed = parseUrl(url.value);
+    const parsed = parseAbsoluteUrl(url.value);
     if (parsed === undefined) return skip("unparseable-url", "request.url");
 
     const r = new Reader(id);

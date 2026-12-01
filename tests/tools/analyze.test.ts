@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const CLI = path.join(root, "tools", "cli", "analyze.ts");
 const MINIMAL = path.join(root, "tests", "fixtures", "minimal.har");
+const MALFORMED = path.join(root, "tests", "fixtures", "malformed-entries.har");
 const CANARY = "CANARY-cli-body-1";
+const MINIMAL_RESULT = { ok: true, summary: { diagnostics: [], entries: 1, kept: 1, skipped: 0 } };
 
 const run = (...args: string[]) =>
   spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: "utf8" });
@@ -28,44 +30,62 @@ describe("engine in plain Node", () => {
       [
         "--input-type=module",
         "-e",
-        `import { countEntries } from "./src/engine/index.ts";
+        `import { openCapture } from "./src/engine/index.ts";
+         const r = openCapture('{"log":{"version":"1.2","entries":[1,2]}}', 40);
          console.log(typeof globalThis.document, typeof globalThis.window,
-           JSON.stringify(countEntries('{"log":{"entries":[1,2]}}')));`,
+           JSON.stringify([r.ok, r.ok && r.summary.entries, r.ok && r.summary.skipped]));`,
       ],
       { cwd: root, encoding: "utf8" },
     );
-    expect(out.trim()).toBe('undefined undefined {"ok":true,"entries":2}');
+    expect(out.trim()).toBe("undefined undefined [true,2,2]");
   });
 });
 
 describe("npm run analyze", () => {
-  it("prints the result as stable, key-sorted JSON", () => {
+  it("prints the session summary as stable, key-sorted JSON", () => {
     const r = run(MINIMAL);
     expect(r.status).toBe(0);
-    expect(r.stdout).toBe('{\n  "entries": 1,\n  "ok": true\n}\n');
+    expect(r.stdout).toBe(`${JSON.stringify(MINIMAL_RESULT, null, 2)}\n`);
     expect(run(MINIMAL).stdout).toBe(r.stdout);
   });
 
-  it("prints a short table with --summary", () => {
-    const r = run(MINIMAL, "--summary");
+  it("prints the summary as a table with --summary, diagnostics grouped with find numbers", () => {
+    const r = run(MALFORMED, "--summary");
     expect(r.status).toBe(0);
-    expect(r.stdout).toBe("result   ok\nentries  1\n");
+    expect(r.stdout.split("\n").slice(0, 6)).toEqual([
+      "result      ok",
+      "entries     12",
+      "kept        2",
+      "skipped     10",
+      "  skipped entry-not-object entry ×3 (find 2, 3, 4)",
+      "  skipped missing-method request.method ×2 (find 7, 8)",
+    ]);
   });
 
   it("reports invalid input with exit 1 and never prints capture content", () => {
     const r = run(tempFile(`{"note": "${CANARY}"`));
     expect(r.status).toBe(1);
-    expect(r.stdout).toBe('{\n  "error": "not-json",\n  "ok": false\n}\n');
+    expect(JSON.parse(r.stdout)).toEqual({
+      ok: false,
+      error: "probably-truncated",
+      diagnostic: { code: "probably-truncated", severity: "fatal" },
+    });
     expect(r.stdout + r.stderr).not.toContain(CANARY);
     const s = run(tempFile(`{"note": "${CANARY}"}`), "--summary");
-    expect([s.status, s.stdout]).toEqual([1, "result   no-log\n"]);
+    expect([s.status, s.stdout]).toEqual([
+      1,
+      "result      not-a-har\ndiagnostic  missing-log log\n",
+    ]);
+    const bad = run(tempFile(`{\n "a": ${CANARY}\n}`), "--summary");
+    expect(bad.stdout).toBe("result      not-json\ndiagnostic  not-json line=2 column=7\n");
+    expect(bad.stdout).not.toContain(CANARY);
   });
 
   it("reads a file with a UTF-8 byte-order mark as the app does (Blob.text strips it)", () => {
     const file = path.join(mkdtempSync(path.join(tmpdir(), "aa-cli-")), "bom.har");
     writeFileSync(file, Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), readFileSync(MINIMAL)]));
     const r = run(file);
-    expect([r.status, r.stdout]).toEqual([0, '{\n  "entries": 1,\n  "ok": true\n}\n']);
+    expect([r.status, JSON.parse(r.stdout)]).toEqual([0, MINIMAL_RESULT]);
   });
 
   it("reports a directory or unreadable path as a usage error, without a stack trace", () => {

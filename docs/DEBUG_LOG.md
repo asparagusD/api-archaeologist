@@ -16,6 +16,24 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C3.4 · Browser and CLI disagree on the skipped count of one fixture
+- Reproduce: browser build (`npm run dev`, Playwright MCP, Chromium 158) importing
+  `tests/fixtures/malformed-entries.har` showed "12 entries, 9 skipped"; `npm run analyze` and
+  the unit tests (Node 24.14) report 10 skipped for the same file.
+- Layer: engine (URL parsing differs by runtime)
+- Hypotheses: (1) Chromium's `URL` accepts a host that Node rejects, so find number 11
+  (`https://exa mple.test/`) is kept in the browser: confirmed, `new URL` gives
+  `https://exa%20mple.test/` in Chromium and throws in Node; the URL Standard says failure
+  (forbidden host code point). Not needed: (2) a stale worker bundle, (3) a different fixture.
+- Root cause: the engine trusted the runtime's URL parser, and Chromium's is more lenient than
+  the Standard for hosts, so the same capture gave different evidence in the app and the CLI.
+- Fix: `src/engine/har/url.ts` parses with `URL`, then refuses a host that still holds a
+  forbidden host code point (C0 controls, space, `# % / : < > ? @ [ \ ] ^ |`, DEL), which is
+  the Standard's answer in both runtimes; unit tests in `url.test.ts`. The browser then showed
+  "12 entries, 10 skipped". Commit: C3.4 commit.
+- Recognize it next time: any engine result that differs between `npm run analyze` and the
+  app; compare the built-in the engine relies on in both runtimes first.
+
 ## 2026-12-01 · C3.3b · Lint fails on the property test's mutation type
 - Reproduce: `npm run verify` stopped at `lint`: `no-redundant-type-constituents` ('unknown'
   overrides all other types in `Json | typeof DELETE`) and `prefer-const` in
