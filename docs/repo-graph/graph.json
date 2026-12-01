@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2278,
+  "fileCount": 2279,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1021,6 +1021,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Property test (fast-check, fixed seed, 1,000 runs): valid entries mutated at random never make normalizeEntry throw and always give a well-formed entry or exactly one skip, with no canary in diagnostics; plus a check that the generator reaches every outcome."
+    },
+    {
+      "id": "tests/property/normalizePaths.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Property test, fixed seed, 1,000 runs: random captures from a segment pool covering N1-N4, look-alikes, versions, slugs, empty segments and braces give byte-identical path templates in any entry order."
     },
     {
       "id": "tests/support/viewModels.ts",
@@ -2219,6 +2225,26 @@
     {
       "from": "tests/property/normalizeEntry.test.ts",
       "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizePaths.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizePaths.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizePaths.test.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizePaths.test.ts",
+      "to": "src/engine/model/ids.ts",
       "kind": "import"
     },
     {
