@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2292,
+  "fileCount": 2295,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -337,6 +337,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "ADR-0015 (C5.1): a parameter type narrower than string needs every value to match the A16 grammar and at least params.minSamplesForType (2) observations; samples are distinct entries; a withheld type is string marked limit-type-samples (A23 changes the SPEC F4 page=2 example); input is non-empty; why JSON body typing differs."
+    },
+    {
+      "id": "docs/adr/ADR-0016-value-detectors-and-redaction-coverage.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0016 (C5.4): value detectors (bearer, basic, jwt, cited vendor key prefixes, one-case hex, base64url) and coverage (JSON keys, cookie names, URLs anywhere, name-preceded text tokens, malformed JSON as text, cookie names kept per A24, fragments); path-versus-value reason."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -829,6 +835,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "Sensitive-name rules (SPEC §5.2, ADR-0007): isSensitiveName(name, location) returns the rule that fired (header-name, name-term with its term, all-cookies, long-name) from policy lists; ASCII word splitter (separators, letter-digit, camel and acronym boundaries); whole name or a word or two adjacent words joined equal a term; linear, no regex, value-free result."
+    },
+    {
+      "id": "src/engine/redact/valuePatterns.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Detector tests: each rule on synthetic shapes, values that stay visible (identifiers, slugs, numbers, the placeholder, case-sensitive prefixes), and 100,000-character hostile strings within the 50 ms G3 budget."
+    },
+    {
+      "id": "src/engine/redact/valuePatterns.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Secret value detectors (ADR-0007, ADR-0016): detectSecretValue returns bearer, basic, jwt, key-prefix, opaque-hex or opaque-base64url for a whole value; bounded policy patterns and hand-written linear scans; also the opaque base64url, padding and JWT helpers the path report shares."
     },
     {
       "id": "src/engine/types.ts",
@@ -1516,6 +1534,11 @@
       "kind": "import"
     },
     {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/redact/valuePatterns.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/engine/endpoints/segmentPatterns.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -2042,6 +2065,26 @@
     },
     {
       "from": "src/engine/redact/names.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/valuePatterns.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/valuePatterns.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/valuePatterns.test.ts",
+      "to": "src/engine/redact/valuePatterns.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/valuePatterns.ts",
       "to": "src/engine/policy.ts",
       "kind": "import"
     },

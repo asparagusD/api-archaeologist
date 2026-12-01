@@ -48,6 +48,19 @@ export interface Policy {
     readonly opaqueTestFileStem: boolean;
     /** ADR-0007 JWT value pattern, run on every path segment (A20). */
     readonly jwt: string;
+    /** ADR-0007: `Bearer ` and a credential, anchored and bounded. */
+    readonly bearer: string;
+    /** ADR-0016: `Basic ` and base64, anchored and bounded. */
+    readonly basic: string;
+    /** ADR-0016: well-known vendor key prefixes (case-sensitive) and the tail length bounds. */
+    readonly keyPrefixes: readonly string[];
+    readonly keyPrefixMinTail: number;
+    readonly keyPrefixMaxTail: number;
+    /** ADR-0016: whole-value hex runs in these bounds are hidden (identifiers are shorter). */
+    readonly valueHexMinLength: number;
+    readonly valueHexMaxLength: number;
+    /** SPEC §5.2: the fixed text that replaces a redacted value. */
+    readonly placeholder: string;
   };
   readonly classify: ClassifyPolicy;
   readonly view: {
@@ -187,6 +200,35 @@ export const policy: Policy = Object.freeze({
     opaqueTestFileStem: true,
     /** ADR-0007; anchored, bounded, no nested quantifiers. */
     jwt: "^eyJ[A-Za-z0-9_-]{4,4096}\\.[A-Za-z0-9_-]{4,8192}\\.[A-Za-z0-9_-]{0,8192}$",
+    /** ADR-0007; anchored, bounded, no nested quantifiers. */
+    bearer: "^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$",
+    /** ADR-0016; anchored, bounded; `=` is outside the quantified class. */
+    basic: "^[Bb][Aa][Ss][Ii][Cc] [A-Za-z0-9+/]{4,4096}={0,2}$",
+    /** ADR-0016: prefixes confirmed on the vendors' own pages (cited in the ADR); case-sensitive. */
+    keyPrefixes: list([
+      "sk_live_",
+      "sk_test_",
+      "rk_live_",
+      "rk_test_",
+      "ghp_",
+      "gho_",
+      "ghu_",
+      "ghs_",
+      "ghr_",
+      "github_pat_",
+      "glpat-",
+      "xoxb-",
+      "xoxp-",
+      "AKIA",
+      "ASIA",
+      "npm_",
+    ]),
+    keyPrefixMinTail: 16,
+    keyPrefixMaxTail: 512,
+    /** ADR-0016: 32 = an MD5 or 128-bit key in hex; a 24-hex ObjectId stays visible. */
+    valueHexMinLength: 32,
+    valueHexMaxLength: 512,
+    placeholder: "[REDACTED]",
   }),
   classify: Object.freeze({
     /**
