@@ -203,7 +203,12 @@ declare const revealed: unique symbol;
 type RevealedValue = string & { readonly [revealed]: true };
 ```
 
-Only `src/engine/safe.ts` creates `SafeText`:
+Only `src/engine/view/safe.ts` creates `SafeText` (C5.5; the builders in `src/engine/view/build.ts`
+call it and the view types live in `src/engine/view/types.ts`). As built, the claim-evidence view
+below is `ClaimView`, `EvidenceView` is one entry's redacted request and response, and reveal is
+addressed by `(entryId, FieldRef)` (an indexed header, cookie, query or form item) instead of
+`ValueId`; URLs and bodies are not revealable, since a reveal returns exactly one value. The
+sketch below keeps the original names for the record.
 
 | Function | Produces |
 |---|---|

@@ -67,6 +67,12 @@ export interface Policy {
   readonly classify: ClassifyPolicy;
   readonly view: {
     readonly hiddenTrafficClasses: readonly TrafficClass[];
+    /** ADR-0008: distinct original paths carried per row for UI search. */
+    readonly maxSearchPathsPerRow: number;
+    /** ADR-0008: original URLs per detail page. */
+    readonly maxOriginalsPerPage: number;
+    /** ADR-0008: find numbers per ClaimView; `entryCount` gives the total. */
+    readonly maxEntryIdsPerView: number;
   };
 }
 
@@ -323,5 +329,11 @@ export const policy: Policy = Object.freeze({
   view: Object.freeze({
     /** A3: hidden from the list by default behind a counted toggle; never deleted. */
     hiddenTrafficClasses: list<TrafficClass>(["static-asset", "preflight"]),
+    /** ADR-0008 (G0 review): keeps rows small with 150,000 originals. */
+    maxSearchPathsPerRow: 50,
+    /** ADR-0008: detail opens fast; every original stays reachable (constraint 6). */
+    maxOriginalsPerPage: 500,
+    /** ADR-0008: bounds message size. */
+    maxEntryIdsPerView: 500,
   }),
 });

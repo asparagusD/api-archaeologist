@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2299,
+  "fileCount": 2305,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -879,6 +879,42 @@
       "purpose": "The engine's view types, the only engine module UI and state may import (type-only): session summary, diagnostic group and codes, severities, HAR field names, read error kinds, ingest phases, find numbers."
     },
     {
+      "id": "src/engine/view/build.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Builder tests on a capture with a secret in every place read: rows, session view, detail and evidence carry no canary, show placeholders and REDACTED-n, parameters keep their claims and reveal references, claimView caps find numbers."
+    },
+    {
+      "id": "src/engine/view/build.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "View builders: claimView (level, rule, k of n, capped find numbers), buildRow, buildSessionView, buildDetail (Safe parameter values, claims, reveal references, cookie names, auth counts, originals page), buildEvidence (one entry's request and response with field references); every capture string through safe.ts."
+    },
+    {
+      "id": "src/engine/view/safe.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Safe constructor tests: a plain string is not assignable to SafeText and safeLiteral refuses plain strings (type level), control and bidi characters escaped, every constructor shows the placeholder and reports value-free rules, body states, per-origin segment numbering."
+    },
+    {
+      "id": "src/engine/view/safe.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "The only SafeText constructor (I2): wrappers that run the redactors then escape (tokens, URLs, templates, header, named, cookie and segment values, bodies with states), safeLiteral for engine text, ViewContext (redaction report, REDACTED-n numbers per origin), and revealValue for the single RevealedValue a reveal returns."
+    },
+    {
+      "id": "src/engine/view/types.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "View-model types the worker sends the UI: SessionView, EndpointRow, EndpointDetail, ParameterView, ValueView with reveal references, ClaimView, EvidenceView (one entry redacted), FieldView, BodyView, FieldRef; every capture-derived string is SafeText."
+    },
+    {
+      "id": "src/engine/view/visible.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Display escaping shared by the Safe constructors and the CLI report: control, DEL, C1, zero-width and bidirectional characters become \\u{..}."
+    },
+    {
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
@@ -1563,6 +1599,11 @@
       "kind": "import"
     },
     {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/view/visible.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/engine/endpoints/segmentPatterns.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -2220,6 +2261,176 @@
     {
       "from": "src/engine/types.ts",
       "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/build.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.test.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.test.ts",
+      "to": "src/engine/view/build.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.test.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/params/extractParameters.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/redact/redact.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/build.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/safe.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.test.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/safe.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.ts",
+      "to": "src/engine/redact/names.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.ts",
+      "to": "src/engine/redact/redact.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.ts",
+      "to": "src/engine/redact/redactJson.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.ts",
+      "to": "src/engine/redact/valuePatterns.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/safe.ts",
+      "to": "src/engine/view/visible.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
+      "to": "src/engine/view/safe.ts",
       "kind": "type-import"
     },
     {

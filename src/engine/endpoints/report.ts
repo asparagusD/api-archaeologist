@@ -13,23 +13,9 @@ import type { EndpointCandidate } from "./group.ts";
 import { templateText, type TemplateSegment } from "./normalizePaths.ts";
 import { classifySegment } from "./segmentPatterns.ts";
 import { isJwt, isOpaqueBase64url } from "../redact/valuePatterns.ts";
+import { visible } from "../view/visible.ts";
 
-/** Control, DEL, C1 and bidirectional/zero-width characters as \u{..}, so text cannot restyle a terminal. */
-export function visible(text: string): string {
-  let out = "";
-  for (const ch of text) {
-    const c = ch.codePointAt(0) as number;
-    const hidden =
-      c < 0x20 ||
-      (c >= 0x7f && c < 0xa0) ||
-      (c >= 0x200b && c <= 0x200f) ||
-      (c >= 0x202a && c <= 0x202e) ||
-      (c >= 0x2066 && c <= 0x2069) ||
-      c === 0xfeff;
-    out += hidden ? `\\u{${c.toString(16)}}` : ch;
-  }
-  return out;
-}
+export { visible } from "../view/visible.ts";
 
 function isOpaqueWhole(segment: string): boolean {
   const kind = classifySegment(segment).kind;
