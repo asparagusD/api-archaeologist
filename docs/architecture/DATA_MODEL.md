@@ -222,6 +222,16 @@ interface SchemaClaim {
 }
 ```
 
+As built in C6.3 (`src/engine/schema/emit.ts`), `SchemaClaim.schema` is a `SchemaNode` tree:
+`kind` (`any` = `{}`, `type`, `oneOf` with `branches`), `type`, `properties` (a sorted Map of
+`{ node, present, of, required: Claim<boolean>, requiredWithheld }`), `required`, `items`,
+`withheld`, `notes` ("depth limit reached", "partial array", "properties truncated", "keys
+withheld") and `evidence` (rule `F6-type`, support = outOf = samples at the node, find numbers,
+`conflict` for oneOf, limit codes). A branch's support is its kind's count of the node's samples;
+an object branch lists its bodies. `toJsonSchema` gives plain JSON Schema 2020-12 with
+null-prototype `properties`. Any depth-cut value makes the whole node `{}`, so every examined
+sample stays valid (tests/property/emitSoundness.test.ts).
+
 Emitting follows F6 (ADR-0006): integer + number gives `number`; any other mix gives `oneOf`
 with one single-type branch per kind and `conflict: true`, and nullable is always a
 `{ "type": "null" }` branch, never a type array; a property is required when

@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2318,
+  "fileCount": 2320,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -486,6 +486,11 @@
     },
     {
       "id": "pkg:@vitejs/plugin-react",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:ajv",
       "type": "package",
       "layer": "external"
     },
@@ -1243,6 +1248,18 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Canary leak harness: drives a worker session through import, list, every detail, every entry's evidence and a reveal of every redacted field, captures console calls, scans every reply and any extra text outputs for canaries case-insensitively (reported by id and output label), checks every control value is shown, and that each reveal returns canaries of exactly one field and every revealable canary."
+    },
+    {
+      "id": "tests/helpers/jsonSchema.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Test-only strict Ajv 2020-12 validator: meta-schema check and compiled validators, with property names renamed to hex in schema and data alike around Ajv's __proto__ and lone-surrogate limits."
+    },
+    {
+      "id": "tests/property/emitSoundness.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Property test: emitted schemas are valid 2020-12 under strict Ajv and accept every sample used (arrays cut by the test's own code), independent of sample order, with policy and tiny limits; fixed depth-cut and hostile-name cases; pins the two Ajv limits."
     },
     {
       "id": "tests/property/normalizeEntry.test.ts",
@@ -3275,6 +3292,46 @@
       "from": "tests/helpers/canary.ts",
       "to": "tests/fixtures/secrets-everywhere.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "tests/helpers/jsonSchema.ts",
+      "to": "pkg:ajv",
+      "kind": "import"
+    },
+    {
+      "from": "tests/helpers/jsonSchema.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/emitSoundness.test.ts",
+      "to": "tests/helpers/jsonSchema.ts",
+      "kind": "import"
     },
     {
       "from": "tests/property/normalizeEntry.test.ts",

@@ -96,6 +96,8 @@
   ".prettierrc.json": "Prettier options: 100-column print width, defaults otherwise.",
   ".prettierignore": "Prettier exclusions: generated, vendored and lock files, design screenshots, and hand-wrapped Markdown.",
   "tools/run-steps.mjs": "Step runner for npm scripts: runs npm run <step> in order as node + npm-cli.js without a shell, fails fast and names the failing step (ADR-0010).",
+  "tests/helpers/jsonSchema.ts": "Test-only strict Ajv 2020-12 validator: meta-schema check and compiled validators, with property names renamed to hex in schema and data alike around Ajv's __proto__ and lone-surrogate limits.",
+  "tests/property/emitSoundness.test.ts": "Property test: emitted schemas are valid 2020-12 under strict Ajv and accept every sample used (arrays cut by the test's own code), independent of sample order, with policy and tiny limits; fixed depth-cut and hostile-name cases; pins the two Ajv limits.",
   "tests/property/summary.test.ts": "Property test: summary merge is commutative and associative with empty() neutral, and any order of the same bodies gives the same summary, with policy and tiny limits, on generated JSON with hostile keys.",
   "tests/tools/run-steps.test.ts": "Tests for tools/run-steps.mjs with a fake spawn: order, no shell, fail-fast with the step named, signal and spawn errors, missing npm_execpath.",
   "src/ui/App.test.tsx": "jsdom tests for the import screen with a hand-settled client: input and drop area, progress phases (determinate, indeterminate, k of n), summary counts and diagnostic lists with find numbers, no-entries state, soft-limit warning, every error kind with advice, a second import clearing the first, one-file rule.",

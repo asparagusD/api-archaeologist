@@ -213,3 +213,20 @@ Template:
   index past the URL. Commit: the C5 close fix commit.
 - Recognize it next time: a scanner that looks ahead for a marker must not split tokens at a
   marker it then rejects.
+## 2026-12-02 · C6.3b · Ajv rejected or skipped valid emitted schemas
+- Reproduce: `npx vitest run tests/property/emitSoundness.test.ts`; (a) counterexample
+  `[{"\ud800":null}, null]`: `URIError: URI malformed` from `ajv.compile`; (b) a body with a
+  wrong type under a `__proto__` property validated as true, expected false.
+- Layer: test tooling (Ajv 8.20.0), not the engine: the emitted schemas contain both names as
+  ordinary `properties` keys (`emit.test.ts`, JSON text checked).
+- Hypotheses: (1) the engine drops the `__proto__` subschema: refuted, the schema object holds
+  the key and its subschema. (2) Ajv drops it: confirmed, `allSchemaProperties` in
+  `ajv/dist/vocabularies/code.js` filters `"__proto__"`, with a plain or a null-prototype schema
+  alike. (3) Ajv's JSON-pointer escaping fails on lone surrogates: confirmed,
+  `escapeFragment` calls `encodeURIComponent` (`ajv/dist/compile/util.js`).
+- Root cause: two validator limits, not schema faults.
+- Fix: the test helper renames every property name to `p` plus the hex of its code units, in the
+  schema and the data alike, so both names are still validated; both limits pinned by a test.
+  Commit: C6.3b.
+- Recognize it next time: C7's OpenAPI validator meets the same names; a "valid" result for a
+  `__proto__` property proves nothing with Ajv.

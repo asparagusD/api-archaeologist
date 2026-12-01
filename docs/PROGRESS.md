@@ -284,7 +284,9 @@ Gate: G4
 - [x] C6.1 body classification (`schema/classifyBody.ts`; display still uses `safeBody`, switched
   to the classifier in C6.4, which also closes the §9.1 "malformed JSON body labelled" item in the UI)
 - [x] C6.2 summary merge (`schema/summary.ts`; merge laws and order independence as properties)
-- [ ] C6.3 emit schema
+- [x] C6.3 emit schema (a: `schema/emit.ts`; b: Ajv 8.20.0 dev-only, validity and soundness
+  properties; c: graph rule keeping Ajv out of `src/`). C7: Ajv skips `__proto__` in `properties`
+  and throws on lone-surrogate names (DEBUG_LOG); the export validator must not be trusted there
 - [ ] C6.4 per-endpoint wiring
 - [ ] C6.G gate G4
 
