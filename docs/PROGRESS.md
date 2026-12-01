@@ -73,6 +73,10 @@ Time: planned 3.5 h / actual —
   release-build measurement harness, results and findings in `docs/BENCHMARKS.md` (up to
   499.5 MB imports on M1; ~6× file size with non-ASCII text; 8 GB machine still unmeasured, C3)
 - [x] C2.6 CI
+  - First run green on `ab7c9ad` in 10 m 34 s (Node 22.23.5, rustc 1.100.1, all 7 verify steps):
+    https://github.com/asparagusD/api-archaeologist/actions/runs/46662326618
+  - CI's `stable` Rust floats (1.100.1, released 2026-11-25) while local is 1.99.1; pin the
+    toolchain (`rust-toolchain.toml`) if the two ever disagree on fmt or clippy.
   - Open, not in this brief: a CI dependency audit with the scoped, expiring cross-spawn exception
     (ADR-0010) and a lockfile age check (C2.1 DEBUG_LOG entry); both land with the 2026-12-13
     cross-spawn revisit at the latest.
