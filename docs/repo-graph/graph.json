@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2110,
+  "fileCount": 2113,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -181,10 +181,28 @@
       "purpose": "Project instructions loaded every session: sources of truth, roles, safe-to-cut list, commands, the eight hard constraints, working method, commit and git workflow, shared concepts, skills and MCP routing."
     },
     {
+      "id": "docs/BENCHMARKS.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Benchmark tables (import time by size, peak memory, UI responsiveness, filter latency, export time, installer size), filled in as measurements are made."
+    },
+    {
+      "id": "docs/DEBUG_LOG.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Debug log: one value-free entry per failure handled with the debug-protocol skill, using the fixed template."
+    },
+    {
       "id": "docs/MCP.md",
       "type": "file",
       "layer": "docs",
       "purpose": "MCP server documentation: what each server gives, the human check it replaces, fallbacks, exact install commands, maintenance check and safety rules."
+    },
+    {
+      "id": "docs/PROGRESS.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Progress tracker: one section per chunk with checkboxes, planned/actual time and gates; decisions D1-D8 with starting positions; recorded cuts."
     },
     {
       "id": "docs/SPEC.md",
