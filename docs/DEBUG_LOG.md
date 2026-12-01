@@ -16,6 +16,16 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C3.3a · Lint fails on untyped values in new tests
+- Reproduce: `npx eslint src/engine` and later `npm run verify` stopped at `lint`:
+  `@typescript-eslint/no-unsafe-assignment` in `normalizeEntry.test.ts` (a `JSON.parse` result)
+  and `normalizeEntry.fixtures.test.ts` (an `Object.fromEntries` over optional find numbers).
+- Layer: fixture (test source)
+- Root cause: both values were typed `any` and assigned to an untyped `const`.
+- Fix: annotate the parse result as `unknown`; give the entries an explicit `[string, string]`
+  tuple type. No rule relaxed. Commit: C3.3a commit.
+- Recognize it next time: `JSON.parse` or `Object.fromEntries` in a test; type the result first.
+
 ## 2026-12-01 · C3.2 · Lint fails on a literal byte-order mark in a test
 - Reproduce: `npm run verify` stopped at `lint`: `readCapture.test.ts 38:21 Irregular
   whitespace not allowed (no-irregular-whitespace)`.

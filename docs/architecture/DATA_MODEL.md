@@ -39,11 +39,15 @@ to the UI, exports and logs unredacted (untrusted-input rule 7). The UI turns a 
 | Severity | Codes |
 |---|---|
 | fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `probably-truncated` (C3.2: the text ends before the JSON value does), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
-| skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url` |
-| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
+| skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url`, `entry-internal-error` (C3.3: a bug while reading one entry skips only that entry) |
+| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
 | info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic` |
 
 ## NormalizedEntry
+
+C3.3 writes `src/engine/model/entry.ts`: the entry as the HAR states it, read tolerantly.
+Derived fields come later from these: origin and path from `url` (C4.1, `Origin` below), body
+kinds and the text table (C3.4, C6.1, `BodyRef` below).
 
 ```ts
 interface Header { name: string; lname: string; value: string }  // lname: ASCII lower-case
@@ -51,26 +55,31 @@ interface NameValue { name: string; value: string }
 
 interface NormalizedEntry {
   id: EntryId;
-  meta: { startedDateTime?: string; time?: number; serverIPAddress?: string;
-          pageref?: string; resourceType?: string };              // resourceType: Chrome _resourceType (A4)
+  meta: { startedDateTime?: string; time?: number;                // time < 0 in the HAR → absent
+          serverIPAddress?: string; pageref?: string;
+          resourceType?: string;                                  // Chrome _resourceType (A4)
+          webSocketMessages: boolean };                           // _webSocketMessages present
   request: {
     method: string;                 // as observed; compared exactly, so "get" ≠ "GET"
-    url: string; origin: Origin; path: string;                    // path as observed, still encoded
-    query: NameValue[];             // parsed from the URL, in order (A4)
+    url: string;                    // the raw string; it parsed as an absolute URL
+    query: NameValue[];             // parsed from the URL, decoded, in order (A4)
+    queryString?: NameValue[];      // the HAR's own list; disagreement → query-string-mismatch
     headers: Header[]; cookies: NameValue[]; httpVersion?: string;
+    postData?: { mimeType?: string; text?: string;
+                 params?: { name: string; value?: string; fileName?: string; contentType?: string }[] };
     headersSize?: number; bodySize?: number;                      // -1 in the HAR → absent (A4)
-    body?: BodyRef; form?: NameValue[];                           // form: postData.params or parsed text (A4)
   };
   response?: {                      // absent for no response or status 0 (F1)
-    status: number; statusText: string; headers: Header[]; cookies: NameValue[];
+    status?: number;                // absent when not an integer 100–599 (ADR-0004)
+    statusText?: string; headers: Header[]; cookies: NameValue[];
+    content?: { size?: number; mimeType?: string; text?: string; encoding?: string; base64: boolean };
     redirectURL?: string; httpVersion?: string; headersSize?: number; bodySize?: number;
-    body?: BodyRef;
   };
 }
 
-interface Origin { scheme: "http" | "https"; host: string; port: number }  // explicit port (A1)
+interface Origin { scheme: "http" | "https"; host: string; port: number }  // C4.1, explicit port (A1)
 
-interface BodyRef {
+interface BodyRef {                 // C3.4 / C6.1
   kind: "json" | "malformed-json" | "text" | "binary" | "not-captured" | "too-large" | "too-deep" | "none";
   mediaType?: string;               // essence, lower-cased, parameters dropped (A2)
   declaredMimeType?: string;        // as observed, for display
@@ -80,7 +89,9 @@ interface BodyRef {
 }
 ```
 
-- Optional means "absent in the HAR", never an empty default, so absence stays visible (F1).
+- Optional means "absent in the HAR" (or ignored as the wrong type, with a `field-wrong-type`
+  warning), never an empty default, so absence stays visible (F1). Missing header and cookie
+  lists read as empty lists.
 - Header names are compared by `lname` (F1 case-insensitivity); `name` keeps the first observed
   spelling for display (F4).
 - Body text lives once in a per-session text table inside the EvidenceStore; entries refer to it

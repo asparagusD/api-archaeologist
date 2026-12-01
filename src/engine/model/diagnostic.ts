@@ -22,6 +22,7 @@ export const DIAGNOSTIC_CODES = Object.freeze({
     "missing-method",
     "missing-url",
     "unparseable-url",
+    "entry-internal-error",
   ] as const),
   warning: Object.freeze([
     "malformed-json",
@@ -31,6 +32,7 @@ export const DIAGNOSTIC_CODES = Object.freeze({
     "status-out-of-range",
     "file-above-supported",
     "query-string-mismatch",
+    "field-wrong-type",
     "limit-samples",
     "limit-array-elements",
     "limit-depth",
@@ -59,10 +61,11 @@ export type HarField =
   | "log.browser"
   | "log.entries"
   | "entry"
-  | `entry.${"startedDateTime" | "time" | "serverIPAddress" | "pageref"}`
+  | `entry.${"startedDateTime" | "time" | "serverIPAddress" | "pageref" | "_resourceType"}`
   | "request"
   | `request.${"method" | "url" | "httpVersion" | "headers" | "queryString" | "cookies"}`
-  | `request.${"postData" | "postData.text" | "postData.params" | "headersSize" | "bodySize"}`
+  | `request.postData${"" | ".mimeType" | ".text" | ".params"}`
+  | `request.${"headersSize" | "bodySize"}`
   | "response"
   | `response.${"status" | "statusText" | "httpVersion" | "headers" | "cookies" | "redirectURL"}`
   | `response.${"headersSize" | "bodySize" | "content"}`

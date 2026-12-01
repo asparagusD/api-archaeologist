@@ -1,7 +1,9 @@
 // One HAR entry after tolerant normalization (DATA_MODEL "NormalizedEntry", ADR-0004). Types only.
-// Optional means "absent in the HAR", never an empty default, so absence stays visible (F1).
-// Raw capture values: these records live only inside the worker and never cross to the UI (I2).
-import type { EntryId, TextRef } from "./ids.ts";
+// Optional means "absent in the HAR" (or ignored as the wrong type, with a diagnostic), never an
+// empty default, so absence stays visible (F1). Later stages derive from these fields: the origin
+// and path from `url` (C4.1), body kinds and the text table (C3.4, C6.1). Raw capture values:
+// these records live only inside the worker and never cross to the UI (I2).
+import type { EntryId } from "./ids.ts";
 
 /** `lname` is the ASCII lower-cased name used for comparison (F1); `name` keeps the observed spelling. */
 export interface Header {
@@ -15,74 +17,71 @@ export interface NameValue {
   readonly value: string;
 }
 
-/** scheme + host + port with the default port made explicit (A1). */
-export interface Origin {
-  readonly scheme: "http" | "https";
-  readonly host: string;
-  readonly port: number;
+/** A `postData.params` item; file parts carry a file name and no value. */
+export interface PostParam {
+  readonly name: string;
+  readonly value?: string;
+  readonly fileName?: string;
+  readonly contentType?: string;
 }
 
-export type BodyKind =
-  | "json"
-  | "malformed-json"
-  | "text"
-  | "binary"
-  | "not-captured"
-  | "too-large"
-  | "too-deep"
-  | "none";
+export interface PostData {
+  readonly mimeType?: string;
+  readonly text?: string;
+  readonly params?: readonly PostParam[];
+}
 
-export interface BodyRef {
-  readonly kind: BodyKind;
-  /** Essence, lower-cased, parameters dropped (A2). */
-  readonly mediaType?: string;
-  /** As observed, for display. */
-  readonly declaredMimeType?: string;
-  /** Bytes, when known; a HAR size of -1 is unknown and leaves this absent (A4). */
+export interface Content {
+  /** Bytes; a HAR size of -1 is unknown and leaves this absent (A4). */
   readonly size?: number;
-  /** Absent for binary bodies (F5). */
-  readonly text?: TextRef;
-  readonly decodedFromBase64?: boolean;
+  readonly mimeType?: string;
+  readonly text?: string;
+  /** As observed, e.g. "base64". */
+  readonly encoding?: string;
+  /** True when `encoding` is base64 (any case), so `text` is not the body itself (A4). */
+  readonly base64: boolean;
 }
 
 export interface EntryMeta {
   readonly startedDateTime?: string;
+  /** Total milliseconds; negative in the HAR means unknown and leaves this absent. */
   readonly time?: number;
   readonly serverIPAddress?: string;
   readonly pageref?: string;
   /** Chrome's `_resourceType`, used only to classify traffic (A3, A4). */
   readonly resourceType?: string;
+  /** Chrome's `_webSocketMessages` was present; the messages themselves are not kept (SPEC §10). */
+  readonly webSocketMessages: boolean;
 }
 
 export interface NormalizedRequest {
-  /** As observed and compared exactly, so "get" and "GET" stay apart. */
+  /** As observed and compared exactly, so "get" and "GET" stay apart (RFC 9110 §9.1). */
   readonly method: string;
+  /** The raw string from the HAR; it parsed as an absolute URL. */
   readonly url: string;
-  readonly origin: Origin;
-  /** As observed, still percent-encoded. */
-  readonly path: string;
-  /** Parsed from the URL, in order (A4). */
-  readonly query: readonly NameValue[];
-  readonly headers: readonly Header[];
-  readonly cookies: readonly NameValue[];
   readonly httpVersion?: string;
+  readonly headers: readonly Header[];
+  /** Parsed from the URL, decoded and in order (A4): what the server received. */
+  readonly query: readonly NameValue[];
+  /** The HAR's own `queryString`, as observed; a disagreement with `query` is a diagnostic. */
+  readonly queryString?: readonly NameValue[];
+  readonly cookies: readonly NameValue[];
+  readonly postData?: PostData;
   readonly headersSize?: number;
   readonly bodySize?: number;
-  readonly body?: BodyRef;
-  /** `postData.params`, or form-encoded text parsed (A4). */
-  readonly form?: readonly NameValue[];
 }
 
 export interface NormalizedResponse {
-  readonly status: number;
-  readonly statusText: string;
+  /** Absent when the HAR status is not an integer from 100 to 599 (ADR-0004, status-out-of-range). */
+  readonly status?: number;
+  readonly statusText?: string;
+  readonly httpVersion?: string;
   readonly headers: readonly Header[];
   readonly cookies: readonly NameValue[];
+  readonly content?: Content;
   readonly redirectURL?: string;
-  readonly httpVersion?: string;
   readonly headersSize?: number;
   readonly bodySize?: number;
-  readonly body?: BodyRef;
 }
 
 export interface NormalizedEntry {
