@@ -92,6 +92,27 @@ generator. The 500.0 MB file is 500,002,498 bytes, above `fileRefuseBytes`.
   and measure again; keep the 100 MB `supportedFileBytes` default until then; the streaming
   fallback (ADR-0003 option D) stays the plan if the full pipeline exceeds the budget.
 
+## Schema summary and merge
+
+C6.G (gate G4): engine functions in plain Node (v24.14.0), not the release build; median of five
+runs (range in brackets). 10,000 synthetic medium samples (seeded generator, average 769
+characters, 7.7 MB in all: 5 scalars, up to 20 optional fields of mixed type, a nested object
+with a nullable field, a string array of 0 to 7 items, an array of 1 to 10 objects).
+
+| Step | Time (ms) | Date | Commit | Machine |
+|---|---|---|---|---|
+| `JSON.parse` of all 10,000 (for scale) | 41 (41–42) | 2026-12-02 | 184f72a | M1 |
+| `summarize` each | 264 (256–306) | 2026-12-02 | 184f72a | M1 |
+| `merge`, one at a time (left fold) | 12,370 (12,200–12,429) | 2026-12-02 | 184f72a | M1 |
+| `merge`, balanced pairs (same summary, checked) | 190 (188–305) | 2026-12-02 | 184f72a | M1 |
+| `emitSchema` of the result | 37 (37–37) | 2026-12-02 | 184f72a | M1 |
+| App path: one group at `schema.maxSamples` (100), left fold | 1.7 (1.6–2.9) | 2026-12-02 | 184f72a | M1 |
+
+The left fold is quadratic in samples: every merge copies each node's sorted find-number list,
+which grows to 10,000. The app never folds more than `schema.maxSamples` (100) per group
+(ADR-0019), so its cost is the last row. Any future caller merging thousands of summaries must
+fold in balanced pairs (merge is associative, C6.2 properties): owner C11.2.
+
 ## UI responsiveness during import
 
 | File size | Longest main-thread task (ms) | Input delay (ms) | Frames dropped | How measured | Date | Commit |
