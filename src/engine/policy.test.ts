@@ -16,7 +16,12 @@ describe("policy", () => {
   });
 
   it("holds the ADR-0006 schema limits", () => {
-    expect(policy.schema).toEqual({ maxDepth: 32, maxArrayElements: 1_000, maxProperties: 1_000 });
+    expect(policy.schema).toEqual({
+      maxDepth: 32,
+      maxArrayElements: 1_000,
+      maxProperties: 1_000,
+      minSamplesForRequired: 2,
+    });
     expect(Object.isFrozen(policy.schema)).toBe(true);
   });
 

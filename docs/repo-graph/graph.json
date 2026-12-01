@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2316,
+  "fileCount": 2318,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -889,6 +889,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "classifyBody: one captured body as a Claim of its kind (json, json-sniffed inferred by F5-json-sniff, form, text, html, binary, empty, too-large) with its declared type, base64 decoded only for textual types as strict UTF-8, size in UTF-8 bytes and depth checked before a guarded JSON.parse; value-free diagnostics; parseJsonGuarded."
+    },
+    {
+      "id": "src/engine/schema/emit.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Emit tests: one per SPEC F6 rule, both F6 examples in A5 form (one body withholds required), one body of many objects, per-node evidence and levels, oneOf branch counts, depth cut to {}, partial and truncated labels, withheld keys, nothing invented (no $ref, format, enum, bounds, additionalProperties), __proto__ property names."
+    },
+    {
+      "id": "src/engine/schema/emit.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "emitSchema: a TypeSummary as a SchemaNode tree with per-node evidence (F6-type, F6-required k of n) and notes, following ADR-0006 (oneOf per kind, integer+number = number, required needs every object and minSamplesForRequired bodies, empty arrays without items, depth cut = {}); toJsonSchema: plain JSON Schema 2020-12 with null-prototype properties."
     },
     {
       "id": "src/engine/schema/summary.test.ts",
@@ -2353,6 +2365,61 @@
       "from": "src/engine/schema/classifyBody.ts",
       "to": "src/engine/policy.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/schema/emit.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.test.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/emit.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/engine/schema/summary.test.ts",

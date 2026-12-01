@@ -22,6 +22,7 @@ export type TrafficRule =
 
 /** Rules that may produce an inference; later chunks add theirs here. */
 /** `F2-template`: a path template whose placeholders came from the N rules it lists (C4.4). */
+/** `F6-type`: a schema node's type from the samples at that node (C6.3). */
 /** `F5-json-sniff`: a body declared as plain text parsed as a JSON object or array (C6.1). */
 /** `A21-header-group`: a header grouped as standard (set by the browser) or application-specific. */
 export type RuleId =
@@ -34,6 +35,7 @@ export type RuleId =
   | "F4-type"
   | "F5-json-sniff"
   | "A21-header-group"
+  | "F6-type"
   | "F6-required";
 
 export type Provenance =

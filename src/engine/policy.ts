@@ -32,6 +32,8 @@ export interface Policy {
     readonly maxArrayElements: number;
     /** ADR-0006 (A18): property names kept per object, the first by code unit; more = truncated. */
     readonly maxProperties: number;
+    /** ADR-0006 (A5 as changed): distinct bodies needed before `required` is emitted. */
+    readonly minSamplesForRequired: number;
   };
   readonly params: {
     /** ADR-0015: observations needed before a type narrower than string is inferred. */
@@ -143,7 +145,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.15.0",
+  version: "0.16.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -288,6 +290,7 @@ export const policy: Policy = Object.freeze({
     maxDepth: 32,
     maxArrayElements: 1_000,
     maxProperties: 1_000,
+    minSamplesForRequired: 2,
   }),
   classify: Object.freeze({
     /**
