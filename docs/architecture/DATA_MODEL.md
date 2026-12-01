@@ -38,7 +38,7 @@ to the UI, exports and logs unredacted (untrusted-input rule 7). The UI turns a 
 
 | Severity | Codes |
 |---|---|
-| fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
+| fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `probably-truncated` (C3.2: the text ends before the JSON value does), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
 | skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url` |
 | warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
 | info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic` |

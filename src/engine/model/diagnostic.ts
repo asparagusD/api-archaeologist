@@ -9,6 +9,7 @@ export const DIAGNOSTIC_CODES = Object.freeze({
     "file-too-large",
     "file-read-failed",
     "not-json",
+    "probably-truncated",
     "missing-log",
     "missing-entries",
     "har-too-deep",
@@ -107,8 +108,11 @@ function make(code: DiagnosticCode, where: Where): Diagnostic {
 }
 
 /** The import cannot continue; nothing is shown but this. */
-export const fatal = (code: CodeOf<"fatal">, detail?: Detail): Diagnostic =>
-  make(code, detail === undefined ? {} : { detail });
+export const fatal = (code: CodeOf<"fatal">, detail?: Detail, field?: HarField): Diagnostic =>
+  make(code, {
+    ...(detail === undefined ? {} : { detail }),
+    ...(field === undefined ? {} : { field }),
+  });
 
 /** One entry was left out; SPEC Feature 1 requires its find number and the reason. */
 export const skipped = (code: CodeOf<"skipped">, entryId: EntryId, field?: HarField): Diagnostic =>

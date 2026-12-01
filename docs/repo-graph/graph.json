@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2224,
+  "fileCount": 2228,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -550,6 +550,30 @@
       "purpose": "Layer rule: the engine is pure TypeScript with no React, DOM, Tauri or node imports and nothing from the layers above; .ts import extensions and erasable syntax so plain Node runs it."
     },
     {
+      "id": "src/engine/har/jsonText.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Scanner tests: agrees with JSON.parse on a valid and invalid corpus, error offsets, depth counting past strings and escapes, line and column with LF, CRLF and CR."
+    },
+    {
+      "id": "src/engine/har/jsonText.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Own JSON text scans that copy no text: string-aware nesting pre-scan, first syntax-error offset (end of text when truncated) and 1-based line and column."
+    },
+    {
+      "id": "src/engine/har/readCapture.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "readCapture tests: valid, empty entries, BOM, version notice, not JSON with line and column, truncated, missing or wrong-typed log and entries, prototype keys, refusal and warning with lowered limits, depth, RangeError and other throws, no canary in results."
+    },
+    {
+      "id": "src/engine/har/readCapture.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Read stage: size check against the policy (refuse, warn), byte-order mark, depth pre-scan, guarded JSON.parse and the top-level HAR shape; returns a raw entry source, version, creator and browser, or a value-free error kind with its diagnostic; never throws."
+    },
+    {
       "id": "src/engine/index.test.ts",
       "type": "file",
       "layer": "engine",
@@ -583,7 +607,7 @@
       "id": "src/engine/model/diagnostic.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Value-free diagnostics: frozen code table by severity (fatal, skipped, warning, info), HarField vocabulary, numeric detail, and per-severity constructors."
+      "purpose": "Value-free diagnostics: frozen code table by severity (fatal, skipped, warning, info), HarField vocabulary, numeric detail, and per-severity constructors (fatal may name a field)."
     },
     {
       "id": "src/engine/model/entry.ts",
@@ -958,6 +982,56 @@
     {
       "from": "eslint.config.js",
       "to": "pkg:typescript-eslint",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/jsonText.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/jsonText.test.ts",
+      "to": "src/engine/har/jsonText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/jsonText.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.test.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.ts",
+      "to": "src/engine/har/jsonText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.ts",
+      "to": "src/engine/policy.ts",
       "kind": "import"
     },
     {

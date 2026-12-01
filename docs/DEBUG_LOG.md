@@ -16,6 +16,17 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C3.2 · Lint fails on a literal byte-order mark in a test
+- Reproduce: `npm run verify` stopped at `lint`: `readCapture.test.ts 38:21 Irregular
+  whitespace not allowed (no-irregular-whitespace)`.
+- Layer: fixture (test source)
+- Root cause: the BOM test was written with a `﻿` escape inside a template literal, but
+  the file on disk held the literal U+FEFF character (bytes EF BB BF), which ESLint rejects.
+- Fix: build it as `String.fromCharCode(0xfeff)`, so the source stays ASCII; a scan of
+  `src/engine` found no other non-ASCII characters outside comments. Commit: C3.2 commit.
+- Recognize it next time: any test needing an invisible or control character; build it from its
+  code point.
+
 ## 2026-12-01 · C2 close · CLI and app disagree on a HAR with a byte-order mark
 - Reproduce: a `{"log":{"entries":[1]}}` file prefixed with EF BB BF; `npm run analyze -- bom.har`
   printed `{"error": "not-json", "ok": false}`, exit 1; `new Blob([bytes]).text()` (the worker's

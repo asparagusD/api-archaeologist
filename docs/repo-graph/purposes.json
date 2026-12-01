@@ -132,9 +132,13 @@
   "src/engine/policy.test.ts": "Policy tests: the ingest values equal the DATA_MODEL table, every level is frozen and assignment throws, supported size within the refusal size.",
   "src/engine/model/ids.ts": "Branded EntryId, EndpointId, SessionId and TextRef with their only, range-checked constructors (find number = position + 1, ep-<n>).",
   "src/engine/model/ids.test.ts": "Id tests: find number from position, ep-<n>, range refusals, and type-level checks that a plain number or a SessionId is not an EntryId.",
-  "src/engine/model/diagnostic.ts": "Value-free diagnostics: frozen code table by severity (fatal, skipped, warning, info), HarField vocabulary, numeric detail, and per-severity constructors.",
+  "src/engine/model/diagnostic.ts": "Value-free diagnostics: frozen code table by severity (fatal, skipped, warning, info), HarField vocabulary, numeric detail, and per-severity constructors (fatal may name a field).",
   "src/engine/model/diagnostic.test.ts": "Diagnostic tests: each code has exactly one severity, constructors copy only the fields given, and type-level checks that a constructor takes only its severity's codes.",
   "src/engine/model/entry.ts": "Types of a normalized HAR entry: request, response, headers with lower-cased names, origin with explicit port, body references into the text table.",
   "src/engine/model/claim.ts": "Provenance, Claim<T>, observed() and inferred() (sorted, de-duplicated, support checked) and evidenceLevel() following the DATA_MODEL derivation table.",
-  "src/engine/model/claim.test.ts": "Claim tests: evidenceLevel for every derivation-table row, distinct find numbers, deterministic order, support checks, and type-level checks that a Claim needs provenance."
+  "src/engine/model/claim.test.ts": "Claim tests: evidenceLevel for every derivation-table row, distinct find numbers, deterministic order, support checks, and type-level checks that a Claim needs provenance.",
+  "src/engine/har/readCapture.ts": "Read stage: size check against the policy (refuse, warn), byte-order mark, depth pre-scan, guarded JSON.parse and the top-level HAR shape; returns a raw entry source, version, creator and browser, or a value-free error kind with its diagnostic; never throws.",
+  "src/engine/har/readCapture.test.ts": "readCapture tests: valid, empty entries, BOM, version notice, not JSON with line and column, truncated, missing or wrong-typed log and entries, prototype keys, refusal and warning with lowered limits, depth, RangeError and other throws, no canary in results.",
+  "src/engine/har/jsonText.ts": "Own JSON text scans that copy no text: string-aware nesting pre-scan, first syntax-error offset (end of text when truncated) and 1-based line and column.",
+  "src/engine/har/jsonText.test.ts": "Scanner tests: agrees with JSON.parse on a valid and invalid corpus, error offsets, depth counting past strings and escapes, line and column with LF, CRLF and CR."
 }
