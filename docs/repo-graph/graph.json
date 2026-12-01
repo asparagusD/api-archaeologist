@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2268,
+  "fileCount": 2271,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -315,6 +315,12 @@
       "purpose": "ADR-0011 (C2.7): desktop checks drive the WebView2 DevTools endpoint (one process, loopback, web origins rejected) with chrome-devtools-mcp and windows-mcp; no bridge plugin; tauri MCP server removed."
     },
     {
+      "id": "docs/adr/ADR-0012-observed-path-extraction.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0012 (C4.1): endpoint paths are cut from the URL text, not the parser's rewritten pathname, under a strict guard; mismatches are excluded with ambiguous-url; decoded request.query stays the inference source."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -553,6 +559,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "Layer rule: the engine is pure TypeScript with no React, DOM, Tauri or node imports and nothing from the layers above; .ts import extensions and erasable syntax so plain Node runs it."
+    },
+    {
+      "id": "src/engine/endpoints/url.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Request URL tests: origins by scheme and port, trailing slash and empty segments kept, encoded and dot segments untouched, raw query pairs, credentials flag, each excluded scheme, ambiguous URL shapes, unparseable URLs, a 1 MB hostile URL."
+    },
+    {
+      "id": "src/engine/endpoints/url.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "parseRequestUrl: origin from the guarded WHATWG parse (default port explicit), raw path, segments and query pairs cut from the URL text without decoding, credentials flag; non-HTTP schemes and texts the parser reads differently are excluded with value-free diagnostics (ADR-0012)."
     },
     {
       "id": "src/engine/har/evidenceStore.ts",
@@ -1120,6 +1138,36 @@
       "from": "eslint.config.js",
       "to": "pkg:typescript-eslint",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.test.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.ts",
+      "to": "src/engine/har/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/engine/har/evidenceStore.ts",

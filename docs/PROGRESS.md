@@ -151,7 +151,7 @@ TEST_STRATEGY's G1 lists more than the C3.G checklist; these are open and owned 
 Time: planned — / actual —
 Gate: G2
 
-- [ ] C4.1 URL + origin
+- [x] C4.1 URL + origin
 - [ ] C4.2 traffic classes
 - [ ] C4.3 segment patterns
 - [ ] C4.4 sibling evidence + naming

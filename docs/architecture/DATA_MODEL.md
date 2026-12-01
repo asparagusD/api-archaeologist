@@ -40,8 +40,8 @@ to the UI, exports and logs unredacted (untrusted-input rule 7). The UI turns a 
 |---|---|
 | fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `probably-truncated` (C3.2: the text ends before the JSON value does), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
 | skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url`, `entry-internal-error` (C3.3: a bug while reading one entry skips only that entry) |
-| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
-| info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic` |
+| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values`, `ambiguous-url` (ADR-0012: excluded from endpoint discovery) |
+| info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic`, `non-http-scheme` (C4.1: excluded from endpoint discovery) |
 
 ## NormalizedEntry
 
@@ -77,7 +77,7 @@ interface NormalizedEntry {
   };
 }
 
-interface Origin { scheme: "http" | "https"; host: string; port: number }  // C4.1, explicit port (A1)
+interface Origin { scheme: "http" | "https"; host: string; port: number }  // C4.1, explicit port (A1); src/engine/endpoints/url.ts, raw path per ADR-0012
 
 interface BodyRef {                 // C3.4 / C6.1
   kind: "json" | "malformed-json" | "text" | "binary" | "not-captured" | "too-large" | "too-deep" | "none";
