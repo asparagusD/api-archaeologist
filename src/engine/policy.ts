@@ -25,6 +25,14 @@ export interface Policy {
   };
   readonly normalize: NormalizePolicy;
   readonly bodies: BodiesPolicy;
+  readonly schema: {
+    /** ADR-0006 (SPEC F6): values deeper are counted, not examined, and emitted as `{}`. */
+    readonly maxDepth: number;
+    /** ADR-0006 (SPEC F6): elements examined per array; longer arrays are partial. */
+    readonly maxArrayElements: number;
+    /** ADR-0006 (A18): property names kept per object, the first by code unit; more = truncated. */
+    readonly maxProperties: number;
+  };
   readonly params: {
     /** ADR-0015: observations needed before a type narrower than string is inferred. */
     readonly minSamplesForType: number;
@@ -135,7 +143,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.14.0",
+  version: "0.15.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -275,6 +283,11 @@ export const policy: Policy = Object.freeze({
     textMediaSuffixes: list(["+xml"]),
     /** C6.1, no ADR (a labelled inference; schema inference stays unavailable, SPEC F5). */
     sniffMediaTypes: list(["text/plain"]),
+  }),
+  schema: Object.freeze({
+    maxDepth: 32,
+    maxArrayElements: 1_000,
+    maxProperties: 1_000,
   }),
   classify: Object.freeze({
     /**

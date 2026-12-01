@@ -283,7 +283,7 @@ Gate: G4
 
 - [x] C6.1 body classification (`schema/classifyBody.ts`; display still uses `safeBody`, switched
   to the classifier in C6.4, which also closes the §9.1 "malformed JSON body labelled" item in the UI)
-- [ ] C6.2 summary merge
+- [x] C6.2 summary merge (`schema/summary.ts`; merge laws and order independence as properties)
 - [ ] C6.3 emit schema
 - [ ] C6.4 per-endpoint wiring
 - [ ] C6.G gate G4

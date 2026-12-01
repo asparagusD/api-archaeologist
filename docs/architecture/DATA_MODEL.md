@@ -197,14 +197,23 @@ non-numeric, non-boolean text give `string` with no conflict. A narrower type fr
 type can be used without keeping its content (§5.2):
 
 ```ts
-interface TypeSummary {
-  samples: number; entryIds: EntryId[];
+interface TypeSummary {             // as built in C6.2: src/engine/schema/summary.ts
+  samples: number; entryIds: EntryId[];                           // sorted, distinct
   counts: { null: number; boolean: number; integer: number; number: number; string: number };
-  object?: { count: number; bodies: number; truncated: boolean;   // bodies: distinct entry ids
-             properties: Map<string, { present: number; summary: TypeSummary }> };
-  array?: { count: number; empty: number; partial: boolean; items?: TypeSummary };
-  limits: Set<LimitCode>;
+  deep: number;                                                   // values beyond schema.maxDepth
+  object?: { count: number; bodies: EntryId[];                    // distinct find numbers (A5)
+             truncated: boolean; withheld: number;                // secret-shaped keys (ADR-0016)
+             properties: Map<string, { present: number; summary: TypeSummary }> };  // sorted by name
+  array?: { count: number; empty: number; partial: number; items?: TypeSummary };
 }
+
+// Limits are counts, not a set: `deep`, `partial` and `truncated` become limit-depth,
+// limit-array-elements and limit-properties when emitted (C6.3). merge adds counts, unions find
+// numbers and keeps maps sorted, so it is commutative and associative with empty() neutral; it is
+// not idempotent (counts double). The property cap keeps the names first by UTF-16 code unit:
+// top-k of a union equals top-k of the parts' top-ks, so kept names and counts are exact in any
+// order. Secret-shaped keys are withheld before the cap. Memory is bounded by (body, path) pairs
+// of the parsed bodies used, each within limits.maxBodyBytes.
 
 interface SchemaClaim {
   direction: "request" | "response"; status?: number; mediaType: string;  // A2

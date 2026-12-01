@@ -15,6 +15,11 @@ describe("policy", () => {
     expect(policy.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it("holds the ADR-0006 schema limits", () => {
+    expect(policy.schema).toEqual({ maxDepth: 32, maxArrayElements: 1_000, maxProperties: 1_000 });
+    expect(Object.isFrozen(policy.schema)).toBe(true);
+  });
+
   it("holds the C6.1 body-kind rows (SPEC F5, A4)", () => {
     expect(policy.bodies).toEqual({
       binaryMediaPrefixes: ["image/", "audio/", "video/", "font/"],

@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2313,
+  "fileCount": 2316,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -891,6 +891,18 @@
       "purpose": "classifyBody: one captured body as a Claim of its kind (json, json-sniffed inferred by F5-json-sniff, form, text, html, binary, empty, too-large) with its declared type, base64 decoded only for textual types as strict UTF-8, size in UTF-8 bytes and depth checked before a guarded JSON.parse; value-free diagnostics; parseJsonGuarded."
     },
     {
+      "id": "src/engine/schema/summary.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Summary tests: the two-sample fold (present 1 of 2), nesting, integers apart from numbers, null, mixed types, empty arrays, one body with many objects, empty() neutral, __proto__ keys, and each limit: code-unit property cap, withheld secret-shaped keys, depth (5,000 levels), array elements."
+    },
+    {
+      "id": "src/engine/schema/summary.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Counting TypeSummary (ADR-0006): summarize one body iteratively (counts per JSON type, properties in sorted Maps with presence, merged array items, empty and partial arrays, deep values beyond maxDepth, code-unit property cap, secret-shaped keys withheld); merge (commutative, associative) and empty()."
+    },
+    {
       "id": "src/engine/view/build.test.ts",
       "type": "file",
       "layer": "engine",
@@ -1231,6 +1243,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Property test, fixed seed, 1,000 runs: random captures from a segment pool covering N1-N4, look-alikes, versions, slugs, empty segments and braces give byte-identical path templates in any entry order."
+    },
+    {
+      "id": "tests/property/summary.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Property test: summary merge is commutative and associative with empty() neutral, and any order of the same bodies gives the same summary, with policy and tiny limits, on generated JSON with hostile keys."
     },
     {
       "id": "tests/support/viewModels.ts",
@@ -2337,6 +2355,41 @@
       "kind": "import"
     },
     {
+      "from": "src/engine/schema/summary.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.test.ts",
+      "to": "src/engine/schema/summary.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/schema/summary.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/schema/summary.ts",
+      "to": "src/engine/redact/valuePatterns.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/engine/view/build.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -3209,6 +3262,26 @@
     {
       "from": "tests/property/normalizePaths.test.ts",
       "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/summary.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/summary.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/summary.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/summary.test.ts",
+      "to": "src/engine/schema/summary.ts",
       "kind": "import"
     },
     {
