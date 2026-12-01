@@ -58,9 +58,9 @@ Time: planned — / actual —
 
 ## C2 scaffold
 
-Time: planned — / actual —
+Time: planned 3.5 h / actual —
 
-- [ ] C2.1 Tauri scaffold
+- [x] C2.1 Tauri scaffold
 - [ ] C2.2 security baseline
 - [ ] C2.3 verify gate
 - [ ] C2.4 worker skeleton + platform port (includes the parse-memory spike, ADR-0003, G0 P3)

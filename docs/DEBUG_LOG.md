@@ -16,4 +16,17 @@ Template:
 
 ## Entries
 
-None yet.
+## 2026-12-01 · C2.1 · Cargo resolved crates younger than two weeks
+- Reproduce: after `npm create tauri-app` and the first `npm run tauri dev`, a crates.io
+  publish-date audit of every registry crate in `src-tauri/Cargo.lock` (cutoff 2026-11-17)
+  listed 40 of 434 crates as too new, including tauri 2.13.0, wry 0.58.2 and tao 0.38.0
+  (constraint 8). npm was not affected: `npm install --before=2026-11-17` resolves the whole
+  tree by date.
+- Layer: shell (dependency resolution)
+- Root cause: the template's `version = "2"` ranges let Cargo pick the newest compatible crates,
+  and Cargo has no date-based resolution.
+- Fix: exact pins `tauri = "=2.12.6"` and `tauri-build = "=2.7.5"`, then
+  `cargo update -p <crate>@<version> --precise <newest older compatible>` per flagged crate,
+  dependents before dependencies; re-audit shows none too new. Commit: C2.1 scaffold commit.
+- Recognize it next time: any `cargo update` or new crate; rerun the age audit before
+  committing a changed `Cargo.lock` (C2.3 turns it into a check).
