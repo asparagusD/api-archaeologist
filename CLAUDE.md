@@ -44,6 +44,8 @@ Never cut an invariant, a gate, the canary harness or reduced motion.
 | `npm run analyze -- <file.har>` | Run the engine on a capture from the CLI | from the engine chunks |
 | `npm run shots` | Scripted screenshots | from the UI chunks |
 | `npm run e2e` | End-to-end tests | from the UI chunks |
+| `npm run bench` | Import benchmarks on `large-synthetic` sizes | from C3 |
+| `npm run golden:update` | Rewrite export goldens (diff reviewed in the commit) | from C7 |
 
 ## Hard constraints
 
@@ -55,7 +57,9 @@ Never cut an invariant, a gate, the canary harness or reduced motion.
    `new Function`, `innerHTML` or `dangerouslySetInnerHTML`; limits on size and depth; never
    replay a request.
 4. **HAR content is sensitive.** Raw values stay inside the engine worker; only Safe view-models
-   cross to the UI; secrets never reach exports, logs, error messages or test snapshots.
+   cross to the UI; secrets never reach exports, logs, error messages or test snapshots. The
+   only exceptions are the ones SPEC §5.3 requires: one value the user deliberately reveals
+   (A13) and originals in an export the user explicitly opts into.
 5. **Network silence and $0.** No `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or
    `sendBeacon` anywhere in `src/`; no telemetry, accounts, paid services or LLM APIs; fonts and
    assets bundled locally.

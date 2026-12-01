@@ -212,3 +212,37 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: MongoDB- and ULID-keyed APIs would otherwise give one endpoint per resource; requiring
   sibling evidence keeps it a weaker claim than N1/N2 (constraint 2), originals are kept.
 - **Status**: accepted (ADR-0005). Hyphen-less UUIDs fall under N4 and need two samples.
+
+## A20 Secrets in URL paths, userinfo and URL-valued fields
+
+- **Spec**: §5.2 redacts query parameters by name, including inside displayed URLs; it says
+  nothing about path segments, userinfo or URL-valued headers.
+- **Proposal**: in every URL-valued field (request URL, `redirectURL`, `Referer`, `Location`,
+  `Content-Location`, `Origin`) userinfo becomes `REDACTED@`, value patterns run on every path
+  segment, `;name=value` path parameters follow the name terms, and opaque literal segments
+  (N4 shapes, or base64url of 32+ characters with upper case, lower case and a digit) are shown
+  as `REDACTED-<n>`, numbered per origin by distinct value.
+- **Why**: a one-off `/password-reset/<token>` would otherwise reach exports in clear
+  (constraint 4); original paths stay visible in redacted form with a reveal (Features 2, 9).
+- **Status**: accepted (ADR-0009, from the G0 review).
+
+## A21 Browser-managed headers are labelled
+
+- **Spec**: Feature 4 reports every request header as a header parameter.
+- **Proposal**: headers in `classify.browserManagedHeaders` (`user-agent`, `accept-encoding`,
+  `sec-*`, ...) carry an inferred "set by the browser" label and are collapsed in the UI; they are
+  still reported and exported.
+- **Why**: browser noise would bury API-specific headers (G0 pre-mortem P4); labelling hides
+  nothing and claims nothing about the API.
+- **Status**: accepted in C1.G without an ADR: presentation only, reversible by policy.
+
+## A22 Headers OpenAPI ignores as parameters
+
+- **Spec**: Feature 4 and Feature 8 export header parameters.
+- **Proposal**: `Accept`, `Content-Type` and `Authorization` are never emitted as `in: header`
+  parameters; they are reported under the operation's `x-archaeologist.observedHeaders` with
+  their presence and type claims (Authorization value redacted, A8).
+- **Why**: OpenAPI states such parameter definitions "SHALL be ignored" (checked, context7,
+  OpenAPI 3.2.1 Parameter Object; the same rule in 3.1 not checked separately), so emitting them
+  would describe nothing.
+- **Status**: accepted in C1.G without an ADR: follows from the target format.

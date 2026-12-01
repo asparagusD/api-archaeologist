@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2126,
+  "fileCount": 2128,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -214,7 +214,7 @@
       "id": "docs/SPEC_AMENDMENTS.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Spec amendments A1-A19: what SPEC says, the proposal, why, and the C1.4 decision (accepted or changed) with its ADR."
+      "purpose": "Spec amendments A1-A22: what SPEC says, the proposal, why, and the C1.4 decision (accepted or changed) with its ADR."
     },
     {
       "id": "docs/adr/ADR-0001-engine-in-a-web-worker.md",
@@ -265,6 +265,12 @@
       "purpose": "ADR-0008 (D8): hand-written useSyncExternalStore store applying only current-session latest replies, reveal kept local, native frame unless the C8.5 desktop check passes."
     },
     {
+      "id": "docs/adr/ADR-0009-url-path-and-userinfo-redaction.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0009 (G0): userinfo, path parameters and opaque literal path segments redacted in every URL-valued field, withheld segments numbered per origin as REDACTED-n."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -275,6 +281,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Data model sketches: ids, diagnostics, NormalizedEntry, provenance and evidence levels, analysis structures, Safe types and view-models, worker protocol, export bundle, policy table and a worked example."
+    },
+    {
+      "id": "docs/architecture/G0_REVIEW.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Gate G0 record: pre-mortem P1-P7 with the design changes made, answers to the independent review, the consistency mismatches found and fixed, and the PASS verdict."
     },
     {
       "id": "docs/architecture/TEST_STRATEGY.md",

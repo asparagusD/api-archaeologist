@@ -137,8 +137,15 @@ interface ParameterClaim {
   type: Claim<"integer" | "number" | "boolean" | "string">; // A16 grammar
   presence: { seenIn: number; of: number };                // observed count, "seen in all" = equal
   sensitive: boolean;                                      // from classify marks
+  browserManaged: boolean;                                 // A21 label, inferred
 }
 ```
+
+A parameter carries two separate claims, shown and exported separately (G0 review): `type` is
+inferred (rule `F4-type`, support = values consistent with the type, outOf = values seen) and
+`presence` is an observed count (F7 "seen in all requests"). Widening is a conflict: values that
+mix kinds (`12` and `abc`) give `string` with `conflict: true`, so Uncertain; values that are all
+non-numeric, non-boolean text give `string` with no conflict.
 
 `TypeSummary` is what schemas are emitted from. It stores counts, never values, so a secret's
 type can be used without keeping its content (§5.2):
@@ -180,7 +187,8 @@ Only `src/engine/safe.ts` creates `SafeText`:
 | Function | Produces |
 |---|---|
 | `safeCaptureText(raw, marks)` | redacted, control and bidi characters made visible (untrusted-input rule 6) |
-| `safeUrl(url, marks)` | URL with sensitive query values replaced by `[REDACTED]` (§5.2) |
+| `safeUrl(url, marks)` | URL with userinfo, sensitive query values, path parameters and opaque path segments redacted (§5.2, A20, ADR-0009); used for every URL-valued field |
+| `safePath(path, marks)` | the path part alone, same rules; used for templates, search text and OpenAPI path keys |
 | `safeJsonText(textRef, marks)` | re-indented captured tokens with sensitive values replaced (A15) |
 | `` safeLiteral`...` `` | app-authored text; interpolations must be numbers or `SafeText` |
 
@@ -194,12 +202,16 @@ interface SessionSummary {
 interface EndpointRow {
   id: EndpointId; method: SafeText; template: SafeText; origin: SafeText;
   requestCount: number; statuses: number[]; normalized: boolean;
-  templateLevel: EvidenceLevel; trafficClass: string; searchText: SafeText[];
+  templateLevel: EvidenceLevel; trafficClass: string;
+  searchText: SafeText[];            // deduplicated, capped at view.maxSearchPathsPerRow
+  searchTruncated: boolean;          // true: the UI also asks the worker to search (below)
 }
 interface EndpointDetail {
-  row: EndpointRow; originalUrls: SafeText[];
-  parameters: { location: string; name: SafeText; type: string; values: ValueView[];
-                seenIn: number; of: number; evidence: EvidenceView }[];
+  row: EndpointRow;
+  originalUrls: SafeText[]; originalCount: number;   // first page; more via "originals"
+  parameters: { location: string; name: SafeText; values: ValueView[]; browserManaged: boolean;
+                type: string; typeEvidence: EvidenceView;            // inferred
+                seenIn: number; of: number }[];                      // observed count
   bodies: { direction: string; status?: number; mediaType?: SafeText; state: string;
             text?: SafeText; schema?: SafeText; evidence?: EvidenceView }[];
   auth: { authorizationSeen: number; cookieSeen: number; of: number };  // A8
@@ -207,7 +219,9 @@ interface EndpointDetail {
 interface ValueView { text: SafeText; count: number; redacted: boolean; valueId?: ValueId }
 interface EvidenceView {
   level: EvidenceLevel; kind: "observed" | "inferred"; rule?: string;
-  support: number; outOf: number; entryIds: EntryId[]; samples: ValueView[]; limits: string[];
+  support: number; outOf: number; limits: string[];
+  entryIds: EntryId[]; entryCount: number;            // capped at view.maxEntryIdsPerView
+  samples: ValueView[];
 }
 ```
 
@@ -226,6 +240,8 @@ type WorkerRequest = Envelope & (
   | { type: "import"; file: File }
   | { type: "list" }
   | { type: "detail"; endpointId: EndpointId }
+  | { type: "originals"; endpointId: EndpointId; offset: number }   // paging (G0 review)
+  | { type: "search"; text: string }                // app input, not capture text; matches originals
   | { type: "reveal"; valueId: ValueId }
   | { type: "export"; origin: SafeText; formats: ("openapi-json" | "openapi-yaml" | "markdown")[];
       includeObservedValues: boolean; includeOriginals: boolean; includeHidden: boolean });
@@ -236,6 +252,8 @@ type WorkerResponse = Envelope & (
   | { type: "invalid"; diagnostic: Diagnostic }
   | { type: "rows"; rows: EndpointRow[] }
   | { type: "detail"; detail: EndpointDetail }
+  | { type: "originalsPage"; endpointId: EndpointId; offset: number; total: number; urls: SafeText[] }
+  | { type: "searchHits"; endpointIds: EndpointId[] }
   | { type: "revealed"; valueId: ValueId; value: RevealedValue }      // A13, the only raw value
   | { type: "exported"; bundle: ExportBundle }
   | { type: "failed"; diagnostic: Diagnostic });
@@ -280,7 +298,7 @@ owns it.
 | Name | Default | Controls | Why this value | Owner |
 |---|---|---|---|---|
 | `limits.fileRefuseBytes` | 500 MB | Files above are rejected, naming the limit | SPEC §5.4 | ADR-0003 |
-| `limits.supportedFileBytes` | measured in C3 and C11.2; 100 MB until then | Above it the import warns it may run out of memory and asks to continue (`file-above-supported`) | Only measured sizes are promised (constraint 8, A17) | ADR-0003 |
+| `limits.supportedFileBytes` | measured in C2.4 (spike), C3 and C11.2; 100 MB until then | The warn threshold (ADR-0003's `fileWarnBytes`): above it the import warns it may run out of memory and asks to continue (`file-above-supported`) | Only measured sizes are promised (constraint 8, A17) | ADR-0003 |
 | `limits.maxHarDepth` | 64 | String-aware nesting pre-scan of the whole file before `JSON.parse` | §5.4 depth rule applied to the file itself | ADR-0003 |
 | `limits.maxBodyBytes` | 10 MB | Bodies above are not parsed or displayed | SPEC §5.4 | ADR-0003 |
 | `limits.maxBodyJsonDepth` | 64 | Deeper bodies are `too-deep`, not parsed | SPEC §5.4 | ADR-0003 |
@@ -293,15 +311,22 @@ owns it.
 | `normalize.n1Uuid` | `^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$` | N1 | SPEC F2; anchored, linear | ADR-0005 |
 | `normalize.n2MinDigits` | 5 | N2 all-digit length | SPEC F2 | ADR-0005 |
 | `normalize.n4Ulid` | `^[0-7][0-9A-HJKMNP-TV-Z]{25}$` | N4 ULID shape (upper case only) | A19; anchored, linear | ADR-0005 |
-| `normalize.n4Hex` | `^[0-9a-fA-F]{24,128}$` | N4 hex shape | A19; 24 = MongoDB ObjectId length, bounded | ADR-0005 |
+| `normalize.n4HexMinLength` | 24 | N4 hex shape `^[0-9a-fA-F]{24,128}$`, built from this and the next row | A19; 24 = MongoDB ObjectId length | ADR-0005 |
+| `normalize.n4HexMaxLength` | 128 | Upper bound of the N4 hex shape | Keeps the pattern bounded | ADR-0005 |
 | `normalize.n4MinDistinct` | 2 | N4 distinct values in one position | Never merge on one sample (constraint 2) | ADR-0005 |
 | `normalize.n3MinDistinct` | 2 | N3 distinct final values, compared after N1, N2, N4 | SPEC F2, A11 | ADR-0005 |
 | `redact.headerNames` | `authorization`, `proxy-authorization`, `cookie`, `set-cookie`; other headers by the name terms | Header values replaced | SPEC §5.2, A14 | ADR-0007 |
-| `redact.nameTerms` | `token`, `access_token`, `refresh_token`, `api_key`, `apikey`, `password`, `secret`, `session`, plus `csrf`, `client_secret`, `id_token`, `sessionid`, `private_key`, `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials` | Word match: a word or two adjacent words joined equal a term, in query, form, JSON, headers | SPEC §5.2 superset; `tokenizer` stays visible (§9.4) | ADR-0007 |
+| `redact.nameTerms` | Stored normalized (lower case, separators removed): `token`, `accesstoken`, `refreshtoken`, `apikey`, `password`, `secret`, `session` (SPEC §5.2), plus `clientsecret`, `idtoken`, `sessionid`, `privatekey`, `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials` | Word match: a word, or two adjacent words joined without separator, equal a term, in query, form, JSON, headers | SPEC §5.2 superset; `tokenizer` stays visible (§9.4) | ADR-0007 |
+| `redact.urlFields` | request URL, `redirectURL`, and the headers `Referer`, `Location`, `Content-Location`, `Origin` | Values parsed as URLs: userinfo, query values, `;name=value` path parameters and opaque segments redacted | Tokens in redirect and referrer URLs (A20) | ADR-0009 |
+| `redact.opaqueSegmentShapes` | the N4 shapes, plus base64url `^[A-Za-z0-9_-]{32,512}$` containing an upper-case letter, a lower-case letter and a digit | Literal path segments withheld as `REDACTED-<n>`, numbered per origin by distinct value | One-off tokens in paths (A20); slugs have no upper case | ADR-0009 |
 | `redact.maxNameLength` | 256 | Longer names are redacted without splitting | Bounds splitter work on hostile keys | ADR-0007 |
 | `redact.allCookies` | true | Every request and response cookie value is redacted | Session cookies have arbitrary names (`PHPSESSID`) | ADR-0007 |
 | `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |
 | `classify.staticMediaPrefixes` | `image/`, `font/`, `audio/`, `video/`, `text/css`, `text/javascript`, `application/javascript` | `static-asset` class, with `_resourceType` | A3 | A3 |
+| `classify.browserManagedHeaders` | `accept-encoding`, `accept-language`, `user-agent`, `connection`, `host`, `referer`, `origin`, `dnt`, `priority`, `cache-control`, `pragma`, and names starting `sec-` | Header parameters labelled "set by the browser" (inferred) and collapsed in the UI; still reported and exported | Keeps API-specific headers visible (A21) | A21 |
+| `view.maxSearchPathsPerRow` | 50 | Distinct original paths carried per row for UI search; beyond it the worker searches | Keeps `rows` small with 150,000 originals (G0 review) | ADR-0008 |
+| `view.maxOriginalsPerPage` | 500 | Original URLs per `originalsPage` | Detail opens fast; all originals stay reachable (constraint 6) | ADR-0008 |
+| `view.maxEntryIdsPerView` | 500 | Find numbers per `EvidenceView`; `entryCount` gives the total | Bounds message size | ADR-0008 |
 | `reveal.autoHideSeconds` | 30 | A revealed value hides itself after this | §5.3 hides on leaving; a timer also covers a forgotten reveal (A13) | ADR-0008 |
 
 ## Worked example
@@ -340,7 +365,7 @@ response. The file text and parsed root are released.
 
 **classify**: all three are `api` (JSON responses, no static signal), rule `A3-default`.
 Sensitivity marks, all on entry 3: request header `authorization` (`redact.headerNames`),
-request body `$.password` and response body `$.token` (`redact.paramNames`). No value changes.
+request body `$.password` and response body `$.token` (`redact.nameTerms`). No value changes.
 
 **group**: `12345` and `67890` are 5-digit segments, so N2 applies to each. Sorted by (origin,
 template, method):
@@ -392,7 +417,7 @@ The `Authorization` value becomes `[REDACTED]` with `valueId: "v-1"` for a delib
 { "id": "ep-2", "method": "GET", "template": "/users/{id}", "origin": "https://api.example.test",
   "requestCount": 2, "statuses": [200], "normalized": true,
   "templateLevel": "Inferred from multiple samples", "trafficClass": "api",
-  "searchText": ["/users/{id}", "/users/12345", "/users/67890"] }
+  "searchText": ["/users/{id}", "/users/12345", "/users/67890"], "searchTruncated": false }
 ```
 
 **export**: the OpenAPI fragment for `ep-2` with default options (no observed values, A7; one
@@ -412,10 +437,11 @@ paths:
           required: true
           schema: { type: integer }
           x-archaeologist: { classification: inferred, indicator: Inferred from multiple samples, observations: 2, rule: N2 }
-        - name: Accept
-          in: header
-          schema: { type: string }
-          x-archaeologist: { classification: observed, indicator: Observed multiple times, observations: 2, seenIn: 2 of 2 }
+      x-archaeologist:
+        observedHeaders:            # Accept, Content-Type, Authorization are ignored as OpenAPI parameters (A22)
+          - name: Accept
+            presence: { classification: observed, indicator: Observed multiple times, seenIn: 2 of 2 }
+            type: { value: string, classification: inferred, indicator: Inferred from multiple samples, observations: 2, rule: F4-type }
       responses:
         "200":
           description: Observed 2 times.
@@ -433,5 +459,6 @@ paths:
                 x-archaeologist: { classification: inferred, indicator: Inferred from multiple samples, observations: 2 }
 ```
 
-The `Accept` header is not marked required (F4). `ep-1` would carry "Authorization header
+The `Accept` header is reported under `x-archaeologist`, never as required (F4, A22); a header
+such as `X-Request-Id` would be an ordinary `in: header` parameter with the same two claims. `ep-1` would carry "Authorization header
 observed on 1 of 1 requests" in its description and no security scheme (A8).

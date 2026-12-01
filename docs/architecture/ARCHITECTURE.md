@@ -3,7 +3,8 @@
 API Archaeologist reads one HAR file chosen by the user, analyses it entirely inside a Web
 Worker on the user's machine, shows redacted results in a React UI and writes OpenAPI and
 Markdown files only where the user chooses (SPEC §1, §2.1). Raw capture values never leave the
-worker except one value the user deliberately reveals (A13); nothing ever leaves the machine
+worker except one value the user deliberately reveals (A13) and original values in an export the
+user explicitly opts into (§5.3); nothing ever leaves the machine
 (§2.2, §5.1). Section and feature numbers refer to `docs/SPEC.md`; A-numbers to
 `docs/SPEC_AMENDMENTS.md`; constraints to CLAUDE.md.
 
@@ -76,7 +77,7 @@ internal error; the UI stays usable.
 | group | `Entry[]` → `EndpointCandidate[]` | Doubt keeps paths separate; N1, N2, N4, N3 in that order | F2, A1, A6, A11, A19, ADR-0005 |
 | parameters | candidate → parameter claims | Unparseable value → `string` | F4, A16 |
 | schemas | JSON bodies → schema claims per (direction, status, media type) | Limits → `{}` + Uncertain; mixes → `oneOf` | F6, A2, A5, ADR-0006 |
-| redact | claims + marks → Safe view-models | Unknown → redacted; word-match names, all cookies | §5.2, §5.3, A13, A14, ADR-0007 |
+| redact | claims + marks → Safe view-models | Unknown → redacted; word-match names, all cookies; userinfo and opaque path segments in every URL-valued field | §5.2, §5.3, A13, A14, A20, ADR-0007, ADR-0009 |
 | view / export | Safe → list/detail messages; Safe → OpenAPI object → JSON, YAML, Markdown encoders → bytes | Encoder escapes all captured text | F3, F7, F8, F9, §5.4, A7 |
 
 Redaction is a projection, not a mutation: classify marks what is secret early, so schemas can
@@ -161,6 +162,8 @@ renderer, the shell reloads the window with a value-free message (to be verified
 
 The platform port is one interface: `saveFile({ suggestedName, filters, bytes })` returning
 saved, cancelled or a value-free error. Opening needs no port: both builds use the File API.
+If the custom title bar ships (ADR-0008), its window controls are added to this port, because
+only `src/platform/tauri.ts` may import `@tauri-apps/*` (layer rule 2).
 
 | Adapter | How it saves | Used by |
 |---|---|---|
@@ -193,7 +196,9 @@ Targets to be measured in `docs/BENCHMARKS.md` (C3, C11.2); none is a claim yet.
 | Cold start to empty state | ≤ 2 s | shell + bundle size |
 
 > **Tradeoff: search in the UI, not the worker.** Gain: no round trip per keystroke. Pay: the
-> list's Safe rows (paths with redacted queries) live in UI memory.
+> list's Safe rows (redacted paths) live in UI memory. Rows carry at most
+> `view.maxSearchPathsPerRow` original paths; a row with more is also searched by the worker
+> (`search` request, debounced), and detail pages its originals (DATA_MODEL, G0 review).
 
 ## Not built (SPEC §10)
 

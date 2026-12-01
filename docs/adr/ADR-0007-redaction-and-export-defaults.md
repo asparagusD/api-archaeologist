@@ -1,6 +1,6 @@
 # ADR-0007 Redaction and export defaults
 
-Status: accepted, 2026-12-01 (C1.4). Decision D7.
+Status: accepted, 2026-12-01 (C1.4). Decision D7. Extended by ADR-0009 (URL paths, userinfo).
 
 ## Context
 How are secrets redacted, and what do exports contain by default? §5.2 lists header names and

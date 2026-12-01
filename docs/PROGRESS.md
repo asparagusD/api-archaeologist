@@ -29,15 +29,20 @@ Commit-message errata (pushed history is not rewritten):
 
 ## C1 system design
 
-Time: planned 4 h / actual —
+Time: planned 4 h / actual ≈ 0.5 h measured by commit timestamps (first C1 commit 16:26 to the
+G0 commit, about 16:55, 2026-12-01, UTC+6); planning, fact checks and reviews before the first
+commit were not timestamped. No cuts.
 Gate: G0
+
+G0: PASS (2026-12-01). Seven pre-mortem risks, three review weak points and thirteen
+inconsistencies were all fixed in the gate commit; record in `docs/architecture/G0_REVIEW.md`.
 
 - [x] C1.1 architecture + spec amendments
 - [x] C1.2 data model + policy
 - [x] C1.3 threat model
 - [x] C1.4 decisions D1–D8 and ADRs
 - [x] C1.5 test strategy
-- [ ] C1.G gate G0
+- [x] C1.G gate G0
 
 ## CD1 Claude Design
 
@@ -57,7 +62,7 @@ Time: planned — / actual —
 - [ ] C2.1 Tauri scaffold
 - [ ] C2.2 security baseline
 - [ ] C2.3 verify gate
-- [ ] C2.4 worker skeleton + platform port
+- [ ] C2.4 worker skeleton + platform port (includes the parse-memory spike, ADR-0003, G0 P3)
 - [ ] C2.5 CLI + fixture builder
 - [ ] C2.6 CI
 - [ ] C2.7 desktop MCP bridge (development profile only)
