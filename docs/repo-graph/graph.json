@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2113,
+  "fileCount": 2114,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -209,6 +209,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Product build specification (source of truth for behaviour, §1-§10 and §12): features 1-9, privacy, UI, data model, tests, scope and definition of done."
+    },
+    {
+      "id": "docs/SPEC_AMENDMENTS.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Proposed spec amendments A1-A17: what SPEC says, the proposal, why and status; decided in C1.4."
     },
     {
       "id": "docs/design/SKILL_NOTES.md",
