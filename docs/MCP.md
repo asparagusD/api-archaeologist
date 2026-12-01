@@ -13,9 +13,13 @@ nothing in `src/` may depend on one. Usage rules for the agent are in
 | `playwright` (`@playwright/mcp@0.0.86`, installed Chrome, headless, isolated profile) | Operate and read the browser build: keyboard paths, accessibility snapshot, screenshots | "Open the app in a browser and see whether it works / looks right" | Scripted Playwright tests and screenshots |
 | `chrome-devtools` (`chrome-devtools-mcp@1.14.0`, Chrome stable, headless, isolated, usage statistics off) | Performance traces, long tasks, memory, console errors, CSP reports, network request list | "Watch DevTools while I import a file", "check nothing goes to the network" | Scripted perf/benchmark runs; Playwright console and request capture |
 | `windows-mcp` (`windows-mcp==0.9.0` via `uvx`, local stdio only, telemetry off) | Windows UI Automation: window frame, title bar, native open/save dialogs, accessibility tree, installer, installed release build | "Look at the desktop window", "try the save dialog", "what does a screen reader announce", "run the installer" | Scripted screenshots; record "not verified" in `docs/TEST_REPORT.md` |
-| `tauri` (`@hypothesi/tauri-mcp-server@0.13.2`) | Operate the real desktop webview: clicks, typing, screenshots, console, IPC monitoring, through the bridge plugin in the development profile (added in C2.7) | "Click through the desktop app and tell me what happens" | windows-mcp for the window; Playwright on the browser build |
+| `webview-cdp` (`chrome-devtools-mcp@1.14.0 --browserUrl http://127.0.0.1:9340`, usage statistics and CrUX off) | Operate the real desktop webview over WebView2's DevTools endpoint: snapshot, clicks, typing, file upload, console, network, screenshots, on the dev or the release build (ADR-0011) | "Click through the desktop app and tell me what happens" | A small CDP script (as in `tools/bench/parseMemory.ts`); windows-mcp for the window |
 
-Until C2.7 adds the bridge plugin, `tauri` starts but finds no app to attach to.
+`webview-cdp` attaches only while the app runs with the port open: start it with
+`npm run tauri:dev:cdp` (dev) or `npm run desktop:cdp` (release exe). The launcher sets the port
+for that one process; it is never set user-wide. The `tauri` server and its bridge plugin were
+evaluated and removed in C2.7 (ADR-0011): the plugin needs a global Tauri object and an
+unauthenticated execute-js socket in the app.
 
 ## Commands used (C0.3)
 
@@ -34,7 +38,12 @@ The Claude Code MCP docs give no `cmd /c` wrapper for native Windows and state t
 claude mcp add --scope project playwright -- npx -y @playwright/mcp@0.0.86 --browser chrome --headless --isolated
 claude mcp add --scope project chrome-devtools -- npx -y chrome-devtools-mcp@1.14.0 --channel stable --headless --isolated --no-usage-statistics
 claude mcp add --scope project --transport stdio windows-mcp -e ANONYMIZED_TELEMETRY=false -- uvx windows-mcp==0.9.0 serve
-claude mcp add --scope project tauri -- npx -y @hypothesi/tauri-mcp-server@0.13.2
+```
+
+Added in C2.7 (replacing the C0.3 `tauri` entry, which `.mcp.json` no longer lists):
+
+```bash
+claude mcp add --scope project webview-cdp -- npx -y chrome-devtools-mcp@1.14.0 --browserUrl http://127.0.0.1:9340 --no-usage-statistics --no-performance-crux
 ```
 
 Changes from the requested commands, and why:
@@ -51,9 +60,9 @@ Changes from the requested commands, and why:
 - **windows-mcp**: its README's Claude Code form is `uvx windows-mcp serve`; `serve` added.
   Requires Python 3.14+ (3.14.3 installed). Local stdio only; never `--transport sse` /
   `streamable-http`, `install` (scheduled task) or `auth`.
-- **tauri**: the README no longer documents `install-mcp`; it now uses `@a1st/aix ... --user`,
-  which writes user scope. The entry was added by hand at project scope under the name
-  `tauri`, with the README's command `npx @hypothesi/tauri-mcp-server` (plus `-y` and the pin).
+- **webview-cdp** (C2.7): the same pinned chrome-devtools-mcp, attached with `--browserUrl`
+  instead of launching Chrome; `--no-performance-crux` keeps performance tools from sending
+  trace URLs to Google's CrUX API (`--help`). The C0.3 `tauri` entry is removed (ADR-0011).
 
 ## Maintenance check (2026-12-01)
 
@@ -64,7 +73,7 @@ Changes from the requested commands, and why:
 | @playwright/mcp | Apache-2.0 (microsoft/playwright-mcp) | 0.0.86 (2026-11-18) | Pushed 2026-11-30 |
 | chrome-devtools-mcp | Apache-2.0 (ChromeDevTools) | 1.14.0 (2026-11-24) | Pushed 2026-12-01 |
 | windows-mcp | MIT (CursorTouch/Windows-MCP) | 0.9.0 (2026-11-22) | Pushed 2026-11-30 |
-| @hypothesi/tauri-mcp-server | MIT (hypothesi/mcp-server-tauri) | 0.13.2 (2026-10-22) | Pushed 2026-11-25; README notes it was built with agentic tools and may contain bugs |
+| @hypothesi/tauri-mcp-server (removed in C2.7) | MIT (hypothesi/mcp-server-tauri) | 0.13.2 (2026-10-22) | Pushed 2026-11-25; maintained, but its bridge plugin failed the security review (ADR-0011) |
 
 None abandoned or unsafe; no replacement needed.
 
@@ -99,4 +108,7 @@ No GitHub server: the `gh` CLI covers it.
   environment.
 - windows-mcp touches only the API Archaeologist window, its dialogs and its installer; it is
   local stdio only.
-- The Tauri bridge plugin exists only in the development profile, never in a release build.
+- No MCP bridge is compiled into the app. The WebView2 DevTools port is opened only by
+  `tools/desktop/launch.ts`, for one process, on 127.0.0.1; close the app when the check ends.
+  WebView2 rejects web origins on that port (403), but any local process can use it while it is
+  open: synthetic fixtures only (THREAT_MODEL T17).

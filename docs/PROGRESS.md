@@ -80,7 +80,9 @@ Time: planned 3.5 h / actual —
   - Open, not in this brief: a CI dependency audit with the scoped, expiring cross-spawn exception
     (ADR-0010) and a lockfile age check (C2.1 DEBUG_LOG entry); both land with the 2026-12-13
     cross-spawn revisit at the latest.
-- [ ] C2.7 desktop MCP bridge (development profile only)
+- [x] C2.7 desktop MCP access: decided in ADR-0011 as the WebView2 DevTools endpoint
+  (`webview-cdp` + `npm run tauri:dev:cdp` / `desktop:cdp`) instead of a bridge plugin; the
+  `webview-cdp` server needs approval after the next Claude Code restart
 
 ## C3 HAR ingest
 

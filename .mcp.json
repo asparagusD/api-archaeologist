@@ -36,10 +36,17 @@
         "ANONYMIZED_TELEMETRY": "false"
       }
     },
-    "tauri": {
+    "webview-cdp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@hypothesi/tauri-mcp-server@0.13.2"],
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.14.0",
+        "--browserUrl",
+        "http://127.0.0.1:9340",
+        "--no-usage-statistics",
+        "--no-performance-crux"
+      ],
       "env": {}
     }
   }

@@ -12,6 +12,8 @@
     "build:web": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "tauri:dev:cdp": "node tools/desktop/launch.ts dev",
+    "desktop:cdp": "node tools/desktop/launch.ts release",
     "analyze": "node tools/cli/analyze.ts",
     "fixtures": "node tools/fixtures/write.ts",
     "fixtures:large": "node tools/fixtures/writeLarge.ts",

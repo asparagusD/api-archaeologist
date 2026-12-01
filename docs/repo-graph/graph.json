@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2212,
+  "fileCount": 2216,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -121,7 +121,7 @@
       "id": ".claude/skills/mcp-usage/SKILL.md",
       "type": "file",
       "layer": "agent",
-      "purpose": "Project skill: when to use each MCP server, the desktop-check procedure, safety rules and how to record MCP evidence in commits."
+      "purpose": "Project skill: when to use each MCP server, the desktop-check procedure (launcher with the WebView2 DevTools port, webview-cdp, windows-mcp), safety rules and how to record MCP evidence in commits."
     },
     {
       "id": ".claude/skills/repo-graph/SKILL.md",
@@ -178,7 +178,7 @@
       "id": ".mcp.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Project MCP server registry: claude-code-docs, context7, playwright, chrome-devtools, windows-mcp and tauri, with pinned versions and telemetry off."
+      "purpose": "Project MCP server registry: claude-code-docs, context7, playwright, chrome-devtools, windows-mcp and webview-cdp (chrome-devtools-mcp attached to the WebView2 DevTools port), with pinned versions and telemetry off."
     },
     {
       "id": ".prettierignore",
@@ -210,7 +210,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window, captured with windows-mcp.",
-      "fileCount": 2
+      "fileCount": 4
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -228,7 +228,7 @@
       "id": "docs/MCP.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "MCP server documentation: what each server gives, the human check it replaces, fallbacks, exact install commands, maintenance check and safety rules."
+      "purpose": "MCP server documentation: what each server gives, the human check it replaces, fallbacks, exact install commands, maintenance check, the C2.7 switch from the tauri bridge to webview-cdp, and safety rules."
     },
     {
       "id": "docs/PROGRESS.md",
@@ -431,7 +431,7 @@
       "id": "package.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Root npm manifest: private package, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api and dev tooling, and the build, analyze, fixtures, fixtures:large, lint, typecheck, test, format, rust, graph and verify scripts."
+      "purpose": "Root npm manifest: private package, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api and dev tooling, and the build, tauri, tauri:dev:cdp, desktop:cdp, analyze, fixtures, lint, typecheck, test, format, rust, graph and verify scripts."
     },
     {
       "id": "pkg:@eslint/js",
@@ -778,6 +778,12 @@
       "purpose": "Tests for streamHar (same text as build) and large-synthetic (seed determinism, traffic mix, stops at the target size with valid JSON)."
     },
     {
+      "id": "tests/tools/launch.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Launcher and webview-cdp tests: port set only on a copy of the env, MCP entry on the same loopback port with the pinned package and telemetry/CrUX off, no tauri server, no port in tauri.conf.json or other scripts."
+    },
+    {
       "id": "tests/tools/run-steps.test.ts",
       "type": "file",
       "layer": "tests",
@@ -794,6 +800,12 @@
       "type": "file",
       "layer": "tools",
       "purpose": "npm run analyze CLI: runs the engine in plain Node on a HAR file and prints the result as key-sorted JSON or a --summary table; counts and codes only; imports only the engine and node built-ins."
+    },
+    {
+      "id": "tools/desktop/launch.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Desktop launcher for checks: starts tauri dev or the release exe with the WebView2 DevTools port set for that one child process (ADR-0011)."
     },
     {
       "id": "tools/fixtures/harBuilder.ts",
@@ -1246,6 +1258,21 @@
       "kind": "import"
     },
     {
+      "from": "tests/tools/launch.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/launch.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/launch.test.ts",
+      "to": "tools/desktop/launch.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/tools/run-steps.test.ts",
       "to": "node:events",
       "kind": "import"
@@ -1288,6 +1315,26 @@
     {
       "from": "tools/cli/analyze.ts",
       "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/desktop/launch.ts",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tools/desktop/launch.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/desktop/launch.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/desktop/launch.ts",
+      "to": "tools/run-steps.mjs",
       "kind": "import"
     },
     {
