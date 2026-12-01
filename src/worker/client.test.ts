@@ -41,7 +41,15 @@ function setup() {
 }
 
 const file = () => new File(["{}"], "a.har");
-const summary = (n: number) => ({ entries: n, kept: n, skipped: 0, diagnostics: [] });
+const summary = (n: number) => ({
+  entries: n,
+  kept: n,
+  skipped: 0,
+  diagnostics: [],
+  endpoints: 0,
+  hidden: 0,
+  origins: [],
+});
 const missingLog = { code: "missing-log", severity: "fatal", field: "log" } as const;
 
 describe("engine client", () => {
@@ -148,5 +156,42 @@ describe("engine client", () => {
     expect(progress).toHaveBeenCalledWith({ phase: "read", done: 0, total: 2 });
     workers[0]?.onerror?.({});
     expect(await done).toEqual({ kind: "failed", code: "worker-error" });
+  });
+});
+
+describe("engine client: view requests", () => {
+  it("answers no-session before an import", async () => {
+    expect(await setup().client.list()).toEqual({ type: "no-session" });
+  });
+
+  it("sends a view request to the current worker and resolves with its reply", async () => {
+    const { client, workers } = setup();
+    void client.importFile(file());
+    const reveal = client.reveal(1, { location: "request.header", index: 0 });
+    const sent = workers[0]?.sent[1];
+    expect(sent).toMatchObject({
+      type: "reveal",
+      entryId: 1,
+      field: { location: "request.header", index: 0 },
+    });
+    const reply = {
+      sessionId: sent?.sessionId,
+      requestId: sent?.requestId,
+      type: "revealed",
+      entryId: 1,
+      field: { location: "request.header", index: 0 },
+      value: "v",
+      revealCount: 1,
+    };
+    workers[0]?.reply(reply);
+    expect(await reveal).toEqual(reply);
+  });
+
+  it("settles open view requests as superseded when a new import starts", async () => {
+    const { client } = setup();
+    void client.importFile(file());
+    const rows = client.list();
+    void client.importFile(file());
+    expect(await rows).toEqual({ type: "superseded" });
   });
 });

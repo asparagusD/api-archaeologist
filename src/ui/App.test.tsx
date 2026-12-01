@@ -15,6 +15,10 @@ function controlledClient() {
   const client: EngineClient = {
     importFile: (_file, onProgress) =>
       new Promise((resolve) => calls.push({ resolve, progress: (p) => onProgress?.(p) })),
+    list: () => Promise.resolve({ type: "no-session" }),
+    detail: () => Promise.resolve({ type: "no-session" }),
+    evidence: () => Promise.resolve({ type: "no-session" }),
+    reveal: () => Promise.resolve({ type: "no-session" }),
     dispose: () => undefined,
   };
   return { client, calls };
@@ -39,7 +43,16 @@ function setup() {
 
 const ready = (summary: Partial<SessionSummary> = {}): ImportOutcome => ({
   kind: "ready",
-  summary: { entries: 1, kept: 1, skipped: 0, diagnostics: [], ...summary },
+  summary: {
+    entries: 1,
+    kept: 1,
+    skipped: 0,
+    diagnostics: [],
+    endpoints: 0,
+    hidden: 0,
+    origins: [],
+    ...summary,
+  },
 });
 
 const status = () => screen.getByRole("status").textContent;

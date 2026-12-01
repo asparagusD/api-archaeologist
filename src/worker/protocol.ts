@@ -3,8 +3,15 @@
 // Responses hold only numbers, fixed codes and HAR field names: no captured text crosses (I2).
 // The validators check every response exactly, rejecting unknown keys, so a bug that put text
 // into a message would be dropped by the client instead of displayed.
-import type { SessionSummary } from "../engine/har/evidenceStore";
 import type { IngestPhase } from "../engine/har/openCapture";
+import type {
+  EndpointDetail,
+  EndpointRow,
+  EvidenceView,
+  FieldRef,
+  RevealedValue,
+  SessionView,
+} from "../engine/view/types";
 import type { ReadErrorKind } from "../engine/har/readCapture";
 import {
   DIAGNOSTIC_CODES,
@@ -17,7 +24,16 @@ export type SessionId = number;
 export type RequestId = number;
 export type Envelope = { sessionId: SessionId; requestId: RequestId };
 
-export type WorkerRequest = Envelope & { type: "import"; file: File };
+export type WorkerRequest = Envelope &
+  (
+    | { type: "import"; file: File }
+    | { type: "list" }
+    | { type: "detail"; endpointId: string }
+    | { type: "evidence"; entryId: number }
+    | { type: "reveal"; entryId: number; field: FieldRef }
+  );
+
+export type RefusedReason = "no-capture" | "unknown-endpoint" | "unknown-entry" | "unknown-field";
 
 export type Phase = "read" | IngestPhase;
 export type FailedCode = "file-read-failed" | "internal-error";
@@ -28,9 +44,20 @@ export type Progress = { phase: Phase; done: number; total: number | null };
 export type WorkerResponse = Envelope &
   (
     | ({ type: "progress" } & Progress)
-    | { type: "ready"; summary: SessionSummary }
+    | { type: "ready"; summary: SessionView }
     | { type: "invalid"; error: ReadErrorKind; diagnostic: Diagnostic }
     | { type: "failed"; diagnostic: Diagnostic & { code: FailedCode } }
+    | { type: "rows"; rows: readonly EndpointRow[] }
+    | { type: "detail"; detail: EndpointDetail }
+    | { type: "evidence"; evidence: EvidenceView }
+    | {
+        type: "revealed";
+        entryId: number;
+        field: FieldRef;
+        value: RevealedValue;
+        revealCount: number;
+      }
+    | { type: "refused"; reason: RefusedReason }
   );
 
 const PHASES: readonly string[] = ["read", "parse", "normalize"] satisfies Phase[];
@@ -93,25 +120,191 @@ function isGroup(v: unknown): boolean {
   );
 }
 
-function isSummary(v: unknown): v is SessionSummary {
+function isSummary(v: unknown): v is SessionView {
   return (
     isFields(v) &&
-    onlyKeys(v, ["entries", "kept", "skipped", "diagnostics"]) &&
+    onlyKeys(v, ["entries", "kept", "skipped", "diagnostics", "endpoints", "hidden", "origins"]) &&
     isCount(v["entries"]) &&
     isCount(v["kept"]) &&
     isCount(v["skipped"]) &&
     Array.isArray(v["diagnostics"]) &&
-    v["diagnostics"].every(isGroup)
+    v["diagnostics"].every(isGroup) &&
+    isCount(v["endpoints"]) &&
+    isCount(v["hidden"]) &&
+    check(v["origins"], { list: "string" })
   );
 }
 
-export function isWorkerRequest(value: unknown): value is WorkerRequest {
-  return (
-    isFields(value) &&
-    hasEnvelope(value) &&
-    value["type"] === "import" &&
-    value["file"] instanceof File
+// ---- Exact shapes of the view replies: every key known, every leaf typed ----------------------
+
+type Shape =
+  | "string"
+  | "count"
+  | "id"
+  | "boolean"
+  | { readonly oneOf: readonly string[] }
+  | { readonly list: Shape }
+  | { readonly obj: Readonly<Record<string, Shape>>; readonly optional?: readonly string[] };
+
+function check(v: unknown, shape: Shape): boolean {
+  if (shape === "string") return typeof v === "string";
+  if (shape === "count") return isCount(v);
+  if (shape === "id") return isCount(v) && v > 0;
+  if (shape === "boolean") return typeof v === "boolean";
+  if ("oneOf" in shape) return typeof v === "string" && shape.oneOf.includes(v);
+  if ("list" in shape) return Array.isArray(v) && v.every((x) => check(x, shape.list));
+  if (!isFields(v) || !onlyKeys(v, Object.keys(shape.obj))) return false;
+  return Object.entries(shape.obj).every(([key, s]) =>
+    v[key] === undefined ? (shape.optional ?? []).includes(key) : check(v[key], s),
   );
+}
+
+const LEVELS = [
+  "Observed once",
+  "Observed multiple times",
+  "Inferred from multiple samples",
+  "Uncertain",
+];
+const FIELD_LOCATIONS = [
+  "request.header",
+  "response.header",
+  "request.cookie",
+  "response.cookie",
+  "request.query",
+  "request.form",
+] satisfies FieldRef["location"][];
+const FIELD_REF: Shape = { obj: { location: { oneOf: FIELD_LOCATIONS }, index: "count" } };
+const CLAIM: Shape = {
+  obj: {
+    level: { oneOf: LEVELS },
+    kind: { oneOf: ["observed", "inferred"] },
+    rule: "string",
+    support: "count",
+    outOf: "count",
+    limits: { list: { oneOf: CODES } },
+    entryIds: { list: "id" },
+    entryCount: "count",
+  },
+  optional: ["rule"],
+};
+const ROW: Shape = {
+  obj: {
+    id: "string",
+    method: "string",
+    template: "string",
+    origin: "string",
+    requestCount: "count",
+    statuses: { list: "count" },
+    normalized: "boolean",
+    templateLevel: { oneOf: LEVELS },
+    trafficClass: {
+      oneOf: ["api", "static-asset", "preflight", "no-response", "unsupported", "other"],
+    },
+    hidden: "boolean",
+    searchText: { list: "string" },
+    searchTruncated: "boolean",
+  },
+};
+const VALUE: Shape = {
+  obj: {
+    text: "string",
+    count: "count",
+    redacted: "boolean",
+    reveal: { obj: { entryId: "id", field: FIELD_REF } },
+  },
+  optional: ["reveal"],
+};
+const DETAIL: Shape = {
+  obj: {
+    row: ROW,
+    originalUrls: { list: "string" },
+    originalCount: "count",
+    parameters: {
+      list: {
+        obj: {
+          location: { oneOf: ["path", "query", "header"] },
+          name: "string",
+          nameClaim: CLAIM,
+          values: { list: VALUE },
+          moreValues: "count",
+          type: { oneOf: ["integer", "number", "boolean", "string"] },
+          typeClaim: CLAIM,
+          seenIn: "count",
+          of: "count",
+          group: { oneOf: ["standard", "application"] },
+        },
+        optional: ["group"],
+      },
+    },
+    cookieNames: { list: { obj: { name: "string", seenIn: "count", of: "count" } } },
+    auth: { obj: { authorizationSeen: "count", cookieSeen: "count", of: "count" } },
+  },
+};
+const FIELDS: Shape = {
+  list: {
+    obj: { name: "string", value: "string", redacted: "boolean", field: FIELD_REF },
+    optional: ["field"],
+  },
+};
+const BODY: Shape = {
+  obj: {
+    mediaType: "string",
+    state: { oneOf: ["shown", "binary", "too-large", "too-deep", "empty"] },
+    text: "string",
+  },
+  optional: ["mediaType", "text"],
+};
+const EVIDENCE: Shape = {
+  obj: {
+    entryId: "id",
+    request: {
+      obj: {
+        method: "string",
+        url: "string",
+        headers: FIELDS,
+        query: FIELDS,
+        cookies: FIELDS,
+        body: BODY,
+      },
+    },
+    response: {
+      obj: { status: "count", statusText: "string", headers: FIELDS, cookies: FIELDS, body: BODY },
+      optional: ["status", "statusText"],
+    },
+  },
+  optional: ["response"],
+};
+const REFUSED: readonly string[] = [
+  "no-capture",
+  "unknown-endpoint",
+  "unknown-entry",
+  "unknown-field",
+] satisfies RefusedReason[];
+
+export function isWorkerRequest(value: unknown): value is WorkerRequest {
+  if (!isFields(value) || !hasEnvelope(value)) return false;
+  const envelope = ["sessionId", "requestId", "type"];
+  switch (value["type"]) {
+    case "import":
+      return value["file"] instanceof File;
+    case "list":
+      return onlyKeys(value, envelope);
+    case "detail":
+      return onlyKeys(value, [...envelope, "endpointId"]) && check(value["endpointId"], "string");
+    case "evidence":
+      return onlyKeys(value, [...envelope, "entryId"]) && check(value["entryId"], "id");
+    case "reveal":
+      return (
+        onlyKeys(value, [...envelope, "entryId", "field"]) &&
+        check(value["entryId"], "id") &&
+        isFields(value["field"]) &&
+        onlyKeys(value["field"], ["location", "index"]) &&
+        FIELD_LOCATIONS.includes(value["field"]["location"] as FieldRef["location"]) &&
+        typeof value["field"]["index"] === "number"
+      );
+    default:
+      return false;
+  }
 }
 
 export function isWorkerResponse(value: unknown): value is WorkerResponse {
@@ -139,6 +332,24 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
         onlyKeys(value, [...envelope, "diagnostic"]) &&
         isDiagnostic(value["diagnostic"]) &&
         FAILED.includes(value["diagnostic"].code)
+      );
+    case "rows":
+      return onlyKeys(value, [...envelope, "rows"]) && check(value["rows"], { list: ROW });
+    case "detail":
+      return onlyKeys(value, [...envelope, "detail"]) && check(value["detail"], DETAIL);
+    case "evidence":
+      return onlyKeys(value, [...envelope, "evidence"]) && check(value["evidence"], EVIDENCE);
+    case "revealed":
+      return (
+        onlyKeys(value, [...envelope, "entryId", "field", "value", "revealCount"]) &&
+        check(value["entryId"], "id") &&
+        check(value["field"], FIELD_REF) &&
+        typeof value["value"] === "string" &&
+        isCount(value["revealCount"])
+      );
+    case "refused":
+      return (
+        onlyKeys(value, [...envelope, "reason"]) && REFUSED.includes(value["reason"] as string)
       );
     default:
       return false;

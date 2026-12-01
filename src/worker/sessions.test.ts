@@ -2,7 +2,9 @@
 // nothing. The client runs each session in an in-process stand-in for a Worker that uses the
 // real worker session, so the store, the handler and the client's session checks are all real.
 import { describe, expect, it } from "vitest";
-import { openCapture } from "../engine/har/openCapture.ts";
+import { analyze } from "../engine/analyze.ts";
+import { buildSessionView } from "../engine/view/build.ts";
+import { ViewContext } from "../engine/view/safe.ts";
 import { createEngineClient, type WorkerLike } from "./client";
 import { createWorkerSession } from "./handler";
 import type { WorkerRequest } from "./protocol";
@@ -42,9 +44,9 @@ function setup() {
 const fileOf = (text: string) => new File([text], "capture.har");
 
 function expectedSummary(text: string) {
-  const r = openCapture(text, new TextEncoder().encode(text).length);
+  const r = analyze(text, new TextEncoder().encode(text).length);
   if (!r.ok) throw new Error("fixture must open");
-  return r.summary;
+  return buildSessionView(r.summary, r.endpoints, new ViewContext());
 }
 
 describe("two sessions in a row", () => {

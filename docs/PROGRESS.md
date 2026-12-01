@@ -213,6 +213,8 @@ Commit-message errata (pushed history is not rewritten):
   commit.
 - `d5865e9` (C5.4a): says "Policy 0.11.0 rows"; the rows were added without a version bump, so
   0.11.0 also covered C5.3's rows. C5.4b bumps to 0.12.0.
+- `77817cd` (C5.5a): says "Policy 0.12.0 view rows"; the view rows were added without a bump. C5.5b
+  bumps to 0.13.0.
 
 - [x] C5.1 scalar types (ADR-0015, A23: one entry cannot narrow a type; withheld types marked)
 - [x] C5.2 parameters (a: path and query; b: request headers with A21 grouping, cookie names)

@@ -3,7 +3,7 @@
 // C5.4 redactors first) or from an engine-written literal whose interpolations are numbers or
 // SafeText. Each also makes control, bidirectional and zero-width characters visible, so captured
 // text cannot restyle or reorder what is shown (T9). A lint rule bans `as SafeText` everywhere
-// else. RevealedValue is the one raw value allowed to cross, made only for a deliberate reveal.
+// else. RevealedValue is the one raw value allowed to cross; only src/worker/reveal.ts makes one.
 import { templateText, type TemplateSegment } from "../endpoints/normalizePaths.ts";
 import type { Header } from "../model/entry.ts";
 import { policy } from "../policy.ts";
@@ -155,6 +155,3 @@ export function safeBody(
   }
   return { state: "shown", text: make(redactText(text, side, ctx.report, numbers)) };
 }
-
-/** The value a deliberate reveal returns (A13); only the worker's reveal handler calls this. */
-export const revealValue = (raw: string): RevealedValue => raw as unknown as RevealedValue;

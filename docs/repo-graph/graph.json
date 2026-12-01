@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2305,
+  "fileCount": 2307,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1020,13 +1020,13 @@
       "id": "src/worker/client.test.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Client tests with a fake worker: request and reply with a summary, terminate-before-create order, stale-session reply dropped, malformed and unknown replies ignored, progress and crash."
+      "purpose": "Client tests with a fake worker: import request and reply, terminate-before-create order, stale-session reply dropped, malformed replies ignored, worker errors; view requests: no-session before an import, a reveal round trip, superseded on a new import."
     },
     {
       "id": "src/worker/client.ts",
       "type": "file",
       "layer": "worker-client",
-      "purpose": "Engine client and the only Worker constructor: one worker per session, terminates the previous one first, one promise per request, drops stale or malformed replies, settles superseded requests; outcomes carry the summary or value-free codes."
+      "purpose": "Engine client and the only Worker constructor: one worker per session, terminates the previous one first, one promise per request (import outcomes and view replies), drops stale replies, settles open requests as superseded on a new import, answers no-session before any import."
     },
     {
       "id": "src/worker/engine.worker.ts",
@@ -1038,19 +1038,25 @@
       "id": "src/worker/handler.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Worker session (one per worker, so one per capture): refuses files over the size limit unread, reads the File text with read progress, calls openCapture with its progress, keeps the EvidenceStore and posts value-free responses; thrown errors become failed codes."
+      "purpose": "Worker session (one per capture): refuses files over the size limit unread, reads and analyses the File with progress, answers list, detail and evidence with Safe view-models built in one ViewContext, answers a reveal with one original value and counts it, refuses requests without a capture or with unknown ids; any error becomes a value-free failed code."
     },
     {
       "id": "src/worker/protocol.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Typed worker protocol: import request; progress (read, parse, normalize), ready with the session summary, invalid with error kind and fatal diagnostic, failed with a read or internal code; strict validators that reject unknown keys, codes, severities and non-HAR field names."
+      "purpose": "Typed worker protocol: import, list, detail, evidence and reveal requests; progress, ready with the session view, invalid, failed, rows, detail, evidence, revealed (the one raw value) and refused replies; exact-shape validators that reject unknown keys and fields, so a message that could carry stray text is dropped."
+    },
+    {
+      "id": "src/worker/reveal.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Reveal (SPEC 5.3, A13): originalValue(entry, field) reads one indexed header, cookie, query or form value, undefined for anything else; asRevealed brands it; in the worker so no engine code (exports included) can import it."
     },
     {
       "id": "src/worker/sessions.test.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Session isolation tests with an in-process worker running the real session: a second import's summary equals a fresh open and holds nothing of the first, the first worker is terminated, and late replies from a superseded session are dropped."
+      "purpose": "Session isolation tests with an in-process worker running the real session: a second import's session view equals a fresh analysis and the first worker is terminated; the first session's late replies are dropped."
     },
     {
       "id": "tests/config/capabilities.test.ts",
@@ -1087,6 +1093,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Worker protocol contract tests: progress for real phases in order adding up, then one terminal response with echoed ids; summary on ready; error kind and diagnostic on invalid; size refusal unread naming the limit; value-free read failure; canary never crosses; strict validators."
+    },
+    {
+      "id": "tests/contract/views.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "View contract tests: the ready session view, list, detail and evidence replies valid and free of canaries, refusals for unknown endpoints, entries and no capture, reveal returning the original value with a session count, unknown field references refused, validators rejecting unexpected keys."
     },
     {
       "id": "tests/fixtures/fixtures.test.ts",
@@ -2625,17 +2637,17 @@
     },
     {
       "from": "src/worker/client.ts",
-      "to": "src/engine/har/evidenceStore.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/worker/client.ts",
       "to": "src/engine/har/readCapture.ts",
       "kind": "type-import"
     },
     {
       "from": "src/worker/client.ts",
       "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/client.ts",
+      "to": "src/engine/view/types.ts",
       "kind": "type-import"
     },
     {
@@ -2660,13 +2672,23 @@
     },
     {
       "from": "src/worker/handler.ts",
-      "to": "src/engine/har/evidenceStore.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/endpoints/group.ts",
       "kind": "type-import"
     },
     {
       "from": "src/worker/handler.ts",
-      "to": "src/engine/har/openCapture.ts",
+      "to": "src/engine/endpoints/url.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/worker/handler.ts",
@@ -2676,6 +2698,11 @@
     {
       "from": "src/worker/handler.ts",
       "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/model/ids.ts",
       "kind": "import"
     },
     {
@@ -2685,13 +2712,23 @@
     },
     {
       "from": "src/worker/handler.ts",
+      "to": "src/engine/view/build.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
       "to": "src/worker/protocol.ts",
       "kind": "type-import"
     },
     {
-      "from": "src/worker/protocol.ts",
-      "to": "src/engine/har/evidenceStore.ts",
-      "kind": "type-import"
+      "from": "src/worker/handler.ts",
+      "to": "src/worker/reveal.ts",
+      "kind": "import"
     },
     {
       "from": "src/worker/protocol.ts",
@@ -2709,13 +2746,38 @@
       "kind": "import"
     },
     {
+      "from": "src/worker/protocol.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/reveal.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/reveal.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
       "from": "src/worker/sessions.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
     },
     {
       "from": "src/worker/sessions.test.ts",
-      "to": "src/engine/har/openCapture.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "src/engine/view/build.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "src/engine/view/safe.ts",
       "kind": "import"
     },
     {
@@ -2820,6 +2882,26 @@
     },
     {
       "from": "tests/contract/protocol.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/views.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/views.test.ts",
+      "to": "src/worker/handler.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/views.test.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/views.test.ts",
       "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
     },
@@ -3295,8 +3377,16 @@
   "workerMessages": {
     "sent": {
       "src/worker/client.ts": [
+        "detail",
+        "evidence",
+        "failed",
         "import",
-        "module"
+        "list",
+        "module",
+        "no-session",
+        "reveal",
+        "rows",
+        "superseded"
       ]
     },
     "handled": {

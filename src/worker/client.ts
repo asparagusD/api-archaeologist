@@ -1,20 +1,22 @@
 // The UI's handle on the engine worker and the only place a Worker is constructed (layer rule 4,
 // ADR-0001). One worker per session: a new import terminates the previous worker first, settles
 // its open requests as `superseded`, and drops any reply whose session or request is not current.
-import type { SessionSummary } from "../engine/har/evidenceStore";
+import type { FieldRef, SessionView } from "../engine/view/types";
 import type { ReadErrorKind } from "../engine/har/readCapture";
 import type { Diagnostic } from "../engine/model/diagnostic";
 import {
   isWorkerResponse,
   type FailedCode,
+  type Envelope,
   type Progress,
   type SessionId,
   type WorkerRequest,
+  type WorkerResponse,
 } from "./protocol";
 
 /** Everything here is value-free: counts, codes, field names and find numbers (I2). */
 export type ImportOutcome =
-  | { kind: "ready"; summary: SessionSummary }
+  | { kind: "ready"; summary: SessionView }
   | { kind: "invalid"; error: ReadErrorKind; diagnostic: Diagnostic }
   | { kind: "failed"; code: FailedCode | "worker-error" }
   | { kind: "superseded" };
@@ -29,8 +31,17 @@ export interface WorkerLike {
 
 export type WorkerFactory = () => WorkerLike;
 
+/** A view reply (Safe data only; `revealed` carries the one value the user asked for). */
+export type ViewReply =
+  | Extract<WorkerResponse, { type: "rows" | "detail" | "evidence" | "revealed" | "refused" }>
+  | { type: "superseded" | "no-session" | "failed" };
+
 export interface EngineClient {
   importFile(file: File, onProgress?: (progress: Progress) => void): Promise<ImportOutcome>;
+  list(): Promise<ViewReply>;
+  detail(endpointId: string): Promise<ViewReply>;
+  evidence(entryId: number): Promise<ViewReply>;
+  reveal(entryId: number, field: FieldRef): Promise<ViewReply>;
   dispose(): void;
 }
 
@@ -38,6 +49,11 @@ interface Pending {
   sessionId: SessionId;
   resolve: (outcome: ImportOutcome) => void;
   onProgress: ((progress: Progress) => void) | undefined;
+}
+
+interface PendingView {
+  sessionId: SessionId;
+  resolve: (reply: ViewReply) => void;
 }
 
 function startEngineWorker(): WorkerLike {
@@ -53,6 +69,7 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
   let lastRequest = 0;
   let current: { worker: WorkerLike; sessionId: SessionId } | null = null;
   const pending = new Map<number, Pending>();
+  const views = new Map<number, PendingView>();
 
   const settleSession = (sessionId: SessionId, outcome: ImportOutcome) => {
     for (const [requestId, p] of pending) {
@@ -63,6 +80,27 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
     }
   };
 
+  const settleViews = (sessionId: SessionId, reply: ViewReply) => {
+    for (const [requestId, v] of views) {
+      if (v.sessionId === sessionId) {
+        views.delete(requestId);
+        v.resolve(reply);
+      }
+    }
+  };
+
+  const ask = (
+    request: Exclude<WorkerRequest, Envelope & { type: "import" }>,
+  ): Promise<ViewReply> => {
+    if (current === null) return Promise.resolve({ type: "no-session" });
+    const { worker, sessionId } = current;
+    const requestId = ++lastRequest;
+    return new Promise<ViewReply>((resolve) => {
+      views.set(requestId, { sessionId, resolve });
+      worker.postMessage({ ...request, sessionId, requestId });
+    });
+  };
+
   const endCurrent = () => {
     if (current === null) return;
     const old = current;
@@ -71,10 +109,18 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
     old.worker.onerror = null;
     old.worker.terminate();
     settleSession(old.sessionId, { kind: "superseded" });
+    settleViews(old.sessionId, { type: "superseded" });
   };
 
   const onReply = (data: unknown) => {
     if (!isWorkerResponse(data) || current === null || data.sessionId !== current.sessionId) return;
+    const v = views.get(data.requestId);
+    if (v !== undefined && v.sessionId === data.sessionId) {
+      if (data.type === "progress" || data.type === "ready" || data.type === "invalid") return;
+      views.delete(data.requestId);
+      v.resolve(data.type === "failed" ? { type: "failed" } : data);
+      return;
+    }
     const p = pending.get(data.requestId);
     if (p === undefined || p.sessionId !== data.sessionId) return;
     switch (data.type) {
@@ -114,6 +160,7 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
       worker.onerror = () => {
         if (current?.sessionId === sessionId) {
           settleSession(sessionId, { kind: "failed", code: "worker-error" });
+          settleViews(sessionId, { type: "superseded" });
         }
       };
       return new Promise<ImportOutcome>((resolve) => {
@@ -121,6 +168,10 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
         worker.postMessage({ type: "import", sessionId, requestId, file });
       });
     },
+    list: () => ask({ type: "list" } as never),
+    detail: (endpointId) => ask({ type: "detail", endpointId } as never),
+    evidence: (entryId) => ask({ type: "evidence", entryId } as never),
+    reveal: (entryId, field) => ask({ type: "reveal", entryId, field } as never),
     dispose: endCurrent,
   };
 }
