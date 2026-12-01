@@ -43,6 +43,16 @@ describe("policy", () => {
     }
   });
 
+  it("holds the redact rows the CLI report uses (ADR-0007, ADR-0009)", () => {
+    expect(policy.redact.opaqueBase64urlMinLength).toBe(32);
+    expect(policy.redact.opaqueBase64urlMaxLength).toBe(512);
+    expect(new RegExp(policy.redact.jwt).test("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln")).toBe(
+      true,
+    );
+    expect(new RegExp(policy.redact.jwt).test("eyJa.b")).toBe(false);
+    expect(Object.isFrozen(policy.redact)).toBe(true);
+  });
+
   it("orders every traffic class rule once, with other as the fallback (A3, C4.2)", () => {
     const order = policy.classify.ruleOrder;
     expect(new Set(order).size).toBe(order.length);

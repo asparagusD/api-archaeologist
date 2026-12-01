@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2279,
+  "fileCount": 2284,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -567,6 +567,12 @@
       "purpose": "Layer rule: the engine is pure TypeScript with no React, DOM, Tauri or node imports and nothing from the layers above; .ts import extensions and erasable syntax so plain Node runs it."
     },
     {
+      "id": "src/engine/analyze.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "analyze: openCapture then groupEndpoints over the kept entries; grouping diagnostics join the summary; returns store, summary, endpoints and excluded entries."
+    },
+    {
       "id": "src/engine/classify/trafficClass.test.ts",
       "type": "file",
       "layer": "engine",
@@ -579,6 +585,18 @@
       "purpose": "classifyTraffic: first matching rule in policy.classify.ruleOrder labels an entry api, static-asset, preflight, no-response, unsupported (WebSocket, GraphQL) or other as an inferred Claim with its rule; fixed rule explanations; hiddenByDefault view setting."
     },
     {
+      "id": "src/engine/endpoints/group.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Grouping tests: methods and origins never grouped, identical requests collapse, SPEC F2 templates from spec-examples, statuses, bodies, durations, mixed traffic class, candidates plus excluded equal kept, deterministic output."
+    },
+    {
+      "id": "src/engine/endpoints/group.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "groupEndpoints: EndpointCandidates by origin, method and template with observed origin and method claims, template claim, original paths, find numbers, status counts, captured-body counts, known-duration stats and an aggregated traffic class claim; excluded entries with diagnostics; sorted, ep-n ids."
+    },
+    {
       "id": "src/engine/endpoints/normalizePaths.test.ts",
       "type": "file",
       "layer": "engine",
@@ -589,6 +607,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "normalizePaths: per origin and method, N1/N2 on one sample, then N4 and N3 from distinct sibling values (ADR-0005, ADR-0013), positional {id} names, possibly-dynamic notes, one template Claim per group with every original path; output sorted; templateText encodes braces (A6)."
+    },
+    {
+      "id": "src/engine/endpoints/report.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Report tests: opaque shapes withheld and words, numbers and slugs shown, REDACTED numbering by distinct value, braces encoded, control and bidi characters made visible."
+    },
+    {
+      "id": "src/engine/endpoints/report.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Value-free CLI endpoint reports: rows and --explain lines (origin, template claim, per-segment rule and kind, distinct counts, possibly-dynamic notes, find numbers, class); opaque segments withheld as REDACTED-n (ADR-0009), control and bidi characters made visible."
     },
     {
       "id": "src/engine/endpoints/segmentPatterns.test.ts",
@@ -618,7 +648,7 @@
       "id": "src/engine/har/evidenceStore.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "EvidenceStore: one capture's normalized entries by find number and its diagnostics (never the file text or parsed tree), and the value-free SessionSummary: entry, kept and skipped counts and diagnostics grouped by code and field with exact counts and the first find numbers."
+      "purpose": "EvidenceStore: one capture's normalized entries by find number and its diagnostics (never the file text or parsed tree), and the value-free SessionSummary: entry, kept and skipped counts and diagnostics grouped by code and field with exact counts and the first find numbers; entries() in find-number order."
     },
     {
       "id": "src/engine/har/jsonText.test.ts",
@@ -696,7 +726,7 @@
       "id": "src/engine/index.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Engine public entry for the worker and the CLI: re-exports openCapture (the one ingest function both call), its option, progress and result types, the evidence store and summary types, and the policy."
+      "purpose": "Engine public entry for the worker and the CLI: re-exports analyze (ingest plus endpoint grouping) and its result and candidate types, openCapture (the one ingest function both call), its option, progress and result types, the evidence store and summary types, and the policy."
     },
     {
       "id": "src/engine/model/claim.test.ts",
@@ -1074,7 +1104,7 @@
       "id": "tools/cli/analyze.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run analyze CLI: runs openCapture, the same engine function as the worker, in plain Node on a HAR file and prints the session summary or read error as key-sorted JSON or a --summary table with grouped diagnostics; value-free; imports only the engine and node built-ins."
+      "purpose": "npm run analyze CLI: runs the engine analyze (openCapture plus endpoint grouping) in plain Node on a HAR file and prints the session summary or read error and endpoint rows as key-sorted JSON or a --summary table; --explain prints the rules and find numbers behind matching candidates; value-free; imports only the engine and node built-ins."
     },
     {
       "id": "tools/desktop/launch.ts",
@@ -1188,6 +1218,31 @@
       "kind": "import"
     },
     {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/engine/classify/trafficClass.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -1248,6 +1303,81 @@
       "kind": "import"
     },
     {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "tests/fixtures/spec-examples.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/engine/endpoints/normalizePaths.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -1289,6 +1419,51 @@
     },
     {
       "from": "src/engine/endpoints/normalizePaths.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.test.ts",
+      "to": "src/engine/endpoints/report.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/endpoints/segmentPatterns.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
       "to": "src/engine/policy.ts",
       "kind": "import"
     },
@@ -1556,6 +1731,21 @@
       "from": "src/engine/har/url.test.ts",
       "to": "src/engine/har/url.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/engine/index.ts",
@@ -2364,6 +2554,16 @@
     },
     {
       "from": "tools/cli/analyze.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "src/engine/endpoints/report.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
       "to": "src/engine/har/readCapture.ts",
       "kind": "import"
     },
@@ -2376,6 +2576,11 @@
       "from": "tools/cli/analyze.ts",
       "to": "src/engine/model/diagnostic.ts",
       "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
     },
     {
       "from": "tools/desktop/launch.ts",

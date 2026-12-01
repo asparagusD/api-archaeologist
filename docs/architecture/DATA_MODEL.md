@@ -137,7 +137,11 @@ interface EndpointCandidate {
   template: Claim<{ segments: Segment[]; rules: Rule[] }>; // observed if all literal, else inferred, rule F2-template, n of n (C4.4)
   originalPaths: Map<string, EntryId[]>;                   // every path kept (F2, constraint 6)
   entryIds: EntryId[];
-  trafficClass: Claim<"api" | "static-asset" | "preflight" | "no-response" | "unsupported" | "other">;  // inferred (A3, C4.2)
+  statuses: { counts: { status: number; count: number }[]; noResponse: number; unknown: number };  // observed (C4.5)
+  bodies: { request: number; response: number; of: number };   // entries with captured body text (C4.5)
+  durations?: { count: number; min: number; median: number; max: number };  // ms, known times; median = lower middle value
+  trafficClass: Claim<"api" | "static-asset" | "preflight" | "no-response" | "unsupported" | "other">;
+  // inferred (A3): most frequent visible class, else most frequent hidden one; k of n; mixed = conflict
 }
 type Rule = "N1" | "N2" | "N3" | "N4";
 type Segment = { kind: "literal"; text: string; possiblyDynamic?: "N3" | "N4" }   // weak candidate left literal
@@ -341,6 +345,7 @@ owns it.
 | `redact.nameTerms` | Stored normalized (lower case, separators removed): `token`, `accesstoken`, `refreshtoken`, `apikey`, `password`, `secret`, `session` (SPEC §5.2), plus `clientsecret`, `idtoken`, `sessionid`, `privatekey`, `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials` | Word match: a word, or two adjacent words joined without separator, equal a term, in query, form, JSON, headers | SPEC §5.2 superset; `tokenizer` stays visible (§9.4) | ADR-0007 |
 | `redact.urlFields` | request URL, `redirectURL`, and the headers `Referer`, `Location`, `Content-Location`, `Origin` | Values parsed as URLs: userinfo, query values, `;name=value` path parameters and opaque segments redacted | Tokens in redirect and referrer URLs (A20) | ADR-0009 |
 | `redact.opaqueSegmentShapes` | the N4 shapes, plus base64url `^[A-Za-z0-9_-]{32,512}$` containing an upper-case letter, a lower-case letter and a digit | Literal path segments withheld as `REDACTED-<n>`, numbered per origin by distinct value | One-off tokens in paths (A20); slugs have no upper case | ADR-0009 |
+| `redact.opaqueBase64urlMinLength`, `opaqueBase64urlMaxLength`, `jwt` | 32, 512; the `redact.valuePatterns` JWT pattern | Bounds of the base64url opaque shape and the JWT pattern, as policy entries; used by the CLI report from C4.5 | ADR-0009, ADR-0007 | ADR-0009 |
 | `redact.maxNameLength` | 256 | Longer names are redacted without splitting | Bounds splitter work on hostile keys | ADR-0007 |
 | `redact.allCookies` | true | Every request and response cookie value is redacted | Session cookies have arbitrary names (`PHPSESSID`) | ADR-0007 |
 | `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |

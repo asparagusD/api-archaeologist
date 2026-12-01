@@ -60,6 +60,11 @@ export class EvidenceStore {
     return this.byId.get(id);
   }
 
+  /** The kept entries in find-number order. */
+  entries(): NormalizedEntry[] {
+    return this.ids().map((id) => this.byId.get(id) as NormalizedEntry);
+  }
+
   /** Find numbers of the kept entries, ascending. */
   ids(): EntryId[] {
     return [...this.byId.keys()].sort((a, b) => a - b);

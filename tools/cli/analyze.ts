@@ -1,13 +1,17 @@
-// `npm run analyze -- <file.har> [--summary]`: runs the engine on a capture in plain Node (no DOM,
-// no bundler; Node's built-in type stripping). It calls openCapture, the same engine function the
-// worker calls, and prints the same value-free SessionSummary (or the read error) the app shows:
-// counts, codes, field names and find numbers only, never capture content (hard constraint 4).
-// Imports only the engine and Node built-ins. Exit codes: 0 opened, 1 the file did not open as a
-// HAR, 2 usage error.
+// `npm run analyze -- <file.har> [--summary] [--explain "<METHOD> <path or template>"]`: runs the
+// engine on a capture in plain Node (no DOM, no bundler; Node's built-in type stripping). It calls
+// analyze (openCapture, the function the worker calls, then endpoint grouping) and prints the
+// value-free SessionSummary (or the read error) and endpoint rows: counts, codes, field names,
+// find numbers, and templates with opaque segments withheld (report.ts), never query strings,
+// headers or bodies (hard constraint 4). `--explain` prints the rules and find numbers behind the
+// matching candidates. Imports only the engine and Node built-ins. Exit codes: 0 opened, 1 the
+// file did not open as a HAR, 2 usage error, 3 `--explain` matched no endpoint.
 import { readFileSync, statSync } from "node:fs";
 import { checkSize } from "../../src/engine/har/readCapture.ts";
+import { analyze as analyzeCapture } from "../../src/engine/analyze.ts";
+import { endpointRows, explain, type EndpointRow } from "../../src/engine/endpoints/report.ts";
+import type { EntryId } from "../../src/engine/model/ids.ts";
 import {
-  openCapture,
   policy,
   type DiagnosticGroup,
   type ReadErrorKind,
@@ -16,10 +20,11 @@ import {
 import { fatal, type Detail, type Diagnostic } from "../../src/engine/model/diagnostic.ts";
 
 type Result =
-  | { ok: true; summary: SessionSummary }
+  | { ok: true; summary: SessionSummary; endpoints: EndpointRow[]; excluded: readonly EntryId[] }
   | { ok: false; error: ReadErrorKind; diagnostic: Diagnostic };
 
-const USAGE = "usage: npm run analyze -- <file.har> [--summary]\n";
+const USAGE =
+  'usage: npm run analyze -- <file.har> [--summary] [--explain "<METHOD> <path or template>"]\n';
 
 function usage(): never {
   process.stderr.write(USAGE);
@@ -63,7 +68,16 @@ function table(result: Result): string {
     row("entries", String(s.entries)) +
     row("kept", String(s.kept)) +
     row("skipped", String(s.skipped));
-  return head + s.diagnostics.map((g) => `${group(g)}\n`).join("");
+  const rows = result.endpoints.map(
+    (e) =>
+      `  ${e.id} ${e.method} ${e.template} ${e.origin} ×${e.count} ${e.statuses} ${e.trafficClass}\n`,
+  );
+  return (
+    head +
+    s.diagnostics.map((g) => `${group(g)}\n`).join("") +
+    row("endpoints", String(result.endpoints.length)) +
+    rows.join("")
+  );
 }
 
 function cannotRead(): never {
@@ -71,7 +85,9 @@ function cannotRead(): never {
   process.exit(2);
 }
 
-function analyze(file: string): Result {
+let explanation: string[] | undefined;
+
+function analyze(file: string, query: string | undefined): Result {
   let size: number;
   try {
     const stat = statSync(file);
@@ -92,18 +108,33 @@ function analyze(file: string): Result {
     cannotRead();
   }
   // Decode like the app's Blob.text(): UTF-8, byte-order mark removed, invalid bytes replaced.
-  const opened = openCapture(new TextDecoder("utf-8").decode(bytes), size);
-  return opened.ok
-    ? { ok: true, summary: opened.summary }
-    : { ok: false, error: opened.error, diagnostic: opened.diagnostic };
+  const opened = analyzeCapture(new TextDecoder("utf-8").decode(bytes), size);
+  if (!opened.ok) return { ok: false, error: opened.error, diagnostic: opened.diagnostic };
+  if (query !== undefined) explanation = explain(opened.endpoints, query);
+  return {
+    ok: true,
+    summary: opened.summary,
+    endpoints: endpointRows(opened.endpoints),
+    excluded: opened.excluded,
+  };
 }
 
 const args = process.argv.slice(2);
 const summary = args.includes("--summary");
-const rest = args.filter((a) => a !== "--summary");
+const at = args.indexOf("--explain");
+const query = at < 0 ? undefined : args[at + 1];
+if (at >= 0 && (query === undefined || summary)) usage();
+const rest = args.filter((a, i) => a !== "--summary" && (at < 0 || (i !== at && i !== at + 1)));
 const file = rest[0];
 if (rest.length !== 1 || file === undefined || file.startsWith("--")) usage();
 
-const result = analyze(file);
-process.stdout.write(summary ? table(result) : stableJson(result));
-process.exitCode = result.ok ? 0 : 1;
+const result = analyze(file, query);
+if (query === undefined || !result.ok) {
+  process.stdout.write(summary ? table(result) : stableJson(result));
+  process.exitCode = result.ok ? 0 : 1;
+} else if (explanation === undefined) {
+  process.stdout.write("explain: no endpoint matches that method and path or template\n");
+  process.exitCode = 3;
+} else {
+  process.stdout.write(`${explanation.join("\n")}\n`);
+}

@@ -155,7 +155,7 @@ Gate: G2
 - [x] C4.2 traffic classes
 - [x] C4.3 segment patterns
 - [x] C4.4 sibling evidence + naming
-- [ ] C4.5 grouping
+- [x] C4.5 grouping
 - [ ] C4.G gate G2
 
 ## C5 params + redaction

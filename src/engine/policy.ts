@@ -24,6 +24,13 @@ export interface Policy {
     readonly findNumbersPerGroup: number;
   };
   readonly normalize: NormalizePolicy;
+  readonly redact: {
+    /** ADR-0009 opaque base64url path segments: length bounds; upper, lower and a digit required. */
+    readonly opaqueBase64urlMinLength: number;
+    readonly opaqueBase64urlMaxLength: number;
+    /** ADR-0007 JWT value pattern, run on every path segment (A20). */
+    readonly jwt: string;
+  };
   readonly classify: ClassifyPolicy;
   readonly view: {
     readonly hiddenTrafficClasses: readonly TrafficClass[];
@@ -70,7 +77,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.5.0",
+  version: "0.6.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -116,6 +123,13 @@ export const policy: Policy = Object.freeze({
     versionMaxParts: 3,
     versionPartMaxDigits: 4,
     extensionMaxLength: 8,
+  }),
+  redact: Object.freeze({
+    /** ADR-0009 (A20). The rest of the redact rows arrive with C5. */
+    opaqueBase64urlMinLength: 32,
+    opaqueBase64urlMaxLength: 512,
+    /** ADR-0007; anchored, bounded, no nested quantifiers. */
+    jwt: "^eyJ[A-Za-z0-9_-]{4,4096}\\.[A-Za-z0-9_-]{4,8192}\\.[A-Za-z0-9_-]{0,8192}$",
   }),
   classify: Object.freeze({
     /**
