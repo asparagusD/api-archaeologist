@@ -33,8 +33,8 @@ and would read as confident if the threshold rose: it now carries `limit-type-sa
 is Uncertain at any threshold and can be shown as "narrower type withheld, k of N". No claim
 for an empty list only moved the problem to a required field: the input is non-empty by type
 and throws on a caller bug; the parameter builder never makes a parameter without a value.
-C was rejected: the UI and exports would disagree about one claim. Small captures lose typing
-(`/users/12345` by N2 from one entry gives `{id}`: string); accepted and labelled.
+C was rejected: UI and exports would disagree. Small captures lose typing (`/users/12345`, N2,
+one entry: `{id}` is string); accepted and labelled.
 
 ## Consequences
 - Policy 0.8.0 `params.minSamplesForType`; code `limit-type-samples` (a provenance limit, never
@@ -42,5 +42,4 @@ C was rejected: the UI and exports would disagree about one claim. Small capture
 - UI (C9.5) and exports (C7) show the withheld mark as text, never as a type.
 
 ## Revisit when
-Users report string types they had to correct by hand on captures with one request per
-endpoint, or exports gain a field generators read for uncertainty.
+Users correct string types by hand on one-request captures, or generators read uncertainty.

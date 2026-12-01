@@ -205,6 +205,11 @@ Open findings, owned as stated (rules followed as written, not changed here):
 Time: planned 2.5 h / actual —
 Gate: G3
 
+Commit-message errata (pushed history is not rewritten):
+
+- `85c866e` (C5.1): the subject starts with a UTF-8 byte order mark, written by PowerShell 5.1's
+  `Set-Content -Encoding utf8`; later messages are written without one.
+
 - [x] C5.1 scalar types (ADR-0015, A23: one entry cannot narrow a type; withheld types marked)
 - [ ] C5.2 parameters
 - [ ] C5.3 name rules
