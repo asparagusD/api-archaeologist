@@ -88,7 +88,7 @@
   "tests/config/capabilities.test.ts": "Config tests: the capability files and their permissions equal an explicit allow-list, with no remote access.",
   "tests/config/dependencies.test.ts": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins, and no Tauri plugin is declared or initialised on the Rust or npm side.",
   "tests/config/mcp.test.ts": ".mcp.json tests: it registers exactly the servers documented in docs/MCP.md and holds no header, credential-like name or value, or URL credential.",
-  "eslint.config.js": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage and SafeText-cast APIs in src/ (console too in engine and worker), each citing its constraint.",
+  "eslint.config.js": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage, SafeText-cast and id-cast APIs in src/ (id casts allowed only in model/ids.ts; console too in engine and worker), each citing its constraint.",
   ".prettierrc.json": "Prettier options: 100-column print width, defaults otherwise.",
   ".prettierignore": "Prettier exclusions: generated, vendored and lock files, design screenshots, and hand-wrapped Markdown.",
   "tools/run-steps.mjs": "Step runner for npm scripts: runs npm run <step> in order as node + npm-cli.js without a shell, fails fast and names the failing step (ADR-0010).",
@@ -97,7 +97,7 @@
   "docs/adr/ADR-0010-cross-spawn-advisory-and-step-runner.md": "ADR-0010 (C2.3): critical cross-spawn advisory under the age rule: drop npm-run-all2 for a no-shell Node step runner, keep eslint 7.0.6 until 7.1.x is two weeks old, revisit 2026-12-13.",
   "src/engine/index.ts": "Engine entry for the skeleton: countEntries(text) parses JSON and returns the log.entries count or not-json / no-log / no-entries, reading own properties only and never throwing.",
   "src/engine/index.test.ts": "Unit tests for countEntries (built with the fixture builder): valid, empty, not JSON, no log, no entries, prototype keys ignored, 100,000-deep nesting does not throw.",
-  "src/engine/policy.ts": "Versioned engine policy: limits.fileRefuseBytes (500,000,000 bytes, SPEC 5.4); C3 adds the rest of the table.",
+  "src/engine/policy.ts": "Versioned, frozen engine policy (ingest rows): file refusal and supported sizes, HAR and body JSON depth, body size, each citing its ADR; C4-C6 add their rows.",
   "src/worker/protocol.ts": "Typed worker protocol: import request, progress / ready / invalid / failed responses with session and request ids and only numbers and fixed codes, plus strict runtime validators.",
   "src/worker/handler.ts": "Worker-side import handler: refuses files over the size limit unread, reads the File text, calls countEntries and posts value-free responses; thrown errors become failed codes.",
   "src/worker/engine.worker.ts": "Engine worker entry: accepts only valid requests and hands them to the handler, posting its responses back.",
@@ -128,5 +128,13 @@
   ".github/workflows/ci.yml": "CI workflow: on pushes to main and chunk/** and on pull requests, runs npm ci and npm run verify on windows-latest with Node 22, stable Rust (clippy, rustfmt) and a Rust cache; read-only token, actions pinned to release tags.",
   "docs/adr/ADR-0011-desktop-checks-over-webview2-devtools.md": "ADR-0011 (C2.7): desktop checks drive the WebView2 DevTools endpoint (one process, loopback, web origins rejected) with chrome-devtools-mcp and windows-mcp; no bridge plugin; tauri MCP server removed.",
   "tools/desktop/launch.ts": "Desktop launcher for checks: starts tauri dev or the release exe with the WebView2 DevTools port set for that one child process (ADR-0011).",
-  "tests/tools/launch.test.ts": "Launcher and webview-cdp tests: port set only on a copy of the env, MCP entry on the same loopback port with the pinned package and telemetry/CrUX off, no tauri server, no port in tauri.conf.json or other scripts."
+  "tests/tools/launch.test.ts": "Launcher and webview-cdp tests: port set only on a copy of the env, MCP entry on the same loopback port with the pinned package and telemetry/CrUX off, no tauri server, no port in tauri.conf.json or other scripts.",
+  "src/engine/policy.test.ts": "Policy tests: the ingest values equal the DATA_MODEL table, every level is frozen and assignment throws, supported size within the refusal size.",
+  "src/engine/model/ids.ts": "Branded EntryId, EndpointId, SessionId and TextRef with their only, range-checked constructors (find number = position + 1, ep-<n>).",
+  "src/engine/model/ids.test.ts": "Id tests: find number from position, ep-<n>, range refusals, and type-level checks that a plain number or a SessionId is not an EntryId.",
+  "src/engine/model/diagnostic.ts": "Value-free diagnostics: frozen code table by severity (fatal, skipped, warning, info), HarField vocabulary, numeric detail, and per-severity constructors.",
+  "src/engine/model/diagnostic.test.ts": "Diagnostic tests: each code has exactly one severity, constructors copy only the fields given, and type-level checks that a constructor takes only its severity's codes.",
+  "src/engine/model/entry.ts": "Types of a normalized HAR entry: request, response, headers with lower-cased names, origin with explicit port, body references into the text table.",
+  "src/engine/model/claim.ts": "Provenance, Claim<T>, observed() and inferred() (sorted, de-duplicated, support checked) and evidenceLevel() following the DATA_MODEL derivation table.",
+  "src/engine/model/claim.test.ts": "Claim tests: evidenceLevel for every derivation-table row, distinct find numbers, deterministic order, support checks, and type-level checks that a Claim needs provenance."
 }

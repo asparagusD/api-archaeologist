@@ -1,7 +1,8 @@
 # Data model
 
 Type sketches for the engine, the worker protocol and the view-models. They refine SPEC §8
-(which allows refinement) and are not code; C3 writes them as `src/engine/types.ts`. A-numbers
+(which allows refinement) and are not code; C3.1 writes the engine types in `src/engine/model/`
+(`ids.ts`, `diagnostic.ts`, `entry.ts`, `claim.ts`). A-numbers
 refer to `docs/SPEC_AMENDMENTS.md`, I-numbers to the invariants in `ARCHITECTURE.md`.
 
 ## Ids
@@ -9,7 +10,7 @@ refer to `docs/SPEC_AMENDMENTS.md`, I-numbers to the invariants in `ARCHITECTURE
 ```ts
 type EntryId = number & { readonly __brand: "EntryId" };       // find number: position + 1 (A9)
 type EndpointId = string & { readonly __brand: "EndpointId" }; // "ep-<n>", n after sorting
-type SessionId = string & { readonly __brand: "SessionId" };   // "s-<n>", from the client counter
+type SessionId = number & { readonly __brand: "SessionId" };   // from the client counter (C2.4 numbers kept)
 type RequestId = number;                                       // per session, increasing
 type ValueId = string & { readonly __brand: "ValueId" };       // "v-<n>", resolved in the worker
 ```

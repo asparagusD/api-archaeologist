@@ -96,10 +96,10 @@ Closed by PR #2 (merged with `--merge`, branch deleted).
 
 ## C3 HAR ingest
 
-Time: planned — / actual —
+Time: planned 6 h (set at the C3 kickoff, 2026-12-01) / actual —
 Gate: G1
 
-- [ ] C3.1 model types
+- [x] C3.1 model types
 - [ ] C3.2 read + limits
 - [ ] C3.3 normalize entries
 - [ ] C3.4 evidence store + sessions
