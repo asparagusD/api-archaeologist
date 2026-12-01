@@ -2,7 +2,7 @@
 // text here. Inputs are value-free (codes, HAR field names, numbers), so nothing from a capture
 // can reach this text. Copy states what was observed in this file, never what the API does
 // (evidence-integrity rule 8).
-import type { DiagnosticCode, DiagnosticGroup, ReadErrorKind } from "../engine/types";
+import type { DiagnosticCode, DiagnosticGroup, ReadErrorKind } from "../engine/view/types";
 import type { ImportOutcome } from "../worker/client";
 import type { Phase } from "../worker/protocol";
 
@@ -55,6 +55,7 @@ const CODE_TEXT: Readonly<Record<DiagnosticCode, string>> = {
   "limit-depth": "Depth limit reached",
   "limit-properties": "Property limit reached",
   "limit-values": "Value limit reached",
+  "limit-type-samples": "Narrower type withheld: too few requests",
   "ambiguous-url": "Request URL read differently by URL parsers, kept out of endpoint discovery",
   "version-not-1.2": "HAR version is not 1.2; read with the 1.2 structure",
   "no-response": "No response observed",

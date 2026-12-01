@@ -13,6 +13,13 @@ export interface Prediction {
 export const PREDICTIONS: Readonly<Record<string, Prediction>> = {
   minimal: { entries: 1, kept: 1, skipped: 0, diagnostics: [] },
   "spec-examples": { entries: 13, kept: 13, skipped: 0, diagnostics: [] },
+  "secrets-everywhere": {
+    entries: 6,
+    kept: 6,
+    skipped: 0,
+    // the query is in the URL only, so the HAR's empty queryString disagrees (A4)
+    diagnostics: ["warning query-string-mismatch request.queryString 1 [1]"],
+  },
   "malformed-entries": {
     entries: 12,
     kept: 2,

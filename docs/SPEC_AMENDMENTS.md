@@ -246,3 +246,26 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   OpenAPI 3.2.1 Parameter Object; the same rule in 3.1 not checked separately), so emitting them
   would describe nothing.
 - **Status**: accepted in C1.G without an ADR: follows from the target format.
+
+## A23 Parameter types need a minimum number of entries
+
+- **Spec**: Feature 4 types a parameter `integer`, `number` or `boolean` when every observed value
+  fits; its example types `page=2`, seen in one request, as `integer`.
+- **Proposal**: a type narrower than `string` also needs the values to come from at least
+  `params.minSamplesForType` (2) distinct entries; otherwise the type is `string`, Uncertain,
+  marked "narrower type withheld" (`limit-type-samples`) with its k of N. The example becomes
+  `page`: `string`, Uncertain, 1 of 1, narrower type withheld. JSON body types (Feature 6) are
+  unchanged.
+- **Why**: query, path, header and form values are untyped text; an exported `type: integer` from
+  one request is read by code generators that ignore the Uncertain label (constraint 2).
+- **Status**: accepted (ADR-0015, C5.1).
+
+## A24 Cookie names stay visible inside Cookie and Set-Cookie
+
+- **Spec**: §5.2 redacts the values of the `Cookie` and `Set-Cookie` headers.
+- **Proposal**: inside those headers each cookie's value becomes `[REDACTED]` while its name and
+  the `Set-Cookie` attributes (`Path`, `Max-Age`, `HttpOnly`, ...) stay visible; a segment
+  without `=` is hidden whole, and a secret-shaped cookie name is hidden too.
+- **Why**: every value is still hidden (ADR-0007 redacts all cookies), and the names and
+  attributes are what a reader needs to understand the session mechanism.
+- **Status**: accepted (ADR-0016, C5.4).

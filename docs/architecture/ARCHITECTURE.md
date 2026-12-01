@@ -123,7 +123,8 @@ Code flows ui → state → worker client → worker → engine; platform sits b
    ui, state, worker or platform.
 2. Only `src/platform/tauri.ts` imports `@tauri-apps/*`.
 3. `src/ui/**` and `src/state/**` import from the engine only type-only imports of
-   `src/engine/types.ts`.
+   `src/engine/view/types.ts`, and from the worker only type-only imports of
+   `src/worker/client.ts` and `src/worker/protocol.ts` (ADR-0017).
 4. Only `src/worker/client.ts` constructs a `Worker`.
 
 ## Session lifecycle

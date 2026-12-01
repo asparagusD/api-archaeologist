@@ -202,16 +202,72 @@ Open findings, owned as stated (rules followed as written, not changed here):
 
 ## C5 params + redaction
 
-Time: planned — / actual —
+Time: planned 2.5 h / actual —
 Gate: G3
 
-- [ ] C5.1 scalar types
-- [ ] C5.2 parameters
-- [ ] C5.3 name rules
-- [ ] C5.4 value patterns + traversal
-- [ ] C5.5 Safe view-models + reveal
-- [ ] C5.6 canary harness
-- [ ] C5.G gate G3
+Commit-message errata (pushed history is not rewritten):
+
+- `85c866e` (C5.1): the subject starts with a UTF-8 byte order mark, written by PowerShell 5.1's
+  `Set-Content -Encoding utf8`; later messages are written without one.
+- `f50359b` (C5.1): says ADR-0015 is 44 lines; it was 45 (one over the limit), fixed in the next
+  commit.
+- `d5865e9` (C5.4a): says "Policy 0.11.0 rows"; the rows were added without a version bump, so
+  0.11.0 also covered C5.3's rows. C5.4b bumps to 0.12.0.
+- `77817cd` (C5.5a): says "Policy 0.12.0 view rows"; the view rows were added without a bump. C5.5b
+  bumps to 0.13.0.
+- `daaf0dd` (C5.5c): holds only the deletion of `src/engine/types.ts`; `git add` stopped on that
+  already-staged path and the commit ran anyway, so this commit alone does not build. The rest of
+  C5.5c, which its message describes, is in the next commit.
+
+- [x] C5.1 scalar types (ADR-0015, A23: one entry cannot narrow a type; withheld types marked)
+- [x] C5.2 parameters (a: path and query; b: request headers with A21 grouping, cookie names)
+- [x] C5.3 name rules (word match per ADR-0007 plus the whole name; accepted false positives and
+  one known miss, `XAPIKey`, pinned in `names.test.ts`)
+- [x] C5.4 value patterns + traversal (a: detectors; b: headers, cookies, URLs, query, form, text;
+  c: JSON bodies; ADR-0016, A24)
+- [x] C5.5 Safe view-models + reveal (a: safe.ts and builders; b: worker requests and reveal; c: UI
+  imports only view types, ADR-0017)
+- [x] C5.6 canary harness (35 canaries, 18 controls: zero leaks, zero over-redacted controls)
+- [x] C5.G gate G3
+
+G3: PASS (2026-12-02), against the C5.G checklist (checks run on `519d87f`; throwaway test files,
+not committed):
+
+- Canary harness on every registered fixture: minimal, messy, malformed-entries, spec-examples,
+  hostile (its one canary) and secrets-everywhere (35 canaries, 18 controls) each ran through
+  import, list, every detail, every entry's evidence and a reveal of every redacted field: 0
+  leaks in every view-model and console call, 0 missing controls (no accepted exception needed),
+  16 reveals, each returning only its own field's canaries, every revealable canary revealed.
+- Snapshots and goldens: none are committed yet (no `__snapshots__`, no `tests/golden`). Canary
+  strings in `tests/` sit only in fixture builders, their generated `.har` files and test inputs;
+  the only assertions expecting one in output are the two reveal tests (A13, the single exception).
+- Forced failures with a canary in the input, every message valid and canary-free: a non-JSON file
+  (`invalid`, `not-json`, line 1 column 9); entries failing normalization (unparseable URL, missing
+  method: `ready` with value-free `skipped` groups); a reveal of an unknown field and of an unknown
+  entry (`refused`, `unknown-field` / `unknown-entry`).
+- `git grep -n "console\." -- src/engine src/worker`: no matches.
+- Import rules (ADR-0017): temporary type and value imports from `src/ui` and `src/state` into
+  `src/engine/har`, `src/engine/policy` and `src/worker/handler` failed `graph:check` with
+  `ui-state-engine-view-types-only` and `ui-state-worker-types-only`; removed, check green.
+- Redaction report, secrets-everywhere, one pass over every entry's evidence (35 redactions):
+
+  | Location | Rules (count) |
+  |---|---|
+  | request.header | header-name:authorization 1, header-name:proxy-authorization 1, name-term:apikey 1, name-term:accesstoken 1 (Referer), bearer 1, basic 1, key-prefix 1, all-cookies 2 |
+  | request.cookie | all-cookies 1 |
+  | query | name-term:token 1, jwt 1, opaque-hex 1 |
+  | url | userinfo 1, opaque-segment 1, name-term:jsessionid 1, name-term:token 1, jwt 1, opaque-hex 1, name-term:accesstoken 1 (fragment) |
+  | request.body | name-term:password 3, name-term:apikey 2, name-term:credentials 1, jwt 1, opaque-base64url 1 (key) |
+  | response.header | all-cookies 1, name-term:idtoken 1 (Location), name-term:accesstoken 1 (Link) |
+  | response.cookie | all-cookies 1 |
+  | response.body | name-term:token 1, name-term:password 2 (XML, bare-key JSON) |
+
+  Three canaries need no redaction because no view shows their place: the base64 body (state
+  `binary`), `redirectURL` and the form params (the form text is shown, redacted).
+
+TEST_STRATEGY's G3 also lists "every policy regex finishes on 1 MB adversarial strings within 50
+ms": the detector tests use 100,000-character strings (the C5.4 brief's size), each under 50 ms; a
+1 MB run belongs to the C11.2 performance pass, recorded here so it is not dropped.
 
 ## C6 schemas
 

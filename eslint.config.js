@@ -13,9 +13,9 @@ const NETWORK = "Hard constraint 5 (network silence): the app opens no connectio
 const MARKUP =
   "Hard constraint 3 (untrusted input): captured text is rendered as text, never markup.";
 const CODE = "Hard constraint 3 (untrusted input): never evaluate strings as code.";
-const STORAGE = "SPEC Â§5.1 / THREAT_MODEL T10: a capture lives only in memory, never in storage.";
+const STORAGE = "SPEC §5.1 / THREAT_MODEL T10: a capture lives only in memory, never in storage.";
 const LOGS = "Hard constraint 4 (secrets never reach logs): use value-free diagnostics instead.";
-const BRAND = "I2 redaction boundary: only src/engine/safe.ts may construct SafeText.";
+const BRAND = "I2 redaction boundary: only src/engine/view/safe.ts may construct SafeText.";
 const ID = "Ids are made only by the range-checked constructors in src/engine/model/ids.ts.";
 const ID_TYPES = ["EntryId", "EndpointId", "SessionId", "TextRef"];
 
@@ -112,7 +112,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/engine/safe.ts"],
+    files: ["src/engine/view/safe.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",

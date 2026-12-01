@@ -43,7 +43,15 @@ describe("import request", () => {
       type: "ready",
       sessionId: 4,
       requestId: 9,
-      summary: { entries: 2, kept: 2, skipped: 0, diagnostics: [] },
+      summary: {
+        entries: 2,
+        kept: 2,
+        skipped: 0,
+        diagnostics: [],
+        endpoints: 2,
+        hidden: 0,
+        origins: ["https://a.test:443"],
+      },
     });
   });
 
@@ -133,6 +141,9 @@ describe("validators", () => {
     diagnostics: [
       { code: "missing-url", severity: "skipped", field: "request.url", count: 1, entryIds: [2] },
     ],
+    endpoints: 1,
+    hidden: 0,
+    origins: ["https://a.test:443"],
   };
 
   it("accept well-formed requests only", () => {

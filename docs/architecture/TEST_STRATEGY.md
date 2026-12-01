@@ -30,7 +30,10 @@ dedicated worker's requests (C2.4 checks; Chrome DevTools covers workers meanwhi
 
 Fixtures are built in code by `tests/fixtures/builder.ts` (a typed HAR builder), one module per
 fixture under `tests/fixtures/`; no hand-edited JSON is committed. Canary values come from
-`tests/fixtures/canaries.ts`: one distinct `CANARY-<place>-<n>` string per hiding place.
+`tests/fixtures/canaries.ts`: one distinct `CANARY-<place>-<n>` string per hiding place. As built
+(C5.6): the builder is `tools/fixtures/harBuilder.ts`, and `tests/fixtures/secrets-everywhere.ts`
+records its own canaries (no value contains another), a control value beside each and the field
+key of each revealable one; `tests/helpers/canary.ts` runs the harness and accepts extra outputs.
 
 | Fixture | Contains | Used by |
 |---|---|---|

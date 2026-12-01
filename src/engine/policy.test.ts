@@ -43,11 +43,36 @@ describe("policy", () => {
     }
   });
 
+  it("holds the parameter rows (ADR-0015, ADR-0006)", () => {
+    expect(policy.params).toEqual({ minSamplesForType: 2, maxDistinctValues: 100 });
+    expect(Object.isFrozen(policy.params)).toBe(true);
+  });
+
   it("holds the redact rows the CLI report uses (ADR-0007, ADR-0009)", () => {
     expect(policy.redact.opaqueBase64urlMinLength).toBe(32);
     expect(policy.redact.opaqueBase64urlMaxLength).toBe(512);
     expect(policy.redact.opaqueMaxPadding).toBe(2);
     expect(policy.redact.opaqueTestFileStem).toBe(true);
+    expect(policy.redact.headerNames).toEqual([
+      "authorization",
+      "proxy-authorization",
+      "cookie",
+      "set-cookie",
+    ]);
+    for (const name of [
+      "token",
+      "accesstoken",
+      "refreshtoken",
+      "apikey",
+      "password",
+      "secret",
+      "session",
+    ]) {
+      expect(policy.redact.nameTerms).toContain(name); // SPEC §5.2, normalized
+    }
+    for (const term of policy.redact.nameTerms) expect(term).toMatch(/^[a-z0-9]+$/);
+    expect(policy.redact.maxNameLength).toBe(256);
+    expect(policy.redact.allCookies).toBe(true);
     expect(new RegExp(policy.redact.jwt).test("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln")).toBe(
       true,
     );
@@ -67,6 +92,8 @@ describe("policy", () => {
     const lastApi = Math.max(...order.map((r, i) => (TRAFFIC_RULES[r].class === "api" ? i : -1)));
     expect(lastApi).toBeLessThan(firstStatic);
     expect(policy.view.hiddenTrafficClasses).toEqual(["static-asset", "preflight"]);
+    expect(policy.classify.browserManagedHeaderPrefixes).toEqual(["sec-"]);
+    for (const name of policy.classify.browserManagedHeaders) expect(name).toMatch(/^[a-z-]+$/);
     for (const value of Object.values(policy.classify)) expect(Object.isFrozen(value)).toBe(true);
     for (const ext of policy.classify.staticExtensions) expect(ext).toMatch(/^[a-z0-9]+$/);
   });

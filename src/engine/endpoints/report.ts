@@ -12,60 +12,14 @@ import { TRAFFIC_RULES, type TrafficRule } from "../classify/trafficClass.ts";
 import type { EndpointCandidate } from "./group.ts";
 import { templateText, type TemplateSegment } from "./normalizePaths.ts";
 import { classifySegment } from "./segmentPatterns.ts";
+import { isJwt, isOpaqueBase64url } from "../redact/valuePatterns.ts";
+import { visible } from "../view/visible.ts";
 
-/** Control, DEL, C1 and bidirectional/zero-width characters as \u{..}, so text cannot restyle a terminal. */
-export function visible(text: string): string {
-  let out = "";
-  for (const ch of text) {
-    const c = ch.codePointAt(0) as number;
-    const hidden =
-      c < 0x20 ||
-      (c >= 0x7f && c < 0xa0) ||
-      (c >= 0x200b && c <= 0x200f) ||
-      (c >= 0x202a && c <= 0x202e) ||
-      (c >= 0x2066 && c <= 0x2069) ||
-      c === 0xfeff;
-    out += hidden ? `\\u{${c.toString(16)}}` : ch;
-  }
-  return out;
-}
-
-const isAlnum = (c: number) =>
-  (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
-
-/** The body without at most `opaqueMaxPadding` trailing `=` or `%3D` (as captured, not decoded). */
-function withoutPadding(s: string): string {
-  let body = s;
-  for (let i = 0; i < policy.redact.opaqueMaxPadding; i++) {
-    if (body.endsWith("=")) body = body.slice(0, -1);
-    else if (body.slice(-3).toUpperCase() === "%3D") body = body.slice(0, -3);
-    else break;
-  }
-  return body;
-}
-
-function isOpaqueBase64url(s: string): boolean {
-  const { opaqueBase64urlMinLength: min, opaqueBase64urlMaxLength: max } = policy.redact;
-  const body = withoutPadding(s);
-  if (body.length < min || body.length > max) return false;
-  let upper = false;
-  let lower = false;
-  let digit = false;
-  for (let i = 0; i < body.length; i++) {
-    const c = body.charCodeAt(i);
-    if (!isAlnum(c) && c !== 45 && c !== 95) return false; // - _
-    upper ||= c >= 65 && c <= 90;
-    lower ||= c >= 97 && c <= 122;
-    digit ||= c >= 48 && c <= 57;
-  }
-  return upper && lower && digit;
-}
-
-const jwt = new RegExp(policy.redact.jwt); // a policy string, never capture text
+export { visible } from "../view/visible.ts";
 
 function isOpaqueWhole(segment: string): boolean {
   const kind = classifySegment(segment).kind;
-  return kind === "ulid" || kind === "hex" || jwt.test(segment) || isOpaqueBase64url(segment);
+  return kind === "ulid" || kind === "hex" || isJwt(segment) || isOpaqueBase64url(segment);
 }
 
 /** The stem of a file-name segment (ADR-0014), or undefined when the segment is not one. */
@@ -76,7 +30,7 @@ function fileStem(segment: string): string | undefined {
 }
 
 /** How a literal segment is shown: whole, withheld whole, or withheld but for its extension. */
-function opacity(segment: string): "shown" | "whole" | "stem" {
+export function opacity(segment: string): "shown" | "whole" | "stem" {
   if (isOpaqueWhole(segment)) return "whole"; // first, so a JWT's dots are never read as an extension
   const stem = fileStem(segment);
   return stem !== undefined && isOpaqueWhole(stem) ? "stem" : "shown";

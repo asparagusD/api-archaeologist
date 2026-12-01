@@ -1,1 +1,1 @@
-# ui — React components that render Safe view-models as text, never markup; from the engine, only type-only imports of `src/engine/types.ts` (layer rule 3).
+# ui — React components that render Safe view-models as text, never markup; from the engine, only type-only imports of `src/engine/view/types.ts`; from the worker, only type-only imports of its client and protocol (ADR-0017).

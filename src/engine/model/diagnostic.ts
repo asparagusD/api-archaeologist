@@ -38,6 +38,7 @@ export const DIAGNOSTIC_CODES = Object.freeze({
     "limit-depth",
     "limit-properties",
     "limit-values",
+    "limit-type-samples",
     "ambiguous-url",
   ] as const),
   info: Object.freeze([

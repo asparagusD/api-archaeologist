@@ -40,7 +40,7 @@ to the UI, exports and logs unredacted (untrusted-input rule 7). The UI turns a 
 |---|---|
 | fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `probably-truncated` (C3.2: the text ends before the JSON value does), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
 | skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url`, `entry-internal-error` (C3.3: a bug while reading one entry skips only that entry) |
-| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values`, `ambiguous-url` (ADR-0012: excluded from endpoint discovery) |
+| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values`, `limit-type-samples` (ADR-0015: a provenance limit on a parameter type withheld for too few entries, never posted per parameter), `ambiguous-url` (ADR-0012: excluded from endpoint discovery) |
 | info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic`, `non-http-scheme` (C4.1: excluded from endpoint discovery) |
 
 ## NormalizedEntry
@@ -147,22 +147,26 @@ type Rule = "N1" | "N2" | "N3" | "N4";
 type Segment = { kind: "literal"; text: string; possiblyDynamic?: "N3" | "N4" }   // weak candidate left literal
              | { kind: "param"; name: string; rules: Rule[]; distinct: number };  // A6, A19, ADR-0013
 
-interface ParameterClaim {
-  name: string;                                            // first observed spelling
-  location: "path" | "query" | "header" | "form";          // form: A4
-  values: Map<string, EntryId[]>;                          // raw, worker only; capped (policy)
-  type: Claim<"integer" | "number" | "boolean" | "string">; // A16 grammar
+interface ParameterClaim {                                 // C5.2: src/engine/params/extractParameters.ts
+  location: "path" | "query" | "header";                   // "form" (A4) joins with form bodies
+  name: Claim<string>;                                     // path: the template's inference; else observed, first spelling
+  values: Map<string, EntryId[]>;                          // raw, worker only; first params.maxDistinctValues by find number
+  moreValues: number;                                      // distinct values beyond the cap ("and m more")
+  type: Claim<"integer" | "number" | "boolean" | "string">; // A16 grammar, A23 minimum; limit-values when capped
   presence: { seenIn: number; of: number };                // observed count, "seen in all" = equal
-  sensitive: boolean;                                      // from classify marks
-  browserManaged: boolean;                                 // A21 label, inferred
+  group?: Claim<"standard" | "application">;               // headers: A21 list, rule A21-header-group
+  // sensitivity marks come from the redaction stage (C5.4), not from this claim
 }
+interface CookieNameClaim { name: Claim<string>; presence: { seenIn: number; of: number } } // names only
 ```
 
 A parameter carries two separate claims, shown and exported separately (G0 review): `type` is
-inferred (rule `F4-type`, support = values consistent with the type, outOf = values seen) and
+inferred (rule `F4-type`, support = samples consistent with the type, outOf = samples, a sample
+being one distinct entry with a value; ADR-0015) and
 `presence` is an observed count (F7 "seen in all requests"). Widening is a conflict: values that
 mix kinds (`12` and `abc`) give `string` with `conflict: true`, so Uncertain; values that are all
-non-numeric, non-boolean text give `string` with no conflict.
+non-numeric, non-boolean text give `string` with no conflict. A narrower type from fewer than
+`params.minSamplesForType` entries is withheld: `string` with `limit-type-samples` (A23).
 
 `TypeSummary` is what schemas are emitted from. It stores counts, never values, so a secret's
 type can be used without keeping its content (§5.2):
@@ -199,7 +203,12 @@ declare const revealed: unique symbol;
 type RevealedValue = string & { readonly [revealed]: true };
 ```
 
-Only `src/engine/safe.ts` creates `SafeText`:
+Only `src/engine/view/safe.ts` creates `SafeText` (C5.5; the builders in `src/engine/view/build.ts`
+call it and the view types live in `src/engine/view/types.ts`). As built, the claim-evidence view
+below is `ClaimView`, `EvidenceView` is one entry's redacted request and response, and reveal is
+addressed by `(entryId, FieldRef)` (an indexed header, cookie, query or form item) instead of
+`ValueId`; URLs and bodies are not revealable, since a reveal returns exactly one value. The
+sketch below keeps the original names for the record.
 
 | Function | Produces |
 |---|---|
@@ -333,6 +342,7 @@ owns it.
 | `schema.maxProperties` | 1,000 | Properties kept per object; more marks it truncated | Bounds memory on hostile objects (A18) | ADR-0006 |
 | `schema.minSamplesForRequired` | 2 | Distinct bodies needed before `required` is emitted | One body cannot show optionality (A5) | ADR-0006 |
 | `params.maxDistinctValues` | 100 | Distinct values kept per parameter; the rest counted | Bounds memory; counts stay exact (A18) | ADR-0006 |
+| `params.minSamplesForType` | 2 | Distinct entries needed before a parameter type narrower than `string`; fewer gives `string` with `limit-type-samples` | Wire values are untyped text; one request cannot narrow (A23) | ADR-0015 |
 | `normalize.n1Uuid` | `^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$` | N1 | SPEC F2; anchored, linear | ADR-0005 |
 | `normalize.n2MinDigits` | 5 | N2 all-digit length | SPEC F2 | ADR-0005 |
 | `normalize.n4Ulid` | `^[0-7][0-9A-HJKMNP-TV-Z]{25}$` | N4 ULID shape (upper case only) | A19; anchored, linear | ADR-0005 |
@@ -342,14 +352,15 @@ owns it.
 | `normalize.n3MinDistinct` | 2 | N3 distinct final values, compared after N1, N2, N4 | SPEC F2, A11 | ADR-0005 |
 | `normalize.versionMaxParts`, `versionPartMaxDigits`, `extensionMaxLength` | 3, 4, 8 | Segments labelled never a parameter: `v1` to `v1.2.3`, and file names whose extension has a letter | Explains why a segment stays literal (`--explain`); N1–N4 never match these shapes | C4.3 |
 | `redact.headerNames` | `authorization`, `proxy-authorization`, `cookie`, `set-cookie`; other headers by the name terms | Header values replaced | SPEC §5.2, A14 | ADR-0007 |
-| `redact.nameTerms` | Stored normalized (lower case, separators removed): `token`, `accesstoken`, `refreshtoken`, `apikey`, `password`, `secret`, `session` (SPEC §5.2), plus `clientsecret`, `idtoken`, `sessionid`, `privatekey`, `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials` | Word match: a word, or two adjacent words joined without separator, equal a term, in query, form, JSON, headers | SPEC §5.2 superset; `tokenizer` stays visible (§9.4) | ADR-0007 |
-| `redact.urlFields` | request URL, `redirectURL`, and the headers `Referer`, `Location`, `Content-Location`, `Origin` | Values parsed as URLs: userinfo, query values, `;name=value` path parameters and opaque segments redacted | Tokens in redirect and referrer URLs (A20) | ADR-0009 |
+| `redact.nameTerms` | Stored normalized (lower case, separators removed): `token`, `accesstoken`, `refreshtoken`, `apikey`, `password`, `secret`, `session` (SPEC §5.2), plus `clientsecret`, `idtoken`, `sessionid`, `privatekey`, `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials`, `jsessionid`, `phpsessid` (ADR-0016) | Word match: the whole name without separators (§5.2 whole name, any case), or a word, or two adjacent words joined without separator, equal a term, in query, form, JSON, headers (C5.3: `src/engine/redact/names.ts`) | SPEC §5.2 superset; `tokenizer` stays visible (§9.4) | ADR-0007 |
+| `redact.urlFields` | request URL, `redirectURL`, and the headers `Referer`, `Location`, `Content-Location`, `Origin` | Values parsed as URLs: userinfo, query values, `;name=value` path parameters and opaque segments redacted | Tokens in redirect and referrer URLs (A20); the headers are policy `redact.urlHeaders`, and URLs in any other value are found in its text (ADR-0016, C5.4: `src/engine/redact/redact.ts`) | ADR-0009 |
 | `redact.opaqueSegmentShapes` | the N4 shapes, plus base64url `^[A-Za-z0-9_-]{32,512}$` containing an upper-case letter, a lower-case letter and a digit | Literal path segments withheld as `REDACTED-<n>`, numbered per origin by distinct value | One-off tokens in paths (A20); slugs have no upper case | ADR-0009 |
 | `redact.opaqueBase64urlMinLength`, `opaqueBase64urlMaxLength`, `jwt` | 32, 512; the `redact.valuePatterns` JWT pattern | Bounds of the base64url opaque shape and the JWT pattern, as policy entries; used by the CLI report from C4.5 | ADR-0009, ADR-0007 | ADR-0009 |
 | `redact.opaqueMaxPadding`, `opaqueTestFileStem` | 2, true | Up to 2 trailing `=` or `%3D` after a base64url body; a file name's stem tested too, extension kept visible | Padded tokens printed in clear in a real capture (C4.G) | ADR-0014 |
 | `redact.maxNameLength` | 256 | Longer names are redacted without splitting | Bounds splitter work on hostile keys | ADR-0007 |
 | `redact.allCookies` | true | Every request and response cookie value is redacted | Session cookies have arbitrary names (`PHPSESSID`) | ADR-0007 |
 | `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |
+| `redact.basic`, `keyPrefixes`, `keyPrefixMinTail`/`MaxTail`, `valueHexMinLength`/`MaxLength`, `placeholder` | `^[Bb][Aa][Ss][Ii][Cc] [A-Za-z0-9+/]{4,4096}={0,2}$`; Stripe, GitHub, GitLab, Slack, AWS and npm prefixes confirmed on vendor pages; 16, 512; 32, 512 (one case, a letter a–f and a digit); `[REDACTED]` | Detectors `basic`, `key-prefix`, `opaque-hex`, plus `opaque-base64url` (the ADR-0014 shape) on values (C5.4: `src/engine/redact/valuePatterns.ts`) | Identifiers (UUID, ULID, 24-hex) stay visible in values; placeholder from SPEC §5.2 | ADR-0016 |
 | `classify.ruleOrder` | websocket, preflight, graphql, no-response, resource-api, json-response, json-request, resource-static, static-media, static-extension; none → `other` (`A3-default`) | First matching rule names the entry's inferred class | Every API signal before every static one, so an API call is never hidden | A3 (C4.2) |
 | `classify.apiResourceTypes`, `jsonMediaTypes`, `jsonMediaSuffixes` | `xhr`, `fetch`; `application/json`, `text/json`; `+json` | `api` class | Script-issued requests and JSON bodies | A3 (C4.2) |
 | `classify.staticResourceTypes`, `staticExtensions` | `document`, `stylesheet`, `script`, `image`, `font`, `media`, `manifest`, `texttrack`; `js`, `mjs`, `css`, `map`, images, fonts, audio and video extensions | `static-asset` class | A3 | A3 (C4.2) |

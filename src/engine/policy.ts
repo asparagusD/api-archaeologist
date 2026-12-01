@@ -24,7 +24,21 @@ export interface Policy {
     readonly findNumbersPerGroup: number;
   };
   readonly normalize: NormalizePolicy;
+  readonly params: {
+    /** ADR-0015: observations needed before a type narrower than string is inferred. */
+    readonly minSamplesForType: number;
+    /** A18: distinct values kept per parameter; the rest are counted. */
+    readonly maxDistinctValues: number;
+  };
   readonly redact: {
+    /** ADR-0007 (SPEC §5.2): header values redacted by their whole name, ASCII lower case. */
+    readonly headerNames: readonly string[];
+    /** ADR-0007 word-match terms, normalized: lower case, separators removed. */
+    readonly nameTerms: readonly string[];
+    /** ADR-0007: longer names are redacted without splitting. */
+    readonly maxNameLength: number;
+    /** ADR-0007: every request and response cookie value is redacted. */
+    readonly allCookies: boolean;
     /** ADR-0009 opaque base64url path segments: length bounds; upper, lower and a digit required. */
     readonly opaqueBase64urlMinLength: number;
     readonly opaqueBase64urlMaxLength: number;
@@ -34,10 +48,31 @@ export interface Policy {
     readonly opaqueTestFileStem: boolean;
     /** ADR-0007 JWT value pattern, run on every path segment (A20). */
     readonly jwt: string;
+    /** ADR-0007: `Bearer ` and a credential, anchored and bounded. */
+    readonly bearer: string;
+    /** ADR-0016: `Basic ` and base64, anchored and bounded. */
+    readonly basic: string;
+    /** ADR-0016: well-known vendor key prefixes (case-sensitive) and the tail length bounds. */
+    readonly keyPrefixes: readonly string[];
+    readonly keyPrefixMinTail: number;
+    readonly keyPrefixMaxTail: number;
+    /** ADR-0016: whole-value hex runs in these bounds are hidden (identifiers are shorter). */
+    readonly valueHexMinLength: number;
+    readonly valueHexMaxLength: number;
+    /** SPEC §5.2: the fixed text that replaces a redacted value. */
+    readonly placeholder: string;
+    /** ADR-0009 (A20): lower-case header names whose values are redacted as URLs. */
+    readonly urlHeaders: readonly string[];
   };
   readonly classify: ClassifyPolicy;
   readonly view: {
     readonly hiddenTrafficClasses: readonly TrafficClass[];
+    /** ADR-0008: distinct original paths carried per row for UI search. */
+    readonly maxSearchPathsPerRow: number;
+    /** ADR-0008: original URLs per detail page. */
+    readonly maxOriginalsPerPage: number;
+    /** ADR-0008: find numbers per ClaimView; `entryCount` gives the total. */
+    readonly maxEntryIdsPerView: number;
   };
 }
 
@@ -76,12 +111,16 @@ export interface ClassifyPolicy {
   /** Lower case; matched against the last non-empty path segment. */
   readonly graphqlPathSegments: readonly string[];
   readonly graphqlMediaTypes: readonly string[];
+  /** A21: lower-case header names grouped as standard (set by the browser). */
+  readonly browserManagedHeaders: readonly string[];
+  /** A21: lower-case name prefixes grouped the same way. */
+  readonly browserManagedHeaderPrefixes: readonly string[];
 }
 
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.7.0",
+  version: "0.13.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -128,8 +167,43 @@ export const policy: Policy = Object.freeze({
     versionPartMaxDigits: 4,
     extensionMaxLength: 8,
   }),
+  params: Object.freeze({
+    /** ADR-0015 (A23): one observation cannot narrow a type (constraint 2). */
+    minSamplesForType: 2,
+    /** ADR-0006 (A18): bounds memory on hostile captures; counts stay exact. */
+    maxDistinctValues: 100,
+  }),
   redact: Object.freeze({
-    /** ADR-0009 (A20). The rest of the redact rows arrive with C5. */
+    /** ADR-0007 (SPEC §5.2); other headers are matched by the name terms (A14). */
+    headerNames: list(["authorization", "proxy-authorization", "cookie", "set-cookie"]),
+    /** ADR-0007: SPEC §5.2's eight names (normalized) and the ADR's additions. */
+    nameTerms: list([
+      "token",
+      "accesstoken",
+      "refreshtoken",
+      "apikey",
+      "password",
+      "secret",
+      "session",
+      "clientsecret",
+      "idtoken",
+      "sessionid",
+      "privatekey",
+      "sid",
+      "passwd",
+      "pwd",
+      "otp",
+      "signature",
+      "credentials",
+      // ADR-0016: session cookie names also carried in URLs (`;jsessionid=`, `?PHPSESSID=`, T16)
+      "jsessionid",
+      "phpsessid",
+    ]),
+    /** ADR-0007: bounds splitter work on hostile keys. */
+    maxNameLength: 256,
+    /** ADR-0007: session cookies have arbitrary names (`PHPSESSID`). */
+    allCookies: true,
+    /** ADR-0009 (A20). The value patterns arrive with C5.4. */
     opaqueBase64urlMinLength: 32,
     opaqueBase64urlMaxLength: 512,
     /** ADR-0014 (C4.G): padded tokens seen in a real capture printed in clear. */
@@ -137,6 +211,37 @@ export const policy: Policy = Object.freeze({
     opaqueTestFileStem: true,
     /** ADR-0007; anchored, bounded, no nested quantifiers. */
     jwt: "^eyJ[A-Za-z0-9_-]{4,4096}\\.[A-Za-z0-9_-]{4,8192}\\.[A-Za-z0-9_-]{0,8192}$",
+    /** ADR-0007; anchored, bounded, no nested quantifiers. */
+    bearer: "^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$",
+    /** ADR-0016; anchored, bounded; `=` is outside the quantified class. */
+    basic: "^[Bb][Aa][Ss][Ii][Cc] [A-Za-z0-9+/]{4,4096}={0,2}$",
+    /** ADR-0016: prefixes confirmed on the vendors' own pages (cited in the ADR); case-sensitive. */
+    keyPrefixes: list([
+      "sk_live_",
+      "sk_test_",
+      "rk_live_",
+      "rk_test_",
+      "ghp_",
+      "gho_",
+      "ghu_",
+      "ghs_",
+      "ghr_",
+      "github_pat_",
+      "glpat-",
+      "xoxb-",
+      "xoxp-",
+      "AKIA",
+      "ASIA",
+      "npm_",
+    ]),
+    keyPrefixMinTail: 16,
+    keyPrefixMaxTail: 512,
+    /** ADR-0016: 32 = an MD5 or 128-bit key in hex; a 24-hex ObjectId stays visible. */
+    valueHexMinLength: 32,
+    valueHexMaxLength: 512,
+    placeholder: "[REDACTED]",
+    /** ADR-0009 (A20): `redact.urlFields` headers; other headers' URLs are found in their text. */
+    urlHeaders: list(["referer", "location", "content-location", "origin"]),
   }),
   classify: Object.freeze({
     /**
@@ -205,9 +310,30 @@ export const policy: Policy = Object.freeze({
     ]),
     graphqlPathSegments: list(["graphql"]),
     graphqlMediaTypes: list(["application/graphql"]),
+    /** A21 (presentation only, reversible here): still reported and exported. */
+    browserManagedHeaders: list([
+      "accept-encoding",
+      "accept-language",
+      "user-agent",
+      "connection",
+      "host",
+      "referer",
+      "origin",
+      "dnt",
+      "priority",
+      "cache-control",
+      "pragma",
+    ]),
+    browserManagedHeaderPrefixes: list(["sec-"]),
   }),
   view: Object.freeze({
     /** A3: hidden from the list by default behind a counted toggle; never deleted. */
     hiddenTrafficClasses: list<TrafficClass>(["static-asset", "preflight"]),
+    /** ADR-0008 (G0 review): keeps rows small with 150,000 originals. */
+    maxSearchPathsPerRow: 50,
+    /** ADR-0008: detail opens fast; every original stays reachable (constraint 6). */
+    maxOriginalsPerPage: 500,
+    /** ADR-0008: bounds message size. */
+    maxEntryIdsPerView: 500,
   }),
 });

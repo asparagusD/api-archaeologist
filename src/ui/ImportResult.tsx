@@ -2,7 +2,7 @@
 // for legibility until the C8 design system; every string is app-authored or a number, code or
 // HAR field name from the worker, rendered as React text (never markup).
 import { useId } from "react";
-import type { DiagnosticGroup, SessionSummary, Severity } from "../engine/types";
+import type { DiagnosticGroup, SessionSummary, Severity } from "../engine/view/types";
 import type { ImportOutcome } from "../worker/client";
 import type { Progress } from "../worker/protocol";
 import { aboveSupportedText, count, errorText, formatSize, groupText } from "./importText";

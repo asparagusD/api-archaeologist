@@ -2,7 +2,7 @@
 // constructors, so UI tests never cast to a branded id and never import engine values
 // themselves (layer rule: src/ui imports engine types only).
 import { entryIdFromPosition } from "../../src/engine/model/ids.ts";
-import type { DiagnosticGroup } from "../../src/engine/types.ts";
+import type { DiagnosticGroup } from "../../src/engine/view/types.ts";
 
 type GroupInput = Omit<DiagnosticGroup, "count" | "entryIds"> & {
   readonly count?: number;
