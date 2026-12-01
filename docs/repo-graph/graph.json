@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2206,
+  "fileCount": 2210,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -166,7 +166,7 @@
       "id": ".gitignore",
       "type": "file",
       "layer": "config",
-      "purpose": "Git ignore rules: Node, Rust/Tauri and Vite outputs, .env files, real HAR captures outside tests/fixtures, Claude local settings, Playwright MCP output, OS and editor files."
+      "purpose": "Git ignore rules: Node, Rust/Tauri and Vite outputs, .env files, real HAR captures outside tests/fixtures, generated benchmark fixtures in .cache/, Claude local settings, Playwright MCP output, OS and editor files."
     },
     {
       "id": ".mcp.json",
@@ -419,7 +419,7 @@
       "id": "package.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Root npm manifest: private package, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api and dev tooling, and the build, analyze, fixtures, lint, typecheck, test, format, rust, graph and verify scripts."
+      "purpose": "Root npm manifest: private package, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api and dev tooling, and the build, analyze, fixtures, fixtures:large, lint, typecheck, test, format, rust, graph and verify scripts."
     },
     {
       "id": "pkg:@eslint/js",
@@ -760,10 +760,22 @@
       "purpose": "Builder tests: HAR 1.2 required fields, seed determinism, query/headers/bodies/status, base64 binary, break helpers, refusal of prototype and missing paths."
     },
     {
+      "id": "tests/tools/largeSynthetic.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Tests for streamHar (same text as build) and large-synthetic (seed determinism, traffic mix, stops at the target size with valid JSON)."
+    },
+    {
       "id": "tests/tools/run-steps.test.ts",
       "type": "file",
       "layer": "tests",
       "purpose": "Tests for tools/run-steps.mjs with a fake spawn: order, no shell, fail-fast with the step named, signal and spawn errors, missing npm_execpath."
+    },
+    {
+      "id": "tools/bench/parseMemory.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Parse-memory spike harness: starts the release exe with a WebView2 debug port, sets the file input over CDP, times the final status and samples WebView2 renderer private bytes from the OS; prints numbers and app status only."
     },
     {
       "id": "tools/cli/analyze.ts",
@@ -775,13 +787,25 @@
       "id": "tools/fixtures/harBuilder.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "Fluent, seeded, deterministic builder for synthetic HAR 1.2 captures: request, query, headers, JSON/text bodies, status, response headers, text/JSON/base64 binary bodies, timings, and drop/set break helpers that refuse prototype paths."
+      "purpose": "Fluent, seeded, deterministic builder for synthetic HAR 1.2 captures (request, query, headers, bodies, status, response headers, base64 binary, timings, drop/set break helpers refusing prototype paths), plus streamHar for writing large captures entry by entry."
+    },
+    {
+      "id": "tools/fixtures/largeSynthetic.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Fixture large-synthetic: endless seeded stream of realistic entries (JSON reads with ids and queries, JSON posts, scripts, HTML, base64 images) and untilBytes to stop at a target size."
     },
     {
       "id": "tools/fixtures/write.ts",
       "type": "file",
       "layer": "tools",
       "purpose": "npm run fixtures: writes every registered fixture to tests/fixtures/<name>.har."
+    },
+    {
+      "id": "tools/fixtures/writeLarge.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "npm run fixtures:large -- <MB> [seed]: streams a large-synthetic HAR of at least that size to .cache/fixtures/ (never committed)."
     },
     {
       "id": "tools/repo_graph/build.mjs",
@@ -1195,6 +1219,21 @@
       "kind": "import"
     },
     {
+      "from": "tests/tools/largeSynthetic.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/largeSynthetic.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/largeSynthetic.test.ts",
+      "to": "tools/fixtures/largeSynthetic.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/tools/run-steps.test.ts",
       "to": "node:events",
       "kind": "import"
@@ -1207,6 +1246,21 @@
     {
       "from": "tests/tools/run-steps.test.ts",
       "to": "tools/run-steps.mjs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/bench/parseMemory.ts",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tools/bench/parseMemory.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/bench/parseMemory.ts",
+      "to": "node:path",
       "kind": "import"
     },
     {
@@ -1225,6 +1279,11 @@
       "kind": "import"
     },
     {
+      "from": "tools/fixtures/largeSynthetic.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
       "from": "tools/fixtures/write.ts",
       "to": "node:fs",
       "kind": "import"
@@ -1237,6 +1296,26 @@
     {
       "from": "tools/fixtures/write.ts",
       "to": "tests/fixtures/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/writeLarge.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/writeLarge.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/writeLarge.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/fixtures/writeLarge.ts",
+      "to": "tools/fixtures/largeSynthetic.ts",
       "kind": "import"
     },
     {

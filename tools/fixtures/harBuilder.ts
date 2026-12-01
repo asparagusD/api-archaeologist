@@ -27,7 +27,7 @@ const FORBIDDEN = new Set(["__proto__", "prototype", "constructor"]);
 const utf8 = new TextEncoder();
 
 /** mulberry32: a small, well-known 32-bit PRNG; fine for fixtures, not for anything secret. */
-function prng(seed: number): () => number {
+export function prng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -234,17 +234,11 @@ export class HarBuilder {
   }
 
   build(): Record<string, unknown> {
-    const random = prng(this.seed);
-    let clock = START;
-    const entries = this.entries.map((e) => {
-      clock += 100 + Math.floor(random() * 900);
-      return e.toEntry(clock, random);
-    });
     const doc: Record<string, unknown> = {
       log: {
         version: "1.2",
-        creator: { name: "api-archaeologist-fixture-builder", version: "1" },
-        entries,
+        creator: CREATOR,
+        entries: [...entryObjects(this.seed, this.entries)],
       },
     };
     applyEdits(doc, this.edits);
@@ -259,6 +253,56 @@ export class HarBuilder {
 
 export function har(options: HarOptions = {}): HarBuilder {
   return new HarBuilder(options);
+}
+
+const CREATOR = { name: "api-archaeologist-fixture-builder", version: "1" };
+
+/** Entry objects with the seeded clock and timings that build() and streamHar() share. */
+function* entryObjects(
+  seed: number,
+  builders: Iterable<EntryBuilder>,
+): Generator<Record<string, unknown>> {
+  const random = prng(seed);
+  let clock = START;
+  for (const e of builders) {
+    clock += 100 + Math.floor(random() * 900);
+    yield e.toEntry(clock, random);
+  }
+}
+
+/**
+ * Writes a HAR without holding the whole document: the same text as `har().entry(...).text()`
+ * for the same seed and entries (at least one), one entry at a time. Used for `large-synthetic`.
+ * Document-level `drop`/`set` are not available here.
+ */
+export function streamHar(
+  options: HarOptions,
+  builders: Iterable<EntryBuilder>,
+  write: (chunk: string) => void,
+): number {
+  const marker = "\u0000entries\u0000";
+  const shell = JSON.stringify(
+    { log: { version: "1.2", creator: CREATOR, entries: [marker] } },
+    null,
+    2,
+  );
+  const [head, tail] = shell.split(JSON.stringify(marker));
+  let count = 0;
+  write(head ?? "");
+  for (const entry of entryObjects(options.seed ?? 1, builders)) {
+    const text = JSON.stringify(entry, null, 2).replace(/\n/g, "\n      ");
+    write(count === 0 ? text : `,\n      ${text}`);
+    count++;
+  }
+  write(`${tail ?? ""}\n`);
+  return count;
+}
+
+/** One entry builder, configured; for callers that stream entries instead of collecting them. */
+export function entryBuilder(configure: (entry: EntryBuilder) => unknown): EntryBuilder {
+  const e = new EntryBuilder();
+  configure(e);
+  return e;
 }
 
 /** `n` default GET entries numbered from 1, for tests that only need a count. */
