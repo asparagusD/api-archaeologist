@@ -1,11 +1,11 @@
 // Configuration tests for the desktop shell's dependencies: Cargo.toml dependency sections equal
-// an allow-list, and no Tauri plugin (shell, HTTP, opener or any other) is declared or initialised
-// on either side (THREAT_MODEL T12, T14; ADR-0002).
+// an allow-list; the dialog plugin is the only Tauri plugin, initialised in Rust only, with no
+// JavaScript package and no webview permission (THREAT_MODEL T12, T14; ADR-0002, C7.4).
 import { describe, expect, it } from "vitest";
 import { listDir, readJson, readText } from "./read";
 
 const CARGO_ALLOWED: Record<string, string[]> = {
-  dependencies: ["tauri"],
+  dependencies: ["tauri", "tauri-plugin-dialog"],
   "build-dependencies": ["tauri-build"],
 };
 
@@ -47,8 +47,10 @@ describe("Cargo.toml", () => {
 });
 
 describe("Tauri plugins", () => {
-  it("are not initialised in the shell", () => {
-    expect(readText("src-tauri/src/lib.rs")).not.toMatch(/\.plugin\s*\(|tauri_plugin_/);
+  it("are only the dialog plugin, initialised in the shell for save_export", () => {
+    const lib = readText("src-tauri/src/lib.rs");
+    expect(lib.match(/\.plugin\s*\([^)]*\)/g)).toEqual([".plugin(tauri_plugin_dialog::init()"]);
+    expect([...new Set(lib.match(/tauri_plugin_[a-z_]+/g))]).toEqual(["tauri_plugin_dialog"]);
   });
 
   it("are not installed on the JavaScript side", () => {

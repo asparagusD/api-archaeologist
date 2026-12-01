@@ -1,12 +1,13 @@
 // The plain import screen (C3.5): choose or drop one HAR file, follow the real import phases,
 // then read the session summary (counts and diagnostics with find numbers) or a clear error with
-// what to do. Each import replaces everything shown before. Unstyled beyond legibility until
+// what to do, and export what was found (C7.4). Each import replaces everything shown before. Unstyled beyond legibility until
 // the C8 design system; nothing from the capture is rendered, only counts, codes and HAR field
 // names the worker sends, as text.
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import type { PlatformPort } from "../platform/port";
 import type { EngineClient, ImportOutcome } from "../worker/client";
 import type { Progress } from "../worker/protocol";
+import { ExportScreen } from "./ExportScreen";
 import { ImportError, ImportProgress, ImportSummary } from "./ImportResult";
 import { openedText, PHASE_TEXT } from "./importText";
 
@@ -39,6 +40,8 @@ export interface AppProps {
 function App({ client, platform }: AppProps) {
   const inputId = useId();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  /** Counts finished imports, so each capture gets a fresh export screen. */
+  const [imports, setImports] = useState(0);
   /** Increments per import, so progress from a replaced import is ignored. */
   const generation = useRef(0);
 
@@ -60,6 +63,7 @@ function App({ client, platform }: AppProps) {
       if (generation.current === mine) setStatus({ kind: "importing", progress });
     });
     if (outcome.kind !== "superseded" && generation.current === mine) {
+      setImports((n) => n + 1);
       setStatus({ kind: "done", outcome });
     }
   };
@@ -95,6 +99,16 @@ function App({ client, platform }: AppProps) {
       {status.kind === "importing" ? <ImportProgress progress={status.progress} /> : null}
       {status.kind === "done" && status.outcome.kind === "ready" ? (
         <ImportSummary summary={status.outcome.summary} />
+      ) : null}
+      {status.kind === "done" &&
+      status.outcome.kind === "ready" &&
+      status.outcome.summary.endpoints > 0 ? (
+        <ExportScreen
+          key={imports}
+          client={client}
+          platform={platform}
+          origins={status.outcome.summary.origins}
+        />
       ) : null}
       {status.kind === "done" && status.outcome.kind !== "ready" ? (
         <ImportError outcome={status.outcome} />

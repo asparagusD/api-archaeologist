@@ -329,8 +329,8 @@ type WorkerRequest = Envelope & (
   | { type: "originals"; endpointId: EndpointId; offset: number }   // paging (G0 review)
   | { type: "search"; text: string }                // app input, not capture text; matches originals
   | { type: "reveal"; valueId: ValueId }
-  | { type: "export"; origin: SafeText; formats: ("openapi-json" | "openapi-yaml" | "markdown")[];
-      includeObservedValues: boolean; includeOriginals: boolean; includeHidden: boolean });
+  | { type: "export"; options: { origins?: string[]; formats: ExportFormat[];   // C7.4
+      includeObservedValues?: boolean; includeHidden?: boolean } });          // origins: session keys
 
 type WorkerResponse = Envelope & (
   | { type: "progress"; phase: Phase; done: number; total: number | null }
@@ -358,8 +358,11 @@ summarised); `total` is `null` where no honest total exists, and the UI then sho
 indeterminate state (evidence-integrity rule 9). There is no cancel message: a new import
 terminates the worker. The UI store applies a reply only if its `sessionId` is current and its
 `requestId` is the latest for that request type and target; `revealed` goes to the reveal
-component's local state, never to the store (ADR-0008). `includeOriginals` is rejected unless `includeObservedValues` is set
-(A7) and resets after every export (§5.3).
+component's local state, never to the store (ADR-0008). `includeObservedValues` resets after every
+export (A7). The §5.3 originals option (rejected unless observed values are on, reset after every
+export) is not offered yet (C9.8); the validator rejects any unknown option key, so it cannot be
+sent before it exists. An `exported` reply is checked exactly: file names in the portable
+alphabet, fixed media types and formats, report rules and endpoint ids by pattern (C7.4).
 
 ## Export bundle
 

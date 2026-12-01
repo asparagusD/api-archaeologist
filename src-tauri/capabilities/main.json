@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Main window: no IPC permissions are needed yet; export arrives in C7.4.",
+  "description": "Main window: only the save_export command (ADR-0002); no dialog or file-system plugin command is granted to the webview.",
   "windows": ["main"],
-  "permissions": []
+  "permissions": ["allow-save-export"]
 }

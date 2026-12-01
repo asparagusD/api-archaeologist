@@ -12,6 +12,8 @@ import { checkSize } from "../engine/har/readCapture";
 import { fatal } from "../engine/model/diagnostic";
 import { entryIdFromPosition, type EntryId } from "../engine/model/ids";
 import { policy } from "../engine/policy";
+import { exportBundle } from "../engine/export/bundle";
+import type { SessionSummary } from "../engine/har/evidenceStore";
 import { endpointSchemas } from "../engine/schema/endpointSchemas";
 import { buildDetail, buildEvidence, buildRow, buildSessionView } from "../engine/view/build";
 import { buildSchemaGroups } from "../engine/view/schemaView";
@@ -22,6 +24,9 @@ import { asRevealed, originalValue } from "./reveal";
 
 interface Opened {
   readonly store: EvidenceStore;
+  readonly summary: SessionSummary;
+  /** The imported file's name, written into exports (passes safeToken there). */
+  readonly sourceName: string;
   readonly endpoints: readonly EndpointCandidate[];
   readonly byId: ReadonlyMap<string, EndpointCandidate>;
   /** Each grouped entry's origin key, for per-origin REDACTED-n numbers. */
@@ -86,6 +91,8 @@ export function createWorkerSession(): WorkerSession {
     const ctx = new ViewContext();
     opened = {
       store: result.store,
+      summary: result.summary,
+      sourceName: file.name,
       endpoints: result.endpoints,
       byId: new Map(result.endpoints.map((c) => [c.id as string, c])),
       originOf,
@@ -129,6 +136,15 @@ export function createWorkerSession(): WorkerSession {
         if (e === undefined) return refuse("unknown-entry");
         const origin = o.originOf.get(e.id) ?? "";
         return post({ ...ids, type: "evidence", evidence: buildEvidence(e, origin, o.ctx) });
+      }
+      case "export": {
+        const input = {
+          store: o.store,
+          summary: o.summary,
+          endpoints: o.endpoints,
+          sourceName: o.sourceName,
+        };
+        return post({ ...ids, type: "exported", bundle: exportBundle(input, request.options) });
       }
       case "reveal": {
         const e = o.store.entry(entryIdFromPosition(request.entryId - 1));
