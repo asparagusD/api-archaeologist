@@ -306,6 +306,8 @@ const SCHEMA_GROUP: Shape = {
     state: { oneOf: ["inferred", "unavailable"] },
     note: { oneOf: ["automatic schema inference unavailable"] },
     bodies: "count",
+    entryIds: { list: "id" },
+    entryCount: "count",
     kinds: {
       list: {
         obj: {

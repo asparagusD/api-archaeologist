@@ -95,6 +95,8 @@ describe("view requests", () => {
       bodies: 2,
       sampled: { observed: 2, chosen: 2, parsed: 2 },
       omittedNodes: 0,
+      entryIds: [1, 2],
+      entryCount: 2,
     });
     expect(g?.nodes.map((n) => [n.depth, n.role, n.name ?? "", n.type, n.required ?? ""])).toEqual([
       [0, "root", "", "object", ""],
@@ -126,6 +128,8 @@ describe("view requests", () => {
   it("the validator rejects a schema group with an unknown key or a free-text note", () => {
     const env = { sessionId: 1, requestId: 1, type: "schemas", endpointId: "ep-1" };
     const group = {
+      entryIds: [1],
+      entryCount: 1,
       direction: "response",
       state: "unavailable",
       bodies: 1,

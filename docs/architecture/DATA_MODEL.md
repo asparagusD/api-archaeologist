@@ -311,7 +311,8 @@ it outside `safe.ts`, and the canary harness (G3) catches anything that slips th
 response by status and media type, A2; no body, no group) and infers a schema for JSON groups;
 other groups keep their media type and "automatic schema inference unavailable".
 `src/engine/view/schemaView.ts` sends each group as a `SchemaGroupView`: direction, status, Safe
-media type, state, note, body count, body kinds with counts, `sampled`, and the tree flattened in
+media type, state, note, body count, the bodies' find numbers (capped at
+`view.maxEntryIdsPerView`, with the total), body kinds with counts, `sampled`, and the tree flattened in
 pre-order as `SchemaNodeView`s (depth, role, Safe property name, type, presence k of n, required,
 required withheld, notes, `ClaimView`s), capped at `view.maxSchemaNodes`. No body value crosses.
 

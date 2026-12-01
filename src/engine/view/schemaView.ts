@@ -79,6 +79,8 @@ export function buildSchemaGroups(
       state: g.state,
       ...(g.note === undefined ? {} : { note: g.note }),
       bodies: g.bodies,
+      entryIds: g.entryIds.slice(0, policy.view.maxEntryIdsPerView),
+      entryCount: g.entryIds.length,
       kinds: g.kinds.map((k) => ({ kind: k.kind, count: k.count })),
       ...(g.sampled === undefined ? {} : { sampled: { ...g.sampled } }),
       nodes,

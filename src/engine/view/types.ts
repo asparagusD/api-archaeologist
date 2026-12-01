@@ -168,6 +168,9 @@ export interface SchemaGroupView {
   readonly state: "inferred" | "unavailable";
   readonly note?: string;
   readonly bodies: number;
+  /** The group's bodies by find number (evidence-integrity rule 2), capped at view.maxEntryIdsPerView. */
+  readonly entryIds: readonly EntryId[];
+  readonly entryCount: number;
   readonly kinds: readonly { readonly kind: string; readonly count: number }[];
   readonly sampled?: {
     readonly observed: number;
