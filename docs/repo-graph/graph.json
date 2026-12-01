@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2290,
+  "fileCount": 2292,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -817,6 +817,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size), ingest reporting (normalize progress step, find numbers per diagnostic group), path segment normalization rules (ADR-0005), the parameter type minimum (ADR-0015), traffic class rules and lists, and hidden-by-default classes, each citing its owner; C4-C6 add their rows."
+    },
+    {
+      "id": "src/engine/redact/names.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Name rule tests: ADR-0007 splitter cases, every SPEC §5.2 header and parameter name in case variants and locations, separators and camel case, nested and bracketed keys, extra terms, all cookies, long names, a 1 MB name, names that must stay visible (tokenizer, passwordless) with one known miss, and each accepted false positive written down."
+    },
+    {
+      "id": "src/engine/redact/names.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Sensitive-name rules (SPEC §5.2, ADR-0007): isSensitiveName(name, location) returns the rule that fired (header-name, name-term with its term, all-cookies, long-name) from policy lists; ASCII word splitter (separators, letter-digit, camel and acronym boundaries); whole name or a word or two adjacent words joined equal a term; linear, no regex, value-free result."
     },
     {
       "id": "src/engine/types.ts",
@@ -2012,6 +2024,26 @@
       "from": "src/engine/policy.ts",
       "to": "src/engine/model/claim.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/engine/redact/names.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/names.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/names.test.ts",
+      "to": "src/engine/redact/names.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/redact/names.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
     },
     {
       "from": "src/engine/types.ts",

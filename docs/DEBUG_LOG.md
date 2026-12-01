@@ -174,3 +174,18 @@ Template:
   fix belongs to the change that added the code; a separate commit would leave one red).
 - Recognize it next time: any new `DiagnosticCode` needs its `importText.ts` entry; the type
   check is the guard working as intended.
+
+## 2026-12-02 · C5.3 · Parameter names in alternating case were not redacted
+- Reproduce: `npx vitest run src/engine/redact`; expected every SPEC §5.2 name to match in every
+  case variant; actual 8 failures: `tOkEn`-style names returned no rule, and `access_token`
+  returned term `accesstoken` where the test expected `token`.
+- Layer: engine (`src/engine/redact/names.ts`).
+- Hypotheses: (1) the splitter reads alternating case as camel case and splits the name into
+  short words: confirmed, `pAsSwOrD` → `p, as, sw, or, d`. (2) first-match order returns the
+  two-word join before the single word: confirmed by the received term; the rule is right, the
+  expectation was wrong.
+- Root cause: the word match alone is not a superset of §5.2's whole-name match, which ADR-0007
+  says it is.
+- Fix: test the whole name with separators removed against the terms first, then words;
+  expectations for `access_token` and `refresh_token` corrected. Commit: C5.3 commit.
+- Recognize it next time: any splitter change must rerun the §5.2 case-variant table.

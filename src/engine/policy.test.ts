@@ -53,6 +53,26 @@ describe("policy", () => {
     expect(policy.redact.opaqueBase64urlMaxLength).toBe(512);
     expect(policy.redact.opaqueMaxPadding).toBe(2);
     expect(policy.redact.opaqueTestFileStem).toBe(true);
+    expect(policy.redact.headerNames).toEqual([
+      "authorization",
+      "proxy-authorization",
+      "cookie",
+      "set-cookie",
+    ]);
+    for (const name of [
+      "token",
+      "accesstoken",
+      "refreshtoken",
+      "apikey",
+      "password",
+      "secret",
+      "session",
+    ]) {
+      expect(policy.redact.nameTerms).toContain(name); // SPEC §5.2, normalized
+    }
+    for (const term of policy.redact.nameTerms) expect(term).toMatch(/^[a-z0-9]+$/);
+    expect(policy.redact.maxNameLength).toBe(256);
+    expect(policy.redact.allCookies).toBe(true);
     expect(new RegExp(policy.redact.jwt).test("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln")).toBe(
       true,
     );

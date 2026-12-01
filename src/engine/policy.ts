@@ -31,6 +31,14 @@ export interface Policy {
     readonly maxDistinctValues: number;
   };
   readonly redact: {
+    /** ADR-0007 (SPEC §5.2): header values redacted by their whole name, ASCII lower case. */
+    readonly headerNames: readonly string[];
+    /** ADR-0007 word-match terms, normalized: lower case, separators removed. */
+    readonly nameTerms: readonly string[];
+    /** ADR-0007: longer names are redacted without splitting. */
+    readonly maxNameLength: number;
+    /** ADR-0007: every request and response cookie value is redacted. */
+    readonly allCookies: boolean;
     /** ADR-0009 opaque base64url path segments: length bounds; upper, lower and a digit required. */
     readonly opaqueBase64urlMinLength: number;
     readonly opaqueBase64urlMaxLength: number;
@@ -91,7 +99,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.10.0",
+  version: "0.11.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -145,7 +153,33 @@ export const policy: Policy = Object.freeze({
     maxDistinctValues: 100,
   }),
   redact: Object.freeze({
-    /** ADR-0009 (A20). The rest of the redact rows arrive with C5. */
+    /** ADR-0007 (SPEC §5.2); other headers are matched by the name terms (A14). */
+    headerNames: list(["authorization", "proxy-authorization", "cookie", "set-cookie"]),
+    /** ADR-0007: SPEC §5.2's eight names (normalized) and the ADR's additions. */
+    nameTerms: list([
+      "token",
+      "accesstoken",
+      "refreshtoken",
+      "apikey",
+      "password",
+      "secret",
+      "session",
+      "clientsecret",
+      "idtoken",
+      "sessionid",
+      "privatekey",
+      "sid",
+      "passwd",
+      "pwd",
+      "otp",
+      "signature",
+      "credentials",
+    ]),
+    /** ADR-0007: bounds splitter work on hostile keys. */
+    maxNameLength: 256,
+    /** ADR-0007: session cookies have arbitrary names (`PHPSESSID`). */
+    allCookies: true,
+    /** ADR-0009 (A20). The value patterns arrive with C5.4. */
     opaqueBase64urlMinLength: 32,
     opaqueBase64urlMaxLength: 512,
     /** ADR-0014 (C4.G): padded tokens seen in a real capture printed in clear. */

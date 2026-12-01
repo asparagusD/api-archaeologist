@@ -214,7 +214,8 @@ Commit-message errata (pushed history is not rewritten):
 
 - [x] C5.1 scalar types (ADR-0015, A23: one entry cannot narrow a type; withheld types marked)
 - [x] C5.2 parameters (a: path and query; b: request headers with A21 grouping, cookie names)
-- [ ] C5.3 name rules
+- [x] C5.3 name rules (word match per ADR-0007 plus the whole name; accepted false positives and
+  one known miss, `XAPIKey`, pinned in `names.test.ts`)
 - [ ] C5.4 value patterns + traversal
 - [ ] C5.5 Safe view-models + reveal
 - [ ] C5.6 canary harness
