@@ -31,18 +31,19 @@ describe("malformed-entries", () => {
 });
 
 describe("messy", () => {
-  it("keeps every entry and names each wrong-typed request field or mismatch", () => {
+  it("keeps every entry and names each wrong-typed field, mismatch and missing response", () => {
     const { kept, diagnostics } = normalizeAll(messy());
     expect(kept).toEqual([1, 2, 3, 4, 5, 6]);
-    const request = diagnostics
-      .filter((d) => !d.field?.startsWith("response"))
-      .map((d) => `${d.entryId} ${d.code} ${d.field}`);
-    expect(request).toEqual([
+    expect(diagnostics.map((d) => `${d.entryId} ${d.code} ${d.field}`)).toEqual([
       "3 field-wrong-type entry.startedDateTime",
       "3 field-wrong-type entry.time",
       "3 field-wrong-type request.headers",
       "3 field-wrong-type request.cookies",
       "3 field-wrong-type request.headersSize",
+      "3 field-wrong-type response.status",
+      "3 field-wrong-type response.statusText",
+      "3 field-wrong-type response.headers",
+      "5 no-response response.status",
       "6 query-string-mismatch request.queryString",
     ]);
   });

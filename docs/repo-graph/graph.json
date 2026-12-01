@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2236,
+  "fileCount": 2237,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -464,6 +464,11 @@
       "layer": "external"
     },
     {
+      "id": "pkg:fast-check",
+      "type": "package",
+      "layer": "external"
+    },
+    {
       "id": "pkg:globals",
       "type": "package",
       "layer": "external"
@@ -565,19 +570,19 @@
       "id": "src/engine/har/normalizeEntry.fixtures.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Fixture tests through readCapture and normalizeEntry: malformed-entries skips exactly the broken find numbers with their reasons; messy keeps every entry with the expected warnings."
+      "purpose": "Fixture tests through readCapture and normalizeEntry: malformed-entries skips exactly the broken find numbers with their reasons; messy keeps every entry with the expected warnings and no-response labels."
     },
     {
       "id": "src/engine/har/normalizeEntry.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "normalizeEntry tests: each field present, missing, null and wrong-typed; method and URL as observed; duplicate headers; ignored list items counted; query pairs and mismatch; postData; -1 sizes; WebSocket flag; every skip reason; prototype keys."
+      "purpose": "normalizeEntry tests: each meta, request and response field present, missing, null and wrong-typed; method and URL as observed; duplicate headers; ignored list items; query pairs and mismatch; postData; -1 sizes; WebSocket flag; no response, status 0 and bad statuses; base64; every skip reason; prototype keys."
     },
     {
       "id": "src/engine/har/normalizeEntry.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Normalize stage for one entry: skips entries without a usable request (find number and reason), keeps the rest with meta and request fields read tolerantly, URL query beside the HAR queryString, field-wrong-type and mismatch warnings; never throws."
+      "purpose": "Normalize stage for one entry: skips entries without a usable request (find number and reason), keeps the rest with meta, request and response read tolerantly (URL query beside the HAR queryString, status 0 or no response labelled, out-of-range status kept without a status, base64 noted), with field-wrong-type and mismatch warnings; never throws."
     },
     {
       "id": "src/engine/har/readCapture.test.ts",
@@ -878,6 +883,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Fixture spec-examples: every SPEC section 4 example (Feature 2 paths, Feature 4 path and query parameters, Feature 6 bodies, Feature 8 fragment) on per-example hosts, tagged with example ids."
+    },
+    {
+      "id": "tests/property/normalizeEntry.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Property test (fast-check, fixed seed, 1,000 runs): valid entries mutated at random never make normalizeEntry throw and always give a well-formed entry or exactly one skip, with no canary in diagnostics; plus a check that the generator reaches every outcome."
     },
     {
       "id": "tests/tools/analyze.test.ts",
@@ -1524,6 +1535,41 @@
     },
     {
       "from": "tests/fixtures/spec-examples.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "src/engine/har/normalizeEntry.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "tests/fixtures/messy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
       "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
     },

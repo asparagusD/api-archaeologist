@@ -32,6 +32,17 @@ function valid(): Raw {
       headersSize: 120,
       bodySize: 3,
     },
+    response: {
+      status: 201,
+      statusText: "Created",
+      httpVersion: "HTTP/1.1",
+      headers: [{ name: "Set-Cookie", value: CANARY }],
+      cookies: [{ name: "sid", value: CANARY }],
+      content: { size: 11, mimeType: "application/json", text: '{"ok":true}' },
+      redirectURL: "https://api.example.test/next",
+      headersSize: 80,
+      bodySize: 11,
+    },
   };
 }
 
@@ -75,8 +86,42 @@ const ROWS: Row[] = [
   ["request.postData", "request.postData", "text", (e) => e.request.postData?.text, "--b"],
   ["request.headersSize", "request.headersSize", "120", (e) => e.request.headersSize, 120],
   ["request.bodySize", "request.bodySize", true, (e) => e.request.bodySize, 3],
+  ["response.statusText", "response.statusText", 1, (e) => e.response?.statusText, "Created"],
+  ["response.httpVersion", "response.httpVersion", 2, (e) => e.response?.httpVersion, "HTTP/1.1"],
+  ["response.headers", "response.headers", "x", (e) => e.response?.headers.length, 1],
+  ["response.cookies", "response.cookies", {}, (e) => e.response?.cookies.length, 1],
+  ["response.content", "response.content", [], (e) => e.response?.content?.size, 11],
+  ["response.content.size", "response.content.size", "11", (e) => e.response?.content?.size, 11],
+  [
+    "response.content.mimeType",
+    "response.content.mimeType",
+    5,
+    (e) => e.response?.content?.mimeType,
+    "application/json",
+  ],
+  [
+    "response.content.text",
+    "response.content.text",
+    {},
+    (e) => e.response?.content?.text,
+    '{"ok":true}',
+  ],
+  [
+    "response.redirectURL",
+    "response.redirectURL",
+    0,
+    (e) => e.response?.redirectURL,
+    "https://api.example.test/next",
+  ],
+  ["response.headersSize", "response.headersSize", 1.5, (e) => e.response?.headersSize, 80],
+  ["response.bodySize", "response.bodySize", "11", (e) => e.response?.bodySize, 11],
 ];
-const EMPTY: Record<string, unknown> = { "request.headers": 0, "request.cookies": 0 };
+const EMPTY: Record<string, unknown> = {
+  "request.headers": 0,
+  "request.cookies": 0,
+  "response.headers": 0,
+  "response.cookies": 0,
+};
 
 describe("normalizeEntry: each field present, missing, null and wrong-typed", () => {
   it.each(ROWS)("%s", (field, path, wrong, pick, present) => {
@@ -191,6 +236,62 @@ describe("normalizeEntry: request", () => {
     const e = entryOf(edit(valid(), "_webSocketMessages", [{ data: CANARY }]));
     expect(e.meta.webSocketMessages).toBe(true);
     expect(JSON.stringify(e)).not.toContain(`"data"`);
+  });
+});
+
+describe("normalizeEntry: response", () => {
+  it.each<[string, unknown]>([
+    ["missing", DROP],
+    ["null", null],
+  ])("labels a %s response as no observed response and keeps the entry", (_name, value) => {
+    const r = run(edit(valid(), "response", value));
+    expect(r.entry?.response).toBeUndefined();
+    expect(r.diagnostics).toEqual([
+      { code: "no-response", severity: "info", entryId: 1, field: "response" },
+    ]);
+  });
+
+  it("labels status 0 as no observed response", () => {
+    const r = run(edit(valid(), "response.status", 0));
+    expect(r.entry?.request.method).toBe("POST");
+    expect(r.entry?.response).toBeUndefined();
+    expect(r.diagnostics).toEqual([
+      { code: "no-response", severity: "info", entryId: 1, field: "response.status" },
+    ]);
+  });
+
+  it("names a response of the wrong type and labels it as no observed response", () => {
+    const r = run(edit(valid(), "response", "200 OK"));
+    expect(r.entry?.response).toBeUndefined();
+    expect(r.diagnostics.map((d) => d.code)).toEqual(["field-wrong-type", "no-response"]);
+  });
+
+  it.each<[string, unknown, string]>([
+    ["out of range", 999, "status-out-of-range"],
+    ["below 100", 99, "status-out-of-range"],
+    ["not an integer", 200.5, "status-out-of-range"],
+    ["missing", DROP, "status-out-of-range"],
+    ["a string", "200", "field-wrong-type"],
+  ])("keeps a response whose status is %s, without a status", (_name, status, code) => {
+    const r = run(edit(valid(), "response.status", status));
+    expect(r.entry?.response?.statusText).toBe("Created");
+    expect(r.entry?.response?.status).toBeUndefined();
+    expect(r.diagnostics).toEqual([
+      { code, severity: "warning", entryId: 1, field: "response.status" },
+    ]);
+  });
+
+  it("keeps the content encoding and notes base64 in any case", () => {
+    expect(entryOf(valid()).response?.content?.base64).toBe(false);
+    for (const encoding of ["base64", "BASE64"]) {
+      const c = entryOf(edit(valid(), "response.content.encoding", encoding)).response?.content;
+      expect([c?.encoding, c?.base64]).toEqual([encoding, true]);
+    }
+  });
+
+  it("treats a content size of -1 as unknown without a diagnostic", () => {
+    const r = run(edit(valid(), "response.content.size", -1));
+    expect([r.entry?.response?.content?.size, r.diagnostics]).toEqual([undefined, []]);
   });
 });
 

@@ -16,6 +16,18 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C3.3b · Lint fails on the property test's mutation type
+- Reproduce: `npm run verify` stopped at `lint`: `no-redundant-type-constituents` ('unknown'
+  overrides all other types in `Json | typeof DELETE`) and `prefer-const` in
+  `tests/property/normalizeEntry.test.ts`.
+- Layer: fixture (test source)
+- Hypotheses: (1) switch `Json` to fast-check's `JsonValue`: refuted, `tsc` then rejected the
+  path walk over `JsonValue | undefined`; (2) a tagged union for the mutation: confirmed.
+- Root cause: a union of `unknown` with a symbol sentinel collapses to `unknown`.
+- Fix: `{ delete: true } | { delete: false; value }`, and `const root`. No rule relaxed.
+  Commit: C3.3b commit.
+- Recognize it next time: a sentinel beside `unknown`; tag the union instead.
+
 ## 2026-12-01 · C3.3a · Lint fails on untyped values in new tests
 - Reproduce: `npx eslint src/engine` and later `npm run verify` stopped at `lint`:
   `@typescript-eslint/no-unsafe-assignment` in `normalizeEntry.test.ts` (a `JSON.parse` result)

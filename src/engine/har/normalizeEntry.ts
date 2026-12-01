@@ -3,13 +3,15 @@
 // find number and the reason; everything else is kept with what it has. A field of the wrong
 // type counts as absent and is named in a `field-wrong-type` warning; nothing is coerced. Never
 // throws, and diagnostics carry codes, field names and counts only.
-import { skipped, warning, type Diagnostic, type HarField } from "../model/diagnostic.ts";
+import { info, skipped, warning, type Diagnostic, type HarField } from "../model/diagnostic.ts";
 import type {
+  Content,
   EntryMeta,
   Header,
   NameValue,
   NormalizedEntry,
   NormalizedRequest,
+  NormalizedResponse,
   PostData,
   PostParam,
 } from "../model/entry.ts";
@@ -183,6 +185,64 @@ function request(
   };
 }
 
+function content(res: object, r: Reader): Content | undefined {
+  const c = r.take(readObject(res, "content"), "response.content");
+  if (c === undefined) return undefined;
+  const size = r.size(c, "size", "response.content.size");
+  const mimeType = r.string(c, "mimeType", "response.content.mimeType");
+  const text = r.string(c, "text", "response.content.text");
+  const encoding = r.string(c, "encoding", "response.content.encoding");
+  return {
+    ...defined({ size, mimeType, text, encoding }),
+    base64: encoding !== undefined && asciiLower(encoding) === "base64",
+  };
+}
+
+/**
+ * Status 0, or no response object, means no response was observed (F1): the entry is kept and
+ * labelled. A status that is not an integer from 100 to 599 keeps the response without a status
+ * (ADR-0004), so it is never grouped on.
+ */
+function response(entry: object, r: Reader): NormalizedResponse | undefined {
+  const res = r.take(readObject(entry, "response"), "response");
+  if (res === undefined) {
+    r.diagnostics.push(info("no-response", { entryId: r.id, field: "response" }));
+    return undefined;
+  }
+  const read = readNumber(res, "status");
+  if (read.state === "ok" && read.value === 0) {
+    r.diagnostics.push(info("no-response", { entryId: r.id, field: "response.status" }));
+    return undefined;
+  }
+  let status: number | undefined;
+  if (read.state === "wrong") r.wrong("response.status");
+  else if (
+    read.state === "ok" &&
+    Number.isInteger(read.value) &&
+    read.value >= 100 &&
+    read.value <= 599
+  ) {
+    status = read.value;
+  } else {
+    r.diagnostics.push(warning("status-out-of-range", { entryId: r.id, field: "response.status" }));
+  }
+  return {
+    ...defined({
+      status,
+      statusText: r.string(res, "statusText", "response.statusText"),
+      httpVersion: r.string(res, "httpVersion", "response.httpVersion"),
+    }),
+    headers: r.list(res, "headers", "response.headers", header) ?? [],
+    cookies: r.list(res, "cookies", "response.cookies", pair) ?? [],
+    ...defined({
+      content: content(res, r),
+      redirectURL: r.string(res, "redirectURL", "response.redirectURL"),
+      headersSize: r.size(res, "headersSize", "response.headersSize"),
+      bodySize: r.size(res, "bodySize", "response.bodySize"),
+    }),
+  };
+}
+
 function parseUrl(url: string): URL | undefined {
   try {
     return new URL(url);
@@ -215,6 +275,7 @@ export function normalizeEntry(raw: unknown, position: number): NormalizeResult 
       id,
       meta: meta(entry, r),
       request: request(req, method.value, url.value, parsed, r),
+      ...defined({ response: response(entry, r) }),
     };
     return { entry: normalized, diagnostics: r.diagnostics };
   } catch {
