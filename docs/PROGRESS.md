@@ -65,7 +65,9 @@ Time: planned 3.5 h / actual —
 - [x] C2.3 verify gate
   - Revisit 2026-12-13 (ADR-0010): upgrade eslint's cross-spawn to the newest 7.1.x that is two
     weeks old that day (`npm update`, after reviewing its diff); remove the C2.6 audit exception.
-- [ ] C2.4 worker skeleton + platform port (includes the parse-memory spike, ADR-0003, G0 P3)
+- [x] C2.4 worker skeleton + platform port
+  - The parse-memory spike (ADR-0003, G0 P3) moves to C2.5: it needs the `large-synthetic`
+    generator that C2.5 adds to the fixture builder.
 - [ ] C2.5 CLI + fixture builder
 - [ ] C2.6 CI
 - [ ] C2.7 desktop MCP bridge (development profile only)

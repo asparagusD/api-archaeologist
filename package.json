@@ -29,6 +29,7 @@
     "verify": "node tools/run-steps.mjs lint typecheck test format:check rust:fmt rust:lint graph:check"
   },
   "dependencies": {
+    "@tauri-apps/api": "2.12.5",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

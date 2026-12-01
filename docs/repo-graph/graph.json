@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2189,
+  "fileCount": 2196,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -193,11 +193,18 @@
       "purpose": "Project instructions loaded every session: sources of truth, roles, safe-to-cut list, commands, the eight hard constraints, working method, commit and git workflow, shared concepts, skills and MCP routing."
     },
     {
+      "id": "design/shots/browser/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "Browser-build check screenshots of the running app, captured with Playwright MCP.",
+      "fileCount": 1
+    },
+    {
       "id": "design/shots/desktop/**",
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window, captured with windows-mcp.",
-      "fileCount": 1
+      "fileCount": 2
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -407,10 +414,15 @@
       "id": "package.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Root npm manifest: private package, Node >= 22, exact-pinned React and dev tooling, and the build, lint, typecheck, test, format, rust, graph and verify scripts (multi-step ones through tools/run-steps.mjs)."
+      "purpose": "Root npm manifest: private package, Node >= 22, exact-pinned React, @tauri-apps/api and dev tooling, and the build, lint, typecheck, test, format, rust, graph and verify scripts (multi-step ones through tools/run-steps.mjs)."
     },
     {
       "id": "pkg:@eslint/js",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:@tauri-apps/api",
       "type": "package",
       "layer": "external"
     },
@@ -542,7 +554,7 @@
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "App entry: mounts the React root into #root under StrictMode and renders the UI shell."
+      "purpose": "App entry: creates the engine client and selects the platform adapter once, then mounts App under StrictMode."
     },
     {
       "id": "src/motion/README.md",
@@ -555,6 +567,36 @@
       "type": "file",
       "layer": "platform",
       "purpose": "Layer rule: the platform port and adapters; only tauri.ts imports @tauri-apps/*."
+    },
+    {
+      "id": "src/platform/browser.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Browser adapter of the platform port; saving is not implemented until C7.4."
+    },
+    {
+      "id": "src/platform/index.test.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Tests for platform selection and the not-implemented save on both adapters."
+    },
+    {
+      "id": "src/platform/index.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Selects the Tauri or browser platform adapter once at startup."
+    },
+    {
+      "id": "src/platform/port.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Platform port interface: isDesktop and saveTextFiles(files) with a saved / cancelled / failed / not-implemented result."
+    },
+    {
+      "id": "src/platform/tauri.ts",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "Tauri adapter and the only @tauri-apps/* importer: isTauri detection without IPC; saving is not implemented until C7.4."
     },
     {
       "id": "src/state/README.md",
@@ -572,13 +614,13 @@
       "id": "src/ui/App.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "jsdom smoke test: the placeholder App renders the product name as its level-1 heading."
+      "purpose": "jsdom tests for the import screen with a fake client: heading and input label, count after a drop, not-a-HAR message, one-file rule."
     },
     {
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Placeholder top-level UI component showing the product name; replaced by the walking skeleton in C2.4."
+      "purpose": "Walking-skeleton import screen: file input and drop area (window-level drops blocked), sends one File to the engine client and shows the entry count or a value-free error in a live status."
     },
     {
       "id": "src/ui/README.md",
@@ -784,8 +826,58 @@
     },
     {
       "from": "src/main.tsx",
+      "to": "src/platform/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
       "to": "src/ui/App.tsx",
       "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/browser.ts",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/platform/index.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/index.test.ts",
+      "to": "src/platform/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/index.ts",
+      "to": "src/platform/browser.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/index.ts",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/platform/index.ts",
+      "to": "src/platform/tauri.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/tauri.ts",
+      "to": "pkg:@tauri-apps/api",
+      "kind": "import"
+    },
+    {
+      "from": "src/platform/tauri.ts",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/ui/App.test.tsx",
@@ -799,8 +891,33 @@
     },
     {
       "from": "src/ui/App.test.tsx",
+      "to": "src/platform/browser.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
       "to": "src/ui/App.tsx",
       "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/worker/client.test.ts",
