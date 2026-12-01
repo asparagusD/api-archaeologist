@@ -28,6 +28,8 @@ coverage/
 # Only synthetic fixtures under tests/fixtures/ are allowed.
 *.har
 !tests/fixtures/**/*.har
+# Real-world captures recorded for gate checks (C4.G); never committed.
+captures/
 
 # Claude Code local settings
 .claude/settings.local.json
