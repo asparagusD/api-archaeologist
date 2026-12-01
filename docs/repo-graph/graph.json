@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2288,
+  "fileCount": 2290,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -781,6 +781,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "Branded EntryId, EndpointId, SessionId and TextRef with their only, range-checked constructors (find number = position + 1, ep-<n>)."
+    },
+    {
+      "id": "src/engine/params/extractParameters.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Parameter extraction tests: SPEC F4 examples (path id integer; page string under A23), repeated query keys counted once per request, partial presence, empty values, the distinct-value cap with limit-values, hostile names, path-then-name ordering and entry-order independence."
+    },
+    {
+      "id": "src/engine/params/extractParameters.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Parameter claims of one endpoint (SPEC F4): path parameters from template positions (name inferred with the template) and query parameters from the decoded query (name observed), each with raw distinct values and find numbers capped by params.maxDistinctValues plus a count of the rest, presence k of n and a type over every value; never marked required; capture keys only in Maps."
     },
     {
       "id": "src/engine/params/inferScalarType.test.ts",
@@ -1854,6 +1866,86 @@
     {
       "from": "src/engine/model/ids.test.ts",
       "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "src/engine/params/extractParameters.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "tests/fixtures/spec-examples.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.ts",
+      "to": "src/engine/params/inferScalarType.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/params/extractParameters.ts",
+      "to": "src/engine/policy.ts",
       "kind": "import"
     },
     {

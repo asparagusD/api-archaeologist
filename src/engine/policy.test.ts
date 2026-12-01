@@ -43,8 +43,8 @@ describe("policy", () => {
     }
   });
 
-  it("holds the parameter rows (ADR-0015)", () => {
-    expect(policy.params).toEqual({ minSamplesForType: 2 });
+  it("holds the parameter rows (ADR-0015, ADR-0006)", () => {
+    expect(policy.params).toEqual({ minSamplesForType: 2, maxDistinctValues: 100 });
     expect(Object.isFrozen(policy.params)).toBe(true);
   });
 
