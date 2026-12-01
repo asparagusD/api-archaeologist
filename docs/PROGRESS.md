@@ -29,9 +29,10 @@ Commit-message errata (pushed history is not rewritten):
 
 ## C1 system design
 
-Time: planned 4 h / actual ≈ 0.5 h measured by commit timestamps (first C1 commit 16:26 to the
-G0 commit, about 16:55, 2026-12-01, UTC+6); planning, fact checks and reviews before the first
-commit were not timestamped. No cuts.
+Time: planned 1.5 h (the closing brief's figure; 4 h had been written at C1.1) / actual ≈ 0.5 h
+measured by timestamps, first C1 commit 16:26 to the merge `f84bca8` at 16:56, 2026-12-01,
+UTC+6. Not measured: the chunk kickoff, fact checks and reviews before the first commit. No cuts.
+Closed by PR #1 (merged with `--merge`, branch deleted).
 Gate: G0
 
 G0: PASS (2026-12-01). Seven pre-mortem risks, three review weak points and thirteen
