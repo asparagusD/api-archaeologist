@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2268,
+  "fileCount": 2285,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -315,6 +315,24 @@
       "purpose": "ADR-0011 (C2.7): desktop checks drive the WebView2 DevTools endpoint (one process, loopback, web origins rejected) with chrome-devtools-mcp and windows-mcp; no bridge plugin; tauri MCP server removed."
     },
     {
+      "id": "docs/adr/ADR-0012-observed-path-extraction.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0012 (C4.1): endpoint paths are cut from the URL text, not the parser's rewritten pathname, under a strict guard; mismatches are excluded with ambiguous-url; decoded request.query stays the inference source."
+    },
+    {
+      "id": "docs/adr/ADR-0013-n4-sibling-comparison.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0013 (C4.4): N4 siblings compare other positions as written; hex and ULID never count together; positions that only vary together stay apart (clarifies ADR-0005, A19)."
+    },
+    {
+      "id": "docs/adr/ADR-0014-padded-and-file-stem-opaque-segments.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0014 (C4.G): opaque path segments include base64url with up to two = or %3D padding and file names with an opaque stem (extension kept); whole segment tested first; supersedes ADR-0009's base64url shape."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -555,10 +573,88 @@
       "purpose": "Layer rule: the engine is pure TypeScript with no React, DOM, Tauri or node imports and nothing from the layers above; .ts import extensions and erasable syntax so plain Node runs it."
     },
     {
+      "id": "src/engine/analyze.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "analyze: openCapture then groupEndpoints over the kept entries; grouping diagnostics join the summary; returns store, summary, endpoints and excluded entries."
+    },
+    {
+      "id": "src/engine/classify/trafficClass.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Traffic class tests: one per rule, the claim shape and level, precedence (API before static, order read from policy), bounded and hostile GraphQL bodies, batches, default visibility."
+    },
+    {
+      "id": "src/engine/classify/trafficClass.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "classifyTraffic: first matching rule in policy.classify.ruleOrder labels an entry api, static-asset, preflight, no-response, unsupported (WebSocket, GraphQL) or other as an inferred Claim with its rule; fixed rule explanations; hiddenByDefault view setting."
+    },
+    {
+      "id": "src/engine/endpoints/group.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Grouping tests: methods and origins never grouped, identical requests collapse, SPEC F2 templates from spec-examples, statuses, bodies, durations, mixed traffic class, candidates plus excluded equal kept, deterministic output."
+    },
+    {
+      "id": "src/engine/endpoints/group.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "groupEndpoints: EndpointCandidates by origin, method and template with observed origin and method claims, template claim, original paths, find numbers, statuses, captured bodies and known-duration stats each with their find numbers, and an aggregated traffic class claim; excluded entries with diagnostics; sorted, ep-n ids."
+    },
+    {
+      "id": "src/engine/endpoints/normalizePaths.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Path template tests: SPEC Feature 2 examples, a never-merge table, N3/N4 sibling evidence incl. the two-hex case, hex beside ULID, one template per entry, claim provenance and levels, original paths, brace encoding."
+    },
+    {
+      "id": "src/engine/endpoints/normalizePaths.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "normalizePaths: per origin and method, N1/N2 on one sample, then N4 and N3 from distinct sibling values (ADR-0005, ADR-0013), positional {id} names, possibly-dynamic notes, one template Claim per group with every original path; output sorted; templateText encodes braces (A6)."
+    },
+    {
+      "id": "src/engine/endpoints/report.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Report tests: opaque shapes withheld and words, numbers and slugs shown, padded tokens and opaque file stems withheld with JWTs tested whole first, REDACTED numbering by distinct value, braces encoded, control and bidi characters made visible."
+    },
+    {
+      "id": "src/engine/endpoints/report.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Value-free CLI endpoint reports: rows and --explain lines (origin, template claim, per-segment rule and kind, distinct counts, possibly-dynamic notes, find numbers, class); opaque segments withheld as REDACTED-n, padded tokens and opaque file stems included (ADR-0009, ADR-0014), control and bidi characters made visible."
+    },
+    {
+      "id": "src/engine/endpoints/segmentPatterns.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Segment pattern tests: a 48-row table with the SPEC Feature 2 examples, N1-N4 boundaries, look-alikes and never-a-parameter kinds; strong vs sibling rules; digit count read from policy; 100,000-character hostile segments within 5 ms."
+    },
+    {
+      "id": "src/engine/endpoints/segmentPatterns.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "classifySegment: kind and rule of one raw path segment from policy (uuid N1 and long integer N2 strong; ulid and hex N4 and short integer N3 need siblings; empty, version and file names never parameters; else literal); anchored patterns and single-loop checks, nothing decoded."
+    },
+    {
+      "id": "src/engine/endpoints/url.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Request URL tests: origins by scheme and port, trailing slash and empty segments kept, encoded and dot segments untouched, raw query pairs, credentials flag, each excluded scheme, ambiguous URL shapes, unparseable URLs, a 1 MB hostile URL."
+    },
+    {
+      "id": "src/engine/endpoints/url.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "parseRequestUrl: origin from the guarded WHATWG parse (default port explicit), raw path, segments and query pairs cut from the URL text without decoding, credentials flag; non-HTTP schemes and texts the parser reads differently are excluded with value-free diagnostics (ADR-0012)."
+    },
+    {
       "id": "src/engine/har/evidenceStore.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "EvidenceStore: one capture's normalized entries by find number and its diagnostics (never the file text or parsed tree), and the value-free SessionSummary: entry, kept and skipped counts and diagnostics grouped by code and field with exact counts and the first find numbers."
+      "purpose": "EvidenceStore: one capture's normalized entries by find number and its diagnostics (never the file text or parsed tree), and the value-free SessionSummary: entry, kept and skipped counts and diagnostics grouped by code and field with exact counts and the first find numbers; entries() in find-number order."
     },
     {
       "id": "src/engine/har/jsonText.test.ts",
@@ -636,7 +732,7 @@
       "id": "src/engine/index.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Engine public entry for the worker and the CLI: re-exports openCapture (the one ingest function both call), its option, progress and result types, the evidence store and summary types, and the policy."
+      "purpose": "Engine public entry for the worker and the CLI: re-exports analyze (ingest plus endpoint grouping) and its result and candidate types, openCapture (the one ingest function both call), its option, progress and result types, the evidence store and summary types, and the policy."
     },
     {
       "id": "src/engine/model/claim.test.ts",
@@ -684,13 +780,13 @@
       "id": "src/engine/policy.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Policy tests: the ingest values equal the DATA_MODEL table, every level is frozen and assignment throws, supported size within the refusal size."
+      "purpose": "Policy tests: the ingest values equal the DATA_MODEL table, every level is frozen and assignment throws, normalize rows equal ADR-0005, traffic rule order covers every rule once with API before static, supported size within the refusal size."
     },
     {
       "id": "src/engine/policy.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size) and ingest reporting (normalize progress step, find numbers per diagnostic group), each citing its owner; C4-C6 add their rows."
+      "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size), ingest reporting (normalize progress step, find numbers per diagnostic group), path segment normalization rules (ADR-0005), traffic class rules and lists, and hidden-by-default classes, each citing its owner; C4-C6 add their rows."
     },
     {
       "id": "src/engine/types.ts",
@@ -963,6 +1059,12 @@
       "purpose": "Property test (fast-check, fixed seed, 1,000 runs): valid entries mutated at random never make normalizeEntry throw and always give a well-formed entry or exactly one skip, with no canary in diagnostics; plus a check that the generator reaches every outcome."
     },
     {
+      "id": "tests/property/normalizePaths.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Property test, fixed seed, 1,000 runs: random captures from a segment pool covering N1-N4, look-alikes, versions, slugs, empty segments and braces give byte-identical path templates in any entry order."
+    },
+    {
       "id": "tests/support/viewModels.ts",
       "type": "file",
       "layer": "tests",
@@ -1008,7 +1110,7 @@
       "id": "tools/cli/analyze.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run analyze CLI: runs openCapture, the same engine function as the worker, in plain Node on a HAR file and prints the session summary or read error as key-sorted JSON or a --summary table with grouped diagnostics; value-free; imports only the engine and node built-ins."
+      "purpose": "npm run analyze CLI: runs the engine analyze (openCapture plus endpoint grouping) in plain Node on a HAR file and prints the session summary or read error and endpoint rows as key-sorted JSON or a --summary table; --explain prints the rules and find numbers behind matching candidates; value-free; imports only the engine and node built-ins."
     },
     {
       "id": "tools/desktop/launch.ts",
@@ -1120,6 +1222,306 @@
       "from": "eslint.config.js",
       "to": "pkg:typescript-eslint",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/analyze.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/har/jsonText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "tests/fixtures/spec-examples.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/group.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.ts",
+      "to": "src/engine/endpoints/segmentPatterns.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/normalizePaths.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.test.ts",
+      "to": "src/engine/endpoints/report.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/endpoints/segmentPatterns.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/endpoints/report.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/segmentPatterns.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/segmentPatterns.test.ts",
+      "to": "src/engine/endpoints/segmentPatterns.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/segmentPatterns.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/segmentPatterns.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.test.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.ts",
+      "to": "src/engine/har/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/endpoints/url.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/engine/har/evidenceStore.ts",
@@ -1338,6 +1740,21 @@
     },
     {
       "from": "src/engine/index.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/index.ts",
       "to": "src/engine/har/evidenceStore.ts",
       "kind": "type-import"
     },
@@ -1428,8 +1845,18 @@
     },
     {
       "from": "src/engine/policy.test.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/policy.test.ts",
       "to": "src/engine/policy.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/policy.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/engine/types.ts",
@@ -1997,6 +2424,26 @@
       "kind": "import"
     },
     {
+      "from": "tests/property/normalizePaths.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizePaths.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizePaths.test.ts",
+      "to": "src/engine/endpoints/normalizePaths.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizePaths.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/support/viewModels.ts",
       "to": "src/engine/model/ids.ts",
       "kind": "import"
@@ -2113,6 +2560,16 @@
     },
     {
       "from": "tools/cli/analyze.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "src/engine/endpoints/report.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
       "to": "src/engine/har/readCapture.ts",
       "kind": "import"
     },
@@ -2125,6 +2582,11 @@
       "from": "tools/cli/analyze.ts",
       "to": "src/engine/model/diagnostic.ts",
       "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
     },
     {
       "from": "tools/desktop/launch.ts",

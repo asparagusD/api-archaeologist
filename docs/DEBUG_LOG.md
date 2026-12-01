@@ -16,6 +16,29 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C4.5 · Lint rejects the traffic rule lookup in the CLI report as unsafe `any`
+- Reproduce: `npm run verify` → `lint` → `no-unsafe-member-access` at
+  `src/engine/endpoints/report.ts:159`, `TRAFFIC_RULES[rule].explanation`.
+- Layer: engine
+- Hypotheses: (1) `rule` is the wide `RuleId` (N1–N4, F-rules), not a key of `TRAFFIC_RULES`
+  → confirmed by the provenance type in `model/claim.ts`.
+- Root cause: indexing a record with a key type wider than its keys.
+- Fix: an `isTrafficRule` guard (`Object.hasOwn`); the rule id itself is printed otherwise.
+  Commit: C4.5 commit.
+- Recognize it next time: unsafe-`any` on a record lookup keyed by a provenance rule.
+- Then: the new report test expected `"ab1"` ×11 to stay visible; it is all hex, so the N4
+  hex shape correctly withholds it. Wrong test, not engine: the example became `"xy1"` ×11.
+
+## 2026-12-01 · C4.2 · Lint rejects the policy rule-order test as unsafe `any`
+- Reproduce: `npm run verify` → `lint` → `no-unsafe-call` / `no-unsafe-assignment` at
+  `src/engine/policy.test.ts:36`, the `order.findLastIndex(...)` call.
+- Layer: engine (test only)
+- Hypotheses: (1) `findLastIndex` is ES2023 and missing from the `ES2022` lib → confirmed,
+  `tsconfig.json` and `tsconfig.node.json` list `"lib": ["ES2022", ...]`.
+- Root cause: an ES2023 array method used against an ES2022 type library, so it had no type.
+- Fix: compute the last API index with `map` and `Math.max`. Commit: C4.2 commit.
+- Recognize it next time: unsafe-`any` lint errors on a built-in method call; check its ES year.
+
 ## 2026-12-01 · C3.5 · Typecheck fails on plain numbers as find numbers in UI tests
 - Reproduce: `npx tsc -p tsconfig.json`: `src/ui/App.test.tsx: Type 'number' is not assignable
   to type 'EntryId'` (12 places) after the screen tests built diagnostic groups by hand.

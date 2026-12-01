@@ -38,12 +38,14 @@ export const DIAGNOSTIC_CODES = Object.freeze({
     "limit-depth",
     "limit-properties",
     "limit-values",
+    "ambiguous-url",
   ] as const),
   info: Object.freeze([
     "version-not-1.2",
     "no-response",
     "body-not-captured",
     "unsupported-traffic",
+    "non-http-scheme",
   ] as const),
 });
 

@@ -40,8 +40,8 @@ to the UI, exports and logs unredacted (untrusted-input rule 7). The UI turns a 
 |---|---|
 | fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `probably-truncated` (C3.2: the text ends before the JSON value does), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
 | skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url`, `entry-internal-error` (C3.3: a bug while reading one entry skips only that entry) |
-| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
-| info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic` |
+| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values`, `ambiguous-url` (ADR-0012: excluded from endpoint discovery) |
+| info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic`, `non-http-scheme` (C4.1: excluded from endpoint discovery) |
 
 ## NormalizedEntry
 
@@ -77,7 +77,7 @@ interface NormalizedEntry {
   };
 }
 
-interface Origin { scheme: "http" | "https"; host: string; port: number }  // C4.1, explicit port (A1)
+interface Origin { scheme: "http" | "https"; host: string; port: number }  // C4.1, explicit port (A1); src/engine/endpoints/url.ts, raw path per ADR-0012
 
 interface BodyRef {                 // C3.4 / C6.1
   kind: "json" | "malformed-json" | "text" | "binary" | "not-captured" | "too-large" | "too-deep" | "none";
@@ -134,13 +134,18 @@ interface EndpointCandidate {
   id: EndpointId;
   origin: Claim<Origin>;                                   // observed
   method: Claim<string>;                                   // observed
-  template: Claim<Segment[]>;                              // observed if all literal, else inferred
+  template: Claim<{ segments: Segment[]; rules: Rule[] }>; // observed if all literal, else inferred, rule F2-template, n of n (C4.4)
   originalPaths: Map<string, EntryId[]>;                   // every path kept (F2, constraint 6)
   entryIds: EntryId[];
-  trafficClass: Claim<"api" | "static-asset" | "preflight" | "unsupported">;  // inferred (A3)
+  statuses: { counts: { status: number; entryIds: EntryId[] }[]; noResponse: EntryId[]; unknown: EntryId[] };  // observed (C4.5)
+  bodies: { request: EntryId[]; response: EntryId[]; of: number };   // entries with captured body text (C4.5)
+  durations?: { entryIds: EntryId[]; min: number; median: number; max: number };  // ms over entries with known time; median = lower middle value
+  trafficClass: Claim<"api" | "static-asset" | "preflight" | "no-response" | "unsupported" | "other">;
+  // inferred (A3): most frequent visible class, else most frequent hidden one; k of n; mixed = conflict
 }
-type Segment = { kind: "literal"; text: string }
-             | { kind: "param"; name: string; rule: "N1" | "N2" | "N3" | "N4" };  // A6, A19
+type Rule = "N1" | "N2" | "N3" | "N4";
+type Segment = { kind: "literal"; text: string; possiblyDynamic?: "N3" | "N4" }   // weak candidate left literal
+             | { kind: "param"; name: string; rules: Rule[]; distinct: number };  // A6, A19, ADR-0013
 
 interface ParameterClaim {
   name: string;                                            // first observed spelling
@@ -335,14 +340,22 @@ owns it.
 | `normalize.n4HexMaxLength` | 128 | Upper bound of the N4 hex shape | Keeps the pattern bounded | ADR-0005 |
 | `normalize.n4MinDistinct` | 2 | N4 distinct values in one position | Never merge on one sample (constraint 2) | ADR-0005 |
 | `normalize.n3MinDistinct` | 2 | N3 distinct final values, compared after N1, N2, N4 | SPEC F2, A11 | ADR-0005 |
+| `normalize.versionMaxParts`, `versionPartMaxDigits`, `extensionMaxLength` | 3, 4, 8 | Segments labelled never a parameter: `v1` to `v1.2.3`, and file names whose extension has a letter | Explains why a segment stays literal (`--explain`); N1–N4 never match these shapes | C4.3 |
 | `redact.headerNames` | `authorization`, `proxy-authorization`, `cookie`, `set-cookie`; other headers by the name terms | Header values replaced | SPEC §5.2, A14 | ADR-0007 |
 | `redact.nameTerms` | Stored normalized (lower case, separators removed): `token`, `accesstoken`, `refreshtoken`, `apikey`, `password`, `secret`, `session` (SPEC §5.2), plus `clientsecret`, `idtoken`, `sessionid`, `privatekey`, `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials` | Word match: a word, or two adjacent words joined without separator, equal a term, in query, form, JSON, headers | SPEC §5.2 superset; `tokenizer` stays visible (§9.4) | ADR-0007 |
 | `redact.urlFields` | request URL, `redirectURL`, and the headers `Referer`, `Location`, `Content-Location`, `Origin` | Values parsed as URLs: userinfo, query values, `;name=value` path parameters and opaque segments redacted | Tokens in redirect and referrer URLs (A20) | ADR-0009 |
 | `redact.opaqueSegmentShapes` | the N4 shapes, plus base64url `^[A-Za-z0-9_-]{32,512}$` containing an upper-case letter, a lower-case letter and a digit | Literal path segments withheld as `REDACTED-<n>`, numbered per origin by distinct value | One-off tokens in paths (A20); slugs have no upper case | ADR-0009 |
+| `redact.opaqueBase64urlMinLength`, `opaqueBase64urlMaxLength`, `jwt` | 32, 512; the `redact.valuePatterns` JWT pattern | Bounds of the base64url opaque shape and the JWT pattern, as policy entries; used by the CLI report from C4.5 | ADR-0009, ADR-0007 | ADR-0009 |
+| `redact.opaqueMaxPadding`, `opaqueTestFileStem` | 2, true | Up to 2 trailing `=` or `%3D` after a base64url body; a file name's stem tested too, extension kept visible | Padded tokens printed in clear in a real capture (C4.G) | ADR-0014 |
 | `redact.maxNameLength` | 256 | Longer names are redacted without splitting | Bounds splitter work on hostile keys | ADR-0007 |
 | `redact.allCookies` | true | Every request and response cookie value is redacted | Session cookies have arbitrary names (`PHPSESSID`) | ADR-0007 |
 | `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |
+| `classify.ruleOrder` | websocket, preflight, graphql, no-response, resource-api, json-response, json-request, resource-static, static-media, static-extension; none → `other` (`A3-default`) | First matching rule names the entry's inferred class | Every API signal before every static one, so an API call is never hidden | A3 (C4.2) |
+| `classify.apiResourceTypes`, `jsonMediaTypes`, `jsonMediaSuffixes` | `xhr`, `fetch`; `application/json`, `text/json`; `+json` | `api` class | Script-issued requests and JSON bodies | A3 (C4.2) |
+| `classify.staticResourceTypes`, `staticExtensions` | `document`, `stylesheet`, `script`, `image`, `font`, `media`, `manifest`, `texttrack`; `js`, `mjs`, `css`, `map`, images, fonts, audio and video extensions | `static-asset` class | A3 | A3 (C4.2) |
 | `classify.staticMediaPrefixes` | `image/`, `font/`, `audio/`, `video/`, `text/css`, `text/javascript`, `application/javascript` | `static-asset` class, with `_resourceType` | A3 | A3 |
+| `classify.graphqlPathSegments`, `graphqlMediaTypes` | `graphql`; `application/graphql` | `unsupported` class "GraphQL, not analysed per operation", also for a JSON body with a `query` string (within body limits) | SPEC §10 | A3 (C4.2) |
+| `view.hiddenTrafficClasses` | `static-asset`, `preflight` | Hidden from the list by default behind a counted toggle; never deleted | A3 | A3 |
 | `classify.browserManagedHeaders` | `accept-encoding`, `accept-language`, `user-agent`, `connection`, `host`, `referer`, `origin`, `dnt`, `priority`, `cache-control`, `pragma`, and names starting `sec-` | Header parameters labelled "set by the browser" (inferred) and collapsed in the UI; still reported and exported | Keeps API-specific headers visible (A21) | A21 |
 | `ingest.normalizeProgressStep` | 1,000 | Normalize progress posted every this many entries and at the last | Message rate only; no claim depends on it | C3.4 |
 | `ingest.findNumbersPerGroup` | 5 | Find numbers kept per diagnostic group in the session summary; counts stay exact | Display only | C3.4 |
@@ -385,7 +398,7 @@ Entry 3's request body is `{ kind: "json", mediaType: "application/json", text: 
 table: `0` → entry 1 response, `1` → entry 2 response, `2` → entry 3 request, `3` → entry 3
 response. The file text and parsed root are released.
 
-**classify**: all three are `api` (JSON responses, no static signal), rule `A3-default`.
+**classify**: all three are `api` (JSON response content type, no earlier rule), rule `A3-json-response`.
 Sensitivity marks, all on entry 3: request header `authorization` (`redact.headerNames`),
 request body `$.password` and response body `$.token` (`redact.nameTerms`). No value changes.
 
@@ -395,7 +408,7 @@ template, method):
 | Id | Candidate | Entries | Template provenance | Level |
 |---|---|---|---|---|
 | `ep-1` | `POST /login` | 3 | observed, entryIds [3] | Observed once |
-| `ep-2` | `GET /users/{id}` | 1, 2 | inferred, rule N2, support 2 of 2 | Inferred from multiple samples |
+| `ep-2` | `GET /users/{id}` | 1, 2 | inferred, rule F2-template (rules [N2]), support 2 of 2 | Inferred from multiple samples |
 
 **parameters**:
 

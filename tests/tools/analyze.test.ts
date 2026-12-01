@@ -12,7 +12,23 @@ const CLI = path.join(root, "tools", "cli", "analyze.ts");
 const MINIMAL = path.join(root, "tests", "fixtures", "minimal.har");
 const MALFORMED = path.join(root, "tests", "fixtures", "malformed-entries.har");
 const CANARY = "CANARY-cli-body-1";
-const MINIMAL_RESULT = { ok: true, summary: { diagnostics: [], entries: 1, kept: 1, skipped: 0 } };
+const SPEC = path.join(root, "tests", "fixtures", "spec-examples.har");
+const MINIMAL_RESULT = {
+  endpoints: [
+    {
+      count: 1,
+      id: "ep-1",
+      method: "GET",
+      origin: "https://api.example.com:443",
+      statuses: "200×1",
+      template: "/users/1",
+      trafficClass: "api",
+    },
+  ],
+  excluded: [],
+  ok: true,
+  summary: { diagnostics: [], entries: 1, kept: 1, skipped: 0 },
+};
 
 const run = (...args: string[]) =>
   spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: "utf8" });
@@ -98,9 +114,66 @@ describe("npm run analyze", () => {
     expect(run().status).toBe(2);
     expect(run("--summary").status).toBe(2);
     expect(run(MINIMAL, "--bogus").status).toBe(2);
+    expect(run(MINIMAL, "--explain", "GET /users/1").status).toBe(0);
     const missing = run(path.join(root, "no-such-file.har"));
     expect(missing.status).toBe(2);
     expect(missing.stdout).toBe("");
+  });
+
+  it("lists endpoint candidates in the --summary table", () => {
+    const r = run(SPEC, "--summary");
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain("endpoints   8\n");
+    expect(r.stdout).toContain(
+      "  ep-4 GET /products/{id} https://paths.example.com:443 ×3 200×3 api\n",
+    );
+  });
+
+  it("explains the rules and find numbers behind a template or an original path", () => {
+    const r = run(SPEC, "--explain", "GET /products/{id}");
+    expect(r.status).toBe(0);
+    expect(r.stdout.split("\n").slice(0, 3)).toEqual([
+      "ep-4  GET /products/{id}  https://paths.example.com:443",
+      "  origin    observed in 3 entries (Observed multiple times)",
+      "  template  inferred by F2-template, 3 of 3 (Inferred from multiple samples), rules N2, N3",
+    ]);
+    expect(r.stdout).toContain("  entries   find ");
+    const byPath = run(SPEC, "--explain", "GET /products/2025/special");
+    expect(byPath.stdout).toContain(
+      "2025  literal, short-integer, possibly dynamic (N3 needs 2 distinct values)",
+    );
+    expect(run(SPEC, "--explain", "POST /products/{id}").status).toBe(3);
+    expect(run(SPEC, "--explain").status).toBe(2);
+    expect(run(SPEC, "--explain", "GET /x", "--summary").status).toBe(2);
+  });
+
+  it("withholds opaque path segments and never prints query values", () => {
+    const token = "Ab1".repeat(12);
+    const hex = "507f1f77bcf86cd799439011";
+    const file = tempFile(
+      JSON.stringify({
+        log: {
+          version: "1.2",
+          entries: [
+            {
+              request: { method: "GET", url: `https://a.test/reset/${token}?q=${CANARY}` },
+              response: { status: 200 },
+            },
+            {
+              request: { method: "GET", url: `https://a.test/doc/${hex}` },
+              response: { status: 200 },
+            },
+          ],
+        },
+      }),
+    );
+    const out =
+      run(file).stdout +
+      run(file, "--summary").stdout +
+      run(file, "--explain", `GET /reset/${token}`).stdout;
+    expect(out).toContain("/reset/REDACTED-");
+    expect(out).toContain("/doc/REDACTED-");
+    for (const secret of [token, hex, CANARY]) expect(out).not.toContain(secret);
   });
 
   it("imports only the engine and Node built-ins", () => {

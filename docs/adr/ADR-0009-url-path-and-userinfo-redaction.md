@@ -1,6 +1,6 @@
 # ADR-0009 Redaction of URL paths, userinfo and URL-valued fields
 
-Status: accepted, 2026-12-01 (C1.G). Extends ADR-0007; supersedes nothing.
+Status: accepted, 2026-12-01 (C1.G). Extends ADR-0007; supersedes nothing. Base64url shape superseded by ADR-0014 (padding, file stems).
 
 ## Context
 How are secrets inside URL paths and userinfo redacted? The G0 review found that `safeUrl`

@@ -38,7 +38,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `info.description`, and never deleted from the capture.
 - **Why**: a real capture is mostly assets; burying API calls under them hurts the core job,
   while deleting them would lose evidence (constraint 6). The label is inferred and visible.
-- **Status**: accepted in C1.4 without an ADR: hiding is counted and reversible, deleting would break constraint 6; the classifier is a C4.2 detail, reversible by policy.
+- **Status**: accepted in C1.4 without an ADR: hiding is counted and reversible, deleting would break constraint 6; the classifier is a C4.2 detail, reversible by policy. Refined in C4.2: classes also `no-response` (status 0) and `other` (no rule matched, visible) instead of an `api` default; rule order in `policy.classify.ruleOrder` puts every API signal before every static one.
 
 ## A4 HAR details the spec model omits
 
@@ -211,7 +211,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   origin, method and all other segments identical (after N1/N2). Never on one sample.
 - **Why**: MongoDB- and ULID-keyed APIs would otherwise give one endpoint per resource; requiring
   sibling evidence keeps it a weaker claim than N1/N2 (constraint 2), originals are kept.
-- **Status**: accepted (ADR-0005). Hyphen-less UUIDs fall under N4 and need two samples.
+- **Status**: accepted (ADR-0005). Hyphen-less UUIDs fall under N4 and need two samples. Clarified by ADR-0013: other N4 positions compare as written, hex and ULID values never count together, and positions that only vary together stay apart.
 
 ## A20 Secrets in URL paths, userinfo and URL-valued fields
 
@@ -224,7 +224,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   as `REDACTED-<n>`, numbered per origin by distinct value.
 - **Why**: a one-off `/password-reset/<token>` would otherwise reach exports in clear
   (constraint 4); original paths stay visible in redacted form with a reveal (Features 2, 9).
-- **Status**: accepted (ADR-0009, from the G0 review).
+- **Status**: accepted (ADR-0009, from the G0 review). Changed by ADR-0014 (C4.G): base64url tokens may end in up to two `=` or `%3D`, and a file name whose stem is opaque is shown as `REDACTED-<n>.<ext>`.
 
 ## A21 Browser-managed headers are labelled
 

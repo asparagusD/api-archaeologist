@@ -6,8 +6,24 @@ import type { EntryId } from "./ids.ts";
 
 export type NonEmpty<T> = readonly [T, ...T[]];
 
+/** Traffic class rules (A3, C4.2); `A3-default` labels an entry no other rule matched. */
+export type TrafficRule =
+  | "A3-websocket"
+  | "A3-preflight"
+  | "A3-graphql"
+  | "A3-no-response"
+  | "A3-resource-api"
+  | "A3-json-response"
+  | "A3-json-request"
+  | "A3-resource-static"
+  | "A3-static-media"
+  | "A3-static-extension"
+  | "A3-default";
+
 /** Rules that may produce an inference; later chunks add theirs here. */
-export type RuleId = "N1" | "N2" | "N3" | "N4" | "A3-default" | "F4-type" | "F6-required";
+/** `F2-template`: a path template whose placeholders came from the N rules it lists (C4.4). */
+export type RuleId =
+  "N1" | "N2" | "N3" | "N4" | "F2-template" | TrafficRule | "F4-type" | "F6-required";
 
 export type Provenance =
   | { readonly kind: "observed"; readonly entryIds: NonEmpty<EntryId> }

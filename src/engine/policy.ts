@@ -1,8 +1,13 @@
 // The engine's thresholds in one versioned, frozen object (evidence-integrity rule 4; DATA_MODEL
 // "Policy"). Code reads these values and never hard-codes them. This is the ingest part of the
-// table plus the ingest reporting rows; C4–C6 add normalize, schema, params, redact, classify,
-// view and reveal.
+// table, the ingest reporting rows and the traffic classes (C4.2); C4–C6 add normalize, schema,
+// params, redact, the other classify rows, view and reveal.
 // Sizes are decimal: 1 MB = 1,000,000 bytes, as SPEC §5.4's 500 MB is read.
+
+import type { TrafficRule } from "./model/claim.ts";
+
+export type TrafficClass =
+  "api" | "static-asset" | "preflight" | "no-response" | "unsupported" | "other";
 
 export interface Policy {
   /** Written into every export so a reader knows which rules produced it. */
@@ -18,10 +23,65 @@ export interface Policy {
     readonly normalizeProgressStep: number;
     readonly findNumbersPerGroup: number;
   };
+  readonly normalize: NormalizePolicy;
+  readonly redact: {
+    /** ADR-0009 opaque base64url path segments: length bounds; upper, lower and a digit required. */
+    readonly opaqueBase64urlMinLength: number;
+    readonly opaqueBase64urlMaxLength: number;
+    /** ADR-0014: trailing `=` (or `%3D` as captured) allowed after the base64url body. */
+    readonly opaqueMaxPadding: number;
+    /** ADR-0014: a file name's stem is tested too; the extension stays visible. */
+    readonly opaqueTestFileStem: boolean;
+    /** ADR-0007 JWT value pattern, run on every path segment (A20). */
+    readonly jwt: string;
+  };
+  readonly classify: ClassifyPolicy;
+  readonly view: {
+    readonly hiddenTrafficClasses: readonly TrafficClass[];
+  };
 }
 
+/** Path segment rules (SPEC Feature 2, ADR-0005, A11, A19). Patterns are anchored and linear. */
+export interface NormalizePolicy {
+  /** N1, applied to one sample. */
+  readonly n1Uuid: string;
+  /** N2: an all-digit segment at least this long, applied to one sample. */
+  readonly n2MinDigits: number;
+  /** N3: distinct final all-digit values needed, compared after N1, N2 and N4. */
+  readonly n3MinDistinct: number;
+  /** N4 ULID shape (upper case only); needs sibling evidence. */
+  readonly n4Ulid: string;
+  /** N4 hex shape `^[0-9a-fA-F]{min,max}$`; needs sibling evidence. */
+  readonly n4HexMinLength: number;
+  readonly n4HexMaxLength: number;
+  readonly n4MinDistinct: number;
+  /** Never a parameter (C4.3): `v1`, `v1.2`, `v1.2.3` within these bounds. */
+  readonly versionMaxParts: number;
+  readonly versionPartMaxDigits: number;
+  /** Never a parameter (C4.3): a file name whose extension has a letter and at most this many letters and digits. */
+  readonly extensionMaxLength: number;
+}
+
+/** Traffic classes (A3, refined in C4.2). Media types are compared as lower-case essences. */
+export interface ClassifyPolicy {
+  /** First matching rule wins; `A3-default` (other) applies when none matches. */
+  readonly ruleOrder: readonly Exclude<TrafficRule, "A3-default">[];
+  readonly apiResourceTypes: readonly string[];
+  readonly jsonMediaTypes: readonly string[];
+  readonly jsonMediaSuffixes: readonly string[];
+  readonly staticResourceTypes: readonly string[];
+  readonly staticMediaPrefixes: readonly string[];
+  /** Lower case, without the dot; matched against the last path segment. */
+  readonly staticExtensions: readonly string[];
+  /** Lower case; matched against the last non-empty path segment. */
+  readonly graphqlPathSegments: readonly string[];
+  readonly graphqlMediaTypes: readonly string[];
+}
+
+const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
+
 export const policy: Policy = Object.freeze({
-  version: "0.3.0",
+  version: "0.7.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -48,5 +108,106 @@ export const policy: Policy = Object.freeze({
      * the session summary, the first ones in file order.
      */
     findNumbersPerGroup: 5,
+  }),
+  normalize: Object.freeze({
+    /** ADR-0005 N1 (SPEC F2); the length is checked before the pattern runs. */
+    n1Uuid: "^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$",
+    /** ADR-0005 N2 (SPEC F2). */
+    n2MinDigits: 5,
+    /** ADR-0005 N3 (SPEC F2, A11). */
+    n3MinDistinct: 2,
+    /** ADR-0005 N4 (A19); upper case only, lower case stays literal. */
+    n4Ulid: "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+    /** ADR-0005 N4 (A19): 24 is the MongoDB ObjectId length; the maximum keeps the shape bounded. */
+    n4HexMinLength: 24,
+    n4HexMaxLength: 128,
+    /** ADR-0005 N4: never merge on one sample (constraint 2). */
+    n4MinDistinct: 2,
+    /** C4.3, no ADR (a label; these segments are never placeholders under N1-N4 anyway). */
+    versionMaxParts: 3,
+    versionPartMaxDigits: 4,
+    extensionMaxLength: 8,
+  }),
+  redact: Object.freeze({
+    /** ADR-0009 (A20). The rest of the redact rows arrive with C5. */
+    opaqueBase64urlMinLength: 32,
+    opaqueBase64urlMaxLength: 512,
+    /** ADR-0014 (C4.G): padded tokens seen in a real capture printed in clear. */
+    opaqueMaxPadding: 2,
+    opaqueTestFileStem: true,
+    /** ADR-0007; anchored, bounded, no nested quantifiers. */
+    jwt: "^eyJ[A-Za-z0-9_-]{4,4096}\\.[A-Za-z0-9_-]{4,8192}\\.[A-Za-z0-9_-]{0,8192}$",
+  }),
+  classify: Object.freeze({
+    /**
+     * A3 (C4.2, no ADR: a label, reversible here). Unsupported, preflight and no-response come
+     * first; every API signal comes before every static one, so an API call is never hidden.
+     */
+    ruleOrder: list([
+      "A3-websocket",
+      "A3-preflight",
+      "A3-graphql",
+      "A3-no-response",
+      "A3-resource-api",
+      "A3-json-response",
+      "A3-json-request",
+      "A3-resource-static",
+      "A3-static-media",
+      "A3-static-extension",
+    ] as const),
+    /** Chrome `_resourceType` values of script-issued requests. */
+    apiResourceTypes: list(["xhr", "fetch"]),
+    jsonMediaTypes: list(["application/json", "text/json"]),
+    /** RFC 6839 structured syntax suffix, e.g. `application/problem+json`. */
+    jsonMediaSuffixes: list(["+json"]),
+    staticResourceTypes: list([
+      "document",
+      "stylesheet",
+      "script",
+      "image",
+      "font",
+      "media",
+      "manifest",
+      "texttrack",
+    ]),
+    staticMediaPrefixes: list([
+      "image/",
+      "font/",
+      "audio/",
+      "video/",
+      "text/css",
+      "text/javascript",
+      "application/javascript",
+    ]),
+    staticExtensions: list([
+      "js",
+      "mjs",
+      "css",
+      "map",
+      "png",
+      "jpg",
+      "jpeg",
+      "gif",
+      "svg",
+      "webp",
+      "avif",
+      "ico",
+      "woff",
+      "woff2",
+      "ttf",
+      "otf",
+      "eot",
+      "mp3",
+      "mp4",
+      "webm",
+      "wav",
+      "ogg",
+    ]),
+    graphqlPathSegments: list(["graphql"]),
+    graphqlMediaTypes: list(["application/graphql"]),
+  }),
+  view: Object.freeze({
+    /** A3: hidden from the list by default behind a counted toggle; never deleted. */
+    hiddenTrafficClasses: list<TrafficClass>(["static-asset", "preflight"]),
   }),
 });

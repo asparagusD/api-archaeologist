@@ -151,12 +151,49 @@ TEST_STRATEGY's G1 lists more than the C3.G checklist; these are open and owned 
 Time: planned — / actual —
 Gate: G2
 
-- [ ] C4.1 URL + origin
-- [ ] C4.2 traffic classes
-- [ ] C4.3 segment patterns
-- [ ] C4.4 sibling evidence + naming
-- [ ] C4.5 grouping
-- [ ] C4.G gate G2
+- [x] C4.1 URL + origin
+- [x] C4.2 traffic classes
+- [x] C4.3 segment patterns
+- [x] C4.4 sibling evidence + naming
+- [x] C4.5 grouping
+- [x] C4.G gate G2
+
+G2: PASS (2026-12-01), against the C4.G checklist:
+
+- SPEC Feature 2 examples and the never-merge table (`normalizePaths.test.ts`, `group.test.ts`):
+  all pass. Entry-order property: 1,000 runs on seed 20261204 in the suite, plus 500 runs each on
+  seeds 20261201, 7, 424242 and 99991 (throwaway script, same property): all pass.
+- Accounting: for minimal, spec-examples, messy, malformed-entries, hostile and the real-world
+  capture, entries in candidates + excluded entries = kept entries, each entry in exactly one
+  place, and no original path appears under two candidates.
+- False-merge audit, every multi-path template with its original paths: spec-examples
+  `/users/{id}` (123, 456: N3, 2 values), `/products/{id}` (100, 200 N3; 987654 N2), `/users/{id}`
+  on another origin (12345 N2, a UUID N1), `/people/{id}` (1, 2: N3); messy `/messy/{id}` (1–6:
+  N3, 6 values). Each is the final segment with 2+ distinct integer values, or an N1/N2 segment,
+  with every other segment identical (ADR-0005, A11). No false merge.
+- Real world: a HAR recorded with headless Chrome from dummyjson.com, jsonplaceholder.typicode.com
+  and petstore.swagger.io (read-only GETs; robots.txt allows them), kept in git-ignored
+  `captures/`. 119 entries, 98 candidates; merges `/products/{id}`, `/users/{id}`, `/posts/{id}`,
+  `/v2/pet/{id}` (N3) and `/user-attachments/assets/{id}` (N1). The second opinion found no false
+  merge; the grouping rules hold. It found one fault in a rule, fixed in `398fdc1` with ADR-0014:
+  `=`-padded tokens (6 rows) and a token with `.js` were printed in clear by the CLI.
+- 10,000-id polling: `/poll/<n>` gives one candidate with 10,000 original paths; analyze took
+  0.5 s for 20,000 entries.
+
+Open findings, owned as stated (rules followed as written, not changed here):
+
+- Under-merging of a short integer that is not the last segment (`/posts/1/comments`,
+  `/posts/2/comments`; 10,000 `/jobs/<n>/status` polls give 10,000 candidates). SPEC F2 requires
+  it; the "Revisit when" of ADR-0005 now has real cases. A sibling-evidence rule for such segments
+  needs a spec amendment and decision record: owner C9 (list usability) or an earlier amendment if
+  C5.5 row caps make it urgent.
+- `GET /` documents are `static-asset` (A3 lists `document`) and hidden by default; status `-1`
+  (Playwright's blocked request) reads as status-unknown, not no-response (ADR-0004). Both follow
+  their rules; revisit with the UI copy in C9.
+- A UUID inside a file name (`<n>-<uuid>.png`) is not opaque under A20: C5.4 decides.
+- TEST_STRATEGY's G2 also lists `realistic-shapes` grouping goldens and the `view.*` caps under
+  10,000-id polling: the fixture and goldens belong with the golden harness (C7), the caps with
+  the Safe rows (C5.5); both are recorded here so neither is dropped.
 
 ## C5 params + redaction
 
