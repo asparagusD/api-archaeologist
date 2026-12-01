@@ -265,3 +265,163 @@ interface ExportBundle {
 `ExportText` is a brand produced only by the JSON, YAML and Markdown encoders (untrusted-input
 rule 8). The report is shown before saving, so the user sees what was redacted, left out or
 sampled.
+
+## Policy
+
+All thresholds live in `src/engine/policy.ts` as one versioned object (evidence-integrity rule
+4); `policy.version` is written into every export so a reader knows which rules produced it.
+The owner is the decision (D1–D8, `docs/PROGRESS.md`) or amendment that C1.4 settles.
+
+| Name | Default | Controls | Why this value | Owner |
+|---|---|---|---|---|
+| `limits.fileRefuseBytes` | 500 MB | Files above are rejected, naming the limit | SPEC §5.4 | D3 |
+| `limits.fileWarnBytes` | 100 MB, provisional | Above it the import warns it may run out of memory | Replaced by the measured `supportedFileBytes` | D3, A17 |
+| `limits.maxHarDepth` | 64 | Nesting pre-scan of the whole file before `JSON.parse` | §5.4 depth rule applied to the file itself | D3 |
+| `limits.maxBodyBytes` | 10 MB | Bodies above are not parsed or displayed | SPEC §5.4 | D2 |
+| `limits.maxBodyJsonDepth` | 64 | Deeper bodies are `too-deep`, not parsed | SPEC §5.4 | D2 |
+| `schema.maxDepth` | 32 | Deeper values become `{}`, Uncertain | SPEC F6 | D2 |
+| `schema.maxSamples` | 100 | Bodies used per endpoint, direction, status, media type | SPEC F6, A2 | D2 |
+| `schema.maxArrayElements` | 1,000 | Elements examined per array | SPEC F6 | D2 |
+| `schema.maxProperties` | 1,000 | Properties kept per object; more marks it truncated | Bounds memory on hostile objects | A18 |
+| `schema.minSamplesForRequired` | 2 | Objects needed before `required` is emitted | One sample cannot show optionality | A5 |
+| `params.maxDistinctValues` | 100 | Distinct values kept per parameter; the rest counted | Bounds memory; counts stay exact | A18 |
+| `normalize.n1Uuid` | `^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$` | N1 | SPEC F2; anchored, linear | F2 |
+| `normalize.n2MinDigits` | 5 | N2 all-digit length | SPEC F2 | F2 |
+| `normalize.n3MinDistinct` | 2 | N3 distinct final values | SPEC F2, compared after N1/N2 (A11) | A11 |
+| `redact.headerNames` | `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, plus the parameter list | Header values replaced | SPEC §5.2, A14 | A14 |
+| `redact.paramNames` | `token`, `access_token`, `refresh_token`, `api_key`, `apikey`, `password`, `secret`, `session`, plus `x-api-key`, `x-auth-token`, `x-csrf-token`, `csrf_token`, `client_secret`, `id_token`, `sessionid`, `private_key` | Whole-name, case-insensitive matches in query, form, JSON, cookies, headers | SPEC §5.2, A14 | A14 |
+| `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | A14 |
+| `classify.staticMediaPrefixes` | `image/`, `font/`, `audio/`, `video/`, `text/css`, `text/javascript`, `application/javascript` | `static-asset` class, with `_resourceType` | A3 | A3 |
+| `reveal.autoHideSeconds` | 30 | A revealed value hides itself after this | §5.3 hides on leaving; a timer also covers a forgotten reveal | A13 |
+
+## Worked example
+
+A synthetic capture `example.har` (CANARY values are fixture placeholders, never real):
+
+| # | Request | Response |
+|---|---|---|
+| 1 | `GET https://api.example.test/users/12345`, `Accept: application/json` | 200 `application/json; charset=utf-8` `{"id":12345,"name":"Ada","email":"ada@example.test"}` |
+| 2 | `GET https://api.example.test/users/67890`, `Accept: application/json` | 200 `application/json; charset=utf-8` `{"id":67890,"name":"Grace"}` |
+| 3 | `POST https://api.example.test/login`, `Authorization: Bearer CANARY-AUTH-0001`, `Content-Type: application/json`, body `{"username":"ada","password":"CANARY-PW-0001"}` | 200 `application/json` `{"token":"CANARY-TOK-0001","expiresIn":3600}` |
+
+**read**: the `File` is about 2 KB, under `limits.fileRefuseBytes`; the worker reads it as text.
+Progress: `{ phase: "read", done: <bytes>, total: <bytes> }`.
+
+**validate**: the depth pre-scan finds 7 levels (root, `log`, `entries`, entry, `request`,
+`headers`, header; ≤ 64); `JSON.parse` succeeds; `log.version` is
+`"1.2"`; `log.entries` has 3 items. No diagnostics.
+
+**normalize**: three entries, none skipped. Entry 1 becomes:
+
+```ts
+{ id: 1, meta: { startedDateTime: "2026-12-01T10:00:00.000Z", time: 42 },
+  request: { method: "GET", url: "https://api.example.test/users/12345",
+    origin: { scheme: "https", host: "api.example.test", port: 443 }, path: "/users/12345",
+    query: [], headers: [{ name: "Accept", lname: "accept", value: "application/json" }],
+    cookies: [], body: { kind: "none" } },
+  response: { status: 200, statusText: "", headers: [/* Content-Type */], cookies: [],
+    body: { kind: "json", mediaType: "application/json",
+            declaredMimeType: "application/json; charset=utf-8", size: 52, text: 0 } } }
+```
+
+Entry 3's request body is `{ kind: "json", mediaType: "application/json", text: 2 }`. Text
+table: `0` → entry 1 response, `1` → entry 2 response, `2` → entry 3 request, `3` → entry 3
+response. The file text and parsed root are released.
+
+**classify**: all three are `api` (JSON responses, no static signal), rule `A3-default`.
+Sensitivity marks, all on entry 3: request header `authorization` (`redact.headerNames`),
+request body `$.password` and response body `$.token` (`redact.paramNames`). No value changes.
+
+**group**: `12345` and `67890` are 5-digit segments, so N2 applies to each. Sorted by (origin,
+template, method):
+
+| Id | Candidate | Entries | Template provenance | Level |
+|---|---|---|---|---|
+| `ep-1` | `POST /login` | 3 | observed, entryIds [3] | Observed once |
+| `ep-2` | `GET /users/{id}` | 1, 2 | inferred, rule N2, support 2 of 2 | Inferred from multiple samples |
+
+**parameters**:
+
+| Endpoint | Parameter | Values (worker only) | Type claim | Presence |
+|---|---|---|---|---|
+| `ep-2` | path `id` | `12345` → [1], `67890` → [2] | integer, rule F4-type, 2 of 2: Inferred from multiple samples | 2 of 2 |
+| `ep-2` | header `Accept` | `application/json` → [1, 2] | string, 2 of 2: Inferred from multiple samples | 2 of 2 |
+| `ep-1` | header `Authorization` | raw value → [3], sensitive | string, 1 of 1: Uncertain | 1 of 1 |
+| `ep-1` | header `Content-Type` | `application/json` → [3] | string, 1 of 1: Uncertain | 1 of 1 |
+
+**schemas**: `ep-2`, response, 200, `application/json`, 2 samples used of 2:
+
+```ts
+{ samples: 2, entryIds: [1, 2], counts: { /* all 0 */ },
+  object: { count: 2, truncated: false, properties: Map {
+    "id"    => { present: 2, summary: { samples: 2, counts: { integer: 2 } } },
+    "name"  => { present: 2, summary: { samples: 2, counts: { string: 2 } } },
+    "email" => { present: 1, summary: { samples: 1, counts: { string: 1 } } } } },
+  limits: Set {} }
+```
+
+`id` and `name` are present in 2 of 2 objects and `object.count` ≥ 2, so they are required;
+`email` (1 of 2) is not, and its own claim is Uncertain (support 1). `ep-1` has one request and
+one response sample: `required` is omitted (A5) and both schemas are Uncertain; the password
+and token properties keep their type (`string`) and no value.
+
+**redact**: the `ep-1` request body as `SafeText`, re-indented from the captured tokens (A15):
+
+```json
+{
+  "username": "ada",
+  "password": "[REDACTED]"
+}
+```
+
+The `Authorization` value becomes `[REDACTED]` with `valueId: "v-1"` for a deliberate reveal.
+
+**view**: the `EndpointRow` the UI receives for `ep-2`:
+
+```json
+{ "id": "ep-2", "method": "GET", "template": "/users/{id}", "origin": "https://api.example.test",
+  "requestCount": 2, "statuses": [200], "normalized": true,
+  "templateLevel": "Inferred from multiple samples", "trafficClass": "api",
+  "searchText": ["/users/{id}", "/users/12345", "/users/67890"] }
+```
+
+**export**: the OpenAPI fragment for `ep-2` with default options (no observed values, A7; one
+server, A1):
+
+```yaml
+servers:
+  - url: https://api.example.test
+paths:
+  /users/{id}:
+    get:
+      summary: GET /users/{id} (observed 2 times)
+      description: Observed 2 times in this capture. Path segment 2 replaced by {id} (rule N2, inferred).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+          x-archaeologist: { classification: inferred, indicator: Inferred from multiple samples, observations: 2, rule: N2 }
+        - name: Accept
+          in: header
+          schema: { type: string }
+          x-archaeologist: { classification: observed, indicator: Observed multiple times, observations: 2, seenIn: 2 of 2 }
+      responses:
+        "200":
+          description: Observed 2 times.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  name: { type: string }
+                  email:
+                    type: string
+                    x-archaeologist: { classification: inferred, indicator: Uncertain, observations: 1 }
+                required: [id, name]
+                x-archaeologist: { classification: inferred, indicator: Inferred from multiple samples, observations: 2 }
+```
+
+The `Accept` header is not marked required (F4). `ep-1` would carry "Authorization header
+observed on 1 of 1 requests" in its description and no security scheme (A8).

@@ -154,7 +154,7 @@ flowchart LR
 | `docs/MCP.md` | docs | MCP server documentation: what each server gives, the human check it replaces, fallbacks, exact install commands, maintenance check and safety rules. | — | — |
 | `docs/PROGRESS.md` | docs | Progress tracker: one section per chunk with checkboxes, planned/actual time and gates; decisions D1-D8 with starting positions; recorded cuts. | — | — |
 | `docs/SPEC.md` | docs | Product build specification (source of truth for behaviour, §1-§10 and §12): features 1-9, privacy, UI, data model, tests, scope and definition of done. | — | — |
-| `docs/SPEC_AMENDMENTS.md` | docs | Proposed spec amendments A1-A17: what SPEC says, the proposal, why and status; decided in C1.4. | — | — |
+| `docs/SPEC_AMENDMENTS.md` | docs | Proposed spec amendments A1-A18: what SPEC says, the proposal, why and status; decided in C1.4. | — | — |
 | `docs/architecture/ARCHITECTURE.md` | docs | System architecture: context and container diagrams, pipeline stages with failure behaviour, invariants I1-I3, layer rules, session lifecycle, platform port, performance budgets, non-goals and tradeoffs. | — | — |
 | `docs/architecture/DATA_MODEL.md` | docs | Data model sketches: ids, diagnostics, NormalizedEntry, provenance and evidence levels, analysis structures, Safe types and view-models, worker protocol, export bundle, policy table and a worked example. | — | — |
 | `docs/design/SKILL_NOTES.md` | docs | Design and motion skill notes: inventory with versions and licences, exact commands and settings, cautions, and extra-skill decisions. | — | — |

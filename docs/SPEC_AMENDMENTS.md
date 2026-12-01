@@ -189,3 +189,14 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: reading 500 MB into one string and parsing it may need several GB (not yet
   measured); claiming support we have not run breaks constraint 8.
 - **Status**: proposed.
+
+## A18 Caps on collections built from capture keys
+
+- **Spec**: F6 caps depth, samples and array elements; objects and parameter values are uncapped.
+- **Proposal**: at most `schema.maxProperties` (1,000) properties per object summary and
+  `params.maxDistinctValues` (100) distinct values per parameter are kept; beyond them the
+  summary is marked truncated (Uncertain, `limit-properties` / `limit-values`) while counts stay
+  exact.
+- **Why**: one hostile body with a million keys would otherwise exhaust worker memory
+  (§5.4 "never crash"); the label keeps the omission visible (constraint 2).
+- **Status**: proposed.
