@@ -120,7 +120,12 @@ export function parseJsonGuarded(text: string): ParseOutcome {
   }
 }
 
-export function classifyBody(source: BodySource, where: BodyWhere): ClassifiedBody {
+/** `parse: false` classifies without parsing JSON (no `parse`, no parse diagnostics; C6.4 samples first). */
+export function classifyBody(
+  source: BodySource,
+  where: BodyWhere,
+  options: { readonly parse?: boolean } = {},
+): ClassifiedBody {
   const media = essence(source.mimeType);
   const diagnostics: Diagnostic[] = [];
   const at = { entryId: where.entryId, field: where.field };
@@ -167,6 +172,7 @@ export function classifyBody(source: BodySource, where: BodyWhere): ClassifiedBo
   const kept = { text, decodedFromBase64: decoded };
   if (media === undefined) return result("text", kept);
   if (isJson(media)) {
+    if (options.parse === false) return result("json", kept);
     const parse = parseJsonGuarded(text);
     if (!parse.ok) {
       const detail =

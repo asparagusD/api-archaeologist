@@ -75,7 +75,10 @@ export async function runCanaryHarness(
     if (ready?.type !== "ready") throw new Error("the fixture must open");
     const rows = (await ask({ type: "list" })).at(-1);
     if (rows?.type === "rows")
-      for (const row of rows.rows) await ask({ type: "detail", endpointId: row.id });
+      for (const row of rows.rows) {
+        await ask({ type: "detail", endpointId: row.id });
+        await ask({ type: "schemas", endpointId: row.id });
+      }
     const fields: { entryId: number; field: FieldRef }[] = [];
     for (let entryId = 1; entryId <= ready.summary.entries; entryId++) {
       const reply = (await ask({ type: "evidence", entryId })).at(-1);

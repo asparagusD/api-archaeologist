@@ -218,7 +218,7 @@ interface TypeSummary {             // as built in C6.2: src/engine/schema/summa
 interface SchemaClaim {
   direction: "request" | "response"; status?: number; mediaType: string;  // A2
   schema: SchemaNode;               // JSON Schema subset; every node has its own Provenance
-  sampled: { used: number; observed: number };                            // F6 sample limit
+  sampled: { observed: number; chosen: number; parsed: number };          // F6 limit, ADR-0019
 }
 ```
 
@@ -305,6 +305,16 @@ the one raw type, `RevealedValue`, appears only in the reveal answer and is acce
 reveal component. A cast (`as SafeText`) would bypass the brand; C2.3 adds a lint rule banning
 it outside `safe.ts`, and the canary harness (G3) catches anything that slips through (I2).
 
+### Schema view (C6.4, as built)
+
+`src/engine/schema/endpointSchemas.ts` groups an endpoint's bodies (request by media type,
+response by status and media type, A2; no body, no group) and infers a schema for JSON groups;
+other groups keep their media type and "automatic schema inference unavailable".
+`src/engine/view/schemaView.ts` sends each group as a `SchemaGroupView`: direction, status, Safe
+media type, state, note, body count, body kinds with counts, `sampled`, and the tree flattened in
+pre-order as `SchemaNodeView`s (depth, role, Safe property name, type, presence k of n, required,
+required withheld, notes, `ClaimView`s), capped at `view.maxSchemaNodes`. No body value crosses.
+
 ## Worker protocol
 
 ```ts
@@ -314,6 +324,7 @@ type WorkerRequest = Envelope & (
   | { type: "import"; file: File }
   | { type: "list" }
   | { type: "detail"; endpointId: EndpointId }
+  | { type: "schemas"; endpointId: EndpointId }                      // C6.4, built on first request
   | { type: "originals"; endpointId: EndpointId; offset: number }   // paging (G0 review)
   | { type: "search"; text: string }                // app input, not capture text; matches originals
   | { type: "reveal"; valueId: ValueId }
@@ -326,6 +337,7 @@ type WorkerResponse = Envelope & (
   | { type: "invalid"; error: ReadErrorKind; diagnostic: Diagnostic }   // fatal (C3.4)
   | { type: "rows"; rows: EndpointRow[] }
   | { type: "detail"; detail: EndpointDetail }
+  | { type: "schemas"; endpointId: EndpointId; groups: SchemaGroupView[] }  // C6.4 (below)
   | { type: "originalsPage"; endpointId: EndpointId; offset: number; total: number; urls: SafeText[] }
   | { type: "searchHits"; endpointIds: EndpointId[] }
   | { type: "revealed"; valueId: ValueId; value: RevealedValue }      // A13, the only raw value
@@ -381,7 +393,7 @@ owns it.
 | `limits.maxBodyBytes` | 10 MB | Bodies above are not parsed or displayed | SPEC §5.4 | ADR-0003 |
 | `limits.maxBodyJsonDepth` | 64 | Deeper bodies are `too-deep`, not parsed | SPEC §5.4 | ADR-0003 |
 | `schema.maxDepth` | 32 | Deeper values become `{}`, Uncertain | SPEC F6 | ADR-0006 |
-| `schema.maxSamples` | 100 | First bodies by find number used per endpoint, direction, status, media type | SPEC F6, A2 | ADR-0006 |
+| `schema.maxSamples` | 100 | Bodies used per endpoint, direction, status, media type: one per find-number window, first and last fixed; every claim of a sampled group carries `limit-samples` | SPEC F6, A2 | ADR-0019 |
 | `schema.maxArrayElements` | 1,000 | Elements examined per array | SPEC F6 | ADR-0006 |
 | `schema.maxProperties` | 1,000 | Properties kept per object; more marks it truncated | Bounds memory on hostile objects (A18) | ADR-0006 |
 | `schema.minSamplesForRequired` | 2 | Distinct bodies needed before `required` is emitted | One body cannot show optionality (A5) | ADR-0006 |
@@ -421,6 +433,7 @@ owns it.
 | `view.maxSearchPathsPerRow` | 50 | Distinct original paths carried per row for UI search; beyond it the worker searches | Keeps `rows` small with 150,000 originals (G0 review) | ADR-0008 |
 | `view.maxOriginalsPerPage` | 500 | Original URLs per `originalsPage` | Detail opens fast; all originals stay reachable (constraint 6) | ADR-0008 |
 | `view.maxEntryIdsPerView` | 500 | Find numbers per `EvidenceView`; `entryCount` gives the total | Bounds message size | ADR-0008 |
+| `view.maxSchemaNodes` | 2,000 | Schema tree nodes per body group in a `schemas` reply; the rest counted in `omittedNodes` | Bounds message size; the schema itself is unchanged | C6.4 |
 | `reveal.autoHideSeconds` | 30 | A revealed value hides itself after this | §5.3 hides on leaving; a timer also covers a forgotten reveal (A13) | ADR-0008 |
 
 ## Worked example

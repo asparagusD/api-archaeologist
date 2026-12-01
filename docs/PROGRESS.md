@@ -281,13 +281,15 @@ ms": the detector tests use 100,000-character strings (the C5.4 brief's size), e
 Time: planned 2.0 h / actual —
 Gate: G4
 
-- [x] C6.1 body classification (`schema/classifyBody.ts`; display still uses `safeBody`, switched
-  to the classifier in C6.4, which also closes the §9.1 "malformed JSON body labelled" item in the UI)
+- [x] C6.1 body classification (`schema/classifyBody.ts`; display still uses `safeBody`. Moved
+  from C6.4 to C9.6: switching display to the classifier decodes base64 JSON bodies, which
+  `secrets-everywhere` shows only as binary today, so it needs its own canary review)
 - [x] C6.2 summary merge (`schema/summary.ts`; merge laws and order independence as properties)
 - [x] C6.3 emit schema (a: `schema/emit.ts`; b: Ajv 8.20.0 dev-only, validity and soundness
   properties; c: ADR-0018, graph rules keeping Ajv and `tests/` out of `src/`; a `dist/` scan owned by C11). C7: Ajv skips `__proto__` in `properties`
   and throws on lone-surrogate names (DEBUG_LOG); the export validator must not be trusted there
-- [ ] C6.4 per-endpoint wiring
+- [x] C6.4 per-endpoint wiring (`schema/endpointSchemas.ts`, ADR-0019 stratified sampling,
+  `view/schemaView.ts` and the `schemas` worker request, CLI schema counts and node support)
 - [ ] C6.G gate G4
 
 ## C7 exports

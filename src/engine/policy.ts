@@ -34,6 +34,8 @@ export interface Policy {
     readonly maxProperties: number;
     /** ADR-0006 (A5 as changed): distinct bodies needed before `required` is emitted. */
     readonly minSamplesForRequired: number;
+    /** ADR-0006, ADR-0019 (SPEC F6): bodies used per group, one per find-number window. */
+    readonly maxSamples: number;
   };
   readonly params: {
     /** ADR-0015: observations needed before a type narrower than string is inferred. */
@@ -84,6 +86,8 @@ export interface Policy {
     readonly maxOriginalsPerPage: number;
     /** ADR-0008: find numbers per ClaimView; `entryCount` gives the total. */
     readonly maxEntryIdsPerView: number;
+    /** C6.4: schema tree nodes per body group in the schema view; the rest are counted. */
+    readonly maxSchemaNodes: number;
   };
 }
 
@@ -145,7 +149,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.16.0",
+  version: "0.17.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -291,6 +295,7 @@ export const policy: Policy = Object.freeze({
     maxArrayElements: 1_000,
     maxProperties: 1_000,
     minSamplesForRequired: 2,
+    maxSamples: 100,
   }),
   classify: Object.freeze({
     /**
@@ -384,5 +389,7 @@ export const policy: Policy = Object.freeze({
     maxOriginalsPerPage: 500,
     /** ADR-0008: bounds message size. */
     maxEntryIdsPerView: 500,
+    /** C6.4, no ADR (message size only; omitted nodes are counted and the schema is unchanged). */
+    maxSchemaNodes: 2_000,
   }),
 });

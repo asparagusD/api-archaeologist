@@ -12,7 +12,10 @@ import { checkSize } from "../engine/har/readCapture";
 import { fatal } from "../engine/model/diagnostic";
 import { entryIdFromPosition, type EntryId } from "../engine/model/ids";
 import { policy } from "../engine/policy";
+import { endpointSchemas } from "../engine/schema/endpointSchemas";
 import { buildDetail, buildEvidence, buildRow, buildSessionView } from "../engine/view/build";
+import { buildSchemaGroups } from "../engine/view/schemaView";
+import type { SchemaGroupView } from "../engine/view/types";
 import { ViewContext } from "../engine/view/safe";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 import { asRevealed, originalValue } from "./reveal";
@@ -24,6 +27,8 @@ interface Opened {
   /** Each grouped entry's origin key, for per-origin REDACTED-n numbers. */
   readonly originOf: ReadonlyMap<EntryId, string>;
   readonly ctx: ViewContext;
+  /** Schema views per endpoint, built on first request (the inference is deterministic). */
+  readonly schemas: Map<string, readonly SchemaGroupView[]>;
   revealCount: number;
 }
 
@@ -85,6 +90,7 @@ export function createWorkerSession(): WorkerSession {
       byId: new Map(result.endpoints.map((c) => [c.id as string, c])),
       originOf,
       ctx,
+      schemas: new Map(),
       revealCount: 0,
     };
     post({
@@ -107,6 +113,16 @@ export function createWorkerSession(): WorkerSession {
         const c = o.byId.get(request.endpointId);
         if (c === undefined) return refuse("unknown-endpoint");
         return post({ ...ids, type: "detail", detail: buildDetail(c, o.store, o.ctx) });
+      }
+      case "schemas": {
+        const c = o.byId.get(request.endpointId);
+        if (c === undefined) return refuse("unknown-endpoint");
+        let groups = o.schemas.get(request.endpointId);
+        if (groups === undefined) {
+          groups = buildSchemaGroups(endpointSchemas(c, o.store), o.ctx);
+          o.schemas.set(request.endpointId, groups);
+        }
+        return post({ ...ids, type: "schemas", endpointId: request.endpointId, groups });
       }
       case "evidence": {
         const e = o.store.entry(entryIdFromPosition(request.entryId - 1));

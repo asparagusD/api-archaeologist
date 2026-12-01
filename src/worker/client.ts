@@ -33,7 +33,10 @@ export type WorkerFactory = () => WorkerLike;
 
 /** A view reply (Safe data only; `revealed` carries the one value the user asked for). */
 export type ViewReply =
-  | Extract<WorkerResponse, { type: "rows" | "detail" | "evidence" | "revealed" | "refused" }>
+  | Extract<
+      WorkerResponse,
+      { type: "rows" | "detail" | "evidence" | "schemas" | "revealed" | "refused" }
+    >
   | { type: "superseded" | "no-session" | "failed" };
 
 export interface EngineClient {
@@ -41,6 +44,7 @@ export interface EngineClient {
   list(): Promise<ViewReply>;
   detail(endpointId: string): Promise<ViewReply>;
   evidence(entryId: number): Promise<ViewReply>;
+  schemas(endpointId: string): Promise<ViewReply>;
   reveal(entryId: number, field: FieldRef): Promise<ViewReply>;
   dispose(): void;
 }
@@ -171,6 +175,7 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
     list: () => ask({ type: "list" } as never),
     detail: (endpointId) => ask({ type: "detail", endpointId } as never),
     evidence: (entryId) => ask({ type: "evidence", entryId } as never),
+    schemas: (endpointId) => ask({ type: "schemas", endpointId } as never),
     reveal: (entryId, field) => ask({ type: "reveal", entryId, field } as never),
     dispose: endCurrent,
   };
