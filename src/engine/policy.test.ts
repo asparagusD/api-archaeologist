@@ -72,6 +72,8 @@ describe("policy", () => {
     const lastApi = Math.max(...order.map((r, i) => (TRAFFIC_RULES[r].class === "api" ? i : -1)));
     expect(lastApi).toBeLessThan(firstStatic);
     expect(policy.view.hiddenTrafficClasses).toEqual(["static-asset", "preflight"]);
+    expect(policy.classify.browserManagedHeaderPrefixes).toEqual(["sec-"]);
+    for (const name of policy.classify.browserManagedHeaders) expect(name).toMatch(/^[a-z-]+$/);
     for (const value of Object.values(policy.classify)) expect(Object.isFrozen(value)).toBe(true);
     for (const ext of policy.classify.staticExtensions) expect(ext).toMatch(/^[a-z0-9]+$/);
   });

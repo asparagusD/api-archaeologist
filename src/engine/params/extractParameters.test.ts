@@ -132,21 +132,77 @@ describe("extractParameters: query parameters", () => {
   });
 });
 
+describe("extractParameters: headers and cookies", () => {
+  it("compares header names case-insensitively and shows the first observed spelling", () => {
+    const find = capture(
+      (e) => e.get(`${A}/h`).header("X-Trace-Id", "a"),
+      (e) => e.get(`${A}/h`).header("x-trace-id", "b"),
+    );
+    const [h] = find("GET", "/h").parameters.filter((p) => p.location === "header");
+    expect(h?.name.value).toBe("X-Trace-Id");
+    expect(h?.name.provenance).toEqual({ kind: "observed", entryIds: [1, 2] });
+    expect(h?.presence).toEqual({ seenIn: 2, of: 2 });
+  });
+
+  it("groups headers as standard (policy list, prefixes) or application-specific", () => {
+    const find = capture((e) =>
+      e
+        .get(`${A}/h`)
+        .header("User-Agent", "u")
+        .header("Sec-Fetch-Mode", "cors")
+        .header("X-Api-Version", "3"),
+    );
+    const groups = find("GET", "/h")
+      .parameters.filter((p) => p.location === "header")
+      .map((p) => [p.name.value, p.group?.value, p.group?.provenance.kind]);
+    expect(groups).toEqual([
+      ["Sec-Fetch-Mode", "standard", "inferred"],
+      ["User-Agent", "standard", "inferred"],
+      ["X-Api-Version", "application", "inferred"],
+    ]);
+  });
+
+  it("never reports HTTP/2 pseudo-headers and never marks a parameter required", () => {
+    const find = capture((e) => e.get(`${A}/h`).header(":authority", "x").header("Accept", "*/*"));
+    const params = find("GET", "/h").parameters;
+    expect(params.map((p) => p.name.value)).toEqual(["Accept"]);
+    for (const p of params) expect(Object.keys(p)).not.toContain("required");
+  });
+
+  it("reports cookie names only, with presence", () => {
+    const find = capture(
+      (e) => e.get(`${A}/c`).set("request.cookies", [{ name: "theme", value: "dark" }]),
+      (e) => e.get(`${A}/c`),
+    );
+    const { cookies } = find("GET", "/c");
+    expect(cookies).toEqual([
+      {
+        name: { value: "theme", provenance: { kind: "observed", entryIds: [1] } },
+        presence: { seenIn: 1, of: 2 },
+      },
+    ]);
+  });
+});
+
 describe("extractParameters: ordering", () => {
-  it("orders path parameters by position, then query names by code unit", () => {
-    const find = capture((e) => e.get(`${A}/a/12345/b/67890?z=1&a=2`));
+  it("orders path by position, then query, header and cookie names by code unit", () => {
+    const find = capture((e) =>
+      e.get(`${A}/a/12345/b/67890?z=1&a=2`).header("X-B", "1").header("Accept", "x"),
+    );
     const params = find("GET", "/a/{id}/b/{id2}").parameters;
     expect(params.map((p) => `${p.location}:${p.name.value}`)).toEqual([
       "path:id",
       "path:id2",
       "query:a",
       "query:z",
+      "header:Accept",
+      "header:X-B",
     ]);
   });
 
   it("gives the same result whatever the order of entries in the file", () => {
     const configure = [
-      (e: EntryBuilder) => e.get(`${A}/q`).query("b", "1"),
+      (e: EntryBuilder) => e.get(`${A}/q`).query("b", "1").header("X-A", "1"),
       (e: EntryBuilder) => e.get(`${A}/q`).query("a", "x").query("b", "2"),
     ];
     const one = capture(...configure)("GET", "/q").parameters.map(view);

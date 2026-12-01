@@ -147,15 +147,17 @@ type Rule = "N1" | "N2" | "N3" | "N4";
 type Segment = { kind: "literal"; text: string; possiblyDynamic?: "N3" | "N4" }   // weak candidate left literal
              | { kind: "param"; name: string; rules: Rule[]; distinct: number };  // A6, A19, ADR-0013
 
-interface ParameterClaim {
-  name: string;                                            // first observed spelling
-  location: "path" | "query" | "header" | "form";          // form: A4
-  values: Map<string, EntryId[]>;                          // raw, worker only; capped (policy)
-  type: Claim<"integer" | "number" | "boolean" | "string">; // A16 grammar
+interface ParameterClaim {                                 // C5.2: src/engine/params/extractParameters.ts
+  location: "path" | "query" | "header";                   // "form" (A4) joins with form bodies
+  name: Claim<string>;                                     // path: the template's inference; else observed, first spelling
+  values: Map<string, EntryId[]>;                          // raw, worker only; first params.maxDistinctValues by find number
+  moreValues: number;                                      // distinct values beyond the cap ("and m more")
+  type: Claim<"integer" | "number" | "boolean" | "string">; // A16 grammar, A23 minimum; limit-values when capped
   presence: { seenIn: number; of: number };                // observed count, "seen in all" = equal
-  sensitive: boolean;                                      // from classify marks
-  browserManaged: boolean;                                 // A21 label, inferred
+  group?: Claim<"standard" | "application">;               // headers: A21 list, rule A21-header-group
+  // sensitivity marks come from the redaction stage (C5.4), not from this claim
 }
+interface CookieNameClaim { name: Claim<string>; presence: { seenIn: number; of: number } } // names only
 ```
 
 A parameter carries two separate claims, shown and exported separately (G0 review): `type` is

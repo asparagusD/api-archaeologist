@@ -1,16 +1,18 @@
-// Parameters of one endpoint candidate (SPEC Feature 4, DATA_MODEL ParameterClaim, A18, A23):
-// path parameters from the template (name inferred with the template) and query parameters from
-// the decoded URL query (names observed), each with its distinct values and find numbers,
-// presence k of n and an inferred type. Nothing is ever marked required (F4). Values are raw:
-// this runs in the worker and redaction happens at the boundary (C5.5). Capture keys live only
-// in Maps.
+// Parameters of one endpoint candidate (SPEC Feature 4, DATA_MODEL ParameterClaim, A18, A21,
+// A23): path parameters from the template (name inferred with the template), query parameters
+// from the decoded URL query and request headers by ASCII lower-cased name (names observed),
+// each with its distinct values and find numbers, presence k of n and an inferred type; cookie
+// names with presence only. Nothing is ever marked required (F4). Values are raw: this runs in
+// the worker and redaction happens at the boundary (C5.5). Capture keys live only in Maps.
 import type { EndpointCandidate } from "../endpoints/group.ts";
-import { observed, type Claim, type NonEmpty } from "../model/claim.ts";
+import { inferred, observed, type Claim, type NonEmpty } from "../model/claim.ts";
 import type { LimitCode } from "../model/diagnostic.ts";
 import type { NormalizedEntry } from "../model/entry.ts";
 import type { EntryId } from "../model/ids.ts";
 import { policy } from "../policy.ts";
 import { inferScalarType, type ObservedValue, type ScalarType } from "./inferScalarType.ts";
+
+export type HeaderGroup = "standard" | "application";
 
 export interface Presence {
   /** Entries of the candidate in which the parameter appeared; "seen in all" when equal. */
@@ -19,8 +21,8 @@ export interface Presence {
 }
 
 export interface ParameterClaim {
-  readonly location: "path" | "query";
-  /** Path: inferred with the template; query: observed. */
+  readonly location: "path" | "query" | "header";
+  /** Path: inferred with the template; query and header: observed (first spelling for headers). */
   readonly name: Claim<string>;
   /** Raw distinct values (worker only), sorted, at most `params.maxDistinctValues`. */
   readonly values: ReadonlyMap<string, readonly EntryId[]>;
@@ -28,10 +30,18 @@ export interface ParameterClaim {
   readonly moreValues: number;
   readonly type: Claim<ScalarType>;
   readonly presence: Presence;
+  /** Headers only (A21). */
+  readonly group?: Claim<HeaderGroup>;
+}
+
+export interface CookieNameClaim {
+  readonly name: Claim<string>;
+  readonly presence: Presence;
 }
 
 export interface EndpointParameters {
   readonly parameters: readonly ParameterClaim[];
+  readonly cookies: readonly CookieNameClaim[];
 }
 
 export interface EntrySource {
@@ -58,6 +68,11 @@ class Collector {
 const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const sortedIds = (ids: Iterable<EntryId>) => [...ids].sort((a, b) => a - b);
 const nonEmpty = <T>(list: readonly T[]) => list as unknown as NonEmpty<T>;
+
+function isStandardHeader(lname: string): boolean {
+  const { browserManagedHeaders: names, browserManagedHeaderPrefixes: prefixes } = policy.classify;
+  return names.includes(lname) || prefixes.some((p) => lname.startsWith(p));
+}
 
 /** Values in find-number order of first appearance; the first `maxDistinctValues` are kept. */
 function valueClaims(c: Collector, of: number) {
@@ -100,15 +115,27 @@ export function extractParameters(
 ): EndpointParameters {
   const of = endpoint.entryIds.length;
   const query = new Map<string, Collector>();
+  const headers = new Map<string, Collector>();
+  const cookies = new Map<string, Set<EntryId>>();
   const collect = (map: Map<string, Collector>, key: string, name: string) => {
     let c = map.get(key);
     if (c === undefined) map.set(key, (c = new Collector(name)));
     return c;
   };
+  // Entries in find-number order, so a header's first spelling is the first observed one.
   for (const id of sortedIds(endpoint.entryIds)) {
     const e = source.entry(id);
     if (e === undefined) continue;
     for (const q of e.request.query) collect(query, q.name, q.name).add(q.value, id);
+    for (const h of e.request.headers) {
+      if (h.lname.startsWith(":")) continue; // HTTP/2 pseudo-headers are not parameters (F4)
+      collect(headers, h.lname, h.name).add(h.value, id);
+    }
+    for (const k of e.request.cookies) {
+      let ids = cookies.get(k.name);
+      if (ids === undefined) cookies.set(k.name, (ids = new Set()));
+      ids.add(id);
+    }
   }
   const named = (map: Map<string, Collector>) =>
     [...map].sort(([a], [b]) => byCodeUnit(a, b)).map(([key, c]) => ({ key, c }));
@@ -117,5 +144,28 @@ export function extractParameters(
     name: observed(c.name, nonEmpty(sortedIds(c.entries))),
     ...valueClaims(c, of),
   }));
-  return { parameters: [...pathParameters(endpoint, of), ...queryParams] };
+  const headerParams = named(headers).map(({ key, c }): ParameterClaim => {
+    const ids = sortedIds(c.entries);
+    const group: HeaderGroup = isStandardHeader(key) ? "standard" : "application";
+    return {
+      location: "header",
+      name: observed(c.name, nonEmpty(ids)),
+      ...valueClaims(c, of),
+      group: inferred(group, {
+        rule: "A21-header-group",
+        support: ids.length,
+        outOf: ids.length,
+        entryIds: ids,
+      }),
+    };
+  });
+  return {
+    parameters: [...pathParameters(endpoint, of), ...queryParams, ...headerParams],
+    cookies: [...cookies]
+      .sort(([a], [b]) => byCodeUnit(a, b))
+      .map(([name, ids]) => ({
+        name: observed(name, nonEmpty(sortedIds(ids))),
+        presence: { seenIn: ids.size, of },
+      })),
+  };
 }

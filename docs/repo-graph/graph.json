@@ -786,13 +786,13 @@
       "id": "src/engine/params/extractParameters.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Parameter extraction tests: SPEC F4 examples (path id integer; page string under A23), repeated query keys counted once per request, partial presence, empty values, the distinct-value cap with limit-values, hostile names, path-then-name ordering and entry-order independence."
+      "purpose": "Parameter extraction tests: SPEC F4 examples (path id integer; page string under A23), repeated query keys counted once per request, partial presence, empty values, the distinct-value cap with limit-values, hostile names, headers case-insensitive with first spelling, A21 grouping, pseudo-headers skipped, nothing required, cookie names only, ordering and entry-order independence."
     },
     {
       "id": "src/engine/params/extractParameters.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Parameter claims of one endpoint (SPEC F4): path parameters from template positions (name inferred with the template) and query parameters from the decoded query (name observed), each with raw distinct values and find numbers capped by params.maxDistinctValues plus a count of the rest, presence k of n and a type over every value; never marked required; capture keys only in Maps."
+      "purpose": "Parameter claims of one endpoint (SPEC F4): path parameters from template positions (name inferred with the template), query parameters from the decoded query and request headers by lower-cased name (names observed, first spelling; pseudo-headers skipped; headers grouped standard or application by the A21 policy list), each with raw distinct values and find numbers capped by params.maxDistinctValues plus a count of the rest, presence k of n and a type over every value; cookie names with presence only; never marked required; capture keys only in Maps."
     },
     {
       "id": "src/engine/params/inferScalarType.test.ts",

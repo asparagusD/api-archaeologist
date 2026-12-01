@@ -213,7 +213,7 @@ Commit-message errata (pushed history is not rewritten):
   commit.
 
 - [x] C5.1 scalar types (ADR-0015, A23: one entry cannot narrow a type; withheld types marked)
-- [ ] C5.2 parameters
+- [x] C5.2 parameters (a: path and query; b: request headers with A21 grouping, cookie names)
 - [ ] C5.3 name rules
 - [ ] C5.4 value patterns + traversal
 - [ ] C5.5 Safe view-models + reveal

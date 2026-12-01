@@ -82,12 +82,16 @@ export interface ClassifyPolicy {
   /** Lower case; matched against the last non-empty path segment. */
   readonly graphqlPathSegments: readonly string[];
   readonly graphqlMediaTypes: readonly string[];
+  /** A21: lower-case header names grouped as standard (set by the browser). */
+  readonly browserManagedHeaders: readonly string[];
+  /** A21: lower-case name prefixes grouped the same way. */
+  readonly browserManagedHeaderPrefixes: readonly string[];
 }
 
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.9.0",
+  version: "0.10.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -217,6 +221,21 @@ export const policy: Policy = Object.freeze({
     ]),
     graphqlPathSegments: list(["graphql"]),
     graphqlMediaTypes: list(["application/graphql"]),
+    /** A21 (presentation only, reversible here): still reported and exported. */
+    browserManagedHeaders: list([
+      "accept-encoding",
+      "accept-language",
+      "user-agent",
+      "connection",
+      "host",
+      "referer",
+      "origin",
+      "dnt",
+      "priority",
+      "cache-control",
+      "pragma",
+    ]),
+    browserManagedHeaderPrefixes: list(["sec-"]),
   }),
   view: Object.freeze({
     /** A3: hidden from the list by default behind a counted toggle; never deleted. */
