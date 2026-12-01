@@ -1002,7 +1002,7 @@
       "id": "tools/bench/parseMemory.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "Parse-memory spike harness: starts the release exe with a WebView2 debug port, sets the file input over CDP, times the final status and samples WebView2 renderer private bytes from the OS; prints numbers and app status only."
+      "purpose": "Import benchmark harness: starts the release exe with a WebView2 debug port, sets the file input over CDP, waits for the final status, records when each import phase line first appears and the total time, and samples WebView2 renderer private bytes from the OS; prints numbers and app status only."
     },
     {
       "id": "tools/cli/analyze.ts",

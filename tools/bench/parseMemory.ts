@@ -189,16 +189,30 @@ async function measure(exe: string, port: number, file: string) {
     const t0 = performance.now();
     await cdp.send("DOM.setFileInputFiles", { nodeId: input.nodeId, files: [file] });
     let status: string | null = null;
+    /** When each status line was first seen, ms after the file was set (C3.5 phase lines). */
+    const firstSeen: Record<string, number> = {};
     while (performance.now() - t0 < 180_000) {
       if (cdp.crashed) {
         status = "renderer crashed";
         break;
       }
       status = await cdp.status().catch(() => "page not answering");
-      if (status !== "Reading the file…" && status !== "No file opened yet.") break;
+      if (status !== null && !(status in firstSeen)) {
+        firstSeen[status] = Math.round(performance.now() - t0);
+      }
+      if (status === null || status.startsWith("Opened") || status.startsWith("This file")) break;
+      if (status === "page not answering") break;
       await sleep(50);
     }
     const ms = Math.round(performance.now() - t0);
+    const at = (line: string) => firstSeen[line] ?? null;
+    const parseAt = at("Parsing the JSON…");
+    const normalizeAt = at("Reading entries…");
+    const phasesMs = {
+      read: parseAt,
+      parse: parseAt !== null && normalizeAt !== null ? normalizeAt - parseAt : null,
+      normalize: normalizeAt !== null ? ms - normalizeAt : null,
+    };
     await sleep(800);
     s.stop();
     cdp.close();
@@ -210,6 +224,7 @@ async function measure(exe: string, port: number, file: string) {
       fileMB: Math.round(statSync(file).size / MB),
       status,
       ms,
+      phasesMs,
       rendererBaselineMB: Math.round(baseRenderer / MB),
       rendererPeakMB: Math.round(peakRenderer / MB),
       rendererDeltaMB: Math.round((peakRenderer - baseRenderer) / MB),

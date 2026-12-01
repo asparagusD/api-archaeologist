@@ -96,15 +96,49 @@ Closed by PR #2 (merged with `--merge`, branch deleted).
 
 ## C3 HAR ingest
 
-Time: planned 6 h (set at the C3 kickoff, 2026-12-01) / actual —
+Time: planned 6 h (set at the C3 kickoff, 2026-12-01) / actual ≈ 1.6 h measured by timestamps
+(UTC+6): C3 kickoff ≈ 20:55, just after C2 closed at 20:52, first C3 commit `963875f` at 21:06,
+gate record at ≈ 22:30 on 2026-12-01. Under plan; no cuts. The PR and merge are not done yet.
 Gate: G1
+
+G1: PASS (2026-12-01), against the C3.G checklist:
+
+- Mutation property test (`tests/property/normalizeEntry.test.ts`): 1,000 runs on seed
+  20261201 pass; no counter-example was ever found, so none had to be kept; the coverage check
+  confirms the generator reaches kept, skipped, warning and info outcomes.
+- Fixture predictions (`tests/fixtures/ingest.test.ts`, `predictions.ts`): minimal,
+  spec-examples, malformed-entries, messy and hostile each open with exactly their predicted
+  counts and diagnostic groups with find numbers; a prediction exists for every registered
+  fixture.
+- Hostile `__proto__` / `constructor` / `prototype` keys at creator, entry and request level and
+  as header, query and form names: Object, Array and Function prototypes are unchanged after the
+  import (asserted), the names stay data, no canary reaches the summary.
+- `large-synthetic` 10 MB and 50 MB, release build: read / parse / normalize / total times and
+  renderer peak memory in `docs/BENCHMARKS.md` (50 MB: 518 ms total, renderer +207 MB). During
+  the 50 MB import the UI thread's longest task was 13 ms (chrome-devtools trace of the
+  production browser build); the 451 ms parse-and-normalize task ran on the worker thread.
+- `git grep -n "console\." -- src/engine src/worker`: no matches.
+- Two imports in a row share nothing: `src/worker/sessions.test.ts` (second summary equals a
+  fresh open, first worker terminated, late replies dropped), plus the C3.4 browser and C3.5
+  desktop runs that imported files back to back.
+
+TEST_STRATEGY's G1 lists more than the C3.G checklist; these are open and owned as stated:
+
+- §9.1 "malformed JSON body kept and labelled": body classification is C6.1
+  (`classify-body.test.ts`); the engine reads `content.text` but does not label bodies yet.
+- Three recorded extra seeds for the property test, and a whole-file ingest property test:
+  next property work (C4 or the C11.2 performance pass).
+- `supportedFileBytes` measured up to 500 MB on the full pipeline and on a constrained
+  machine, and the forced out-of-memory recovery test (ADR-0001, ADR-0003): C11.2; the policy
+  keeps its 100 MB placeholder until then.
+- Desktop drop (the picker was checked in C3.5): next desktop check (C9.2 import experience).
 
 - [x] C3.1 model types
 - [x] C3.2 read + limits
 - [x] C3.3 normalize entries (a: request side, b: response side and property test)
 - [x] C3.4 evidence store + sessions
 - [x] C3.5 plain import screen
-- [ ] C3.G gate G1
+- [x] C3.G gate G1
 
 ## C4 endpoints
 

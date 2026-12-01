@@ -24,6 +24,18 @@ the file input to the final status line. Fixture: `large-synthetic`, seed 1, wit
 | 400 MB | — | — | — | 3,338 (1,547–3,392) | 2026-12-01 | app d19a8b8 | M1 | large-synthetic s1 |
 | 499.5 MB | — | — | — | 1,868 (1,863–4,181) | 2026-12-01 | app d19a8b8 | M1 | large-synthetic s1 |
 
+C3.G (gate G1): the full ingest pipeline (read, depth pre-scan + parse, normalize every entry
+into the EvidenceStore, summary). Release build, median of three runs (range in brackets), time
+from setting the file input to the "Opened: …" status. Phase times are when the app's own phase
+line first appeared, polled every 50 ms over CDP (S2), so they are accurate to about ±50 ms;
+"Analyze" here is the normalize phase. At 10 MB the phases finish faster than the poll, so they
+are not split (a dash). Fixture: `large-synthetic`, seed 1, non-ASCII text.
+
+| File size | Read | Parse | Analyze | Total | Date | Commit | Machine | Fixture |
+|---|---|---|---|---|---|---|---|---|
+| 10 MB (1,467 entries) | — | — | — | 133 (111–322) | 2026-12-01 | app 4b1d035 | M1 | large-synthetic s1 |
+| 50 MB (7,257 entries) | 118 (117–410) | 278 (236–304) | 119 (52–123) | 518 (473–766) | 2026-12-01 | app 4b1d035 | M1 | large-synthetic s1 |
+
 Read and parse are not split: the worker posts no timestamps yet. The first run of each size was
 fastest in both series, likely because the file was still in the OS cache from generation.
 
@@ -48,6 +60,16 @@ tree" is the peak private bytes of the app and all its WebView2 processes. Media
 | 400 MB | non-ASCII | 2,395 (6.0×) | 2,419 | 2,577 | S1 | 2026-12-01 | app d19a8b8 | M1 |
 | 499.5 MB | non-ASCII | 2,990 (6.0×) | 3,016 | 3,174 | S1 | 2026-12-01 | app d19a8b8 | M1 |
 | 500.0 MB | non-ASCII | refused unread (4–7) | 31 | 190 | S1 | 2026-12-01 | app d19a8b8 | M1 |
+| 10 MB | non-ASCII, full ingest (C3.G) | 63 (6.3×) | 87 | 224 | S2 | 2026-12-01 | app 4b1d035 | M1 |
+| 50 MB | non-ASCII, full ingest (C3.G) | 207 (4.1×) | 234 | 367 | S2 | 2026-12-01 | app 4b1d035 | M1 |
+
+S2 (C3.G): S1 with the harness updated for the C3.5 screen: it waits for the final "Opened: …" or
+"This file could not be opened." line and records when each phase line first appears. The
+renderer peak includes the worker's whole ingest (parsed tree, normalized entries, store); the
+per-file ratio is higher than C2.5b's parse-only rows (10 MB: 6.3× against 4.4×; 50 MB: 4.1×
+against 3.4×), within ARCHITECTURE's 6× budget at 50 MB and 0.3× over it at 10 MB, where the
+fixed costs of the worker and React weigh most. The worker's own heap was not measured
+separately (a busy worker does not answer DevTools heap queries).
 
 S1: `node tools/bench/parseMemory.ts --exe src-tauri/target/release/api-archaeologist.exe <file>`
 (release build, WebView2 debug port for that run only, file set through the input over CDP,
@@ -74,7 +96,14 @@ generator. The 500.0 MB file is 500,002,498 bytes, above `fileRefuseBytes`.
 
 | File size | Longest main-thread task (ms) | Input delay (ms) | Frames dropped | How measured | Date | Commit |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 50 MB (7,257 entries) | 13 (none over 50; worker thread's longest 451) | not measured | not measured | T1 | 2026-12-01 | app 4b1d035 |
+
+T1 (C3.G): production browser build (`vite preview`, release CSP) in the chrome-devtools MCP
+browser (headless Chrome, no CPU throttling), M1. Trace started without a reload, file set
+through the input, stopped at the "Opened: …" status; 594 ms recorded. Task lengths are the
+top-level `RunTask` events per thread from the raw trace: 424 tasks on CrRendererMain, longest
+13 ms; the parse and normalize run as one 451 ms task on the DedicatedWorker thread, off the UI
+thread as ADR-0001 intends. No requests other than the page's own `favicon.ico` (404).
 
 ## Filter latency with 2,000 endpoints
 
