@@ -36,7 +36,7 @@ Gate: G0
 - [x] C1.2 data model + policy
 - [x] C1.3 threat model
 - [x] C1.4 decisions D1–D8 and ADRs
-- [ ] C1.5 test strategy
+- [x] C1.5 test strategy
 - [ ] C1.G gate G0
 
 ## CD1 Claude Design

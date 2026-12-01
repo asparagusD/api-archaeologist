@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2125,
+  "fileCount": 2126,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -275,6 +275,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Data model sketches: ids, diagnostics, NormalizedEntry, provenance and evidence levels, analysis structures, Safe types and view-models, worker protocol, export bundle, policy table and a worked example."
+    },
+    {
+      "id": "docs/architecture/TEST_STRATEGY.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Test strategy: layers and what each proves, the code-built fixture catalogue, SPEC 9 test-to-file map, exact pass conditions of gates G1-G7, performance measurement."
     },
     {
       "id": "docs/architecture/THREAT_MODEL.md",
