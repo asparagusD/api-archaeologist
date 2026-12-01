@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tauriConf from "./src-tauri/tauri.conf.json" with { type: "json" };
 
@@ -33,5 +33,23 @@ export default defineConfig({
     host: false,
     // `vite preview` serves the production build under the release CSP.
     headers: { "Content-Security-Policy": cspHeader(tauriConf.app.security.csp) },
+  },
+  test: {
+    projects: [
+      {
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["tests/**/*.test.ts", "src/engine/**/*.test.ts", "src/worker/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "dom",
+          environment: "jsdom",
+          include: ["src/ui/**/*.test.{ts,tsx}", "src/state/**/*.test.{ts,tsx}"],
+        },
+      },
+    ],
   },
 });

@@ -16,8 +16,8 @@ function documentedServers(): string[] {
   if (section === undefined) throw new Error("docs/MCP.md has no Servers section");
   const names: string[] = [];
   for (const line of section.split(/\r?\n/)) {
-    const m = /^\|\s*`([a-z0-9-]+)`/.exec(line);
-    if (m) names.push(m[1]);
+    const name = /^\|\s*`([a-z0-9-]+)`/.exec(line)?.[1];
+    if (name !== undefined) names.push(name);
   }
   return names.sort();
 }

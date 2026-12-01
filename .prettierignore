@@ -1,0 +1,20 @@
+# Generated or vendored: never hand-formatted.
+dist/
+coverage/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/icons/
+package-lock.json
+docs/repo-graph/graph.json
+docs/repo-graph/REPO_MAP.md
+skills-lock.json
+.claude/
+.playwright-mcp/
+design/
+
+# C0 repo-graph tools use single quotes; reformatting them (~430 lines) gets its own
+# style-only commit so it does not hide real changes. Remove this line in that commit.
+tools/repo_graph/
+
+# Prose is wrapped by hand at 100 columns; Prettier would re-align tables in reviewed docs.
+*.md

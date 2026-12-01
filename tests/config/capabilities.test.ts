@@ -20,10 +20,8 @@ describe("capabilities", () => {
 
   for (const [file, expected] of Object.entries(ALLOWED)) {
     it(`${file} grants exactly the allow-listed permissions to local windows only`, () => {
-      const { $schema: _schema, ...cap } = readJson(`src-tauri/capabilities/${file}`) as Record<
-        string,
-        unknown
-      >;
+      const cap = { ...(readJson(`src-tauri/capabilities/${file}`) as Record<string, unknown>) };
+      delete cap["$schema"];
       expect(cap).toEqual(expected);
       expect(cap).not.toHaveProperty("remote");
     });

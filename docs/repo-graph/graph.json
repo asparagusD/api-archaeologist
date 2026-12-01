@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2172,
+  "fileCount": 2179,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -175,6 +175,18 @@
       "purpose": "Project MCP server registry: claude-code-docs, context7, playwright, chrome-devtools, windows-mcp and tauri, with pinned versions and telemetry off."
     },
     {
+      "id": ".prettierignore",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Prettier exclusions: generated, vendored and lock files, hand-wrapped Markdown, and the repo-graph tools until their style-only reformat."
+    },
+    {
+      "id": ".prettierrc.json",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Prettier options: 100-column print width, defaults otherwise."
+    },
+    {
       "id": "CLAUDE.md",
       "type": "file",
       "layer": "config",
@@ -278,6 +290,12 @@
       "purpose": "ADR-0009 (G0): userinfo, path parameters and opaque literal path segments redacted in every URL-valued field, withheld segments numbered per origin as REDACTED-n."
     },
     {
+      "id": "docs/adr/ADR-0010-cross-spawn-advisory-and-step-runner.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0010 (C2.3): critical cross-spawn advisory under the age rule: drop npm-run-all2 for a no-shell Node step runner, keep eslint 7.0.6 until 7.1.x is two weeks old, revisit 2026-12-13."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -338,6 +356,12 @@
       "purpose": "Hand-written one-line purpose for every file; keys ending in /** cover a vendored or asset folder."
     },
     {
+      "id": "eslint.config.js",
+      "type": "file",
+      "layer": "config",
+      "purpose": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage and SafeText-cast APIs in src/ (console too in engine and worker), each citing its constraint."
+    },
+    {
       "id": "index.html",
       "type": "file",
       "layer": "config",
@@ -345,6 +369,11 @@
     },
     {
       "id": "node:child_process",
+      "type": "builtin",
+      "layer": "external"
+    },
+    {
+      "id": "node:events",
       "type": "builtin",
       "layer": "external"
     },
@@ -378,10 +407,35 @@
       "id": "package.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Root npm manifest: private package, Node >= 22, exact-pinned React, Vite, Vitest and Tauri CLI, and the dev, build, preview, tauri, test and graph scripts."
+      "purpose": "Root npm manifest: private package, Node >= 22, exact-pinned React and dev tooling, and the build, lint, typecheck, test, format, rust, graph and verify scripts (multi-step ones through tools/run-steps.mjs)."
+    },
+    {
+      "id": "pkg:@eslint/js",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:@testing-library/react",
+      "type": "package",
+      "layer": "external"
     },
     {
       "id": "pkg:@vitejs/plugin-react",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:eslint",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:eslint-plugin-react-hooks",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:globals",
       "type": "package",
       "layer": "external"
     },
@@ -396,7 +450,7 @@
       "layer": "external"
     },
     {
-      "id": "pkg:vite",
+      "id": "pkg:typescript-eslint",
       "type": "package",
       "layer": "external"
     },
@@ -446,7 +500,7 @@
       "id": "src-tauri/src/lib.rs",
       "type": "file",
       "layer": "platform",
-      "purpose": "Desktop shell library: builds the Tauri app with no plugins and no commands yet and runs it."
+      "purpose": "Desktop shell library: builds the Tauri app with no plugins and no commands and runs it; a unit test checks the generated context carries the app identity."
     },
     {
       "id": "src-tauri/src/main.rs",
@@ -495,6 +549,12 @@
       "type": "file",
       "layer": "app",
       "purpose": "Layer rule: design tokens and CSS only, with fonts and assets bundled locally."
+    },
+    {
+      "id": "src/ui/App.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "jsdom smoke test: the placeholder App renders the product name as its level-1 heading."
     },
     {
       "id": "src/ui/App.tsx",
@@ -551,6 +611,12 @@
       "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins."
     },
     {
+      "id": "tests/tools/run-steps.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Tests for tools/run-steps.mjs with a fake spawn: order, no shell, fail-fast with the step named, signal and spawn errors, missing npm_execpath."
+    },
+    {
       "id": "tools/repo_graph/build.mjs",
       "type": "file",
       "layer": "tools",
@@ -581,25 +647,56 @@
       "purpose": "Forbidden-edge rules checked by check.mjs: pure engine, Tauri only in the platform module, type-only engine imports from UI/state, one Worker constructor."
     },
     {
+      "id": "tools/run-steps.mjs",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Step runner for npm scripts: runs npm run <step> in order as node + npm-cli.js without a shell, fails fast and names the failing step (ADR-0010)."
+    },
+    {
       "id": "tsconfig.json",
       "type": "file",
       "layer": "config",
-      "purpose": "TypeScript config for src/: strict, bundler resolution, React JSX, no emit; references tsconfig.node.json."
+      "purpose": "TypeScript project for src/: strict plus noUncheckedIndexedAccess and exactOptionalPropertyTypes, DOM libs, bundler resolution, React JSX, no emit."
     },
     {
       "id": "tsconfig.node.json",
       "type": "file",
       "layer": "config",
-      "purpose": "TypeScript project for build tooling run by Node (vite.config.ts), with JSON module imports for tauri.conf.json."
+      "purpose": "TypeScript project for Node-run code (vite.config.ts, eslint.config.js, tools/run-steps.mjs via checkJs, tests/): the same strict options with Node types."
     },
     {
       "id": "vite.config.ts",
       "type": "file",
       "layer": "config",
-      "purpose": "Vite config: React plugin, fixed dev port 1420 (tauri.conf.json devUrl) and preview port 1421, dev and preview servers send the devCsp and release CSP read from tauri.conf.json."
+      "purpose": "Vite and Vitest config: React plugin, dev port 1420 and preview port 1421 sending the devCsp and release CSP from tauri.conf.json, and the node and jsdom test projects."
     }
   ],
   "edges": [
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:@eslint/js",
+      "kind": "import"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:eslint",
+      "kind": "import"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:eslint-plugin-react-hooks",
+      "kind": "import"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:globals",
+      "kind": "import"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "pkg:typescript-eslint",
+      "kind": "import"
+    },
     {
       "from": "src/main.tsx",
       "to": "pkg:react",
@@ -612,6 +709,21 @@
     },
     {
       "from": "src/main.tsx",
+      "to": "src/ui/App.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
       "to": "src/ui/App.tsx",
       "kind": "import"
     },
@@ -668,6 +780,21 @@
     {
       "from": "tests/config/tauri-conf.test.ts",
       "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/run-steps.test.ts",
+      "to": "node:events",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/run-steps.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/run-steps.test.ts",
+      "to": "tools/run-steps.mjs",
       "kind": "import"
     },
     {
@@ -731,13 +858,28 @@
       "kind": "import"
     },
     {
+      "from": "tools/run-steps.mjs",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tools/run-steps.mjs",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tools/run-steps.mjs",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
       "from": "vite.config.ts",
       "to": "pkg:@vitejs/plugin-react",
       "kind": "import"
     },
     {
       "from": "vite.config.ts",
-      "to": "pkg:vite",
+      "to": "pkg:vitest",
       "kind": "import"
     },
     {

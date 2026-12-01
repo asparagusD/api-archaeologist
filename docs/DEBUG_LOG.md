@@ -16,6 +16,15 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C2.3 · Rust smoke test does not compile: runtime type not inferred
+- Reproduce: `npm run verify` → `test:rust` → error[E0283] "type annotations needed for `W`"
+  at `let context = tauri::generate_context!();` in the new `#[cfg(test)]` module of lib.rs.
+- Layer: shell
+- Root cause: `generate_context!` yields `tauri::Context<R: Runtime>`; outside
+  `Builder::run` nothing fixes `R`.
+- Fix: annotate `tauri::Context<tauri::Wry>` (the default runtime). Commit: C2.3 commit.
+- Recognize it next time: E0283 on a Tauri macro used outside the builder chain.
+
 ## 2026-12-01 · C2.1 · Cargo resolved crates younger than two weeks
 - Reproduce: after `npm create tauri-app` and the first `npm run tauri dev`, a crates.io
   publish-date audit of every registry crate in `src-tauri/Cargo.lock` (cutoff 2026-11-17)

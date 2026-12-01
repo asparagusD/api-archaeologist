@@ -23,7 +23,11 @@ export type CspValue = string | Record<string, string | string[]> | null | undef
 export function parseCsp(csp: CspValue): Map<string, string[]> {
   const out = new Map<string, string[]>();
   if (csp === null || csp === undefined) return out;
-  const split = (v: string) => v.trim().split(/\s+/).filter((s) => s.length > 0);
+  const split = (v: string) =>
+    v
+      .trim()
+      .split(/\s+/)
+      .filter((s) => s.length > 0);
   if (typeof csp === "string") {
     for (const part of csp.split(";")) {
       const [name, ...sources] = split(part);

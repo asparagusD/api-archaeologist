@@ -16,15 +16,15 @@ function cargoDependencySections(toml: string): Map<string, string[]> {
   for (const raw of toml.split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, "").trim();
     if (line === "") continue;
-    const header = /^\[([^\]]+)\]$/.exec(line);
-    if (header) {
-      const name = header[1].trim();
+    const header = /^\[([^\]]+)\]$/.exec(line)?.[1];
+    if (header !== undefined) {
+      const name = header.trim();
       current = /(^|\.)(dev-|build-)?dependencies(\.|$)/.test(name) ? name : null;
       if (current !== null && !sections.has(current)) sections.set(current, []);
       continue;
     }
-    const key = /^([A-Za-z0-9_-]+)\s*=/.exec(line);
-    if (current !== null && key) sections.get(current)?.push(key[1]);
+    const key = /^([A-Za-z0-9_-]+)\s*=/.exec(line)?.[1];
+    if (current !== null && key !== undefined) sections.get(current)?.push(key);
   }
   return sections;
 }

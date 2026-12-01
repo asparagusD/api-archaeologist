@@ -62,7 +62,9 @@ Time: planned 3.5 h / actual —
 
 - [x] C2.1 Tauri scaffold
 - [x] C2.2 security baseline
-- [ ] C2.3 verify gate
+- [x] C2.3 verify gate
+  - Revisit 2026-12-13 (ADR-0010): upgrade eslint's cross-spawn to the newest 7.1.x that is two
+    weeks old that day (`npm update`, after reviewing its diff); remove the C2.6 audit exception.
 - [ ] C2.4 worker skeleton + platform port (includes the parse-memory spike, ADR-0003, G0 P3)
 - [ ] C2.5 CLI + fixture builder
 - [ ] C2.6 CI
