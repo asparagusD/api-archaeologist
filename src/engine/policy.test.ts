@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TRAFFIC_RULES } from "./classify/trafficClass.ts";
 import { policy } from "./policy.ts";
 
 describe("policy", () => {
@@ -21,6 +22,22 @@ describe("policy", () => {
     expect(() => {
       (policy.limits as { maxHarDepth: number }).maxHarDepth = 1_000;
     }).toThrow(TypeError);
+  });
+
+  it("orders every traffic class rule once, with other as the fallback (A3, C4.2)", () => {
+    const order = policy.classify.ruleOrder;
+    expect(new Set(order).size).toBe(order.length);
+    expect([...order].sort()).toEqual(
+      Object.keys(TRAFFIC_RULES)
+        .filter((r) => r !== "A3-default")
+        .sort(),
+    );
+    const firstStatic = order.findIndex((r) => TRAFFIC_RULES[r].class === "static-asset");
+    const lastApi = Math.max(...order.map((r, i) => (TRAFFIC_RULES[r].class === "api" ? i : -1)));
+    expect(lastApi).toBeLessThan(firstStatic);
+    expect(policy.view.hiddenTrafficClasses).toEqual(["static-asset", "preflight"]);
+    for (const value of Object.values(policy.classify)) expect(Object.isFrozen(value)).toBe(true);
+    for (const ext of policy.classify.staticExtensions) expect(ext).toMatch(/^[a-z0-9]+$/);
   });
 
   it("keeps the supported size at or below the refusal size", () => {

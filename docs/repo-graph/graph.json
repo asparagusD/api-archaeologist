@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2271,
+  "fileCount": 2273,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -561,6 +561,18 @@
       "purpose": "Layer rule: the engine is pure TypeScript with no React, DOM, Tauri or node imports and nothing from the layers above; .ts import extensions and erasable syntax so plain Node runs it."
     },
     {
+      "id": "src/engine/classify/trafficClass.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Traffic class tests: one per rule, the claim shape and level, precedence (API before static, order read from policy), bounded and hostile GraphQL bodies, batches, default visibility."
+    },
+    {
+      "id": "src/engine/classify/trafficClass.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "classifyTraffic: first matching rule in policy.classify.ruleOrder labels an entry api, static-asset, preflight, no-response, unsupported (WebSocket, GraphQL) or other as an inferred Claim with its rule; fixed rule explanations; hiddenByDefault view setting."
+    },
+    {
       "id": "src/engine/endpoints/url.test.ts",
       "type": "file",
       "layer": "engine",
@@ -702,13 +714,13 @@
       "id": "src/engine/policy.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Policy tests: the ingest values equal the DATA_MODEL table, every level is frozen and assignment throws, supported size within the refusal size."
+      "purpose": "Policy tests: the ingest values equal the DATA_MODEL table, every level is frozen and assignment throws, traffic rule order covers every rule once with API before static, supported size within the refusal size."
     },
     {
       "id": "src/engine/policy.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size) and ingest reporting (normalize progress step, find numbers per diagnostic group), each citing its owner; C4-C6 add their rows."
+      "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size), ingest reporting (normalize progress step, find numbers per diagnostic group), traffic class rules and lists, and hidden-by-default classes, each citing its owner; C4-C6 add their rows."
     },
     {
       "id": "src/engine/types.ts",
@@ -1140,6 +1152,66 @@
       "kind": "import"
     },
     {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/har/jsonText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/classify/trafficClass.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/engine/endpoints/url.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -1476,8 +1548,18 @@
     },
     {
       "from": "src/engine/policy.test.ts",
+      "to": "src/engine/classify/trafficClass.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/policy.test.ts",
       "to": "src/engine/policy.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/policy.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/engine/types.ts",

@@ -38,7 +38,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `info.description`, and never deleted from the capture.
 - **Why**: a real capture is mostly assets; burying API calls under them hurts the core job,
   while deleting them would lose evidence (constraint 6). The label is inferred and visible.
-- **Status**: accepted in C1.4 without an ADR: hiding is counted and reversible, deleting would break constraint 6; the classifier is a C4.2 detail, reversible by policy.
+- **Status**: accepted in C1.4 without an ADR: hiding is counted and reversible, deleting would break constraint 6; the classifier is a C4.2 detail, reversible by policy. Refined in C4.2: classes also `no-response` (status 0) and `other` (no rule matched, visible) instead of an `api` default; rule order in `policy.classify.ruleOrder` puts every API signal before every static one.
 
 ## A4 HAR details the spec model omits
 
