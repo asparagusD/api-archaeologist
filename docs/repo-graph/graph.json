@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2106,
+  "fileCount": 2107,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -63,6 +63,12 @@
       "type": "file",
       "layer": "agent",
       "purpose": "Project skill: reproduce, isolate by layer, at most three hypotheses, test-first fix, verify, record in docs/DEBUG_LOG.md; stop rule and forbidden shortcuts."
+    },
+    {
+      "id": ".claude/skills/decision-record/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project skill: decide architectural choices yourself: options, fact checks, a second opinion, a fixed priority order, and an ADR under docs/adr/."
     },
     {
       "id": ".claude/skills/design-taste-frontend/**",

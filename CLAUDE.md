@@ -143,7 +143,7 @@ Notes:
 | Any failure (build, test, lint, check, CI, manual check) | debug-protocol |
 | Files added, removed, renamed or imports changed; start of a chunk; before a risky edit | repo-graph |
 | Library docs, browser or desktop checks, performance/console/network evidence | mcp-usage |
-| Recording a decision | decision-record (added in C0.6) |
+| Architectural choice (hard to reverse, cross-module, security/privacy, policy threshold, runtime dependency) | decision-record → `docs/adr/`, reviewed by the `second-opinion` subagent |
 | Guardrails | added in C0.7 |
 | UI design and critique | impeccable; web-design-guidelines for a11y and keyboard review |
 | Motion | animate, review-animations (by name), emil-design-eng, find-animation-opportunities |

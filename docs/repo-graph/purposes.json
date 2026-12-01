@@ -10,6 +10,7 @@
   ".claude/skills/repo-graph/SKILL.md": "Project skill: keep purposes.json and the generated graph current, query dependents before risky edits, treat forbidden edges as design problems.",
   ".claude/skills/animate/**": "Vendored Emil Kowalski skill (MIT): decides whether and how to animate, then writes the motion code; RECIPES.md holds ready-made CSS/JS.",
   ".claude/skills/animation-vocabulary/**": "Vendored Emil Kowalski skill (MIT): glossary that maps a loose description of a motion effect to its proper name.",
+  ".claude/skills/decision-record/SKILL.md": "Project skill: decide architectural choices yourself: options, fact checks, a second opinion, a fixed priority order, and an ADR under docs/adr/.",
   ".claude/skills/design-taste-frontend/**": "Vendored taste skill 2.5.1 (MIT): prescriptive marketing-site kit with Node checker scripts and demo assets; its Stop hook was removed in C0.2.",
   ".claude/skills/emil-design-eng/**": "Vendored Emil Kowalski skill (MIT): design-engineering philosophy for interaction polish, easing, durations and performance.",
   ".claude/skills/find-animation-opportunities/**": "Vendored Emil Kowalski skill (MIT): read-only search for 5-7 places that should animate, with rejected candidates.",
