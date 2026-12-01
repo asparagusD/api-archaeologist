@@ -357,7 +357,7 @@ Gate: G5
 - [x] C7.2 JSON + YAML + validation (a: ADR-0021, validator dev-only with its graph rule; b:
   `export/serialize.ts`, ADR-0020 yaml 2.9.1, every fixture validates in both formats, U+2028/2029
   escaped by `visible()`, npm runtime allow-list with licences)
-- [ ] C7.3 Markdown
+- [ ] C7.3 Markdown (a: `export/encode.ts` Markdown encoders; b: `export/markdown.ts`)
 - [ ] C7.4 export port + options
 - [ ] C7.5 golden tests
 - [ ] C7.G gate G5

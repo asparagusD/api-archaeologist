@@ -230,3 +230,17 @@ Template:
   Commit: C6.3b.
 - Recognize it next time: C7's OpenAPI validator meets the same names; a "valid" result for a
   `__proto__` property proves nothing with Ajv.
+## 2026-12-02 · C7.3a · Pipe-count property failed on a row with an astral character
+- Reproduce: `npm run verify` (test step), then `npx vitest run src/engine/export/encode.test.ts`
+  (fails about one run in five); counterexample cells `["\u{10000}", "\\", ""]`; expected 4
+  splitting pipes in the row, the helper counted 3.
+- Layer: test helper, not the encoder: the row text was correct (every content pipe escaped, cells
+  space-padded).
+- Hypotheses: (1) the helper mixes code-point positions (`[...row]`) with code-unit indexing
+  (`row[i - 1]`): confirmed by a probe test, the old helper gave 3 and a code-unit walk 4.
+  Not needed: (2) the encoder leaves a pipe unescaped, (3) a backslash at a cell end escapes
+  the separator.
+- Root cause: after a surrogate pair, the look-back read the character one position too early.
+- Fix: `splitting` walks UTF-16 code units; a regression test pins the counterexample. Commit:
+  C7.3a.
+- Recognize it next time: never index a string with positions from `[...str]` or `for...of`.

@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2336,
+  "fileCount": 2338,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -706,6 +706,18 @@
       "type": "file",
       "layer": "engine",
       "purpose": "parseRequestUrl: origin from the guarded WHATWG parse (default port explicit), raw path, segments and query pairs cut from the URL text without decoding, credentials flag; non-HTTP schemes and texts the parser reads differently are excluded with value-free diagnostics (ADR-0012)."
+    },
+    {
+      "id": "src/engine/export/encode.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Encoder tests: no HTML tag or structure from hostile strings, pipes per row unchanged for any cell content, code spans and fenced blocks read back unchanged with fences longer than any backtick run (fast-check properties), empty values shown."
+    },
+    {
+      "id": "src/engine/export/encode.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Markdown encoders, the only way text reaches a Markdown export: mdText (line breaks joined, structure punctuation backslash-escaped, < > & as entities), mdCell, code spans and table-cell code spans with fences longer than any backtick run and escaped pipes, fenced blocks with a fence longer than any run."
     },
     {
       "id": "src/engine/export/evidence.ts",
@@ -1853,6 +1865,21 @@
       "from": "src/engine/endpoints/url.ts",
       "to": "src/engine/model/ids.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/engine/export/encode.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/encode.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/export/encode.test.ts",
+      "to": "src/engine/export/encode.ts",
+      "kind": "import"
     },
     {
       "from": "src/engine/export/evidence.ts",
