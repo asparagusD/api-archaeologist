@@ -1,7 +1,8 @@
 # Data model
 
 Type sketches for the engine, the worker protocol and the view-models. They refine SPEC §8
-(which allows refinement) and are not code; C3 writes them as `src/engine/types.ts`. A-numbers
+(which allows refinement) and are not code; C3.1 writes the engine types in `src/engine/model/`
+(`ids.ts`, `diagnostic.ts`, `entry.ts`, `claim.ts`). A-numbers
 refer to `docs/SPEC_AMENDMENTS.md`, I-numbers to the invariants in `ARCHITECTURE.md`.
 
 ## Ids
@@ -9,7 +10,7 @@ refer to `docs/SPEC_AMENDMENTS.md`, I-numbers to the invariants in `ARCHITECTURE
 ```ts
 type EntryId = number & { readonly __brand: "EntryId" };       // find number: position + 1 (A9)
 type EndpointId = string & { readonly __brand: "EndpointId" }; // "ep-<n>", n after sorting
-type SessionId = string & { readonly __brand: "SessionId" };   // "s-<n>", from the client counter
+type SessionId = number & { readonly __brand: "SessionId" };   // from the client counter (C2.4 numbers kept)
 type RequestId = number;                                       // per session, increasing
 type ValueId = string & { readonly __brand: "ValueId" };       // "v-<n>", resolved in the worker
 ```
@@ -37,12 +38,16 @@ to the UI, exports and logs unredacted (untrusted-input rule 7). The UI turns a 
 
 | Severity | Codes |
 |---|---|
-| fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
-| skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url` |
-| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
+| fatal | `file-too-large`, `file-read-failed`, `not-json` (line, column), `probably-truncated` (C3.2: the text ends before the JSON value does), `missing-log`, `missing-entries`, `har-too-deep`, `out-of-memory`, `internal-error` |
+| skipped | `entry-not-object`, `missing-request`, `missing-method`, `missing-url`, `unparseable-url`, `entry-internal-error` (C3.3: a bug while reading one entry skips only that entry) |
+| warning | `malformed-json`, `body-too-large`, `body-too-deep`, `base64-invalid-utf8`, `status-out-of-range` (ADR-0004), `file-above-supported` (ADR-0003), `query-string-mismatch`, `field-wrong-type` (C3.3: a present field of the wrong type was ignored; for lists, `detail.actual` counts the items ignored), `limit-samples`, `limit-array-elements`, `limit-depth`, `limit-properties`, `limit-values` |
 | info | `version-not-1.2`, `no-response`, `body-not-captured`, `unsupported-traffic` |
 
 ## NormalizedEntry
+
+C3.3 writes `src/engine/model/entry.ts`: the entry as the HAR states it, read tolerantly.
+Derived fields come later from these: origin and path from `url` (C4.1, `Origin` below), body
+kinds and the text table (C3.4, C6.1, `BodyRef` below).
 
 ```ts
 interface Header { name: string; lname: string; value: string }  // lname: ASCII lower-case
@@ -50,26 +55,31 @@ interface NameValue { name: string; value: string }
 
 interface NormalizedEntry {
   id: EntryId;
-  meta: { startedDateTime?: string; time?: number; serverIPAddress?: string;
-          pageref?: string; resourceType?: string };              // resourceType: Chrome _resourceType (A4)
+  meta: { startedDateTime?: string; time?: number;                // time < 0 in the HAR → absent
+          serverIPAddress?: string; pageref?: string;
+          resourceType?: string;                                  // Chrome _resourceType (A4)
+          webSocketMessages: boolean };                           // _webSocketMessages present
   request: {
     method: string;                 // as observed; compared exactly, so "get" ≠ "GET"
-    url: string; origin: Origin; path: string;                    // path as observed, still encoded
-    query: NameValue[];             // parsed from the URL, in order (A4)
+    url: string;                    // the raw string; it parsed as an absolute URL
+    query: NameValue[];             // parsed from the URL, decoded, in order (A4)
+    queryString?: NameValue[];      // the HAR's own list; disagreement → query-string-mismatch
     headers: Header[]; cookies: NameValue[]; httpVersion?: string;
+    postData?: { mimeType?: string; text?: string;
+                 params?: { name: string; value?: string; fileName?: string; contentType?: string }[] };
     headersSize?: number; bodySize?: number;                      // -1 in the HAR → absent (A4)
-    body?: BodyRef; form?: NameValue[];                           // form: postData.params or parsed text (A4)
   };
   response?: {                      // absent for no response or status 0 (F1)
-    status: number; statusText: string; headers: Header[]; cookies: NameValue[];
+    status?: number;                // absent when not an integer 100–599 (ADR-0004)
+    statusText?: string; headers: Header[]; cookies: NameValue[];
+    content?: { size?: number; mimeType?: string; text?: string; encoding?: string; base64: boolean };
     redirectURL?: string; httpVersion?: string; headersSize?: number; bodySize?: number;
-    body?: BodyRef;
   };
 }
 
-interface Origin { scheme: "http" | "https"; host: string; port: number }  // explicit port (A1)
+interface Origin { scheme: "http" | "https"; host: string; port: number }  // C4.1, explicit port (A1)
 
-interface BodyRef {
+interface BodyRef {                 // C3.4 / C6.1
   kind: "json" | "malformed-json" | "text" | "binary" | "not-captured" | "too-large" | "too-deep" | "none";
   mediaType?: string;               // essence, lower-cased, parameters dropped (A2)
   declaredMimeType?: string;        // as observed, for display
@@ -79,7 +89,9 @@ interface BodyRef {
 }
 ```
 
-- Optional means "absent in the HAR", never an empty default, so absence stays visible (F1).
+- Optional means "absent in the HAR" (or ignored as the wrong type, with a `field-wrong-type`
+  warning), never an empty default, so absence stays visible (F1). Missing header and cookie
+  lists read as empty lists.
 - Header names are compared by `lname` (F1 case-insensitivity); `name` keeps the first observed
   spelling for display (F4).
 - Body text lives once in a per-session text table inside the EvidenceStore; entries refer to it
@@ -193,11 +205,15 @@ Only `src/engine/safe.ts` creates `SafeText`:
 | `` safeLiteral`...` `` | app-authored text; interpolations must be numbers or `SafeText` |
 
 ```ts
-interface SessionSummary {
-  sessionId: SessionId; fileName: SafeText; harVersion: SafeText; versionNotice: boolean;
-  entries: number; skipped: number; endpoints: number;
-  hidden: Record<"static-asset" | "preflight" | "unsupported", number>;   // A3
-  origins: SafeText[]; diagnostics: Diagnostic[];
+interface SessionSummary {        // C3.4 builds the value-free part (src/engine/har/evidenceStore.ts)
+  entries: number; kept: number; skipped: number;
+  diagnostics: DiagnosticGroup[];   // fatal, skipped, warning, info; then code; then field
+  // added when safe.ts exists (C4, C5): fileName, harVersion, endpoints, hidden (A3), origins
+}
+interface DiagnosticGroup {         // one per (code, field): exact count, first find numbers
+  code: DiagnosticCode; severity: Severity; field?: HarField; count: number;
+  entryIds: EntryId[];              // ascending, at most ingest.findNumbersPerGroup
+  detail?: Detail;                  // file-level groups only (no find numbers)
 }
 interface EndpointRow {
   id: EndpointId; method: SafeText; template: SafeText; origin: SafeText;
@@ -249,18 +265,22 @@ type WorkerRequest = Envelope & (
 type WorkerResponse = Envelope & (
   | { type: "progress"; phase: Phase; done: number; total: number | null }
   | { type: "ready"; summary: SessionSummary }
-  | { type: "invalid"; diagnostic: Diagnostic }
+  | { type: "invalid"; error: ReadErrorKind; diagnostic: Diagnostic }   // fatal (C3.4)
   | { type: "rows"; rows: EndpointRow[] }
   | { type: "detail"; detail: EndpointDetail }
   | { type: "originalsPage"; endpointId: EndpointId; offset: number; total: number; urls: SafeText[] }
   | { type: "searchHits"; endpointIds: EndpointId[] }
   | { type: "revealed"; valueId: ValueId; value: RevealedValue }      // A13, the only raw value
   | { type: "exported"; bundle: ExportBundle }
-  | { type: "failed"; diagnostic: Diagnostic });
+  | { type: "failed"; diagnostic: Diagnostic });   // file-read-failed or internal-error
 
-type Phase = "read" | "validate" | "normalize" | "classify" | "group"
-           | "parameters" | "schemas";
+type Phase = "read" | "parse" | "normalize"        // C3.4: read bytes, parse (total null), entries k of n
+           | "classify" | "group" | "parameters" | "schemas";
 ```
+
+C3.4: the worker's validator checks every response exactly and rejects unknown keys, codes not
+in the diagnostic table, a severity that does not match its code, and field names that are not
+dotted HAR identifiers, so a message that could carry captured text is dropped, not shown.
 
 Progress counts come from the loops doing the work (bytes read, entries normalized, endpoints
 summarised); `total` is `null` where no honest total exists, and the UI then shows an
@@ -324,6 +344,8 @@ owns it.
 | `redact.valuePatterns` | `jwt`: `^eyJ[A-Za-z0-9_-]{4,4096}\.[A-Za-z0-9_-]{4,8192}\.[A-Za-z0-9_-]{0,8192}$`; `bearer`: `^[Bb][Ee][Aa][Rr][Ee][Rr] [!-~]{8,4096}$` | Values redacted whatever their name | Anchored, bounded, no nested quantifiers (untrusted-input rule 5) | ADR-0007 |
 | `classify.staticMediaPrefixes` | `image/`, `font/`, `audio/`, `video/`, `text/css`, `text/javascript`, `application/javascript` | `static-asset` class, with `_resourceType` | A3 | A3 |
 | `classify.browserManagedHeaders` | `accept-encoding`, `accept-language`, `user-agent`, `connection`, `host`, `referer`, `origin`, `dnt`, `priority`, `cache-control`, `pragma`, and names starting `sec-` | Header parameters labelled "set by the browser" (inferred) and collapsed in the UI; still reported and exported | Keeps API-specific headers visible (A21) | A21 |
+| `ingest.normalizeProgressStep` | 1,000 | Normalize progress posted every this many entries and at the last | Message rate only; no claim depends on it | C3.4 |
+| `ingest.findNumbersPerGroup` | 5 | Find numbers kept per diagnostic group in the session summary; counts stay exact | Display only | C3.4 |
 | `view.maxSearchPathsPerRow` | 50 | Distinct original paths carried per row for UI search; beyond it the worker searches | Keeps `rows` small with 150,000 originals (G0 review) | ADR-0008 |
 | `view.maxOriginalsPerPage` | 500 | Original URLs per `originalsPage` | Detail opens fast; all originals stay reachable (constraint 6) | ADR-0008 |
 | `view.maxEntryIdsPerView` | 500 | Find numbers per `EvidenceView`; `entryCount` gives the total | Bounds message size | ADR-0008 |

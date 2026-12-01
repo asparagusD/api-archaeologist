@@ -41,6 +41,8 @@ function setup() {
 }
 
 const file = () => new File(["{}"], "a.har");
+const summary = (n: number) => ({ entries: n, kept: n, skipped: 0, diagnostics: [] });
+const missingLog = { code: "missing-log", severity: "fatal", field: "log" } as const;
 
 describe("engine client", () => {
   it("sends one import per worker and resolves with the matching reply", async () => {
@@ -48,8 +50,13 @@ describe("engine client", () => {
     const done = client.importFile(file());
     const sent = workers[0]?.sent[0];
     expect(sent?.type).toBe("import");
-    workers[0]?.reply({ ...sent, file: undefined, type: "ready", entryCount: 5 });
-    expect(await done).toEqual({ kind: "ready", entryCount: 5 });
+    workers[0]?.reply({
+      sessionId: sent?.sessionId,
+      requestId: sent?.requestId,
+      type: "ready",
+      summary: summary(5),
+    });
+    expect(await done).toEqual({ kind: "ready", summary: summary(5) });
   });
 
   it("terminates the previous worker before creating the next one", () => {
@@ -71,7 +78,7 @@ describe("engine client", () => {
       sessionId: old?.sessionId,
       requestId: old?.requestId,
       type: "ready",
-      entryCount: 99,
+      summary: summary(99),
     });
     const current = workers[1]?.sent[0];
     // Only the session check can stop this one: the request id is the current request's.
@@ -79,15 +86,15 @@ describe("engine client", () => {
       sessionId: old?.sessionId,
       requestId: current?.requestId,
       type: "ready",
-      entryCount: 98,
+      summary: summary(98),
     });
     workers[1]?.reply({
       sessionId: current?.sessionId,
       requestId: current?.requestId,
       type: "ready",
-      entryCount: 2,
+      summary: summary(2),
     });
-    expect(await second).toEqual({ kind: "ready", entryCount: 2 });
+    expect(await second).toEqual({ kind: "ready", summary: summary(2) });
   });
 
   it("ignores malformed replies and replies for unknown requests", async () => {
@@ -96,12 +103,12 @@ describe("engine client", () => {
     const sent = workers[0]?.sent[0];
     const settled = vi.fn();
     void done.then(settled);
-    workers[0]?.reply({ ...sent, type: "ready", entryCount: "lots" });
+    workers[0]?.reply({ ...sent, type: "ready", summary: { entries: "lots" } });
     workers[0]?.reply({
       sessionId: sent?.sessionId,
       requestId: 12345,
       type: "ready",
-      entryCount: 1,
+      summary: summary(1),
     });
     await Promise.resolve();
     expect(settled).not.toHaveBeenCalled();
@@ -109,9 +116,10 @@ describe("engine client", () => {
       sessionId: sent?.sessionId,
       requestId: sent?.requestId,
       type: "invalid",
-      reason: "no-log",
+      error: "not-a-har",
+      diagnostic: missingLog,
     });
-    expect(await done).toEqual({ kind: "invalid", reason: "no-log" });
+    expect(await done).toEqual({ kind: "invalid", error: "not-a-har", diagnostic: missingLog });
   });
 
   it("reports a worker that cannot be created as failed instead of throwing", async () => {
@@ -120,7 +128,7 @@ describe("engine client", () => {
     });
     await expect(client.importFile(file())).resolves.toEqual({
       kind: "failed",
-      reason: "worker-error",
+      code: "worker-error",
     });
   });
 
@@ -139,6 +147,6 @@ describe("engine client", () => {
     });
     expect(progress).toHaveBeenCalledWith({ phase: "read", done: 0, total: 2 });
     workers[0]?.onerror?.({});
-    expect(await done).toEqual({ kind: "failed", reason: "worker-error" });
+    expect(await done).toEqual({ kind: "failed", code: "worker-error" });
   });
 });

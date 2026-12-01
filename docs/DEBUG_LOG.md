@@ -16,6 +16,83 @@ Template:
 
 ## Entries
 
+## 2026-12-01 · C3.5 · Typecheck fails on plain numbers as find numbers in UI tests
+- Reproduce: `npx tsc -p tsconfig.json`: `src/ui/App.test.tsx: Type 'number' is not assignable
+  to type 'EntryId'` (12 places) after the screen tests built diagnostic groups by hand.
+- Layer: UI (test source)
+- Root cause: `DiagnosticGroup.entryIds` holds branded `EntryId`s; the UI may not import engine
+  values (layer rule) and id casts are banned outside `ids.ts`, so a UI test cannot make one.
+- Fix: `tests/support/viewModels.ts` builds groups with the engine's real constructor; the UI
+  test imports that helper. No rule relaxed. Commit: C3.5 commit.
+- Recognize it next time: a UI test that needs a branded engine value; add a test-support
+  builder instead of a cast.
+
+## 2026-12-01 · C3.4 · Two small test failures while changing the protocol (recorded late)
+- Reproduce: (1) `src/worker/client.test.ts` "sends one import per worker" timed out after the
+  validators started rejecting unknown keys; (2) `npx tsc -p tsconfig.node.json`:
+  `src/worker/client.ts: 'Worker' only refers to a type` once `tests/contract/sessions.test.ts`
+  imported the client.
+- Layer: worker (test source)
+- Root cause: (1) the fake reply spread the request, so it carried a `file` key and the strict
+  validator dropped it, as designed; (2) `tests/` is typechecked with Node types, which have no
+  `Worker` value.
+- Fix: (1) the fake reply sends only the envelope keys; (2) the isolation test moved to
+  `src/worker/sessions.test.ts`, typechecked with DOM types. Commit: C3.4 commit `084e6e4`;
+  these two entries were promised in that commit message and are added here in C3.5.
+- Recognize it next time: a test reply built by spreading a request; a test under `tests/` that
+  imports browser-only code.
+
+## 2026-12-01 · C3.4 · Browser and CLI disagree on the skipped count of one fixture
+- Reproduce: browser build (`npm run dev`, Playwright MCP, Chromium 158) importing
+  `tests/fixtures/malformed-entries.har` showed "12 entries, 9 skipped"; `npm run analyze` and
+  the unit tests (Node 24.14) report 10 skipped for the same file.
+- Layer: engine (URL parsing differs by runtime)
+- Hypotheses: (1) Chromium's `URL` accepts a host that Node rejects, so find number 11
+  (`https://exa mple.test/`) is kept in the browser: confirmed, `new URL` gives
+  `https://exa%20mple.test/` in Chromium and throws in Node; the URL Standard says failure
+  (forbidden host code point). Not needed: (2) a stale worker bundle, (3) a different fixture.
+- Root cause: the engine trusted the runtime's URL parser, and Chromium's is more lenient than
+  the Standard for hosts, so the same capture gave different evidence in the app and the CLI.
+- Fix: `src/engine/har/url.ts` parses with `URL`, then refuses a host that still holds a
+  forbidden host code point (C0 controls, space, `# % / : < > ? @ [ \ ] ^ |`, DEL), which is
+  the Standard's answer in both runtimes; unit tests in `url.test.ts`. The browser then showed
+  "12 entries, 10 skipped". Commit: C3.4 commit.
+- Recognize it next time: any engine result that differs between `npm run analyze` and the
+  app; compare the built-in the engine relies on in both runtimes first.
+
+## 2026-12-01 · C3.3b · Lint fails on the property test's mutation type
+- Reproduce: `npm run verify` stopped at `lint`: `no-redundant-type-constituents` ('unknown'
+  overrides all other types in `Json | typeof DELETE`) and `prefer-const` in
+  `tests/property/normalizeEntry.test.ts`.
+- Layer: fixture (test source)
+- Hypotheses: (1) switch `Json` to fast-check's `JsonValue`: refuted, `tsc` then rejected the
+  path walk over `JsonValue | undefined`; (2) a tagged union for the mutation: confirmed.
+- Root cause: a union of `unknown` with a symbol sentinel collapses to `unknown`.
+- Fix: `{ delete: true } | { delete: false; value }`, and `const root`. No rule relaxed.
+  Commit: C3.3b commit.
+- Recognize it next time: a sentinel beside `unknown`; tag the union instead.
+
+## 2026-12-01 · C3.3a · Lint fails on untyped values in new tests
+- Reproduce: `npx eslint src/engine` and later `npm run verify` stopped at `lint`:
+  `@typescript-eslint/no-unsafe-assignment` in `normalizeEntry.test.ts` (a `JSON.parse` result)
+  and `normalizeEntry.fixtures.test.ts` (an `Object.fromEntries` over optional find numbers).
+- Layer: fixture (test source)
+- Root cause: both values were typed `any` and assigned to an untyped `const`.
+- Fix: annotate the parse result as `unknown`; give the entries an explicit `[string, string]`
+  tuple type. No rule relaxed. Commit: C3.3a commit.
+- Recognize it next time: `JSON.parse` or `Object.fromEntries` in a test; type the result first.
+
+## 2026-12-01 · C3.2 · Lint fails on a literal byte-order mark in a test
+- Reproduce: `npm run verify` stopped at `lint`: `readCapture.test.ts 38:21 Irregular
+  whitespace not allowed (no-irregular-whitespace)`.
+- Layer: fixture (test source)
+- Root cause: the BOM test was written with a `﻿` escape inside a template literal, but
+  the file on disk held the literal U+FEFF character (bytes EF BB BF), which ESLint rejects.
+- Fix: build it as `String.fromCharCode(0xfeff)`, so the source stays ASCII; a scan of
+  `src/engine` found no other non-ASCII characters outside comments. Commit: C3.2 commit.
+- Recognize it next time: any test needing an invisible or control character; build it from its
+  code point.
+
 ## 2026-12-01 · C2 close · CLI and app disagree on a HAR with a byte-order mark
 - Reproduce: a `{"log":{"entries":[1]}}` file prefixed with EF BB BF; `npm run analyze -- bom.har`
   printed `{"error": "not-json", "ok": false}`, exit 1; `new Blob([bytes]).text()` (the worker's

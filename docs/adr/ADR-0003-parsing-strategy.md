@@ -38,5 +38,10 @@ If the C3 benchmark cannot reach 500 MB on an 8 GB machine, D becomes the defaul
 - Policy: `fileRefuseBytes` 500 MB, `supportedFileBytes` measured, `fileWarnBytes` = supported.
 - A17 is accepted as changed; ARCHITECTURE pipeline rows and DATA_MODEL policy rows follow.
 
+## Implementation note (C3.2)
+`parseHar(file)` is `readCapture(text, byteLength)` in `src/engine/har/readCapture.ts`: the
+engine stays pure, so the worker reads the `File` and passes its text and size. It returns a
+`RawEntrySource` (count, entry at a position) that option D can implement instead.
+
 ## Revisit when
 The C3 or C11.2 benchmark fails at 500 MB, or a maintained streaming parser passes review.

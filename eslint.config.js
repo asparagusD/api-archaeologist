@@ -16,6 +16,8 @@ const CODE = "Hard constraint 3 (untrusted input): never evaluate strings as cod
 const STORAGE = "SPEC Â§5.1 / THREAT_MODEL T10: a capture lives only in memory, never in storage.";
 const LOGS = "Hard constraint 4 (secrets never reach logs): use value-free diagnostics instead.";
 const BRAND = "I2 redaction boundary: only src/engine/safe.ts may construct SafeText.";
+const ID = "Ids are made only by the range-checked constructors in src/engine/model/ids.ts.";
+const ID_TYPES = ["EntryId", "EndpointId", "SessionId", "TextRef"];
 
 /** Globals that would open a connection, run code from strings or persist data. */
 const restrictedGlobals = [
@@ -62,6 +64,10 @@ const restrictedSyntax = [
   { selector: "Property[key.name='dangerouslySetInnerHTML']", message: MARKUP },
   { selector: "TSAsExpression[typeAnnotation.typeName.name='SafeText']", message: BRAND },
   { selector: "TSTypeAssertion[typeAnnotation.typeName.name='SafeText']", message: BRAND },
+  ...ID_TYPES.flatMap((name) => [
+    { selector: `TSAsExpression[typeAnnotation.typeName.name='${name}']`, message: ID },
+    { selector: `TSTypeAssertion[typeAnnotation.typeName.name='${name}']`, message: ID },
+  ]),
 ];
 
 export default defineConfig(
@@ -112,6 +118,12 @@ export default defineConfig(
         "error",
         ...restrictedSyntax.filter((r) => !r.selector.includes("SafeText")),
       ],
+    },
+  },
+  {
+    files: ["src/engine/model/ids.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...restrictedSyntax.filter((r) => r.message !== ID)],
     },
   },
   {

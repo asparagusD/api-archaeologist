@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2216,
+  "fileCount": 2268,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -203,14 +203,14 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Browser-build check screenshots of the running app, captured with Playwright MCP.",
-      "fileCount": 1
+      "fileCount": 13
     },
     {
       "id": "design/shots/desktop/**",
       "type": "group",
       "layer": "docs",
-      "purpose": "Desktop-check screenshots of the running Tauri window, captured with windows-mcp.",
-      "fileCount": 4
+      "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
+      "fileCount": 10
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -378,7 +378,7 @@
       "id": "eslint.config.js",
       "type": "file",
       "layer": "config",
-      "purpose": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage and SafeText-cast APIs in src/ (console too in engine and worker), each citing its constraint."
+      "purpose": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage, SafeText-cast and id-cast APIs in src/ (id casts allowed only in model/ids.ts; console too in engine and worker), each citing its constraint."
     },
     {
       "id": "index.html",
@@ -460,6 +460,11 @@
     },
     {
       "id": "pkg:eslint-plugin-react-hooks",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:fast-check",
       "type": "package",
       "layer": "external"
     },
@@ -550,22 +555,148 @@
       "purpose": "Layer rule: the engine is pure TypeScript with no React, DOM, Tauri or node imports and nothing from the layers above; .ts import extensions and erasable syntax so plain Node runs it."
     },
     {
-      "id": "src/engine/index.test.ts",
+      "id": "src/engine/har/evidenceStore.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Unit tests for countEntries (built with the fixture builder): valid, empty, not JSON, no log, no entries, prototype keys ignored, 100,000-deep nesting does not throw."
+      "purpose": "EvidenceStore: one capture's normalized entries by find number and its diagnostics (never the file text or parsed tree), and the value-free SessionSummary: entry, kept and skipped counts and diagnostics grouped by code and field with exact counts and the first find numbers."
+    },
+    {
+      "id": "src/engine/har/jsonText.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Scanner tests: agrees with JSON.parse on a valid and invalid corpus, error offsets, depth counting past strings and escapes, line and column with LF, CRLF and CR."
+    },
+    {
+      "id": "src/engine/har/jsonText.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Own JSON text scans that copy no text: string-aware nesting pre-scan, first syntax-error offset (end of text when truncated) and 1-based line and column."
+    },
+    {
+      "id": "src/engine/har/normalizeEntry.fixtures.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Fixture tests through readCapture and normalizeEntry: malformed-entries skips exactly the broken find numbers with their reasons; messy keeps every entry with the expected warnings and no-response labels."
+    },
+    {
+      "id": "src/engine/har/normalizeEntry.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "normalizeEntry tests: each meta, request and response field present, missing, null and wrong-typed; method and URL as observed; duplicate headers; ignored list items; query pairs and mismatch; postData; -1 sizes; WebSocket flag; no response, status 0 and bad statuses; base64; every skip reason; prototype keys."
+    },
+    {
+      "id": "src/engine/har/normalizeEntry.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Normalize stage for one entry: skips entries without a usable request (find number and reason), keeps the rest with meta, request and response read tolerantly (URL query beside the HAR queryString, status 0 or no response labelled, out-of-range status kept without a status, base64 noted), with field-wrong-type and mismatch warnings; never throws."
+    },
+    {
+      "id": "src/engine/har/openCapture.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "openCapture tests: the summary of each ingest fixture (minimal, spec-examples, malformed-entries, messy), find-number cap, file-level warning, store lookup without raw tree, and progress events in order adding up."
+    },
+    {
+      "id": "src/engine/har/openCapture.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "openCapture, the one ingest function the worker and the CLI call: readCapture, then normalizeEntry for every entry into an EvidenceStore, reporting real progress (parse, normalize k of n), releasing the parsed tree, and returning the store and summary or the read error."
+    },
+    {
+      "id": "src/engine/har/readCapture.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "readCapture tests: valid, empty entries, BOM, version notice, not JSON with line and column, truncated, missing or wrong-typed log and entries, prototype keys, refusal and warning with lowered limits, depth, RangeError and other throws, no canary in results."
+    },
+    {
+      "id": "src/engine/har/readCapture.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Read stage: size check against the policy (refuse, warn), byte-order mark, depth pre-scan, guarded JSON.parse and the top-level HAR shape; returns a releasable raw entry source, version, creator and browser, or a value-free error kind with its diagnostic; never throws."
+    },
+    {
+      "id": "src/engine/har/readers.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Tolerant readers for untrusted HAR values: own-property field access, string / number / array / object reads that report absent or wrong type without coercing or throwing, and ASCII lower-casing."
+    },
+    {
+      "id": "src/engine/har/url.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "URL tests: absolute, IPv6 and IDN URLs parse; relative, broken and space-in-host URLs are refused; hostIsValid refuses forbidden host code points and accepts domains, IPv4, IPv6 and empty hosts."
+    },
+    {
+      "id": "src/engine/har/url.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "parseAbsoluteUrl: WHATWG URL parse plus a check that refuses hosts still holding forbidden host code points, so Chromium (lenient) and Node give the URL Standard's answer; exception messages dropped."
     },
     {
       "id": "src/engine/index.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Engine entry for the skeleton: countEntries(text) parses JSON and returns the log.entries count or not-json / no-log / no-entries, reading own properties only and never throwing."
+      "purpose": "Engine public entry for the worker and the CLI: re-exports openCapture (the one ingest function both call), its option, progress and result types, the evidence store and summary types, and the policy."
+    },
+    {
+      "id": "src/engine/model/claim.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Claim tests: evidenceLevel for every derivation-table row, distinct find numbers, deterministic order, support checks, and type-level checks that a Claim needs provenance."
+    },
+    {
+      "id": "src/engine/model/claim.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Provenance, Claim<T>, observed() and inferred() (sorted, de-duplicated, support checked) and evidenceLevel() following the DATA_MODEL derivation table."
+    },
+    {
+      "id": "src/engine/model/diagnostic.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Diagnostic tests: each code has exactly one severity, constructors copy only the fields given, and type-level checks that a constructor takes only its severity's codes."
+    },
+    {
+      "id": "src/engine/model/diagnostic.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Value-free diagnostics: frozen code table by severity (fatal, skipped, warning, info), HarField vocabulary, numeric detail, and per-severity constructors (fatal may name a field)."
+    },
+    {
+      "id": "src/engine/model/entry.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Types of a normalized HAR entry as the HAR states it: meta (times, resource type, WebSocket flag), request with raw URL, URL query and HAR queryString, headers with lower-cased names, postData, response with status, content and base64 flag."
+    },
+    {
+      "id": "src/engine/model/ids.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Id tests: find number from position, ep-<n>, range refusals, and type-level checks that a plain number or a SessionId is not an EntryId."
+    },
+    {
+      "id": "src/engine/model/ids.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Branded EntryId, EndpointId, SessionId and TextRef with their only, range-checked constructors (find number = position + 1, ep-<n>)."
+    },
+    {
+      "id": "src/engine/policy.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Policy tests: the ingest values equal the DATA_MODEL table, every level is frozen and assignment throws, supported size within the refusal size."
     },
     {
       "id": "src/engine/policy.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Versioned engine policy: limits.fileRefuseBytes (500,000,000 bytes, SPEC 5.4); C3 adds the rest of the table."
+      "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size) and ingest reporting (normalize progress step, find numbers per diagnostic group), each citing its owner; C4-C6 add their rows."
+    },
+    {
+      "id": "src/engine/types.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "The engine's view types, the only engine module UI and state may import (type-only): session summary, diagnostic group and codes, severities, HAR field names, read error kinds, ingest phases, find numbers."
     },
     {
       "id": "src/main.tsx",
@@ -631,19 +762,31 @@
       "id": "src/ui/App.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "jsdom tests for the import screen with a fake client: heading and input label, count after a drop, not-a-HAR message, one-file rule."
+      "purpose": "jsdom tests for the import screen with a hand-settled client: input and drop area, progress phases (determinate, indeterminate, k of n), summary counts and diagnostic lists with find numbers, no-entries state, soft-limit warning, every error kind with advice, a second import clearing the first, one-file rule."
     },
     {
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Walking-skeleton import screen: file input and drop area (window-level drops blocked), sends one File to the engine client and shows the entry count or a value-free error in a live status."
+      "purpose": "Plain import screen: file input and drop area (window-level drops blocked), a live status line, real import progress, then the session summary or the error for the latest import only; each import replaces everything shown before."
+    },
+    {
+      "id": "src/ui/ImportResult.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Import screen parts rendered as text: progress element with bytes or entries done, the session summary (counts, soft-limit note, skipped / warning / note lists by code and field with find numbers, no-entries state) and the error section with reason and advice."
     },
     {
       "id": "src/ui/README.md",
       "type": "file",
       "layer": "ui",
       "purpose": "Layer rule: React components render Safe view-models as text and import only engine types."
+    },
+    {
+      "id": "src/ui/importText.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Words for the import screen: a label for every diagnostic code (exhaustive by type), phase text, decimal size formatting, group lines with find numbers, the soft-limit warning, and reason plus advice for each read error kind and failure."
     },
     {
       "id": "src/vite-env.d.ts",
@@ -661,31 +804,37 @@
       "id": "src/worker/client.test.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Client tests with a fake worker: request and reply, terminate-before-create order, stale-session reply dropped, malformed and unknown replies ignored, progress and crash."
+      "purpose": "Client tests with a fake worker: request and reply with a summary, terminate-before-create order, stale-session reply dropped, malformed and unknown replies ignored, progress and crash."
     },
     {
       "id": "src/worker/client.ts",
       "type": "file",
       "layer": "worker-client",
-      "purpose": "Engine client and the only Worker constructor: one worker per session, terminates the previous one first, one promise per request, drops stale or malformed replies, settles superseded requests."
+      "purpose": "Engine client and the only Worker constructor: one worker per session, terminates the previous one first, one promise per request, drops stale or malformed replies, settles superseded requests; outcomes carry the summary or value-free codes."
     },
     {
       "id": "src/worker/engine.worker.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Engine worker entry: accepts only valid requests and hands them to the handler, posting its responses back."
+      "purpose": "Engine worker entry: creates this worker's session and hands it only valid requests, posting its responses back."
     },
     {
       "id": "src/worker/handler.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Worker-side import handler: refuses files over the size limit unread, reads the File text, calls countEntries and posts value-free responses; thrown errors become failed codes."
+      "purpose": "Worker session (one per worker, so one per capture): refuses files over the size limit unread, reads the File text with read progress, calls openCapture with its progress, keeps the EvidenceStore and posts value-free responses; thrown errors become failed codes."
     },
     {
       "id": "src/worker/protocol.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Typed worker protocol: import request, progress / ready / invalid / failed responses with session and request ids and only numbers and fixed codes, plus strict runtime validators."
+      "purpose": "Typed worker protocol: import request; progress (read, parse, normalize), ready with the session summary, invalid with error kind and fatal diagnostic, failed with a read or internal code; strict validators that reject unknown keys, codes, severities and non-HAR field names."
+    },
+    {
+      "id": "src/worker/sessions.test.ts",
+      "type": "file",
+      "layer": "worker",
+      "purpose": "Session isolation tests with an in-process worker running the real session: a second import's summary equals a fresh open and holds nothing of the first, the first worker is terminated, and late replies from a superseded session are dropped."
     },
     {
       "id": "tests/config/capabilities.test.ts",
@@ -721,7 +870,7 @@
       "id": "tests/contract/protocol.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Worker protocol contract tests: progress then one terminal response per import with echoed ids, size refusal unread, value-free read failure, canary never crosses, validators."
+      "purpose": "Worker protocol contract tests: progress for real phases in order adding up, then one terminal response with echoed ids; summary on ready; error kind and diagnostic on invalid; size refusal unread naming the limit; value-free read failure; canary never crosses; strict validators."
     },
     {
       "id": "tests/fixtures/fixtures.test.ts",
@@ -730,10 +879,52 @@
       "purpose": "Fixture tests: each committed .har equals its builder output, and spec-examples contains and tags every SPEC section 4 example request."
     },
     {
+      "id": "tests/fixtures/hostile.har",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Generated by npm run fixtures from tests/fixtures/hostile.ts; never edited by hand; holds raw bidi and control characters on purpose."
+    },
+    {
+      "id": "tests/fixtures/hostile.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Fixture hostile (entry level): __proto__, constructor and prototype keys at creator, entry and request level and as header, query and form names; brackets, 5,000-deep bracket runs and script markup in bodies; bidi and control characters built from code points."
+    },
+    {
       "id": "tests/fixtures/index.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Registry of committed fixtures (name to builder) used by the writer and the drift test."
+      "purpose": "Registry of committed fixtures (name to builder) used by the writer, the drift test and the ingest gate test: minimal, messy, malformed-entries, spec-examples, hostile."
+    },
+    {
+      "id": "tests/fixtures/ingest.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Gate G1 tests: every registered fixture's committed .har opens with exactly its predicted counts and diagnostics; hostile leaves Object, Array and Function prototypes unchanged, keeps hostile names as data and leaks no canary."
+    },
+    {
+      "id": "tests/fixtures/malformed-entries.har",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Generated by npm run fixtures from tests/fixtures/malformed-entries.ts; never edited by hand."
+    },
+    {
+      "id": "tests/fixtures/malformed-entries.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Fixture malformed-entries: non-object entries and entries without request, method or a parseable URL between kept entries, with the expected skip code per find number."
+    },
+    {
+      "id": "tests/fixtures/messy.har",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Generated by npm run fixtures from tests/fixtures/messy.ts; never edited by hand."
+    },
+    {
+      "id": "tests/fixtures/messy.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Fixture messy: entries with optional fields missing, null, wrong-typed or -1, status 0 with WebSocket messages, duplicate headers, a base64 body and a disagreeing queryString."
     },
     {
       "id": "tests/fixtures/minimal.har",
@@ -748,6 +939,12 @@
       "purpose": "Fixture minimal: one GET with a JSON 200 body."
     },
     {
+      "id": "tests/fixtures/predictions.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Predicted openCapture result of every ingest fixture (counts and each diagnostic group with find numbers), the fixture catalogue's predictions checked by gate G1."
+    },
+    {
       "id": "tests/fixtures/spec-examples.har",
       "type": "file",
       "layer": "tests",
@@ -760,10 +957,22 @@
       "purpose": "Fixture spec-examples: every SPEC section 4 example (Feature 2 paths, Feature 4 path and query parameters, Feature 6 bodies, Feature 8 fragment) on per-example hosts, tagged with example ids."
     },
     {
+      "id": "tests/property/normalizeEntry.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Property test (fast-check, fixed seed, 1,000 runs): valid entries mutated at random never make normalizeEntry throw and always give a well-formed entry or exactly one skip, with no canary in diagnostics; plus a check that the generator reaches every outcome."
+    },
+    {
+      "id": "tests/support/viewModels.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Test support for UI tests: builds diagnostic groups with the engine's real find-number constructor, so UI tests neither cast branded ids nor import engine values."
+    },
+    {
       "id": "tests/tools/analyze.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "CLI tests spawning plain node: engine imports and runs with no DOM, key-sorted JSON, --summary table, invalid input exit 1 without capture content, usage exit 2, engine-only imports."
+      "purpose": "CLI tests spawning plain node: engine entry runs with no DOM, summary as key-sorted JSON, --summary table with grouped find numbers, error kinds with line and column and exit 1 without capture content, BOM, usage exit 2, engine-only imports."
     },
     {
       "id": "tests/tools/harBuilder.test.ts",
@@ -793,13 +1002,13 @@
       "id": "tools/bench/parseMemory.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "Parse-memory spike harness: starts the release exe with a WebView2 debug port, sets the file input over CDP, times the final status and samples WebView2 renderer private bytes from the OS; prints numbers and app status only."
+      "purpose": "Import benchmark harness: starts the release exe with a WebView2 debug port, sets the file input over CDP, waits for the final status, records when each import phase line first appears and the total time, and samples WebView2 renderer private bytes from the OS; prints numbers and app status only."
     },
     {
       "id": "tools/cli/analyze.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run analyze CLI: runs the engine in plain Node on a HAR file and prints the result as key-sorted JSON or a --summary table; counts and codes only; imports only the engine and node built-ins."
+      "purpose": "npm run analyze CLI: runs openCapture, the same engine function as the worker, in plain Node on a HAR file and prints the session summary or read error as key-sorted JSON or a --summary table with grouped diagnostics; value-free; imports only the engine and node built-ins."
     },
     {
       "id": "tools/desktop/launch.ts",
@@ -913,19 +1122,339 @@
       "kind": "import"
     },
     {
-      "from": "src/engine/index.test.ts",
+      "from": "src/engine/har/evidenceStore.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/har/evidenceStore.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/evidenceStore.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/har/evidenceStore.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/har/jsonText.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
     },
     {
-      "from": "src/engine/index.test.ts",
-      "to": "src/engine/index.ts",
+      "from": "src/engine/har/jsonText.test.ts",
+      "to": "src/engine/har/jsonText.ts",
       "kind": "import"
     },
     {
-      "from": "src/engine/index.test.ts",
+      "from": "src/engine/har/jsonText.test.ts",
       "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.fixtures.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.fixtures.test.ts",
+      "to": "src/engine/har/normalizeEntry.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.fixtures.test.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.fixtures.test.ts",
+      "to": "tests/fixtures/malformed-entries.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.fixtures.test.ts",
+      "to": "tests/fixtures/messy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.test.ts",
+      "to": "src/engine/har/normalizeEntry.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.test.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.test.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.ts",
+      "to": "src/engine/har/readers.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.ts",
+      "to": "src/engine/har/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/har/normalizeEntry.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.test.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/har/openCapture.test.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.test.ts",
+      "to": "tests/fixtures/malformed-entries.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.test.ts",
+      "to": "tests/fixtures/messy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.test.ts",
+      "to": "tests/fixtures/minimal.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.test.ts",
+      "to": "tests/fixtures/spec-examples.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.ts",
+      "to": "src/engine/har/normalizeEntry.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/openCapture.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/har/openCapture.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.test.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.ts",
+      "to": "src/engine/har/jsonText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/readCapture.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/url.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/har/url.test.ts",
+      "to": "src/engine/har/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/index.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/model/claim.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/model/claim.test.ts",
+      "to": "src/engine/model/claim.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/model/claim.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/model/claim.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/model/claim.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/model/diagnostic.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/model/diagnostic.test.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/model/diagnostic.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/model/diagnostic.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/model/entry.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/model/ids.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/model/ids.test.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/policy.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/policy.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/types.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/types.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/types.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/types.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/types.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/main.tsx",
@@ -1004,6 +1533,11 @@
     },
     {
       "from": "src/ui/App.test.tsx",
+      "to": "src/engine/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
       "to": "src/platform/browser.ts",
       "kind": "import"
     },
@@ -1018,6 +1552,16 @@
       "kind": "type-import"
     },
     {
+      "from": "src/ui/App.test.tsx",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/App.tsx",
       "to": "pkg:react",
       "kind": "import"
@@ -1029,7 +1573,62 @@
     },
     {
       "from": "src/ui/App.tsx",
+      "to": "src/ui/ImportResult.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
       "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/ImportResult.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/ImportResult.tsx",
+      "to": "src/engine/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/ImportResult.tsx",
+      "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/ImportResult.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/ImportResult.tsx",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/importText.ts",
+      "to": "src/engine/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/importText.ts",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/importText.ts",
+      "to": "src/worker/protocol.ts",
       "kind": "type-import"
     },
     {
@@ -1045,6 +1644,21 @@
     {
       "from": "src/worker/client.test.ts",
       "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/client.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/client.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/client.ts",
+      "to": "src/engine/model/diagnostic.ts",
       "kind": "type-import"
     },
     {
@@ -1069,7 +1683,22 @@
     },
     {
       "from": "src/worker/handler.ts",
-      "to": "src/engine/index.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/model/diagnostic.ts",
       "kind": "import"
     },
     {
@@ -1081,6 +1710,61 @@
       "from": "src/worker/handler.ts",
       "to": "src/worker/protocol.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/worker/protocol.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/protocol.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/protocol.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/protocol.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "src/worker/client.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "src/worker/handler.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "tests/fixtures/malformed-entries.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "tests/fixtures/minimal.ts",
+      "kind": "import"
     },
     {
       "from": "tests/config/capabilities.test.ts",
@@ -1154,6 +1838,11 @@
     },
     {
       "from": "tests/contract/protocol.test.ts",
+      "to": "tests/fixtures/malformed-entries.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
       "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
     },
@@ -1183,6 +1872,26 @@
       "kind": "import"
     },
     {
+      "from": "tests/fixtures/hostile.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/index.ts",
+      "to": "tests/fixtures/hostile.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/index.ts",
+      "to": "tests/fixtures/malformed-entries.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/index.ts",
+      "to": "tests/fixtures/messy.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/fixtures/index.ts",
       "to": "tests/fixtures/minimal.ts",
       "kind": "import"
@@ -1190,6 +1899,56 @@
     {
       "from": "tests/fixtures/index.ts",
       "to": "tests/fixtures/spec-examples.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "src/engine/har/openCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "tests/fixtures/hostile.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "tests/fixtures/index.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "tests/fixtures/predictions.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/malformed-entries.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/messy.ts",
+      "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
     },
     {
@@ -1201,6 +1960,51 @@
       "from": "tests/fixtures/spec-examples.ts",
       "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "src/engine/har/normalizeEntry.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "src/engine/model/diagnostic.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "src/engine/model/entry.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "tests/fixtures/messy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/property/normalizeEntry.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/support/viewModels.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/support/viewModels.ts",
+      "to": "src/engine/types.ts",
+      "kind": "type-import"
     },
     {
       "from": "tests/tools/analyze.test.ts",
@@ -1309,12 +2113,17 @@
     },
     {
       "from": "tools/cli/analyze.ts",
+      "to": "src/engine/har/readCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/cli/analyze.ts",
       "to": "src/engine/index.ts",
       "kind": "import"
     },
     {
       "from": "tools/cli/analyze.ts",
-      "to": "src/engine/policy.ts",
+      "to": "src/engine/model/diagnostic.ts",
       "kind": "import"
     },
     {
