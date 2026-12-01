@@ -16,10 +16,12 @@ import { observed, type NonEmpty } from "../model/claim.ts";
 import type { EntryId } from "../model/ids.ts";
 import { extractParameters, type ParameterClaim } from "../params/extractParameters.ts";
 import { policy } from "../policy.ts";
+import { endpointSchemas } from "../schema/endpointSchemas.ts";
 import { safeTemplate, safeToken, type SafeText, type ViewContext } from "../view/safe.ts";
 import { xEvidence } from "./evidence.ts";
+import { content, observedHeaders, parameters, type JsonObject } from "./openapiParts.ts";
 
-export type JsonObject = { readonly [key: string]: unknown };
+export type { JsonObject } from "./openapiParts.ts";
 
 export type OmittedReason =
   "hidden-class" | "no-response" | "status-unknown" | "unsupported-method" | "path-key-collision";
@@ -82,18 +84,30 @@ function pathParameter(p: ParameterClaim): JsonObject {
   };
 }
 
-function responses(c: EndpointCandidate): JsonObject {
+function responses(c: EndpointCandidate, store: EvidenceStore, ctx: ViewContext): JsonObject {
+  const groups = endpointSchemas(c, store).filter((g) => g.direction === "response");
   const out: Record<string, JsonObject> = Object.create(null) as Record<string, JsonObject>;
   for (const { status, entryIds } of c.statuses.counts) {
+    const body = content(
+      groups.filter((g) => g.status === status),
+      ctx,
+    );
     out[String(status)] = {
       description: `Observed ${times(entryIds.length)}.`,
+      ...(body === undefined ? {} : { content: body }),
       "x-archaeologist": xEvidence(observed(status, nonEmpty(entryIds)).provenance),
     };
   }
   return out;
 }
 
-function operation(c: EndpointCandidate, store: EvidenceStore, path: SafeText): JsonObject {
+function operation(
+  c: EndpointCandidate,
+  name: Operation,
+  path: SafeText,
+  store: EvidenceStore,
+  ctx: ViewContext,
+): JsonObject {
   const n = c.entryIds.length;
   const entries = c.entryIds.map((id) => store.entry(id));
   const seen = (test: (lname: string) => boolean) =>
@@ -115,15 +129,27 @@ function operation(c: EndpointCandidate, store: EvidenceStore, path: SafeText): 
       ? [`Cookie header observed on ${cookie} of ${n} requests (values redacted).`]
       : []),
   ];
-  const params = extractParameters(c, store).parameters.filter((p) => p.location === "path");
+  const claims = extractParameters(c, store).parameters;
+  const params = [
+    ...claims.filter((p) => p.location === "path").map(pathParameter),
+    ...parameters(claims, ctx),
+  ];
+  const headers = observedHeaders(claims, ctx);
+  const body = content(
+    endpointSchemas(c, store).filter((g) => g.direction === "request"),
+    ctx,
+  );
   return {
-    summary: `Observed ${c.method.value} ${path}`,
+    // The method is one of the eight standard names (operationOf), so it is engine text.
+    summary: `Observed ${name.toUpperCase()} ${path}`,
     description: lines.join(" "),
-    ...(params.length > 0 ? { parameters: params.map(pathParameter) } : {}),
-    responses: responses(c),
+    ...(params.length > 0 ? { parameters: params } : {}),
+    ...(body === undefined ? {} : { requestBody: { content: body } }),
+    responses: responses(c, store, ctx),
     "x-archaeologist": {
       ...xEvidence(c.template.provenance),
       requests: n,
+      ...(headers.length > 0 ? { observedHeaders: headers } : {}),
       ...(authorization > 0 ? { authorization: { seenIn: authorization, of: n } } : {}),
       ...(cookie > 0 ? { cookie: { seenIn: cookie, of: n } } : {}),
     },
@@ -215,7 +241,7 @@ export function buildOpenApi(
       let ops = d.items.get(path);
       if (ops === undefined) d.items.set(path, (ops = new Map<Operation, JsonObject>()));
       if (ops.has(name)) d.omit("path-key-collision", n);
-      else ops.set(name, operation(c, input.store, path));
+      else ops.set(name, operation(c, name, path, input.store, ctx));
     }
   }
   return [...docs.values()]

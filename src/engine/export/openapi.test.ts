@@ -237,3 +237,124 @@ describe("buildOpenApi: evidence and hostile input", () => {
         expect(text).not.toMatch(/\b(required|always|must|guarantee\w*|supports|accepts)\b/i);
   });
 });
+
+/** Synthetic capture for parameters and bodies (C7.1b). */
+function bodies(): OpenApiExport {
+  const h = har({ seed: 72 })
+    .entry((e) =>
+      e
+        .post(`${A}/orders`)
+        .query("page", "1")
+        .header("X-Request-Id", "r-1")
+        .header("Accept", "application/json")
+        .header("Authorization", "Bearer CANARY-auth-2")
+        .header("X-Api-Key", "CANARY-key-2")
+        .jsonBody({ sku: "a", qty: 1 })
+        .status(201)
+        .responseText('{"id":1,"v":1,"__proto__":1}', "application/json"),
+    )
+    .entry((e) =>
+      e
+        .post(`${A}/orders`)
+        .query("page", "2")
+        .header("X-Request-Id", "r-2")
+        .jsonBody({ sku: "b", qty: 2 })
+        .status(201)
+        .responseJson({ id: 2, v: "two" }),
+    )
+    .entry((e) => e.post(`${A}/orders`).status(400).responseText("<p>bad</p>", "text/html"))
+    .entry((e) => e.get(`${A}/orders`).status(204))
+    .entry((e) => e.get(`${A}/orders`).status(204));
+  const text = h.text();
+  const r = analyze(text, text.length);
+  if (!r.ok) throw new Error("fixture must open");
+  return docFor(buildOpenApi({ ...r, sourceName: SOURCE }, new ViewContext()), A);
+}
+
+const param = (o: Obj, where: string, name: string) =>
+  (o.parameters as Obj[] | undefined)?.find((p) => p.in === where && p.name === name);
+
+describe("buildOpenApi: parameters (SPEC F4, F8, A22)", () => {
+  it("types query parameters and never marks them required", () => {
+    const page = param(op(bodies(), "/orders", "post"), "query", "page");
+    expect(page).toBeDefined();
+    expect(page?.required).toBeUndefined();
+    expect(obj(page?.schema)).toMatchObject({ type: "integer" });
+    expect(obj(page?.["x-archaeologist"])).toMatchObject({
+      classification: "observed",
+      presence: { seenIn: 2, of: 3 },
+    });
+  });
+
+  it("exports application headers as optional parameters, the rest under observedHeaders", () => {
+    const post = op(bodies(), "/orders", "post");
+    const id = param(post, "header", "X-Request-Id");
+    expect(id).toBeDefined();
+    expect(id?.required).toBeUndefined();
+    for (const name of ["Accept", "Authorization"])
+      expect(param(post, "header", name)).toBeUndefined();
+    const seen = obj(post["x-archaeologist"]).observedHeaders as Obj[];
+    expect(seen.map((h) => h.name)).toEqual(expect.arrayContaining(["Accept", "Authorization"]));
+    expect(seen.find((h) => h.name === "Accept")).toMatchObject({
+      presence: { seenIn: 1, of: 3 },
+      type: { value: "string" },
+    });
+  });
+
+  it("writes no parameter value and no secret", () => {
+    const text = JSON.stringify(bodies());
+    expect(text).not.toContain("CANARY");
+    expect(text).not.toContain("r-1");
+  });
+});
+
+describe("buildOpenApi: bodies and schemas (SPEC F5, F6, F8)", () => {
+  it("adds a request body only when one was observed, never required", () => {
+    const x = bodies();
+    const post = op(x, "/orders", "post");
+    const body = obj(post.requestBody);
+    expect(body.required).toBeUndefined();
+    const json = obj(obj(body.content)["application/json"]);
+    expect(obj(json.schema)).toMatchObject({
+      type: "object",
+      properties: { qty: { type: "integer" }, sku: { type: "string" } },
+      required: ["qty", "sku"],
+    });
+    expect(op(x, "/orders", "get").requestBody).toBeUndefined();
+  });
+
+  it("gives no schema to a non-JSON or absent response body", () => {
+    const x = bodies();
+    const bad = obj(obj(op(x, "/orders", "post").responses)["400"]);
+    const html = obj(obj(bad.content)["text/html"]);
+    expect(html.schema).toBeUndefined();
+    expect(obj(html["x-archaeologist"])).toMatchObject({
+      note: "automatic schema inference unavailable",
+    });
+    expect(obj(obj(op(x, "/orders", "get").responses)["204"]).content).toBeUndefined();
+  });
+
+  it("keeps uncertainty: conflicting types stay oneOf and Uncertain", () => {
+    const ok = obj(obj(op(bodies(), "/orders", "post").responses)["201"]);
+    const schema = obj(obj(obj(ok.content)["application/json"]).schema);
+    const v = obj(obj(schema.properties).v);
+    expect((v.oneOf as Obj[]).map((b) => b.type)).toEqual(["integer", "string"]);
+    expect(obj(v["x-archaeologist"])).toMatchObject({
+      indicator: "Uncertain",
+      conflict: true,
+      presence: { present: 2, of: 2 },
+    });
+    expect(schema.required).toEqual(["id", "v"]);
+  });
+
+  it("keeps a __proto__ property name literal, withholding required from one body", () => {
+    const ok = obj(obj(op(bodies(), "/orders", "post").responses)["201"]);
+    const schema = obj(obj(obj(ok.content)["application/json"]).schema);
+    const props = obj(schema.properties);
+    expect(Object.keys(props)).toContain("__proto__");
+    expect(obj(obj(props["__proto__"])["x-archaeologist"])).toMatchObject({
+      presence: { present: 1, of: 2 },
+    });
+    expect(({} as Obj).type).toBeUndefined();
+  });
+});
