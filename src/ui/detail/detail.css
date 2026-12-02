@@ -240,6 +240,19 @@
   margin-top: var(--sp-6);
 }
 
+/* ---------- Selection travel (C10.4b, storyboard 4) ---------- */
+/* A copy of the row's method and path, in the row's mono, laid at the title's corner and
+   translated from the row; it never scales (text never distorts). */
+.travel-clone {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
 /* ---------- Template reconstruction (C10.3, storyboard 2) ---------- */
 /* The stage keeps one line for the template; the note below reserves two more, so the stacked
    paths (translated down by their own height) never overlap the claims and nothing reflows.

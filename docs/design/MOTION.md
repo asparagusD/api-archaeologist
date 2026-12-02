@@ -119,6 +119,7 @@ preview toggle.
 - **Travel:** the row's method and path move to the header slot (FLIP, 260 ms ease-in-out). The mono text crossfades to the serif title between 40% and 60% of the travel (120 ms).
 - **Rest of the header:** readouts and tabs fade in with a 4 px rise (180 ms ease-out, from 200 ms).
 - **Keyboard:** arrow-key selection swaps the detail instantly.
+- **As built (C10.4b, ADR-0035):** a click or Enter in the list (never arrows, Space, search or the section drawing) plays it: a mono copy of the row travels to the title (translate only, 260 ms ease-in-out) and hands over to the serif title from 40% (120 ms each way). The header's readouts and tabs do not rise: a first opening's reconstruction is the only other motion. The title stays in the DOM.
 
 ### 5. Micro-interactions
 
@@ -128,7 +129,7 @@ preview toggle.
 | Switch thumb (C10.4a) | the thumb slides (`translateX`); the track's ink fill fades as a layer | 180 ms (`--dur-slide`) ease-out; fill 140 ms | the thumb jumps; the fill fades |
 | Checkbox, segmented (C10.4a) | the ink fill is a layer whose opacity fades; the check mark fades in | 140 ms ease-out | the same (opacity only) |
 | Button loading (C10.4a) | the label dims and the reserved slot's block fades in; the width never changes | 140 ms ease-out, on the event | the same |
-| Tab change | the accent underline slides (`translateX` + `scaleX`); the panel swaps at once | 180 ms ease-out | the underline jumps |
+| Tab change | the accent underline (Base UI `Tabs.Indicator`, 1 px scaled to the tab) slides on `translateX` + `scaleX`; the panel swaps at once; only after the user changed the tab with the pointer (C10.4b) | 180 ms ease-out | the underline jumps |
 | Tooltip | opacity, scale 0.97→1 from the trigger edge | 400 ms delay, then 125 ms; neighbours instant; exit 80 ms | opacity only |
 | Toast | opacity and an 8 px rise, bottom left; pauses on hover, focus and while hidden | 180 ms in, 4 s, 120 ms out | opacity only |
 | Copy confirmation | the copy icon crossfades to a check; "Copied" shows for 1.5 s | 140 ms each way | an instant swap |

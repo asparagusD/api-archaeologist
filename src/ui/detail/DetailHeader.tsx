@@ -4,7 +4,17 @@
 // line, and the readouts: requests, the status distribution, and the median HAR time only when
 // entries carried a time. All values are Safe; the time is the engine's lower median, an
 // observed value, labelled as HAR time including queueing.
+// Selection travel (C10.4b, storyboard 4, ADR-0035): when a click or Enter in the list opened
+// this endpoint, a mono copy of the row's method and path travels from the row to the title
+// (translate only, 260 ms) and the serif title fades in between 40% and 60%. The title is in
+// the DOM throughout. Without a recorded origin the header swaps at once; reduced motion fades
+// the title in 120 ms.
+import { useLayoutEffect, useRef, useState } from "react";
 import type { EndpointDetail, EndpointRow } from "../../engine/view/types";
+import { interrupt, play } from "../../motion/play";
+import { prefersReducedMotion } from "../../motion/reducedMotion";
+import { DURATION } from "../../motion/tokens";
+import { takeTravel } from "./selectionTravel";
 import { MethodLabel } from "../primitives/Chips";
 import { Evidence, EvidenceRule } from "../primitives/Evidence";
 import { Corners } from "../primitives/Overlays";
@@ -61,12 +71,95 @@ function Chain({ row, detail }: { row: EndpointRow; detail: EndpointDetail }) {
   );
 }
 
+/** The mono copy hands over to the serif title at 40% of the travel (storyboard 4). */
+const HANDOVER_AT = DURATION.travel * 0.4;
+
+function useSelectionTravel(id: string) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const clone = useRef<HTMLDivElement>(null);
+  // The record is read when the endpoint changes (during render, so the copy is drawn in the
+  // same commit); the layout effect only places and animates it.
+  const [seen, setSeen] = useState<string | null>(null);
+  const [from, setFrom] = useState<{ left: number; top: number } | null>(null);
+  if (seen !== id) {
+    setSeen(id);
+    setFrom(takeTravel(id));
+  }
+  const reduced = prefersReducedMotion();
+
+  useLayoutEffect(() => {
+    const t = title.current;
+    if (t === null) return;
+    if (from === null) {
+      // Opened without a click or Enter, or a new endpoint mid-travel: swap at once.
+      interrupt(t);
+      return;
+    }
+    // Enter is a deliberate opening, exempt from the keyboard gate like the reveal wipe.
+    const event = { input: "event" as const };
+    if (reduced) {
+      play(t, [{ opacity: 0 }, { opacity: 1 }], { duration: "enter", easing: "out", ...event });
+      return;
+    }
+    const c = clone.current;
+    if (c === null) return;
+    const r = t.getBoundingClientRect();
+    c.style.left = `${String(r.left)}px`;
+    c.style.top = `${String(r.top)}px`;
+    const text = c.firstElementChild instanceof HTMLElement ? c.firstElementChild : c;
+    const dx = from.left - r.left;
+    const dy = from.top - r.top;
+    const started = [
+      play(
+        c,
+        [{ transform: `translate(${String(dx)}px, ${String(dy)}px)` }, { transform: "none" }],
+        {
+          duration: "travel",
+          easing: "inOut",
+          hold: true,
+          ...event,
+        },
+      ),
+      play(text, [{ opacity: 1 }, { opacity: 0 }], {
+        duration: "crossfade",
+        easing: "out",
+        delay: HANDOVER_AT,
+        hold: true,
+        ...event,
+      }),
+      play(t, [{ opacity: 0 }, { opacity: 1 }], {
+        duration: "crossfade",
+        easing: "out",
+        delay: HANDOVER_AT,
+        ...event,
+      }),
+    ];
+    // A timer, not the animation, removes the copy (MOTION.md).
+    const timer = setTimeout(() => setFrom(null), DURATION.travel);
+    return () => {
+      clearTimeout(timer);
+      for (const a of started) a?.cancel();
+    };
+  }, [from, reduced]);
+
+  return { title, clone, travelling: from !== null && !reduced };
+}
+
 export function DetailHeader({ row, detail }: Props) {
   const level = row.templateLevel;
+  const { title, clone, travelling } = useSelectionTravel(row.id);
   return (
     <section className="detail-head" aria-label="Endpoint summary">
+      {!travelling ? null : (
+        <div ref={clone} className="travel-clone" aria-hidden="true">
+          <span className="travel-clone-text">
+            <MethodLabel method={row.method} />{" "}
+            <TemplatePath template={row.template} level={level} dynamic={row.dynamicSegments} />
+          </span>
+        </div>
+      )}
       <div className="detail-title-row">
-        <h2 className="detail-title">
+        <h2 ref={title} className="detail-title">
           <MethodLabel method={row.method} />{" "}
           <span className="detail-template">
             <TemplatePath template={row.template} level={level} dynamic={row.dynamicSegments} />

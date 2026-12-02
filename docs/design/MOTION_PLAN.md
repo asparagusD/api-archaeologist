@@ -31,7 +31,7 @@ once. `play()` already takes `{ input }`. Hover motion also needs
 
 Exempt from the gate, because no keystroke starts them: motion driven by an event (import
 layers, the progress fill, the toast after an export started with Ctrl E) and the reveal wipe,
-which storyboard 3 plays after the keyboard's Enter and confirm too.
+which storyboard 3 plays after the keyboard's Enter and confirm too. Enter on a list row is exempt too: it opens the endpoint, and the selection travel plays for it (ADR-0035).
 
 ## The plan
 
@@ -48,6 +48,7 @@ Frequency is per working session (one capture explored for about an hour).
 | Chip and toggle fill (methods, traffic class, segmented) | pointer click | feedback | tens | yes | `--dur-press`, ink layer opacity | transition retargets | the same (opacity) | C10.4a |
 | Switch thumb † | pointer click | preventing a jump; not storyboarded (sweep addition, in MOTION.md since C10.4a) | rare | yes | `--dur-slide`, `--ease-out`, `translateX` (C10.4a: a slide, so reduced motion jumps) | transition retargets | the thumb jumps | C10.4a |
 | Tab underline | pointer click on a tab | spatial consistency | tens | yes | `--dur-slide`, `--ease-out`, `Tabs.Indicator` | transition retargets | jumps | C10.4a |
+| Selection travel † (ADR-0035, storyboard 4) | a click or Enter selects a list row (never arrows, Space, search or the section drawing) | spatial consistency: the row becomes the header | tens | yes | `--dur-travel` translate, `--dur-crossfade` handover from 40%; no header rise | a new selection cancels it; the copy goes on a timer | the title fades in over 120 ms | C10.4b |
 | Copy confirmation | Copy JSON Schema | feedback | occasional | yes | `--dur-press` each way; "Copied" 1.5 s | a second copy restarts the 1.5 s | instant swap | C10.4a |
 | Tooltip | 400 ms hover | preventing a jarring pop | occasional | yes | `--dur-tooltip-in`/`-out`, `--scale-enter`, origin at the trigger | Base UI transitions retarget; `data-instant` (focus, neighbour) shows at once | opacity only | C10.4b |
 | Key popover, Export dialog, scrim | pointer on Key or Export | spatial: it came from the trigger | occasional | yes | `--dur-enter`/`--dur-exit`, `--rise` | close during enter reverses from the current value | opacity only | C10.4b |
@@ -61,7 +62,6 @@ Frequency is per working session (one capture explored for about an hour).
 
 | Element | Why not |
 |---|---|
-| Selection travel, row to header, and the header rise † (storyboard 4) | Clicking endpoints is the core loop, dozens of times a session: 260 ms on every click delays the one thing the user came to read. The virtualized row can scroll away mid-travel. The detail swaps at once, as it already does for arrow keys. |
 | Sidebar sort † (storyboard 5, sort) | The virtualizer owns each row's `transform`; rows that scroll into view have no first position; the sort is a select the keyboard also drives. The list reorders at once. |
 | Row FLIP when a table is sorted † (storyboard 5, sort) | Parameters and Headers group their rows (browser-set fold, A21) and sort stably inside groups, so a FLIP needs keyed measurement per group: the most code here for the least value. MOTION.md already allows an instant reorder; the arrow carries the change. |
 | Arrow, Home, End, Page keys; Alt+number; Ctrl K, Ctrl L, Ctrl E | Keyboard, hundreds of times a day. |

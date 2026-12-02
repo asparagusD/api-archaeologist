@@ -18,6 +18,7 @@ import {
 } from "react";
 import type { EndpointRow as Row } from "../../engine/view/types";
 import { SETTLE_ROWS } from "../../motion/tokens";
+import { markTravel } from "../detail/selectionTravel";
 import { EndpointRow, rowLabel } from "./EndpointRow";
 
 /** Mirrors --size-row; used only where no stylesheet is loaded (unit tests). */
@@ -128,9 +129,13 @@ function VirtualList({
     const item = optionAt[next];
     if (item !== undefined) virtualizer.scrollToIndex(item, { align: "auto" });
   };
-  const select = (index: number) => {
+  const select = (index: number, travel = false) => {
     const row = rowAt(index);
-    if (row !== undefined) onSelect(row.id);
+    if (row === undefined) return;
+    // Enter travels the row into the header (ADR-0035); Space and arrows never do.
+    const option = travel ? document.getElementById(optionId(index + 1)) : null;
+    if (option !== null) markTravel(row.id, option.querySelector(".endpoint-path") ?? option);
+    onSelect(row.id);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -142,7 +147,7 @@ function VirtualList({
       PageUp: () => moveTo(current - page),
       Home: () => moveTo(0),
       End: () => moveTo(count - 1),
-      Enter: () => select(current),
+      Enter: () => select(current, true),
       " ": () => select(current),
     };
     const run = keys[e.key];
@@ -208,8 +213,12 @@ function VirtualList({
               aria-setsize={count}
               aria-posinset={pos}
               aria-label={rowLabel(row)}
-              onClick={() => {
+              onClick={(e) => {
                 setActiveId(row.id);
+                markTravel(
+                  row.id,
+                  e.currentTarget.querySelector(".endpoint-path") ?? e.currentTarget,
+                );
                 onSelect(row.id);
               }}
             >

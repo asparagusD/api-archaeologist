@@ -128,6 +128,13 @@ describe("micro-interactions (C10.4)", () => {
     expect(css).toMatch(/\.btn \{\s*transition: transform var\(--dur-press\)/);
     expect(css).not.toMatch(/transition:[^;]*(background|color|border)/);
   });
+
+  it("the tab underline slides only after a pointer changed the tab (C10.4b)", () => {
+    const css = readText("src/ui/primitives/controls.css");
+    expect(css).toMatch(
+      /:root\[data-input="pointer"\] \.tabs\[data-slide\] \.tabs-indicator \{\s*transition: transform var\(--dur-slide\)/,
+    );
+  });
 });
 
 it("only src/motion calls element.animate", () => {
