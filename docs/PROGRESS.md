@@ -653,7 +653,15 @@ Gate: G6
     started on ease-in-out (now ease-out). Re-review: Approve. Kept by decision: the selection
     travel on every click (ADR-0035), the 1 px press travel (handoff), the reveal ring under
     reduced motion (a timer, MOTION.md).
-- [ ] C10.7 critique 2 + polish
+- [x] C10.7 critique 2 + polish
+  - docs/design/CRITIQUE-2.md: primitives measured at 4x (all match the handoff); Impeccable
+    critique as two isolated assessments (28/40), detector `[]`, taste anti-patterns clean;
+    an independent second opinion. Fixed (C10.7a-k): chip column, 1/1 pie, claim counts,
+    status strip, spec ids in copy, the path chain, export wording and origin counts,
+    withheld path values hatched, the open Key's fill, one-line names. Deferred with reasons:
+    the §5.3 secrets opt-in (product gap), corner-mark visibility and the palette (handoff),
+    and the minors listed. Commit faa2de0 carries the wrong message (C10.7e's); it is C10.7f.
+  - Final screenshots: docs/screenshots/ (six files, the Explorer, Export, Key, 1024, grammar 4x).
 - [ ] C10.G gate G6
 
 ## C11 release

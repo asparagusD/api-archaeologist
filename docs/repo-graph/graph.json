@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2952,
+  "fileCount": 2953,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -588,6 +588,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Design critique round 1 (C8.7): method (shots, live measurements, detector, taste check, second opinion), every finding by severity with its measurement and outcome (fixed with commit, deferred or rejected with reason)."
+    },
+    {
+      "id": "docs/design/CRITIQUE-2.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Critique round 2 (C10.7): 4x measurements against the handoff, the Impeccable critique, the detector, the independent review, and every finding fixed with its commit or deferred with its reason."
     },
     {
       "id": "docs/design/DIRECTION.md",

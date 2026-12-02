@@ -444,5 +444,6 @@
   "tests/config/readmeDemo.test.ts": "Checks the README demo tool stays out of src/ and the production bundle, and the APNG writer chunk order and delays.",
   "docs/media/demo.png": "README still: the reconstructed /api/orders/{id} template in the real app (written by npm run demo:readme).",
   "docs/media/demo.apng.png": "README animation (APNG): drop a capture, endpoints, the template reconstructed, a withheld cookie, export (npm run demo:readme).",
-  "tests/config/polish.test.ts": "Layout invariants from critique round 2 (C10.7) a screenshot alone would not hold, such as the shared evidence column of the Overview claims."
+  "tests/config/polish.test.ts": "Layout invariants from critique round 2 (C10.7) a screenshot alone would not hold, such as the shared evidence column of the Overview claims.",
+  "docs/design/CRITIQUE-2.md": "Critique round 2 (C10.7): 4x measurements against the handoff, the Impeccable critique, the detector, the independent review, and every finding fixed with its commit or deferred with its reason."
 }

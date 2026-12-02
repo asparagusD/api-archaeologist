@@ -235,12 +235,14 @@ export const detailFile = (theme: Theme, id: string) => `details/${theme}-${id}.
 
 /** The committed set in docs/screenshots/: small, reviewed in diffs, rewritten by every run. */
 export const COMMITTED: readonly string[] = [
-  screenFile("light", "1280x800", "lab-shell"),
-  screenFile("dark", "1280x800", "lab-shell"),
-  screenFile("light", "1024x640", "app-imported"),
-  screenFile("light", "1280x800", "lab-import-running"),
+  // The final set after critique round 2 (C10.7): the Explorer in both themes, the Export
+  // dialog, the open Key, the 1024 compact layout, and the line grammar at 4x.
+  screenFile("light", "1280x800", "app-endpoint"),
+  screenFile("dark", "1280x800", "app-endpoint"),
+  screenFile("light", "1280x800", "app-export"),
+  screenFile("dark", "1280x800", "app-key"),
+  screenFile("light", "1024x640", "app-parameters"),
   detailFile("light", "grammar-row-1"),
-  detailFile("dark", "key-strip"),
 ];
 
 /** Every file one run writes (screens and details), for the tests and the run summary. */
