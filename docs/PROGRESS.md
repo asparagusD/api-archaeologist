@@ -463,7 +463,11 @@ Time: planned 7 h / actual —
     reports the page visible and focused (DevTools attached), so Base UI never pauses a toast
     and it leaves after 4 s unseen. C8.5 adds a window-focus signal from the platform port
     (Tauri focus events) that pauses the Toaster.
-- [ ] C8.4 motion language
+- [x] C8.4 motion language
+  - Motion tokens by purpose in tokens.css and src/motion/tokens.ts, one reduced-motion rule,
+    MOTION.md rules and tooling, CSS motion checks; no library (ADR-0029). Helpers: play,
+    usePresence, flip/flipRows, skippable, useReducedMotion; lab Motion page. No spring tokens:
+    no storyboard uses one. One commit as the subchunk prompt asked (over the ~200-line guide).
 - [ ] C8.5 shell + title bar
 - [ ] C8.6 design-language skill + screenshots
 - [ ] C8.7 critique 1

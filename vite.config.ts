@@ -58,7 +58,11 @@ export default defineConfig({
         test: {
           name: "dom",
           environment: "jsdom",
-          include: ["src/ui/**/*.test.{ts,tsx}", "src/state/**/*.test.{ts,tsx}"],
+          include: [
+            "src/ui/**/*.test.{ts,tsx}",
+            "src/state/**/*.test.{ts,tsx}",
+            "src/motion/**/*.test.{ts,tsx}",
+          ],
         },
       },
     ],

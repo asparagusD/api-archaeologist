@@ -5,6 +5,7 @@ import { applyTheme, readTheme, type ThemePreference } from "../ui/theme";
 import { Toaster, TooltipGroup } from "../ui/primitives/Overlays";
 import { ControlsLab } from "./ControlsLab";
 import { GrammarLab } from "./GrammarLab";
+import { MotionLab } from "./MotionLab";
 import { OverlaysLab } from "./OverlaysLab";
 import { TokensLab } from "./TokensLab";
 
@@ -13,6 +14,7 @@ const PAGES = [
   { id: "grammar", title: "Grammar and data", render: () => <GrammarLab /> },
   { id: "controls", title: "Controls", render: () => <ControlsLab /> },
   { id: "overlays", title: "Overlays", render: () => <OverlaysLab /> },
+  { id: "motion", title: "Motion", render: () => <MotionLab /> },
 ] as const;
 
 function currentPage(): string {

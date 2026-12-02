@@ -320,6 +320,17 @@
   "src/ui/primitives/Overlays.tsx": "Overlays and feedback on Base UI: tooltip group and slip, popover and dialog with corner marks, toast region and slip, ruled banners (info, warn, error, uncertain with a dotted edge).",
   "src/ui/primitives/overlays.css": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper.",
   "src/ui/primitives/overlays.test.tsx": "Tests the dialog (named, focus inside, Escape closes, focus returns), popover (named, Escape), toast (announced, gone after 4 s) and banners (role and kind in words, dotted edge only for uncertain).",
-  "src/motion/timing.ts": "Timing values JavaScript needs: tooltip open delay and toast lifetime (CSS durations live in tokens).",
-  "src/lab/OverlaysLab.tsx": "Lab page for overlays and feedback: every surface static in both themes, plus a live tooltip group, popover, dialog and toast."
+  "src/motion/timing.ts": "Timing values JavaScript needs that are not motion: tooltip open delay and toast lifetime (motion tokens live in tokens.ts).",
+  "src/lab/OverlaysLab.tsx": "Lab page for overlays and feedback: every surface static in both themes, plus a live tooltip group, popover, dialog and toast.",
+  "docs/adr/ADR-0029-motion-css-and-waapi.md": "Decision: motion on CSS transitions and the Web Animations API with no library; interruption from the current value, skip by finish(), timers (never finished) drive state; no spring tokens.",
+  "src/motion/tokens.ts": "Motion tokens for JavaScript, named by purpose: curves, durations, distances, row stagger, the 40-row reorder limit, the 400 ms skip threshold and the micro/signature budgets; mirrors tokens.css.",
+  "src/motion/reducedMotion.ts": "The one reduced-motion switch for script: prefersReducedMotion() and the useReducedMotion hook (OS setting or the lab's data-motion preview), plus the lab preview toggle.",
+  "src/motion/play.ts": "play: the one way script animates; transform and opacity frames only, named tokens, no animation for keyboard input, reduced motion as a 120 ms crossfade or nothing, interrupts from the current computed value.",
+  "src/motion/presence.ts": "usePresence: keeps an element mounted until its exit animation ends, reopening mid-exit interrupts it; RISE is the storyboard default (opacity and 4 px rise, 180 ms in, 120 ms out).",
+  "src/motion/flip.ts": "FLIP helpers: measure, flip for the shared-element move (translate only, pointer only, crossfade under reduced motion) and flipRows for sort (instant above 40 moving rows or under reduced motion).",
+  "src/motion/skip.ts": "skippable: a sequence longer than 400 ms finishes at once on any key or pointer down; listeners removed when it ends.",
+  "src/motion/motion.test.tsx": "Tests the motion helpers: tokens used by name, no keyboard animation, reduced-motion crossfade or nothing, hold timer kept, interruption from the current value, presence exit and reopen, FLIP deltas, the 40-row limit, the skip rule and the hook.",
+  "src/motion/waapi.fake.ts": "Test-only fake Web Animations API for jsdom: records element.animate calls and lets a test finish or cancel them.",
+  "tests/config/motion.test.ts": "Motion rule checks: CSS motion tokens equal src/motion/tokens.ts, reduced-motion values identical for OS and preview and keep the hold, stylesheets animate transform/opacity only with no ease-in, hover motion gated to fine pointers, only src/motion calls element.animate.",
+  "src/lab/MotionLab.tsx": "Lab page for motion: every duration token with its curve played on a square by toggling a real state, presence, shared-element FLIP (keyboard moves at once), skippable stagger and a reduced-motion preview toggle."
 }

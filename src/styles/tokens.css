@@ -139,6 +139,34 @@
   --size-rule-sm: 14px; /* assumption: legend sample lines are not measured in the handoff */
   --size-rule-md: 28px;
 
+  /* ---------- Motion (C8.4, ADR-0024, ADR-0029; docs/design/MOTION.md). Values are the
+     handoff storyboards' (design/HANDOFF_SUMMARY.md); curves are the Emil Kowalski tables'.
+     Mirrored in src/motion/tokens.ts; tests/config/motion.test.ts keeps them equal. ---------- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* entering, responding */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* travel on screen */
+  --ease-time: linear; /* only where time itself is shown (the hold ring) */
+  --dur-press: 140ms; /* button press, chip fill, copy check; in and out */
+  --dur-tooltip-in: 125ms;
+  --dur-tooltip-out: 80ms;
+  --dur-enter: 180ms; /* popover, dialog, toast, progress fill per event */
+  --dur-slide: 180ms; /* tab underline: pure movement, so reduced motion makes it jump */
+  --dur-exit: 120ms;
+  --dur-reorder: 200ms; /* sort FLIP, only when 40 or fewer visible rows move */
+  --dur-drain: 200ms; /* hold released early */
+  --dur-wipe: 200ms; /* reveal cover slides off */
+  --dur-rehatch: 160ms; /* reveal cover slides back */
+  --dur-settle: 240ms; /* one list row settling after import */
+  --dur-travel: 260ms; /* selection: row to header (shared element) */
+  --dur-lift: 400ms; /* one import stratum lifting away */
+  --dur-outline: 560ms; /* reconstruction frame growing edge by edge */
+  --dur-hold: 600ms; /* press-and-hold reveal */
+  --dur-crossfade: 120ms; /* every reduced-motion replacement */
+  --stagger-row: 30ms;
+  --rise: 4px; /* entering content rises this far */
+  --toast-rise: 8px;
+  --press-travel: 1px;
+  --scale-enter: 0.97; /* tooltip; never from 0 */
+
   /* ---------- Line grammar (exact patterns; start at the element's left/top edge) ---------- */
   --line-width: 1px;
   --dash-on: 4px; /* inferred: 4 on, 3 off */
@@ -174,4 +202,39 @@
     var(--ink) 0 var(--line-width),
     transparent var(--line-width) var(--hatch-period)
   );
+}
+
+/* Reduced motion (the one CSS rule; src/motion/reducedMotion.ts is the one hook). Movement
+   tokens go to zero, so every transition keeps its opacity and loses its travel; patterns that
+   only move swap to the 120 ms crossfade or nothing (docs/design/MOTION.md, Reduced motion).
+   The lab's toggle sets data-motion="reduce" to preview it without changing the OS setting. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rise: 0px;
+    --toast-rise: 0px;
+    --press-travel: 0px;
+    --scale-enter: 1;
+    --dur-slide: 0ms;
+    --dur-reorder: 0ms;
+    --dur-travel: 0ms;
+    --dur-settle: 0ms;
+    --dur-outline: 0ms;
+    --dur-lift: var(--dur-crossfade);
+    --dur-wipe: var(--dur-crossfade);
+    --dur-rehatch: var(--dur-crossfade);
+  }
+}
+:root[data-motion="reduce"] {
+  --rise: 0px;
+  --toast-rise: 0px;
+  --press-travel: 0px;
+  --scale-enter: 1;
+  --dur-slide: 0ms;
+  --dur-reorder: 0ms;
+  --dur-travel: 0ms;
+  --dur-settle: 0ms;
+  --dur-outline: 0ms;
+  --dur-lift: var(--dur-crossfade);
+  --dur-wipe: var(--dur-crossfade);
+  --dur-rehatch: var(--dur-crossfade);
 }

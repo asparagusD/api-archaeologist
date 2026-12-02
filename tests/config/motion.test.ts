@@ -1,0 +1,94 @@
+// Motion rules (C8.4, ADR-0029, docs/design/MOTION.md): the CSS motion tokens equal
+// src/motion/tokens.ts; the reduced-motion values are the same for the OS setting and the
+// preview toggle; stylesheets animate transform and opacity only, never with ease-in or
+// `all`; hover motion is gated to fine pointers; only src/motion calls element.animate.
+import { describe, expect, it } from "vitest";
+import { DISTANCE, DURATION, EASE, SCALE_ENTER, STAGGER_ROW_MS } from "../../src/motion/tokens";
+import { listFiles, readText } from "./read";
+
+const TOKENS = readText("src/styles/tokens.css");
+const ROOT = TOKENS.slice(0, TOKENS.indexOf("@media (prefers-reduced-motion"));
+
+function declared(name: string, css = ROOT): string {
+  const m = new RegExp(`--${name}:\\s*([^;]+);`).exec(css);
+  if (m?.[1] === undefined) throw new Error(`--${name} is not declared`);
+  return m[1].trim();
+}
+
+describe("motion tokens", () => {
+  it.each(Object.entries(DURATION))("--dur-%s is %i ms in CSS and JS", (name, ms) => {
+    expect(declared(`dur-${name}`)).toBe(`${ms}ms`);
+  });
+
+  it("curves, distances and the stagger match", () => {
+    expect(declared("ease-out")).toBe(EASE.out);
+    expect(declared("ease-in-out")).toBe(EASE.inOut);
+    expect(declared("ease-time")).toBe(EASE.time);
+    expect(declared("rise")).toBe(`${DISTANCE.rise}px`);
+    expect(declared("toast-rise")).toBe(`${DISTANCE.toastRise}px`);
+    expect(declared("press-travel")).toBe(`${DISTANCE.pressTravel}px`);
+    expect(declared("scale-enter")).toBe(String(SCALE_ENTER));
+    expect(declared("stagger-row")).toBe(`${STAGGER_ROW_MS}ms`);
+  });
+
+  it("CSS and JS declare the same durations, no more", () => {
+    const css = [...ROOT.matchAll(/--dur-([a-z-]+):/g)].map((m) => m[1]).sort();
+    expect(css).toEqual(Object.keys(DURATION).sort());
+  });
+});
+
+describe("reduced motion", () => {
+  const body = (re: RegExp) => re.exec(TOKENS)?.[1]?.replace(/\s+/g, " ").trim();
+  const media = body(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}/);
+  const toggle = body(/:root\[data-motion="reduce"\] \{([^}]*)\}/);
+
+  it("the OS setting and the preview toggle set the same values", () => {
+    expect(media).toBeDefined();
+    expect(toggle).toBe(media);
+  });
+
+  it("removes every distance and keeps the hold timer", () => {
+    for (const d of ["rise", "toast-rise", "press-travel"]) {
+      expect(declared(d, media ?? "")).toBe("0px");
+    }
+    expect(declared("scale-enter", media ?? "")).toBe("1");
+    expect(media).not.toMatch(/--dur-hold/);
+  });
+});
+
+describe("stylesheets", () => {
+  const sheets = listFiles("src")
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => [f, readText(f).replace(/\/\*[\s\S]*?\*\//g, "")] as const);
+
+  it.each(sheets)("%s animates transform and opacity only", (_f, css) => {
+    for (const m of css.matchAll(/transition(?:-property)?\s*:\s*([^;]+);/g)) {
+      for (const part of (m[1] ?? "").split(",")) {
+        expect(part.trim().split(/\s+/)[0]).toMatch(/^(transform|opacity|none)$/);
+      }
+    }
+    for (const m of css.matchAll(/@keyframes[^{]+\{([\s\S]*?\})\s*\}/g)) {
+      for (const p of (m[1] ?? "").matchAll(/([a-z-]+)\s*:/g)) {
+        expect(p[1]).toMatch(/^(transform|opacity)$/);
+      }
+    }
+    expect(css).not.toMatch(/\bease-in\b(?!-out)/);
+  });
+
+  it.each(sheets)("%s gates hover motion to fine pointers", (_f, css) => {
+    const outside = css.replace(
+      /@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/g,
+      "",
+    );
+    for (const m of outside.matchAll(/:hover[^{]*\{([^}]*)\}/g)) {
+      expect(m[1]).not.toMatch(/\btransform\s*:/);
+    }
+  });
+});
+
+it("only src/motion calls element.animate", () => {
+  const outside = listFiles("src").filter(
+    (f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("src/motion/"),
+  );
+  for (const f of outside) expect(readText(f), f).not.toMatch(/\.animate\(/);
+});

@@ -1,5 +1,5 @@
-// Timing values JavaScript needs (handoff Components and Motion); CSS durations live in
-// src/styles/tokens.css. C8.4 extends this with the motion language.
+// Timing values JavaScript needs (handoff Components and Motion) that are not motion: delays
+// and dwell times. Motion tokens are in ./tokens.ts (C8.4).
 
 /** First tooltip waits this long; neighbours then open at once (Tooltip group). */
 export const TOOLTIP_DELAY_MS = 400;

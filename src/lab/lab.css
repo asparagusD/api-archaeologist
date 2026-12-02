@@ -256,3 +256,90 @@
   color: var(--ink);
   font: inherit;
 }
+
+/* Motion page (C8.4). Resting states mirror MotionLab's FRAMES: the animation only bridges. */
+.lab-track {
+  position: relative;
+  display: block;
+  width: calc(var(--sp-7) * 7);
+  height: var(--sp-7);
+  overflow: hidden;
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.lab-shape {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--sp-7);
+  background: var(--ink);
+}
+.lab-shape-fill,
+.lab-shape-wipe {
+  width: 100%;
+  transform-origin: left center;
+}
+.lab-shape-move[data-on] {
+  transform: translateX(600%);
+}
+.lab-shape-fade[data-on] {
+  opacity: 0;
+  transform: translateY(var(--rise));
+}
+.lab-shape-scale[data-on] {
+  opacity: 0;
+  transform: scale(var(--scale-enter));
+}
+.lab-shape-fill[data-on] {
+  transform: scaleX(0);
+}
+.lab-shape-wipe[data-on] {
+  transform: translateX(100%);
+}
+.lab-shape-press[data-on] {
+  transform: translateY(var(--press-travel));
+}
+.lab-demo {
+  display: grid;
+  gap: var(--sp-5);
+  justify-items: start;
+}
+.lab-demo-stage {
+  min-height: var(--sp-9);
+}
+.lab-panel,
+.lab-chip-move {
+  display: inline-block;
+  padding: var(--sp-4) var(--sp-5);
+  border: var(--bw-hair) solid var(--ink-border);
+  background: var(--surface);
+}
+.lab-chip-move {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.lab-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-9);
+  width: calc(var(--size-sidebar) * 2);
+}
+.lab-slot {
+  min-height: var(--sp-9);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.lab-slot-b {
+  justify-self: end;
+  width: 100%;
+  text-align: right;
+}
+.lab-rows {
+  margin: 0;
+  padding-left: var(--sp-7);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.lab-table tbody th {
+  font-weight: var(--fw-regular);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}

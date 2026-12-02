@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2765,
+  "fileCount": 2778,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -261,7 +261,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
-      "fileCount": 12
+      "fileCount": 14
     },
     {
       "id": "design/shots/desktop/**",
@@ -473,6 +473,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: Base UI for headless primitives, per-component imports inside src/ui/primitives, style elements disabled under the strict CSP."
+    },
+    {
+      "id": "docs/adr/ADR-0029-motion-css-and-waapi.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: motion on CSS transitions and the Web Animations API with no library; interruption from the current value, skip by finish(), timers (never finished) drive state; no spring tokens."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -1297,6 +1303,12 @@
       "purpose": "Lab shell: hash navigation between lab pages and the system/light/dark theme switch."
     },
     {
+      "id": "src/lab/MotionLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page for motion: every duration token with its curve played on a square by toggling a real state, presence, shared-element FLIP (keyboard moves at once), skippable stagger and a reduced-motion preview toggle."
+    },
+    {
       "id": "src/lab/OverlaysLab.tsx",
       "type": "file",
       "layer": "app",
@@ -1363,10 +1375,58 @@
       "purpose": "Layer rule: motion primitives for the line grammar that honour reduced motion and are never decorative."
     },
     {
+      "id": "src/motion/flip.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "FLIP helpers: measure, flip for the shared-element move (translate only, pointer only, crossfade under reduced motion) and flipRows for sort (instant above 40 moving rows or under reduced motion)."
+    },
+    {
+      "id": "src/motion/motion.test.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Tests the motion helpers: tokens used by name, no keyboard animation, reduced-motion crossfade or nothing, hold timer kept, interruption from the current value, presence exit and reopen, FLIP deltas, the 40-row limit, the skip rule and the hook."
+    },
+    {
+      "id": "src/motion/play.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "play: the one way script animates; transform and opacity frames only, named tokens, no animation for keyboard input, reduced motion as a 120 ms crossfade or nothing, interrupts from the current computed value."
+    },
+    {
+      "id": "src/motion/presence.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "usePresence: keeps an element mounted until its exit animation ends, reopening mid-exit interrupts it; RISE is the storyboard default (opacity and 4 px rise, 180 ms in, 120 ms out)."
+    },
+    {
+      "id": "src/motion/reducedMotion.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "The one reduced-motion switch for script: prefersReducedMotion() and the useReducedMotion hook (OS setting or the lab's data-motion preview), plus the lab preview toggle."
+    },
+    {
+      "id": "src/motion/skip.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "skippable: a sequence longer than 400 ms finishes at once on any key or pointer down; listeners removed when it ends."
+    },
+    {
       "id": "src/motion/timing.ts",
       "type": "file",
       "layer": "app",
-      "purpose": "Timing values JavaScript needs: tooltip open delay and toast lifetime (CSS durations live in tokens)."
+      "purpose": "Timing values JavaScript needs that are not motion: tooltip open delay and toast lifetime (motion tokens live in tokens.ts)."
+    },
+    {
+      "id": "src/motion/tokens.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Motion tokens for JavaScript, named by purpose: curves, durations, distances, row stagger, the 40-row reorder limit, the 400 ms skip threshold and the micro/signature budgets; mirrors tokens.css."
+    },
+    {
+      "id": "src/motion/waapi.fake.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Test-only fake Web Animations API for jsdom: records element.animate calls and lets a test finish or cancel them."
     },
     {
       "id": "src/platform/README.md",
@@ -1704,6 +1764,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": ".mcp.json tests: it registers exactly the servers documented in docs/MCP.md and holds no header, credential-like name or value, or URL credential."
+    },
+    {
+      "id": "tests/config/motion.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Motion rule checks: CSS motion tokens equal src/motion/tokens.ts, reduced-motion values identical for OS and preview and keep the hold, stylesheets animate transform/opacity only with no ease-in, hover motion gated to fine pointers, only src/motion calls element.animate."
     },
     {
       "id": "tests/config/read.ts",
@@ -3919,6 +3985,11 @@
     },
     {
       "from": "src/lab/Lab.tsx",
+      "to": "src/lab/MotionLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
       "to": "src/lab/OverlaysLab.tsx",
       "kind": "import"
     },
@@ -3935,6 +4006,46 @@
     {
       "from": "src/lab/Lab.tsx",
       "to": "src/ui/theme.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/flip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/presence.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/skip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/ui/primitives/Button.tsx",
       "kind": "import"
     },
     {
@@ -4031,6 +4142,111 @@
       "from": "src/main.tsx",
       "to": "src/worker/client.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/motion/flip.ts",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/flip.ts",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/flip.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/flip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/presence.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/skip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/play.ts",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/play.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/presence.ts",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/presence.ts",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/presence.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/motion/reducedMotion.ts",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/skip.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/waapi.fake.ts",
+      "to": "src/motion/play.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/platform/browser.ts",
@@ -4819,6 +5035,21 @@
     },
     {
       "from": "tests/config/mcp.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/motion.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/motion.test.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/motion.test.ts",
       "to": "tests/config/read.ts",
       "kind": "import"
     },
