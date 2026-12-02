@@ -69,8 +69,8 @@ export function ImportLab({ state }: { state: ImportLabState }) {
             applyTheme(t);
             setTheme(t);
           }}
-          keyShown
-          onToggleKey={() => undefined}
+          keyOpen={false}
+          onKeyOpenChange={() => undefined}
         />
       }
     >

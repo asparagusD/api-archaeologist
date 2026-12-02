@@ -568,6 +568,14 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     per file (it asks before replacing); a cancel now stops the export. Dropped from S04a/S04b:
     the folder field and Open folder (no opener).
 - [ ] C9.9 states
+  - C9.9a: the Key as a popover (Key button and Ctrl L; it can hide the strip) and a reference
+    page with live examples; No endpoints discovered with the entries not used and why; the
+    unsupported-traffic notice; the diagnostics panel (from the title bar's skipped count, the
+    no-selection page and the no-endpoints page), which replaces the C3.5 summary list. Copy
+    reviewed against the copy rules and impeccable's clarify guidance.
+  - Open finding (A3): endpoints labelled unsupported (WebSocket, GraphQL) are exported like any
+    other, though A3 says "reported, never analysed". The notice states today's behaviour;
+    excluding them from exports, or amending A3, needs a decision: owner C11 (before release).
 
 ## C10 motion and craft
 

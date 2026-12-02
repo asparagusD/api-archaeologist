@@ -164,7 +164,7 @@ describe("import screen", () => {
     expect(status()).toBe("Import cancelled; nothing was kept.");
   });
 
-  it("shows the summary: counts, then diagnostics by severity with find numbers", async () => {
+  it("opens the diagnostics from the skipped count in the title bar; Escape closes it (S06i)", async () => {
     const { drop, settle } = setup();
     drop();
     await settle(
@@ -187,48 +187,40 @@ describe("import screen", () => {
             count: 3,
             entryIds: [9, 10, 11],
           }),
-          group({
-            code: "field-wrong-type",
-            severity: "warning",
-            field: "request.headers",
-            entryIds: [1],
-          }),
           group({ code: "no-response", severity: "info", field: "response", entryIds: [12] }),
         ],
       }),
     );
     expect(status()).toBe("Opened: 12 entries, 2 kept, 10 skipped.");
-    const summary = screen.getByRole("region", { name: "Summary" });
-    expect(within(summary).getByText("Entries in the file").nextSibling?.textContent).toBe("12");
-    const skipped = within(summary).getByRole("list", { name: "Skipped entries" });
-    expect(
-      within(skipped)
-        .getAllByRole("listitem")
-        .map((li) => li.textContent),
-    ).toEqual([
-      "Not an entry object (entry): 7 entries, find numbers 2, 3, 4, 5, 6 and 2 more",
-      "Request URL cannot be parsed (request.url): 3 entries, find numbers 9, 10, 11",
+    const button = screen.getByRole("button", { name: "10 skipped" });
+    button.focus();
+    fireEvent.click(button);
+    const panel = screen.getByRole("region", { name: "Diagnostics" });
+    const rows = within(within(panel).getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows.map((r) => r.textContent)).toEqual([
+      "SkippedNot an entry object (entry)7№ 0002, № 0003, № 0004, № 0005, № 0006 and 2 more",
+      "SkippedRequest URL cannot be parsed (request.url)3№ 0009, № 0010, № 0011",
+      "NoteNo response observed (response)1№ 0012",
     ]);
-    expect(within(summary).getByRole("list", { name: "Warnings" }).textContent).toBe(
-      "Field of the wrong type, ignored (request.headers): 1 entry, find number 1",
-    );
-    expect(within(summary).getByRole("list", { name: "Notes" }).textContent).toBe(
-      "No response observed (response): 1 entry, find number 12",
-    );
+    fireEvent.keyDown(panel, { key: "Escape" });
+    expect(screen.queryByRole("region", { name: "Diagnostics" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "10 skipped" }));
   });
 
-  it("says when every entry was read without a diagnostic", async () => {
+  it("shows no diagnostics button when every entry was read cleanly", async () => {
     const { drop, settle } = setup();
     drop();
-    await settle(ready());
-    expect(screen.getByText("Every entry was read without a diagnostic.")).toBeDefined();
+    await settle(ready({ endpoints: 1 }));
+    expect(screen.queryByRole("button", { name: /skipped|diagnostic/ })).toBeNull();
   });
 
-  it("shows the no-endpoints state for a capture with no entries", async () => {
+  it("shows the no-endpoints state for a capture with no entries (SPEC §6.6, §9.1)", async () => {
     const { drop, settle } = setup();
     drop();
     await settle(ready({ entries: 0, kept: 0 }));
-    expect(screen.getByText(/No endpoints discovered: this HAR file has no entries/)).toBeDefined();
+    expect(screen.getByRole("heading", { name: "No endpoints discovered" })).toBeDefined();
+    expect(screen.getByText(/has no entries/)).toBeDefined();
+    expect(screen.getByRole("button", { name: "Import another file" })).toBeDefined();
   });
 
   it("warns above the soft limit with the file's size and the limit", async () => {
@@ -237,6 +229,7 @@ describe("import screen", () => {
     const detail = { limit: 100_000_000, actual: 123_400_000 };
     await settle(
       ready({
+        endpoints: 1,
         diagnostics: [group({ code: "file-above-supported", severity: "warning", detail })],
       }),
     );
@@ -244,6 +237,22 @@ describe("import screen", () => {
       "This file is 123.4 MB, above the 100 MB this app has been measured to open; it may run out of memory.",
     );
     expect(warning.closest(".banner")?.getAttribute("data-kind")).toBe("warn");
+  });
+
+  it("opens the Key popover with Ctrl+L and the full reference from it (S05a, S05b)", async () => {
+    setup();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "l", ctrlKey: true });
+      await Promise.resolve();
+    });
+    const popover = screen.getByRole("dialog", { name: "Key" });
+    fireEvent.click(within(popover).getByRole("button", { name: "Full reference" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("table", { name: "Evidence levels" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.queryByRole("table", { name: "Evidence levels" })).toBeNull();
   });
 
   it.each<[string, ImportOutcome, RegExp]>([
@@ -347,21 +356,21 @@ describe("import screen", () => {
         ],
       }),
     );
-    expect(screen.queryByRole("list", { name: "Skipped entries" })).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "2 skipped" })).not.toBeNull();
 
     drop();
-    expect(screen.queryByRole("region", { name: "Summary" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "2 skipped" })).toBeNull();
     await settle({
       kind: "invalid",
       error: "probably-truncated",
       diagnostic: { code: "probably-truncated", severity: "fatal" },
     });
-    expect(screen.queryByRole("region", { name: "Summary" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "2 skipped" })).toBeNull();
 
     drop();
     await settle(ready());
     expect(screen.queryByRole("region", { name: "This file could not be opened" })).toBeNull();
-    expect(screen.queryByRole("list", { name: "Skipped entries" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /skipped/ })).toBeNull();
     expect(status()).toBe("Opened: 1 entry, 1 kept, 0 skipped.");
   });
 

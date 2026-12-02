@@ -75,16 +75,26 @@ export function Popover({
   trigger,
   title,
   children,
+  open,
+  onOpenChange,
+  align = "start",
 }: {
   trigger: ReactElement;
   title: string;
   children: ReactNode;
+  /** Controlled open state (the Key's Ctrl L), with its change handler. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  align?: "start" | "end";
 }) {
   return (
-    <BasePopover.Root>
+    <BasePopover.Root
+      {...(open === undefined ? {} : { open })}
+      onOpenChange={(o) => onOpenChange?.(o)}
+    >
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal>
-        <BasePopover.Positioner sideOffset={8} align="start">
+        <BasePopover.Positioner sideOffset={8} align={align}>
           <BasePopover.Popup className="pop raised">
             <Corners />
             <BasePopover.Title className="surface-title">{title}</BasePopover.Title>

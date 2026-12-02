@@ -90,19 +90,14 @@ const CODE_TEXT: Readonly<Record<DiagnosticCode, string>> = {
   "non-http-scheme": "Not an HTTP or HTTPS request, kept out of endpoint discovery",
 };
 
+/** A diagnostic group's words: "Label (field)". */
+export function groupLabel(g: DiagnosticGroup): string {
+  return `${CODE_TEXT[g.code]}${g.field === undefined ? "" : ` (${g.field})`}`;
+}
+
 /** One diagnostic of one entry: "Label (field)". */
 export function diagnosticText(d: Diagnostic): string {
   return `${CODE_TEXT[d.code]}${d.field === undefined ? "" : ` (${d.field})`}`;
-}
-
-/** "Label (field): 3 entries, find numbers 2, 3, 4 and 1 more" */
-export function groupText(g: DiagnosticGroup): string {
-  const label = `${CODE_TEXT[g.code]}${g.field === undefined ? "" : ` (${g.field})`}`;
-  if (g.entryIds.length === 0) return label;
-  const ids = g.entryIds.map(count).join(", ");
-  const more = g.count - g.entryIds.length;
-  const numbers = `${g.entryIds.length === 1 ? "find number" : "find numbers"} ${ids}`;
-  return `${label}: ${plural(g.count, "entry", "entries")}, ${numbers}${more > 0 ? ` and ${count(more)} more` : ""}`;
 }
 
 export function aboveSupportedText(g: DiagnosticGroup): string {

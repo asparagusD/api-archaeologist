@@ -44,12 +44,14 @@
   outline-offset: var(--focus-offset);
 }
 /* Open toggle (handoff C01, the Key): pressed = ink fill. */
-.btn-secondary[aria-pressed="true"] {
+.btn-secondary[aria-pressed="true"],
+.btn-secondary[data-popup-open] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--ground);
 }
-.btn-secondary[aria-pressed="true"] .kbd {
+.btn-secondary[aria-pressed="true"] .kbd,
+.btn-secondary[data-popup-open] .kbd {
   border-color: var(--ground);
   background: transparent;
   color: var(--ground);

@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2868,
+  "fileCount": 2875,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1663,13 +1663,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view above the summary; the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
-    },
-    {
-      "id": "src/ui/ImportResult.tsx",
-      "type": "file",
-      "layer": "ui",
-      "purpose": "The session summary after an import (counts, the soft-limit warning as a warn banner, skipped / warning / note lists by code and field with find numbers, no-entries state), shown until the Explorer screens replace it."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view with its notices; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
     },
     {
       "id": "src/ui/README.md",
@@ -1862,6 +1856,24 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Words for the import screens: a label for every diagnostic code (exhaustive by type), phase and cancel text, decimal size formatting, file names with control and bidi characters made visible, group lines with find numbers, the soft-limit warning, and reason plus advice for each read error kind and failure."
+    },
+    {
+      "id": "src/ui/key/Key.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Key tests: popover rows with samples and actions, line styles on grammar-drawn examples, the four evidence levels and conditions, the asides, Back and Escape."
+    },
+    {
+      "id": "src/ui/key/Key.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The Key: KeySummary, the title bar popover (four line styles, presence pie, find number, Full reference, hide or show the strip), and KeyPage, the reference page (each line style on a live example drawn by the grammar, the four Feature 7 levels in their exact words, presence, find numbers, methods, status and traffic classes; Back and Escape)."
+    },
+    {
+      "id": "src/ui/key/key.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Key styles: popover rows, the reference page's tables and asides, one column below 1280 wide."
     },
     {
       "id": "src/ui/primitives/Button.tsx",
@@ -2108,6 +2120,36 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Sidebar styles: filter rows with captions, native select and toggle controls, count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers, no-matches block and the traffic footer; tokens only."
+    },
+    {
+      "id": "src/ui/states/DiagnosticsPanel.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Diagnostics panel docked under the main view: a filter by kind, one row per group (kind, what happened, entries, first find numbers or the whole file), close by button or Escape."
+    },
+    {
+      "id": "src/ui/states/NoEndpoints.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "No endpoints discovered: the file was read, the entries not used with their find numbers and reasons, why this can happen, Import another file and Show diagnostics."
+    },
+    {
+      "id": "src/ui/states/UnsupportedNotice.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Unsupported traffic notice: requests and endpoints labelled unsupported, and what the tool does with them today (listed and exported; WebSocket messages not read, GraphQL grouped by URL)."
+    },
+    {
+      "id": "src/ui/states/states.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Styles for the no-endpoints state, page banners and the diagnostics panel."
+    },
+    {
+      "id": "src/ui/states/states.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "State tests: no endpoints with skipped entries and with an empty file, the unsupported notice and its absence, the diagnostics table, its filter, close and the clean case."
     },
     {
       "id": "src/ui/theme.test.ts",
@@ -4724,6 +4766,11 @@
     },
     {
       "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/key/Key.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
       "to": "src/ui/primitives/Chips.tsx",
       "kind": "import"
     },
@@ -5154,11 +5201,6 @@
     },
     {
       "from": "src/ui/App.tsx",
-      "to": "src/ui/ImportResult.tsx",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/App.tsx",
       "to": "src/ui/detail/DetailView.tsx",
       "kind": "import"
     },
@@ -5185,6 +5227,16 @@
     {
       "from": "src/ui/App.tsx",
       "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/key/Key.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
       "kind": "import"
     },
     {
@@ -5219,6 +5271,21 @@
     },
     {
       "from": "src/ui/App.tsx",
+      "to": "src/ui/states/DiagnosticsPanel.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/states/NoEndpoints.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/states/UnsupportedNotice.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
       "to": "src/ui/theme.ts",
       "kind": "import"
     },
@@ -5226,26 +5293,6 @@
       "from": "src/ui/App.tsx",
       "to": "src/worker/client.ts",
       "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ImportResult.tsx",
-      "to": "pkg:react",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/ImportResult.tsx",
-      "to": "src/engine/view/types.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ImportResult.tsx",
-      "to": "src/ui/importText.ts",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/ImportResult.tsx",
-      "to": "src/ui/primitives/Overlays.tsx",
-      "kind": "import"
     },
     {
       "from": "src/ui/body/CodeViewer.tsx",
@@ -5948,6 +5995,56 @@
       "kind": "type-import"
     },
     {
+      "from": "src/ui/key/Key.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/key/Key.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/key/Key.test.tsx",
+      "to": "src/ui/key/Key.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/key/Key.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/key/Key.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/key/Key.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/key/Key.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/key/Key.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/key/Key.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/key/Key.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/primitives/Button.tsx",
       "to": "pkg:react",
       "kind": "type-import"
@@ -6364,11 +6461,6 @@
     },
     {
       "from": "src/ui/shell/TitleBar.tsx",
-      "to": "src/ui/shell/KeyStrip.tsx",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/shell/TitleBar.tsx",
       "to": "src/ui/theme.ts",
       "kind": "type-import"
     },
@@ -6595,6 +6687,121 @@
     {
       "from": "src/ui/sidebar/TemplatePath.tsx",
       "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/DiagnosticsPanel.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/DiagnosticsPanel.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/states/DiagnosticsPanel.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/DiagnosticsPanel.tsx",
+      "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/DiagnosticsPanel.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/DiagnosticsPanel.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/DiagnosticsPanel.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/DiagnosticsPanel.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/NoEndpoints.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/states/NoEndpoints.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/NoEndpoints.tsx",
+      "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/NoEndpoints.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/NoEndpoints.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/UnsupportedNotice.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/states/UnsupportedNotice.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/UnsupportedNotice.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/states.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/states.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/states.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/states/states.test.tsx",
+      "to": "src/ui/states/DiagnosticsPanel.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/states.test.tsx",
+      "to": "src/ui/states/NoEndpoints.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/states.test.tsx",
+      "to": "src/ui/states/UnsupportedNotice.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/states/states.test.tsx",
+      "to": "tests/support/viewModels.ts",
       "kind": "import"
     },
     {

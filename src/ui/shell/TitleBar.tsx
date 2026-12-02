@@ -6,8 +6,7 @@ import type { MouseEvent, ReactNode, RefObject } from "react";
 import { count } from "../importText";
 import { Button, Kbd } from "../primitives/Button";
 import { Icon } from "../primitives/Icon";
-import { Tooltip } from "../primitives/Overlays";
-import { KEY_STRIP_ID } from "./KeyStrip";
+import { Popover, Tooltip } from "../primitives/Overlays";
 import type { ThemePreference } from "../theme";
 
 const NEXT_THEME: Record<ThemePreference, ThemePreference> = {
@@ -27,15 +26,21 @@ export interface TitleBarProps {
   exportRef?: RefObject<HTMLButtonElement | null>;
   theme: ThemePreference;
   onTheme: (next: ThemePreference) => void;
-  keyShown: boolean;
-  onToggleKey: () => void;
+  /** The Key popover (handoff S05a): open state, its change, and what it holds. */
+  keyOpen: boolean;
+  onKeyOpenChange: (open: boolean) => void;
+  keyContent?: ReactNode;
+  /** The Key button, so focus can return to it when the Key page closes. */
+  keyRef?: RefObject<HTMLButtonElement | null>;
+  /** The diagnostics count beside the entry count; opens the panel (SPEC §6.2). */
+  diagnostics?: { readonly label: string; readonly onOpen: () => void } | undefined;
   /** Custom frame only: the window buttons, drawn at the right edge. */
   windowButtons?: ReactNode;
   /** Custom frame only: mouse down on an empty part of the bar (drag, double-click). */
   onBarMouseDown?: ((e: MouseEvent<HTMLElement>) => void) | undefined;
 }
 
-export function TitleBar({ exportRef, ...p }: TitleBarProps) {
+export function TitleBar({ exportRef, keyRef, ...p }: TitleBarProps) {
   return (
     <header
       className="titlebar"
@@ -66,6 +71,11 @@ export function TitleBar({ exportRef, ...p }: TitleBarProps) {
               {count(p.entries)} {p.entries === 1 ? "entry" : "entries"}
             </span>
           )}
+          {p.diagnostics === undefined ? null : (
+            <button type="button" className="titlebar-diag" onClick={p.diagnostics.onOpen}>
+              {p.diagnostics.label}
+            </button>
+          )}
         </>
       )}
       <span className="titlebar-actions">
@@ -90,11 +100,20 @@ export function TitleBar({ exportRef, ...p }: TitleBarProps) {
             <Icon name="theme" />
           </Button>
         </Tooltip>
-        {/* A disclosure of the Key strip, so it stays outlined (S03a, S07); the ink fill is
-            the open popover's (C01 "Open toggle"). */}
-        <Button aria-expanded={p.keyShown} aria-controls={KEY_STRIP_ID} onClick={p.onToggleKey}>
-          Key <Kbd>Ctrl L</Kbd>
-        </Button>
+        {/* Opens the Key popover; the ink fill is the open toggle's (C01, S05a). */}
+        <Popover
+          title="Key"
+          align="end"
+          open={p.keyOpen}
+          onOpenChange={p.onKeyOpenChange}
+          trigger={
+            <Button {...(keyRef === undefined ? {} : { ref: keyRef })}>
+              Key <Kbd>Ctrl L</Kbd>
+            </Button>
+          }
+        >
+          {p.keyContent}
+        </Popover>
       </span>
       {p.windowButtons}
     </header>

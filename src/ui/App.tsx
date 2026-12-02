@@ -14,14 +14,25 @@ import type { PlatformPort } from "../platform/port";
 import { createSessionStore, type ImportState } from "../state/store";
 import { useSessionState } from "../state/useSessionState";
 import type { EngineClient } from "../worker/client";
-import { ImportSummary } from "./ImportResult";
+import { KeyPage, KeySummary } from "./key/Key";
+import { Banner } from "./primitives/Overlays";
+import { DiagnosticsPanel } from "./states/DiagnosticsPanel";
+import { NoEndpoints } from "./states/NoEndpoints";
+import { UnsupportedNotice } from "./states/UnsupportedNotice";
 import { EmptyScreen, type FileLimits } from "./import/EmptyScreen";
 import { ImportView } from "./import/ImportView";
 import { Sidebar } from "./sidebar/Sidebar";
 import { DetailView } from "./detail/DetailView";
 import { ExportDialog } from "./export/ExportDialog";
 import { NoSelection } from "./detail/NoSelection";
-import { CANCELLED_TEXT, openedText, PHASE_TEXT, revealedText } from "./importText";
+import {
+  aboveSupportedText,
+  CANCELLED_TEXT,
+  count,
+  openedText,
+  PHASE_TEXT,
+  revealedText,
+} from "./importText";
 import { RevealContext, type RevealSettings } from "./reveal/RevealContext";
 import { createRevealer } from "./reveal/revealer";
 
@@ -68,15 +79,31 @@ function App({ client, platform, limits, reveal }: AppProps) {
   const [notice, setNotice] = useState<Notice>(null);
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [keyShown, setKeyShown] = useState(true);
+  /** The Key popover (Ctrl L, S05a), the Key reference page (S05b), the diagnostics panel. */
+  const [keyOpen, setKeyOpen] = useState(false);
+  const [keyPage, setKeyPage] = useState(false);
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
+  /** Where focus goes back when the Key page or the diagnostics panel closes. */
+  const opener = useRef<HTMLElement | null>(null);
+  const remember = () => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  };
+  const restore = () => {
+    const el = opener.current;
+    opener.current = null;
+    if (el !== null && el.isConnected) el.focus();
+  };
   const picker = useRef<HTMLInputElement>(null);
   const chrome = useWindowChrome(platform.window);
   const exportButton = useRef<HTMLButtonElement>(null);
+  const keyButton = useRef<HTMLButtonElement>(null);
   const [exporting, setExporting] = useState(false);
   // A new import or a closed session closes the export dialog: it belongs to one capture.
   const [exportSession, setExportSession] = useState(session.session);
   if (exportSession !== session.session) {
     setExportSession(session.session);
     setExporting(false);
+    setDiagnosticsOpen(false);
   }
   const ready = status.kind === "ready" ? session.summary : null;
   /** The opened file's own name (chosen by the user, not read from the capture). */
@@ -107,7 +134,7 @@ function App({ client, platform, limits, reveal }: AppProps) {
       const key = e.key.toLowerCase();
       if (key === "o") startImport();
       else if (key === "e" && canExport) goToExport();
-      else if (key === "l") setKeyShown((v) => !v);
+      else if (key === "l") setKeyOpen((v) => !v);
       else return;
       e.preventDefault();
     };
@@ -165,6 +192,22 @@ function App({ client, platform, limits, reveal }: AppProps) {
       />
     );
 
+  const groups = ready?.diagnostics.filter((g) => g.severity !== "fatal") ?? [];
+  const diagnosticCount = groups.reduce((n, g) => n + g.count, 0);
+  const diagnosticsLabel =
+    ready === null
+      ? null
+      : ready.skipped > 0
+        ? `${count(ready.skipped)} skipped`
+        : diagnosticCount > 0
+          ? `${count(diagnosticCount)} ${diagnosticCount === 1 ? "diagnostic" : "diagnostics"}`
+          : null;
+  const openDiagnostics = () => {
+    remember();
+    setDiagnosticsOpen(true);
+  };
+  const above = ready?.diagnostics.find((g) => g.code === "file-above-supported");
+
   return (
     <Shell
       keyShown={keyShown}
@@ -179,8 +222,24 @@ function App({ client, platform, limits, reveal }: AppProps) {
           exportRef={exportButton}
           theme={theme}
           onTheme={chooseTheme}
-          keyShown={keyShown}
-          onToggleKey={() => setKeyShown((v) => !v)}
+          keyOpen={keyOpen}
+          onKeyOpenChange={setKeyOpen}
+          keyRef={keyButton}
+          keyContent={
+            <KeySummary
+              stripShown={keyShown}
+              onFullReference={() => {
+                setKeyOpen(false);
+                setKeyPage(true);
+              }}
+              onToggleStrip={() => setKeyShown((v) => !v)}
+            />
+          }
+          diagnostics={
+            diagnosticsLabel === null
+              ? undefined
+              : { label: diagnosticsLabel, onOpen: openDiagnostics }
+          }
           windowButtons={chrome.buttons}
           onBarMouseDown={chrome.onBarMouseDown}
         />
@@ -198,54 +257,88 @@ function App({ client, platform, limits, reveal }: AppProps) {
         tabIndex={-1}
         onChange={onPick}
       />
-      {status.kind === "importing" ? (
-        <ImportView fileName={status.fileName} phases={status.phases} onCancel={cancel} />
-      ) : ready === null ? (
-        <EmptyScreen
-          limits={limits}
-          failure={failure}
-          onChoose={startImport}
-          focusOnMount={notice === "cancelled" || failure !== null}
-        />
-      ) : selectedRow !== null ? (
-        <RevealContext.Provider
-          value={{
-            reveal: revealer,
-            holdMs: reveal.holdMs,
-            autoHideSeconds: reveal.autoHideSeconds,
-            epoch: `${String(session.session)}:${selectedRow.id}`,
-            revealCount: session.revealCount,
-          }}
-        >
-          <DetailView
-            row={selectedRow}
-            state={session.details.get(store.detailKey(selectedRow.id)) ?? { kind: "loading" }}
-            largest={ready.entries}
-            onRetry={() => store.select(selectedRow.id)}
-            schemas={session.schemas.get(store.detailKey(selectedRow.id))}
-            evidenceOf={(id) => session.evidence.get(store.evidenceKey(id))}
-            loadSchemas={() => store.loadSchemas(selectedRow.id)}
-            loadEvidence={(id) => store.loadEvidence(id)}
-            strataOf={(offset) => session.strata.get(store.strataKey(selectedRow.id, offset))}
-            loadStrata={(offset) => store.loadStrata(selectedRow.id, offset)}
-            jumpTo={(find) => store.jumpToEntry(selectedRow.id, find)}
-          />
-        </RevealContext.Provider>
-      ) : (
-        <div className="app-page">
-          {allRows !== null && allRows.length > 0 ? (
-            <NoSelection
-              rows={store.visibleRows()}
-              entries={ready.entries}
-              hidden={ready.hidden}
-              diagnostics={ready.diagnostics.reduce((n, g) => n + g.count, 0)}
-              onSelect={(id) => store.select(id)}
-            />
+      <div className="app-main">
+        <div className="app-view">
+          {ready !== null && above !== undefined && !keyPage ? (
+            <div className="app-banner">
+              <Banner kind="warn">{aboveSupportedText(above)}</Banner>
+            </div>
           ) : null}
-          {/* Until the diagnostics panel (C9.9). */}
-          <ImportSummary summary={ready} />
+          {status.kind === "importing" ? (
+            <ImportView fileName={status.fileName} phases={status.phases} onCancel={cancel} />
+          ) : keyPage ? (
+            <KeyPage
+              onClose={() => {
+                setKeyPage(false);
+                keyButton.current?.focus();
+              }}
+            />
+          ) : ready === null ? (
+            <EmptyScreen
+              limits={limits}
+              failure={failure}
+              onChoose={startImport}
+              focusOnMount={notice === "cancelled" || failure !== null}
+            />
+          ) : ready.endpoints === 0 ? (
+            <NoEndpoints
+              fileName={captureName ?? ""}
+              summary={ready}
+              largest={ready.entries}
+              onImport={startImport}
+              onDiagnostics={openDiagnostics}
+            />
+          ) : selectedRow !== null ? (
+            <RevealContext.Provider
+              value={{
+                reveal: revealer,
+                holdMs: reveal.holdMs,
+                autoHideSeconds: reveal.autoHideSeconds,
+                epoch: `${String(session.session)}:${selectedRow.id}`,
+                revealCount: session.revealCount,
+              }}
+            >
+              <DetailView
+                row={selectedRow}
+                state={session.details.get(store.detailKey(selectedRow.id)) ?? { kind: "loading" }}
+                largest={ready.entries}
+                onRetry={() => store.select(selectedRow.id)}
+                schemas={session.schemas.get(store.detailKey(selectedRow.id))}
+                evidenceOf={(id) => session.evidence.get(store.evidenceKey(id))}
+                loadSchemas={() => store.loadSchemas(selectedRow.id)}
+                loadEvidence={(id) => store.loadEvidence(id)}
+                strataOf={(offset) => session.strata.get(store.strataKey(selectedRow.id, offset))}
+                loadStrata={(offset) => store.loadStrata(selectedRow.id, offset)}
+                jumpTo={(find) => store.jumpToEntry(selectedRow.id, find)}
+              />
+            </RevealContext.Provider>
+          ) : (
+            <div className="app-page">
+              <UnsupportedNotice rows={allRows ?? []} />
+              {allRows !== null && allRows.length > 0 ? (
+                <NoSelection
+                  rows={store.visibleRows()}
+                  entries={ready.entries}
+                  hidden={ready.hidden}
+                  diagnostics={diagnosticCount}
+                  onSelect={(id) => store.select(id)}
+                  onDiagnostics={openDiagnostics}
+                />
+              ) : null}
+            </div>
+          )}
         </div>
-      )}
+        {diagnosticsOpen && ready !== null ? (
+          <DiagnosticsPanel
+            summary={ready}
+            largest={ready.entries}
+            onClose={() => {
+              setDiagnosticsOpen(false);
+              restore();
+            }}
+          />
+        ) : null}
+      </div>
       {canExport && ready !== null ? (
         <ExportDialog
           open={exporting}

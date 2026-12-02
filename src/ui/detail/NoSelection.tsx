@@ -18,9 +18,18 @@ interface Props {
   hidden: number;
   diagnostics: number;
   onSelect: (endpointId: string) => void;
+  /** Opens the diagnostics panel (C9.9a); offered when there is any diagnostic. */
+  onDiagnostics?: () => void;
 }
 
-export function NoSelection({ rows, entries, hidden, diagnostics, onSelect }: Props) {
+export function NoSelection({
+  rows,
+  entries,
+  hidden,
+  diagnostics,
+  onSelect,
+  onDiagnostics,
+}: Props) {
   const requests = rows.reduce((n, r) => n + r.requestCount, 0);
   const origins = new Set(rows.map((r) => r.origin)).size;
   const drawn = rows.slice(0, LAYERS);
@@ -40,7 +49,17 @@ export function NoSelection({ rows, entries, hidden, diagnostics, onSelect }: Pr
         Pick one from the list, or move into the list with the arrow keys. Its parameters, bodies,
         schema and evidence open here.
       </p>
-      <p className="no-selection-context">{context}</p>
+      <p className="no-selection-context">
+        {context}
+        {diagnostics > 0 && onDiagnostics !== undefined ? (
+          <>
+            {" "}
+            <button type="button" className="text-action" onClick={onDiagnostics}>
+              Show diagnostics
+            </button>
+          </>
+        ) : null}
+      </p>
       <div className="section-head">
         <h3 className="section-caption" id="section-title">
           Section of the capture

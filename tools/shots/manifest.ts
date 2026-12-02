@@ -51,7 +51,7 @@ export const SCREENS: readonly Screen[] = [
     id: "app-imported",
     path: "/",
     importFile: { fixture: "spec-examples" },
-    waitFor: "text=Every entry was read without a diagnostic.",
+    waitFor: ".no-selection",
   },
   {
     id: "app-endpoint",
@@ -140,6 +140,48 @@ export const SCREENS: readonly Screen[] = [
       { click: ".endpoint-option >> nth=3", waitFor: ".overview" },
       { click: "[role=tab] >> nth=5", waitFor: ".schema" },
     ],
+  },
+  {
+    id: "app-key",
+    path: "/",
+    importFile: { fixture: "spec-examples" },
+    waitFor: ".endpoint-option",
+    then: [{ click: ".titlebar-actions button:has-text('Key')", waitFor: ".key-summary" }],
+  },
+  {
+    id: "app-key-page",
+    path: "/",
+    importFile: { fixture: "spec-examples" },
+    waitFor: ".endpoint-option",
+    then: [
+      { click: ".titlebar-actions button:has-text('Key')", waitFor: ".key-summary" },
+      { click: ".key-summary button:has-text('Full reference')", waitFor: ".key-page" },
+    ],
+  },
+  {
+    id: "app-diagnostics",
+    path: "/",
+    importFile: { fixture: "malformed-entries" },
+    waitFor: ".endpoint-option",
+    then: [{ click: ".titlebar-diag", waitFor: ".diagnostics" }],
+  },
+  {
+    id: "app-no-endpoints",
+    path: "/",
+    importFile: {
+      name: "empty-session.har",
+      text: '{"log":{"version":"1.2","creator":{"name":"shots","version":"1"},"entries":[]}}',
+    },
+    waitFor: ".no-endpoints",
+  },
+  {
+    id: "app-unsupported",
+    path: "/",
+    importFile: {
+      name: "live-session.har",
+      text: '{"log":{"version":"1.2","creator":{"name":"shots","version":"1"},"entries":[{"startedDateTime":"2026-12-01T09:00:00.000Z","time":12,"request":{"method":"GET","url":"https://api.example.test/live","httpVersion":"HTTP/1.1","headers":[{"name":"Upgrade","value":"websocket"}],"queryString":[],"cookies":[],"headersSize":-1,"bodySize":0},"response":{"status":101,"statusText":"Switching Protocols","httpVersion":"HTTP/1.1","headers":[],"cookies":[],"content":{"size":0,"mimeType":""},"redirectURL":"","headersSize":-1,"bodySize":0},"cache":{},"timings":{"send":0,"wait":12,"receive":0}},{"startedDateTime":"2026-12-01T09:00:01.000Z","time":30,"request":{"method":"POST","url":"https://api.example.test/graphql","httpVersion":"HTTP/1.1","headers":[{"name":"Content-Type","value":"application/json"}],"queryString":[],"cookies":[],"postData":{"mimeType":"application/json","text":"{\\"query\\":\\"{ me { id } }\\"}"},"headersSize":-1,"bodySize":24},"response":{"status":200,"statusText":"OK","httpVersion":"HTTP/1.1","headers":[{"name":"Content-Type","value":"application/json"}],"cookies":[],"content":{"size":20,"mimeType":"application/json","text":"{\\"data\\":{\\"me\\":{\\"id\\":1}}}"},"redirectURL":"","headersSize":-1,"bodySize":20},"cache":{},"timings":{"send":0,"wait":30,"receive":0}},{"startedDateTime":"2026-12-01T09:00:02.000Z","time":20,"request":{"method":"GET","url":"https://api.example.test/users/1","httpVersion":"HTTP/1.1","headers":[],"queryString":[],"cookies":[],"headersSize":-1,"bodySize":0},"response":{"status":200,"statusText":"OK","httpVersion":"HTTP/1.1","headers":[{"name":"Content-Type","value":"application/json"}],"cookies":[],"content":{"size":8,"mimeType":"application/json","text":"{\\"id\\":1}"},"redirectURL":"","headersSize":-1,"bodySize":8},"cache":{},"timings":{"send":0,"wait":20,"receive":0}}]}}',
+    },
+    waitFor: ".app-page .banner",
   },
   {
     id: "app-not-a-har",
