@@ -150,6 +150,8 @@ Fixture: 2,000 endpoints made by a scratch script with the fixture builder (5 or
 | Excavation: strata lifts, fill, finish cover, row settle (motion on: all six kinds seen) | 29.1 | 0 | 0 of 9 animations | 0 | 2026-12-03 | C10.3 (on 88aef2d) |
 | Reconstruction: three first openings in the Overview, 2,000 endpoints with `{id}` (6,000 entries) | 17.1 | 0 | 0 of 25 animations | 0 | 2026-12-03 | C10.3 |
 
+| Controls (C10.4a): four method-toggle clicks re-filtering 2,000 rows | 14.1 | 0 | no animation recorded: a CDP click presses and releases in one frame, so the 140 ms press has nothing to run (the press was measured in playwright instead) | 0 | 2026-12-03 | C10.4a |
+
 Erratum (C10.2 row, replaced above): the chrome-devtools browser reports
 `prefers-reduced-motion: reduce` unless emulated, so the C10.2 trace (42.6 ms, 6 animations)
 recorded the reduced crossfades, not the lifts. Every motion trace now emulates

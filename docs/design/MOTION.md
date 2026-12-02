@@ -125,6 +125,9 @@ preview toggle.
 | Interaction | What moves | Timing | Reduced motion |
 |---|---|---|---|
 | Button press | `translateY(1px)`, border to ink | 140 ms ease-out, in and out | colour only |
+| Switch thumb (C10.4a) | the thumb slides (`translateX`); the track's ink fill fades as a layer | 180 ms (`--dur-slide`) ease-out; fill 140 ms | the thumb jumps; the fill fades |
+| Checkbox, segmented (C10.4a) | the ink fill is a layer whose opacity fades; the check mark fades in | 140 ms ease-out | the same (opacity only) |
+| Button loading (C10.4a) | the label dims and the reserved slot's block fades in; the width never changes | 140 ms ease-out, on the event | the same |
 | Tab change | the accent underline slides (`translateX` + `scaleX`); the panel swaps at once | 180 ms ease-out | the underline jumps |
 | Tooltip | opacity, scale 0.97→1 from the trigger edge | 400 ms delay, then 125 ms; neighbours instant; exit 80 ms | opacity only |
 | Toast | opacity and an 8 px rise, bottom left; pauses on hover, focus and while hidden | 180 ms in, 4 s, 120 ms out | opacity only |

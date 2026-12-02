@@ -97,6 +97,39 @@ describe("stylesheets", () => {
   });
 });
 
+describe("micro-interactions (C10.4)", () => {
+  const rules = (file: string) =>
+    [
+      ...readText(file)
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+    ].map((m) => ({
+      selector: (m[1] ?? "").trim(),
+      body: m[2] ?? "",
+    }));
+  /** Transitions here follow a state the user changed; only pointer input animates them. */
+  const INPUT_DRIVEN = ["src/ui/primitives/controls.css"];
+  /** Driven by an event or by time, never by a keystroke: allowed outside the gate. */
+  const EVENT_DRIVEN = [/^\.btn-label$/, /^\.btn-load$/];
+
+  it.each(INPUT_DRIVEN)("%s gates its transitions to pointer input", (file) => {
+    const animated = rules(file).filter((r) => /transition\s*:/.test(r.body));
+    expect(animated.length).toBeGreaterThan(0);
+    for (const r of animated) {
+      if (EVENT_DRIVEN.some((re) => re.test(r.selector))) continue;
+      for (const sel of r.selector.split(","))
+        expect(sel.trim(), r.selector).toMatch(/^:root\[data-input="pointer"\] /);
+    }
+  });
+
+  it("pure movement uses a token reduced motion zeroes; colour changes fade a layer", () => {
+    const css = readText("src/ui/primitives/controls.css");
+    expect(css).toMatch(/\.switch-thumb \{\s*transition: transform var\(--dur-slide\)/);
+    expect(css).toMatch(/\.btn \{\s*transition: transform var\(--dur-press\)/);
+    expect(css).not.toMatch(/transition:[^;]*(background|color|border)/);
+  });
+});
+
 it("only src/motion calls element.animate", () => {
   const outside = listFiles("src").filter(
     (f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("src/motion/"),

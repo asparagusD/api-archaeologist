@@ -10,6 +10,7 @@ import { play } from "./play";
 import { usePresence } from "./presence";
 import { previewReducedMotion, useReducedMotion } from "./reducedMotion";
 import { skippable } from "./skip";
+import { lastInput, trackInput } from "./input";
 import { DURATION, EASE } from "./tokens";
 
 let waapi: ReturnType<typeof installWaapi>;
@@ -145,5 +146,29 @@ describe("useReducedMotion", () => {
     act(() => previewReducedMotion(true));
     await act(() => Promise.resolve()); // MutationObserver delivers in a microtask
     expect(result.current).toBe(true);
+  });
+});
+
+describe("input gate (C10.4a)", () => {
+  it("marks the root with the latest input kind, writing only on a change", () => {
+    const root = document.createElement("div");
+    const stop = trackInput(window, root);
+    let writes = 0;
+    const observer = new MutationObserver((m) => (writes += m.length));
+    observer.observe(root, { attributeFilter: ["data-input"] });
+    expect(lastInput(root)).toBeUndefined();
+    window.dispatchEvent(new Event("pointerdown"));
+    window.dispatchEvent(new Event("pointerdown"));
+    expect(lastInput(root)).toBe("pointer");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    expect(lastInput(root)).toBe("keyboard");
+    return Promise.resolve().then(() => {
+      expect(writes).toBe(2);
+      observer.disconnect();
+      stop();
+      window.dispatchEvent(new Event("pointerdown"));
+      expect(lastInput(root)).toBe("keyboard");
+    });
   });
 });

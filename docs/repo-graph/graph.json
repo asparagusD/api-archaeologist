@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2919,
+  "fileCount": 2921,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -267,7 +267,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C10 motion screenshots and frame-by-frame captures (before and after each animation), captured with Playwright MCP from synthetic captures only.",
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "id": "design/shots/c8/**",
@@ -1507,7 +1507,7 @@
       "id": "src/lab/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "Development-only entry of the Stratum lab (lab.html), rendering the lab shell; not a build input."
+      "purpose": "Development-only entry of the Stratum lab (lab.html), rendering the lab shell; not a build input; starts the input gate (C10.4a)."
     },
     {
       "id": "src/lab/pairs.ts",
@@ -1519,7 +1519,7 @@
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "App entry: selects the platform adapter once, creates the engine client and mounts App with the policy's file limits under StrictMode inside CSPProvider (no style elements), the tooltip group and the Toaster fed the window focus signal."
+      "purpose": "App entry: selects the platform adapter once, creates the engine client and mounts App with the policy's file limits under StrictMode inside CSPProvider (no style elements), the tooltip group and the Toaster fed the window focus signal; starts the input gate (pointer or keyboard, C10.4a)."
     },
     {
       "id": "src/motion/README.md",
@@ -1532,6 +1532,12 @@
       "type": "file",
       "layer": "app",
       "purpose": "FLIP helpers: measure, flip for the shared-element move (translate only, pointer only, crossfade under reduced motion) and flipRows for sort (instant above 40 moving rows or under reduced motion)."
+    },
+    {
+      "id": "src/motion/input.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "The input gate (C10.4a): trackInput marks the root data-input=pointer|keyboard from the latest pointerdown or keydown (capture phase, written only on change); lastInput reads it. Input-driven CSS transitions are written under the pointer value."
     },
     {
       "id": "src/motion/motion.test.tsx",
@@ -1994,7 +2000,7 @@
       "id": "src/ui/primitives/controls.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force; current tab and pressed toggle keep their colours in forced colours."
+      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force; current tab and pressed toggle keep their colours in forced colours; C10.4a motion under :root[data-input=pointer]: press travel, switch thumb slide, ink-layer fills, check mark fade; loading fades on its event."
     },
     {
       "id": "src/ui/primitives/controls.test.tsx",
@@ -4910,6 +4916,11 @@
       "kind": "import"
     },
     {
+      "from": "src/lab/main.tsx",
+      "to": "src/motion/input.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/main.tsx",
       "to": "pkg:@base-ui/react",
       "kind": "import"
@@ -4927,6 +4938,11 @@
     {
       "from": "src/main.tsx",
       "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "src/motion/input.ts",
       "kind": "import"
     },
     {
@@ -4982,6 +4998,11 @@
     {
       "from": "src/motion/motion.test.tsx",
       "to": "src/motion/flip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/input.ts",
       "kind": "import"
     },
     {
