@@ -446,7 +446,10 @@ schema `{}` "inferred from 0 of 0 samples"; now no schema and "no body could be 
 
 ## C8 design system
 
-Time: planned 7 h / actual —
+Time: planned 2.5 h (the closing brief's figure; 7 h had been written at the C8 kickoff) /
+actual ≈ 3.7 h measured by timestamps (UTC+6): from the CD1 merge at 15:27 to the C8 merge at
+19:09 on 2026-12-02. Over by about 1.2 h: the C8.5 desktop checks, the C8.7 critique, and a CI
+failure red since C8.2b that went unnoticed until the PR (three CI rounds to isolate it).
 
 - [x] C8.1 references + context
   - Impeccable `init` ran without an interview (CLAUDE.md: never stop to ask); inferred facts
