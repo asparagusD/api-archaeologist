@@ -87,11 +87,15 @@
 .dialog-wide {
   width: min(var(--size-dialog-wide), calc(100vw - var(--sp-9)));
 }
+/* Hung from a fixed top, not centred (C10.6d): content that grows inside (the example-values
+   warning, the report after an export) extends downward instead of moving the dialog, and the
+   control under the pointer, by half its height. */
 .dialog[role="dialog"] {
   position: fixed;
-  top: 50%;
+  top: var(--dialog-top);
   left: 50%;
-  transform: translate(-50%, -50%);
+  max-height: calc(100vh - var(--dialog-top) - var(--sp-7));
+  transform: translateX(-50%);
 }
 .dialog-head {
   display: flex;
@@ -242,7 +246,7 @@
 .dialog[role="dialog"][data-starting-style],
 .dialog[role="dialog"][data-ending-style] {
   opacity: 0;
-  transform: translate(-50%, calc(-50% + var(--rise)));
+  transform: translate(-50%, var(--rise));
 }
 .scrim[data-starting-style],
 .scrim[data-ending-style] {

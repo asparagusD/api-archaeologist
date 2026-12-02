@@ -150,6 +150,15 @@ describe("micro-interactions (C10.4)", () => {
     expect(css).toMatch(/var\(--scale-enter\)/);
   });
 
+  it("dialogs hang from a fixed top, so content growing inside never moves them (C10.6d)", () => {
+    const css = readText("src/ui/primitives/overlays.css");
+    const rest = /\.dialog\[role="dialog"\] \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rest).toMatch(/top: var\(--dialog-top\);/);
+    expect(rest).toMatch(/transform: translateX\(-50%\);/);
+    expect(css).not.toMatch(/translate\(-50%, -50%\)/);
+    expect(css).toMatch(/transform: translate\(-50%, var\(--rise\)\);/);
+  });
+
   it("the table sort arrow turns on a token reduced motion zeroes (C10.4d)", () => {
     expect(readText("src/ui/detail/tables.css")).toMatch(
       /\.sort-mark \.icon \{[^}]*transition: transform var\(--dur-slide\)/,

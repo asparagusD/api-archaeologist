@@ -141,6 +141,7 @@
   --size-popover: 360px; /* assumption: popover and dialog widths are not measured in the handoff */
   --size-dialog: 560px;
   --size-dialog-wide: 720px; /* export dialog (handoff S04a) */
+  --dialog-top: 8vh; /* dialogs hang from here (C10.6d): content growing inside never moves them */
   --size-rule-sm: 14px; /* assumption: legend sample lines are not measured in the handoff */
   --size-rule-md: 28px;
   /* Import screens (C9.2, handoff S01, S02, measured on the 1280 artboards). */
