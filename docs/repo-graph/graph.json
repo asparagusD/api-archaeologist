@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2957,
+  "fileCount": 2958,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -2781,6 +2781,12 @@
       "type": "file",
       "layer": "tools",
       "purpose": "Desktop launcher for checks: starts tauri dev or the release exe with the WebView2 DevTools port set for that one child process (ADR-0011)."
+    },
+    {
+      "id": "tools/e2e/a11y.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "The accessibility checks of `npm run e2e` (C11.1): axe-core (WCAG 2.0-2.2 A and AA, dev only) run in the page with a short list of named WCAG exceptions, a check that every interactive role has an accessible name, and a Tab walk that wants a solid 2 px focus ring at every stop, no trap and no escape from an open modal dialog; reports rules, selectors and roles, never node text."
     },
     {
       "id": "tools/e2e/e2e.ts",
@@ -8773,6 +8779,21 @@
       "from": "tools/desktop/launch.ts",
       "to": "tools/run-steps.mjs",
       "kind": "import"
+    },
+    {
+      "from": "tools/e2e/a11y.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/e2e/a11y.ts",
+      "to": "node:module",
+      "kind": "import"
+    },
+    {
+      "from": "tools/e2e/a11y.ts",
+      "to": "pkg:playwright-core",
+      "kind": "type-import"
     },
     {
       "from": "tools/e2e/e2e.ts",
