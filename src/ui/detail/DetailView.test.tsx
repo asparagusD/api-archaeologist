@@ -156,6 +156,16 @@ describe("Overview (explained inference)", () => {
     );
   });
 
+  it("shows every claim's evidence level with its count, observed ones included (C10.7c)", () => {
+    show(users());
+    const rows = [...overview().querySelectorAll(".claim")];
+    expect(rows.length).toBeGreaterThan(3);
+    for (const r of rows)
+      expect(r.querySelector(".claim-support")?.textContent).toMatch(/^[\d,]+ of [\d,]+$/);
+    const status = rows.find((r) => r.textContent?.startsWith("Responses"));
+    expect(status?.querySelector(".claim-support")?.textContent).toBe("5,000 of 5,000");
+  });
+
   it("marks a literal segment that may be dynamic as uncertain, with the reason", () => {
     show(
       users({

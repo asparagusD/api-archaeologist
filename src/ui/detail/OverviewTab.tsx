@@ -27,11 +27,12 @@ interface Claim {
   key: string;
   text: string;
   level: EvidenceLevel;
-  /** "k of n" support for an inferred claim. */
-  support?: string;
+  /** "k of n": how many entries showed it (every level carries its count, C10.7c). */
+  support: string;
 }
 
 const supportOf = (c: ClaimView) => `${count(c.support)} of ${count(c.outOf)}`;
+const of = (k: number, n: number) => `${count(k)} of ${count(n)}`;
 
 function claims(d: EndpointDetail): Claim[] {
   const out: Claim[] = [];
@@ -50,6 +51,7 @@ function claims(d: EndpointDetail): Claim[] {
       key: "template",
       text: "Path kept as written: no segment was replaced by a parameter",
       level: observedLevel(d.row.requestCount),
+      support: of(d.row.requestCount, d.row.requestCount),
     });
   d.segments.forEach((s, i) => {
     if (s.kind !== "literal" || s.possiblyDynamic === undefined) return;
@@ -57,10 +59,22 @@ function claims(d: EndpointDetail): Claim[] {
       key: `dynamic:${String(i)}`,
       text: `“${s.text}” may be dynamic: ${DYNAMIC_WORDS[s.possiblyDynamic]}, so it was kept as written (${s.possiblyDynamic})`,
       level: "Uncertain",
+      support: of(d.row.requestCount, d.row.requestCount),
     });
   });
-  out.push({ key: "status", text: statusLine(d), level: observedLevel(d.row.requestCount) });
-  out.push({ key: "bodies", text: bodiesLine(d), level: observedLevel(d.bodies.of) });
+  const withStatus = d.statusCounts.reduce((n, s) => n + s.count, 0);
+  out.push({
+    key: "status",
+    text: statusLine(d),
+    level: observedLevel(d.row.requestCount),
+    support: of(withStatus, d.row.requestCount),
+  });
+  out.push({
+    key: "bodies",
+    text: bodiesLine(d),
+    level: observedLevel(d.bodies.of),
+    support: of(d.bodies.of, d.row.requestCount),
+  });
   out.push({
     key: "traffic",
     text: `Traffic class ${trafficLabel(d.row.trafficClass)}: ${d.traffic.explanation}`,
@@ -68,7 +82,13 @@ function claims(d: EndpointDetail): Claim[] {
     support: supportOf(d.traffic.claim),
   });
   const auth = authLine(d);
-  if (auth !== null) out.push({ key: "auth", text: auth, level: observedLevel(d.auth.of) });
+  if (auth !== null)
+    out.push({
+      key: "auth",
+      text: auth,
+      level: observedLevel(d.auth.of),
+      support: of(d.auth.of, d.row.requestCount),
+    });
   return out;
 }
 
@@ -147,7 +167,7 @@ export function OverviewTab({ detail, largest, played, playKey }: OverviewProps)
             <span className="claim-text">{c.text}</span>
             <span className="claim-ev">
               <EvidenceChip level={c.level} />
-              {c.support === undefined ? null : <span className="claim-support">{c.support}</span>}
+              <span className="claim-support">{c.support}</span>
             </span>
           </li>
         ))}
