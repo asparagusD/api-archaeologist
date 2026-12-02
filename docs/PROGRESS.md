@@ -720,6 +720,12 @@ commits used the playwright-core harness instead of the playwright MCP.
 - windows-mcp: frame buttons and list options named in the UI Automation tree; window
   screenshot (app window only) in design/shots/desktop/c10-close-window.png.
 
+Close self-review (design-review; a fresh code reviewer over `main...HEAD -- src`): no blocking
+finding. Fixed: under reduced motion the title fade ran only on every second pick (the fade
+never cleared its origin). For C11: an observed path segment that is literally `REDACTED-<n>`
+or `[REDACTED]` is drawn hatched (`PathText`); the finish ends early on any status change;
+`recon-title` is a fixed id (one Reconstruction at a time today).
+
 ### C10.8 gate G6 fixes
 
 - [x] C10.8 sign-off defects from the first G6 run

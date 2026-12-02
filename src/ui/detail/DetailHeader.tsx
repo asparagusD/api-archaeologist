@@ -124,8 +124,18 @@ function useSelectionTravel(id: string) {
     // Enter is a deliberate opening, exempt from the keyboard gate like the reveal wipe.
     const event = { input: "event" as const };
     if (reduced) {
-      play(t, [{ opacity: 0 }, { opacity: 1 }], { duration: "enter", easing: "out", ...event });
-      return;
+      const fade = play(t, [{ opacity: 0 }, { opacity: 1 }], {
+        duration: "enter",
+        easing: "out",
+        ...event,
+      });
+      // Clear the origin as the travel does, or the next pick reads as "mid-travel" and swaps
+      // without its fade.
+      const done = setTimeout(() => setFrom(null), DURATION.enter);
+      return () => {
+        clearTimeout(done);
+        fade?.cancel();
+      };
     }
     const c = clone.current;
     if (c === null) return;

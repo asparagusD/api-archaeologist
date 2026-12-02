@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { emptyDetail, safeText } from "../../../tests/support/viewModels.ts";
 import type { EndpointRow } from "../../engine/view/types";
@@ -83,6 +83,18 @@ describe("selection travel (C10.4b, storyboard 4)", () => {
     expect(waapi.all).toHaveLength(1);
     expect(waapi.all[0]?.options.duration).toBe(120);
     expect(waapi.all[0]?.frames.every((f) => f.transform === undefined)).toBe(true);
+  });
+
+  it("reduced motion: every pick fades, not only every second one", async () => {
+    // The fade left its origin set, so the next pick read as "mid-travel" and swapped at once.
+    document.documentElement.dataset.motion = "reduce";
+    markTravel("c", from());
+    const { rerender } = render(<DetailHeader row={row("c")} detail={null} />);
+    await act(() => new Promise((r) => setTimeout(r, 250)));
+    markTravel("d", from());
+    rerender(<DetailHeader row={row("d")} detail={null} />);
+    const fades = waapi.all.filter((a) => a.frames[0]?.opacity === 0);
+    expect(fades).toHaveLength(2);
   });
 });
 
