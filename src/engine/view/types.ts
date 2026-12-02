@@ -68,7 +68,21 @@ export interface EndpointRow {
   readonly hidden: boolean;
   readonly searchText: readonly SafeText[];
   readonly searchTruncated: boolean;
+  /** Indexes of literal template segments that may be dynamic (N3, N4 without sibling
+   *  evidence): kept literal, marked uncertain. */
+  readonly dynamicSegments: readonly number[];
 }
+
+/** One segment of an endpoint's template (C9.4): literal text, or a parameter with the rules
+ *  that made it and how many distinct values were observed in its place. */
+export type TemplateSegmentView =
+  | { readonly kind: "literal"; readonly text: SafeText; readonly possiblyDynamic?: "N3" | "N4" }
+  | {
+      readonly kind: "param";
+      readonly name: SafeText;
+      readonly rules: readonly ("N1" | "N2" | "N3" | "N4")[];
+      readonly distinct: number;
+    };
 
 export interface ValueView {
   readonly text: SafeText;
@@ -106,6 +120,30 @@ export interface EndpointDetail {
     readonly cookieSeen: number;
     readonly of: number;
   };
+  /** C9.4 Overview: the template's claim and its segments (empty if they cannot be aligned). */
+  readonly templateClaim: ClaimView;
+  readonly segments: readonly TemplateSegmentView[];
+  /** Original paths (redacted like any path), with counts and first find numbers. */
+  readonly originalPaths: readonly {
+    readonly path: SafeText;
+    readonly count: number;
+    readonly entryIds: readonly EntryId[];
+  }[];
+  readonly originalPathCount: number;
+  readonly statusCounts: readonly { readonly status: number; readonly count: number }[];
+  readonly noResponse: number;
+  readonly unknownStatus: number;
+  /** Entries whose request or response body text was captured, of all entries. */
+  readonly bodies: { readonly request: number; readonly response: number; readonly of: number };
+  /** HAR `time` in milliseconds over the entries that have one; absent when none has. */
+  readonly durations?: {
+    readonly count: number;
+    readonly min: number;
+    readonly median: number;
+    readonly max: number;
+  };
+  /** The traffic class (A3), its claim and the fixed words of the rule that chose it. */
+  readonly traffic: { readonly claim: ClaimView; readonly explanation: string };
 }
 
 export interface FieldView {

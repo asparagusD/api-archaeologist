@@ -26,7 +26,12 @@ export function EndpointRow({ row }: { row: Row }) {
     <>
       <MethodLabel method={row.method} />
       <span className="endpoint-template" title={row.template}>
-        <TemplatePath template={row.template} level={row.templateLevel} collapse />
+        <TemplatePath
+          template={row.template}
+          level={row.templateLevel}
+          dynamic={row.dynamicSegments}
+          collapse
+        />
       </span>
       <span className="endpoint-count">{count(row.requestCount)}</span>
       <StatusDigits statuses={row.statuses} />

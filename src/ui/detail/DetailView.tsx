@@ -1,0 +1,78 @@
+// The endpoint detail (C9.4): header, then seven numbered tabs (Alt+1…7). The header draws from
+// the list row at once and fills its readouts when the worker's detail arrives; while it is read
+// the panel says so, and a failed read offers to try again. Tabs after Overview fill in C9.5 to
+// C9.7; until then each says which part of the build adds it.
+import type { EndpointRow } from "../../engine/view/types";
+import type { DetailState } from "../../state/store";
+import { Button } from "../primitives/Button";
+import { Tabs, type TabItem } from "../primitives/Fields";
+import { DetailHeader } from "./DetailHeader";
+import { OverviewTab } from "./OverviewTab";
+
+interface Props {
+  row: EndpointRow;
+  state: DetailState;
+  /** The capture's entry count, for padding find numbers. */
+  largest: number;
+  onRetry: () => void;
+}
+
+function Pending({ name }: { name: string }) {
+  return <p className="tab-pending">The {name} view is not in this build yet.</p>;
+}
+
+export function DetailView({ row, state, largest, onRetry }: Props) {
+  const detail = state.kind === "ready" ? state.detail : null;
+  let body;
+  if (state.kind === "loading")
+    body = (
+      <p className="detail-note" role="status">
+        Reading this endpoint from the capture…
+      </p>
+    );
+  else if (state.kind === "failed")
+    body = (
+      <div className="detail-note" role="alert">
+        <p>This endpoint could not be read from the capture.</p>
+        <Button size="sm" onClick={onRetry}>
+          Try again
+        </Button>
+      </div>
+    );
+  else {
+    const d = state.detail;
+    const params = d.parameters.filter((p) => p.location !== "header").length;
+    const headers = d.parameters.filter((p) => p.location === "header").length;
+    const items: TabItem[] = [
+      { value: "overview", label: "Overview", panel: <OverviewTab detail={d} largest={largest} /> },
+      {
+        value: "parameters",
+        label: "Parameters",
+        count: params,
+        panel: <Pending name="Parameters" />,
+      },
+      { value: "headers", label: "Headers", count: headers, panel: <Pending name="Headers" /> },
+      { value: "request", label: "Request", panel: <Pending name="Request" /> },
+      {
+        value: "response",
+        label: "Response",
+        count: d.statusCounts.length,
+        panel: <Pending name="Response" />,
+      },
+      { value: "schema", label: "Schema", panel: <Pending name="Schema" /> },
+      {
+        value: "evidence",
+        label: "Evidence",
+        count: row.requestCount,
+        panel: <Pending name="Evidence" />,
+      },
+    ];
+    body = <Tabs label="Endpoint" items={items} shortcuts />;
+  }
+  return (
+    <article className="detail" aria-label={`${row.method} ${row.template}`}>
+      <DetailHeader row={row} detail={detail} />
+      {body}
+    </article>
+  );
+}

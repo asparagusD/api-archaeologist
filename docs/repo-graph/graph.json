@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2831,
+  "fileCount": 2838,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1338,13 +1338,13 @@
       "id": "src/engine/view/build.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Builder tests on a capture with a secret in every place read: rows, session view, detail and evidence carry no canary, show placeholders and REDACTED-n, parameters keep their claims and reveal references, claimView caps find numbers."
+      "purpose": "Builder tests on a capture with a secret in every place read: rows, session view, detail and evidence carry no canary, show placeholders and REDACTED-n, parameters keep their claims and reveal references, claimView caps find numbers; Overview fields: template claim and segments, original paths redacted, status, bodies and durations, no durations without times, traffic claim, possibly dynamic flags."
     },
     {
       "id": "src/engine/view/build.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "View builders: claimView (level, rule, k of n, capped find numbers), buildRow, buildSessionView, buildDetail (Safe parameter values, claims, reveal references, cookie names, auth counts, originals page), buildEvidence (one entry's request and response with field references); every capture string through safe.ts."
+      "purpose": "View builders: claimView (level, rule, k of n, capped find numbers), buildRow, buildSessionView, buildDetail (Safe parameter values, claims, reveal references, cookie names, auth counts, originals page), buildEvidence (one entry's request and response with field references); every capture string through safe.ts; the detail also carries the template claim and segments, original paths with capped find numbers, status counts, captured bodies, durations when known and the traffic claim with its rule's fixed words."
     },
     {
       "id": "src/engine/view/safe.test.ts",
@@ -1368,7 +1368,7 @@
       "id": "src/engine/view/types.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "The single UI and state contract (ADR-0017): view-model types the worker sends the UI plus value-free re-exports of the diagnostic, summary and phase types: SessionView, EndpointRow, EndpointDetail, ParameterView, ValueView with reveal references, ClaimView, EvidenceView (one entry redacted), FieldView, BodyView, FieldRef; every capture-derived string is SafeText."
+      "purpose": "The single UI and state contract (ADR-0017): view-model types the worker sends the UI plus value-free re-exports of the diagnostic, summary and phase types: SessionView, EndpointRow, EndpointDetail, ParameterView, ValueView with reveal references, ClaimView, EvidenceView (one entry redacted), FieldView, BodyView, FieldRef; every capture-derived string is SafeText; C9.4 adds row dynamic segments and the detail's template claim and segments, original paths, status counts, bodies, durations and traffic claim."
     },
     {
       "id": "src/engine/view/visible.ts",
@@ -1645,7 +1645,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or the summary and export with the endpoint sidebar, driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail or the no-selection view above the summary and export, driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
     },
     {
       "id": "src/ui/ExportScreen.test.tsx",
@@ -1670,6 +1670,48 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Layer rule: React components render Safe view-models as text and import only engine types."
+    },
+    {
+      "id": "src/ui/detail/DetailHeader.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Endpoint header: method and serif template with its grammar (parameters by template level, possibly dynamic literals dotted), the path chain (hidden below 1280), the evidence line with counts and dynamic segments, and readouts: requests, status distribution, median HAR time only when times were captured."
+    },
+    {
+      "id": "src/ui/detail/DetailView.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Detail tests: header contents and grammar, time hidden when unknown, seven tabs with Alt+number, rule explanation with k of n, original paths with find numbers and the remainder, bodies, traffic, responses and auth lines, possibly dynamic marking, no upgrading words, reading and failed states, the no-selection state."
+    },
+    {
+      "id": "src/ui/detail/DetailView.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview built and the rest marked not in this build."
+    },
+    {
+      "id": "src/ui/detail/NoSelection.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "No endpoint selected: the prompt, the capture's context in counts, and a section drawing with one clickable layer per listed endpoint (log-scale length, first 40, the rest counted)."
+    },
+    {
+      "id": "src/ui/detail/OverviewTab.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Overview tab: claims with evidence chips and k-of-n support (template rules in words, possibly dynamic segments with their reason, responses, captured bodies, traffic class with its rule's words, authorization counts), original paths with counts and find numbers, and the grouping note."
+    },
+    {
+      "id": "src/ui/detail/detail.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Detail styles: header and serif title, chain with grammar-framed parameters (hidden in the compact layout), evidence line, raised readouts, claims and original paths, no-selection context and section drawing; tokens only, no motion."
+    },
+    {
+      "id": "src/ui/detail/overviewText.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Words for the header and Overview: count formatting, SPEC F2 rule words, possibly-dynamic reasons, observed level from a count, status, bodies and authorization lines; never required, always or must."
     },
     {
       "id": "src/ui/import/EmptyScreen.tsx",
@@ -1723,7 +1765,7 @@
       "id": "src/ui/primitives/Fields.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour; the search field passes a ref to its input."
+      "purpose": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour; the search field passes a ref to its input; tab counts use thousands separators."
     },
     {
       "id": "src/ui/primitives/FindNumber.tsx",
@@ -1879,7 +1921,7 @@
       "id": "src/ui/sidebar/TemplatePath.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Splits a template on slashes into literal and {param} segments (captured braces arrive percent-encoded) and draws parameters through the Evidence component in the template level."
+      "purpose": "Splits a template on slashes into literal and {param} segments (captured braces arrive percent-encoded) and draws parameters through the Evidence component in the template level; possibly dynamic literal segments drawn Uncertain."
     },
     {
       "id": "src/ui/sidebar/sidebar.css",
@@ -1939,7 +1981,7 @@
       "id": "src/worker/protocol.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Typed worker protocol: import, list, detail, evidence and reveal requests; progress (read, parse, normalize with an optional diagnostics count, group), ready with the session view, invalid, failed, rows, detail, evidence, revealed (the one raw value) and refused replies; exact-shape validators that reject unknown keys and fields, so a message that could carry stray text is dropped."
+      "purpose": "Typed worker protocol: import, list, detail, evidence and reveal requests; progress (read, parse, normalize with an optional diagnostics count, group), ready with the session view, invalid, failed, rows, detail, evidence, revealed (the one raw value) and refused replies; exact-shape validators that reject unknown keys and fields, so a message that could carry stray text is dropped; detail Overview fields checked exactly (traffic words from a fixed list, durations optional and non-negative)."
     },
     {
       "id": "src/worker/reveal.ts",
@@ -2065,7 +2107,7 @@
       "id": "tests/contract/views.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "View contract tests: the ready session view, list, detail and evidence replies valid and free of canaries, refusals for unknown endpoints, entries and no capture, reveal returning the original value with a session count, unknown field references refused, validators rejecting unexpected keys."
+      "purpose": "View contract tests: the ready session view, list, detail and evidence replies valid and free of canaries, refusals for unknown endpoints, entries and no capture, reveal returning the original value with a session count, unknown field references refused, validators rejecting unexpected keys; Overview fields validated exactly, with refusals for free-text explanations, unknown segment keys and negative times."
     },
     {
       "id": "tests/fixtures/fixtures.test.ts",
@@ -2246,7 +2288,7 @@
       "id": "tests/support/viewModels.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Test support for UI tests: builds value-free view models with the engine's real constructors (diagnostic groups with find numbers; SafeText through safeToken), so UI tests never cast a brand or import engine values themselves."
+      "purpose": "Test support for UI tests: builds value-free view models with the engine's real constructors (diagnostic groups with find numbers; SafeText through safeToken), so UI tests never cast a brand or import engine values themselves; emptyDetail builds a minimal EndpointDetail for UI tests."
     },
     {
       "id": "tests/tools/analyze.test.ts",
@@ -2402,13 +2444,13 @@
       "id": "tools/shots/manifest.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
+      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
     },
     {
       "id": "tools/shots/shots.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors."
+      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click once and wait again before its shot."
     },
     {
       "id": "tsconfig.json",
@@ -4872,6 +4914,16 @@
     },
     {
       "from": "src/ui/App.tsx",
+      "to": "src/ui/detail/DetailView.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/detail/NoSelection.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
       "to": "src/ui/import/EmptyScreen.tsx",
       "kind": "import"
     },
@@ -4999,6 +5051,156 @@
       "from": "src/ui/ImportResult.tsx",
       "to": "src/ui/primitives/Overlays.tsx",
       "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/ui/primitives/StatusBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.test.tsx",
+      "to": "src/ui/detail/DetailView.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.test.tsx",
+      "to": "src/ui/detail/NoSelection.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/detail/DetailHeader.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/detail/OverviewTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/NoSelection.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/NoSelection.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/NoSelection.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/NoSelection.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/overviewText.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/ui/import/EmptyScreen.tsx",
@@ -5693,6 +5895,11 @@
     {
       "from": "src/worker/handler.ts",
       "to": "src/worker/reveal.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/protocol.ts",
+      "to": "src/engine/classify/trafficClass.ts",
       "kind": "import"
     },
     {

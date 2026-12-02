@@ -394,6 +394,7 @@ describe("endpoint list (C9.3)", () => {
     hidden: false,
     searchText: [],
     searchTruncated: false,
+    dynamicSegments: [],
   });
 
   it("lists the rows after an import, busiest first, and a click selects one", async () => {

@@ -36,6 +36,7 @@ function row(id: string, over: Partial<Omit<EndpointRow, "id">> = {}): EndpointR
     hidden: false,
     searchText: [],
     searchTruncated: false,
+    dynamicSegments: [],
     ...over,
   };
 }
@@ -161,6 +162,13 @@ describe("EndpointList (SPEC F3 rows, handoff sidebar)", () => {
     expect(active()?.getAttribute("data-id")).toBe("r1999");
     expect(active()?.getAttribute("aria-posinset")).toBe("2000");
     expect(active()?.getAttribute("aria-setsize")).toBe("2000");
+  });
+
+  it("holds 10,000 rows (C4's polling case) and still draws only a window", () => {
+    const { list } = setup(many(10_000));
+    const rendered = within(list).getAllByRole("option");
+    expect(rendered.length).toBeLessThan(80);
+    expect(rendered[0]?.getAttribute("aria-setsize")).toBe("10000");
   });
 
   it("groups rows under an origin header when there are several origins", () => {

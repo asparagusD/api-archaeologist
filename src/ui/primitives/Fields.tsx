@@ -212,7 +212,9 @@ export function Tabs({
           >
             {shortcuts && i < 9 && <span className="tab-n">{i + 1}</span>}
             {t.label}
-            {t.count !== undefined && <span className="tab-count">{t.count}</span>}
+            {t.count !== undefined && (
+              <span className="tab-count">{t.count.toLocaleString("en-US")}</span>
+            )}
           </BaseTabs.Tab>
         ))}
       </BaseTabs.List>

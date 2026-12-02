@@ -19,6 +19,8 @@ export interface Screen {
   /** Opened through the file input; the shot waits for `waitFor` to be visible. */
   importFile?: ImportFile;
   waitFor: string;
+  /** One click after the screen is ready (opening an endpoint), then a second wait. */
+  then?: { click: string; waitFor: string };
 }
 
 export const LAB_PAGES = ["tokens", "grammar", "controls", "overlays", "motion", "shell"] as const;
@@ -50,6 +52,13 @@ export const SCREENS: readonly Screen[] = [
     path: "/",
     importFile: { fixture: "spec-examples" },
     waitFor: "text=Every entry was read without a diagnostic.",
+  },
+  {
+    id: "app-endpoint",
+    path: "/",
+    importFile: { fixture: "spec-examples" },
+    waitFor: ".endpoint-option",
+    then: { click: ".endpoint-option", waitFor: ".overview" },
   },
   {
     id: "app-not-a-har",

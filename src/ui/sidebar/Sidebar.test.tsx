@@ -37,6 +37,7 @@ function row(id: string, over: Partial<Omit<EndpointRow, "id">> = {}): EndpointR
     hidden: false,
     searchText: [],
     searchTruncated: false,
+    dynamicSegments: [],
     ...over,
   };
 }

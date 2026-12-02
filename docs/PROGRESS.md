@@ -515,7 +515,18 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     (BENCHMARKS.md). Not built: the worker `search` request for rows whose original paths pass
     view.maxSearchPathsPerRow (searchTruncated); owner C9.9. The C4 short-integer under-merging
     finding stays as SPEC F2 requires: the virtualized list holds 10,000 rows (ADR-0031).
-- [ ] C9.4 overview
+- [x] C9.4 overview
+  - Header (serif template with its grammar, chain hidden below 1280, evidence line, readouts:
+    requests, status distribution, median HAR time only when entries carried a time), seven
+    numbered tabs (Alt+1…7; Overview built, the rest say they are not in this build), Overview
+    (template rules in words with k of n, possibly dynamic segments and why, responses, captured
+    bodies, traffic class and its rule, authorization counts, original paths with find numbers),
+    and the no-selection view (context line, section drawing). Engine: the detail gained the
+    Overview fields; rows gained dynamicSegments (now drawn dotted in the list, replacing C9.3's
+    use of the Uncertain template level for "possibly dynamic"). Median, not mean: the engine
+    keeps min, lower median and max, all observed values.
+  - Correction to C9.3b: "the virtualized list holds 10,000 rows" was not measured then; it is
+    now (EndpointList.test.tsx, 10,000 rows, a window of under 80 options).
 - [ ] C9.5 parameters + headers
 - [ ] C9.6 bodies + schemas
 - [ ] C9.7 evidence + reveal

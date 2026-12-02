@@ -3,6 +3,7 @@
 // Responses hold only numbers, fixed codes and HAR field names: no captured text crosses (I2).
 // The validators check every response exactly, rejecting unknown keys, so a bug that put text
 // into a message would be dropped by the client instead of displayed.
+import { TRAFFIC_RULES } from "../engine/classify/trafficClass";
 import type { IngestPhase } from "../engine/har/openCapture";
 import type { ExportBundle, ExportOptions } from "../engine/export/bundle";
 import type {
@@ -146,6 +147,7 @@ function isSummary(v: unknown): v is SessionView {
 type Shape =
   | "string"
   | "count"
+  | "ms"
   | "id"
   | "boolean"
   | { readonly oneOf: readonly string[] }
@@ -156,6 +158,7 @@ type Shape =
 function check(v: unknown, shape: Shape): boolean {
   if (shape === "string") return typeof v === "string";
   if (shape === "count") return isCount(v);
+  if (shape === "ms") return typeof v === "number" && Number.isFinite(v) && v >= 0;
   if (shape === "id") return isCount(v) && v > 0;
   if (shape === "boolean") return typeof v === "boolean";
   if ("oneOf" in shape) return typeof v === "string" && shape.oneOf.includes(v);
@@ -211,8 +214,23 @@ const ROW: Shape = {
     hidden: "boolean",
     searchText: { list: "string" },
     searchTruncated: "boolean",
+    dynamicSegments: { list: "count" },
   },
 };
+const RULES_N = ["N1", "N2", "N3", "N4"];
+const SEGMENT: Shape = {
+  obj: {
+    kind: { oneOf: ["literal", "param"] },
+    text: "string",
+    possiblyDynamic: { oneOf: ["N3", "N4"] },
+    name: "string",
+    rules: { list: { oneOf: RULES_N } },
+    distinct: "count",
+  },
+  optional: ["text", "possiblyDynamic", "name", "rules", "distinct"],
+};
+/** Fixed words only (TRAFFIC_RULES), so the explanation can never carry capture text. */
+const TRAFFIC_WORDS = Object.values(TRAFFIC_RULES).map((r) => r.explanation);
 const VALUE: Shape = {
   obj: {
     text: "string",
@@ -246,7 +264,18 @@ const DETAIL: Shape = {
     },
     cookieNames: { list: { obj: { name: "string", seenIn: "count", of: "count" } } },
     auth: { obj: { authorizationSeen: "count", cookieSeen: "count", of: "count" } },
+    templateClaim: CLAIM,
+    segments: { list: SEGMENT },
+    originalPaths: { list: { obj: { path: "string", count: "count", entryIds: { list: "id" } } } },
+    originalPathCount: "count",
+    statusCounts: { list: { obj: { status: "count", count: "count" } } },
+    noResponse: "count",
+    unknownStatus: "count",
+    bodies: { obj: { request: "count", response: "count", of: "count" } },
+    durations: { obj: { count: "count", min: "ms", median: "ms", max: "ms" } },
+    traffic: { obj: { claim: CLAIM, explanation: { oneOf: TRAFFIC_WORDS } } },
   },
+  optional: ["durations"],
 };
 const FIELDS: Shape = {
   list: {

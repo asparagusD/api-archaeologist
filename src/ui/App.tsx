@@ -18,6 +18,8 @@ import { ImportSummary } from "./ImportResult";
 import { EmptyScreen, type FileLimits } from "./import/EmptyScreen";
 import { ImportView } from "./import/ImportView";
 import { Sidebar } from "./sidebar/Sidebar";
+import { DetailView } from "./detail/DetailView";
+import { NoSelection } from "./detail/NoSelection";
 import { CANCELLED_TEXT, openedText, PHASE_TEXT } from "./importText";
 
 /** A one-off line for the status bar, cleared by the next import. */
@@ -134,6 +136,10 @@ function App({ client, platform, limits }: AppProps) {
 
   const failure = status.kind === "invalid" || status.kind === "failed" ? status : null;
   const allRows = session.rows.kind === "ready" ? session.rows.rows : null;
+  const selectedRow =
+    ready === null || session.selectedId === null
+      ? null
+      : (allRows?.find((r) => r.id === session.selectedId) ?? null);
   const sidebar =
     ready === null || allRows === null || allRows.length === 0 ? undefined : (
       <Sidebar
@@ -189,8 +195,25 @@ function App({ client, platform, limits }: AppProps) {
           onChoose={startImport}
           focusOnMount={notice === "cancelled" || failure !== null}
         />
+      ) : selectedRow !== null ? (
+        <DetailView
+          row={selectedRow}
+          state={session.details.get(store.detailKey(selectedRow.id)) ?? { kind: "loading" }}
+          largest={ready.entries}
+          onRetry={() => store.select(selectedRow.id)}
+        />
       ) : (
         <div className="app-page">
+          {allRows !== null && allRows.length > 0 ? (
+            <NoSelection
+              rows={store.visibleRows()}
+              entries={ready.entries}
+              hidden={ready.hidden}
+              diagnostics={ready.diagnostics.reduce((n, g) => n + g.count, 0)}
+              onSelect={(id) => store.select(id)}
+            />
+          ) : null}
+          {/* Until the diagnostics panel (C9.9) and the export dialog (C9.8). */}
           <ImportSummary summary={ready} />
           {canExport ? (
             <div ref={exportRegion}>

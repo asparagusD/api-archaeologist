@@ -88,6 +88,8 @@ export interface Policy {
     readonly maxEntryIdsPerView: number;
     /** C6.4: schema tree nodes per body group in the schema view; the rest are counted. */
     readonly maxSchemaNodes: number;
+    /** C9.4: find numbers listed per original path in the Overview; the count stays exact. */
+    readonly findNumbersPerOriginal: number;
   };
   readonly export: {
     /** C7.1: find numbers listed per claim in an export; the omitted rest is counted. */
@@ -407,6 +409,8 @@ export const policy: Policy = Object.freeze({
     maxEntryIdsPerView: 500,
     /** C6.4, no ADR (message size only; omitted nodes are counted and the schema is unchanged). */
     maxSchemaNodes: 2_000,
+    /** C9.4, no ADR (message size only: up to 500 paths per page, each count exact). */
+    findNumbersPerOriginal: 5,
   }),
   export: Object.freeze({
     /** C7.1, no ADR (file size only; the count of every claim stays exact). */

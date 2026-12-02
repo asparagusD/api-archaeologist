@@ -78,6 +78,30 @@ describe("view requests", () => {
     for (const m of [rows, detail, evidence, login]) expect(leaks(m)).toEqual([]);
   });
 
+  it("checks the Overview fields exactly: fixed traffic words, durations optional (C9.4)", async () => {
+    const { session } = await opened();
+    const rows = await ask(session, { type: "list" });
+    if (rows.type !== "rows") throw new Error("expected rows");
+    const reply = await ask(session, { type: "detail", endpointId: rows.rows[1]?.id });
+    if (reply.type !== "detail") throw new Error("expected detail");
+    const env = { sessionId: 1, requestId: 1 };
+    const valid = { ...env, type: "detail", detail: reply.detail };
+    expect(isWorkerResponse(valid)).toBe(true);
+    const { durations, ...noTimes } = reply.detail;
+    expect(durations).toBeDefined();
+    expect(isWorkerResponse({ ...valid, detail: noTimes })).toBe(true);
+    const words = { ...reply.detail.traffic, explanation: "captured text here" };
+    expect(isWorkerResponse({ ...valid, detail: { ...reply.detail, traffic: words } })).toBe(false);
+    const extra = { ...reply.detail.segments[0], value: "x" };
+    expect(isWorkerResponse({ ...valid, detail: { ...reply.detail, segments: [extra] } })).toBe(
+      false,
+    );
+    const negative = { count: 1, min: -1, median: 0, max: 0 };
+    expect(isWorkerResponse({ ...valid, detail: { ...reply.detail, durations: negative } })).toBe(
+      false,
+    );
+  });
+
   it("schemas replies are Safe, valid and carry the tree with evidence (C6.4)", async () => {
     const { session } = await opened();
     const rows = await ask(session, { type: "list" });

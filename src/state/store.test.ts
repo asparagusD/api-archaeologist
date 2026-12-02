@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeText } from "../../tests/support/viewModels.ts";
+import { emptyDetail, safeText } from "../../tests/support/viewModels.ts";
 import type { EndpointDetail, EndpointRow, SessionView } from "../engine/view/types";
 import type { EngineClient, ImportOutcome, ViewReply } from "../worker/client";
 import type { Progress } from "../worker/protocol";
@@ -19,6 +19,7 @@ function row(id: string, over: Partial<Omit<EndpointRow, "id">> = {}): EndpointR
     hidden: false,
     searchText: [],
     searchTruncated: false,
+    dynamicSegments: [],
     ...over,
   };
 }
@@ -34,14 +35,7 @@ const summary = (over: Partial<SessionView> = {}): SessionView => ({
   ...over,
 });
 
-const detailOf = (r: EndpointRow): EndpointDetail => ({
-  row: r,
-  originalUrls: [],
-  originalCount: 0,
-  parameters: [],
-  cookieNames: [],
-  auth: { authorizationSeen: 0, cookieSeen: 0, of: 1 },
-});
+const detailOf = (r: EndpointRow): EndpointDetail => emptyDetail(r);
 
 /** A client the test settles by hand: each call is queued with its resolver. */
 function fakeClient() {
