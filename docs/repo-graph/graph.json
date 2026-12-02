@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2402,
+  "fileCount": 2540,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -203,14 +203,14 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Design handoff assets from Claude Design (CD1): README with the canvas links, and playwright captures of the direction prototypes.",
-      "fileCount": 4
+      "fileCount": 71
     },
     {
       "id": "design/prototypes/**",
       "type": "group",
       "layer": "docs",
       "purpose": "Static HTML copies of the Claude Design canvas artboards (CD1.1 directions A, B, C), synthetic data, captured with playwright; not shipped.",
-      "fileCount": 3
+      "fileCount": 72
     },
     {
       "id": "design/shots/browser/**",
@@ -395,6 +395,12 @@
       "purpose": "Decision: Stratum direction A (Survey sheet) as the design base, vermilion accent, JetBrains Mono data face, docked Key strip."
     },
     {
+      "id": "docs/adr/ADR-0023-stratum-tokens-and-reveal.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: status colours separated from the vermilion accent by lightness, accent kept off state displays, per-value reveal with a keyboard path, Ctrl L for the Key, exact dash and dot edges."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -441,6 +447,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Design and motion skill notes: inventory with versions and licences, exact commands and settings, cautions, and extra-skill decisions."
+    },
+    {
+      "id": "docs/design/SYSTEM.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Stratum design system: tokens, exact line-grammar patterns, motion, component and screen index, clickable flow, spec-over-brief deviations, contrast and keyboard results."
     },
     {
       "id": "docs/design/disabled-hooks/design-taste-frontend.stop-hook.yaml",

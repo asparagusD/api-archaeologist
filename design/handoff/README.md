@@ -10,6 +10,8 @@ prototypes; the canvas is the editable source.
 | CD1.1 | A · Survey sheet | `cd1-1-a-survey-sheet.png`, source `design/prototypes/a-survey-sheet.html` |
 | CD1.1 | B · Night trench | `cd1-1-b-night-trench.png`, source `design/prototypes/b-night-trench.html` |
 | CD1.1 | C · Section | `cd1-1-c-section.png`, source `design/prototypes/c-section.html` |
+| CD1.2 | Stratum system: tokens, components, every screen and state, both themes, minimum window (canvas, 8 pages, 66 artboards, flow pages clickable) | <https://claude.ai/artifact/JQyGyGhidKLkMkPhCG8S3U> |
+| CD1.2 | Captures of every artboard (`<artboard>.png`, `<artboard>-dark.png`) and the keyboard-focus check | `cd1-2/`, source `design/prototypes/stratum/` (`python build.py` regenerates) |
 
 The canvases are private Claude artifacts: only their owner can open them until shared.
 The prototypes are static HTML copies of the canvas artboards (the canvas runtime line

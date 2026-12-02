@@ -51,7 +51,7 @@ Time: planned — / actual —
 
 - [x] CD1.0 references
 - [x] CD1.1 directions and choice
-- [ ] CD1.2 full system
+- [x] CD1.2 full system
 - [ ] CD1.3 craft and motion
 - [ ] CD1.4 critique
 - [ ] CD1.5 handoff summary
