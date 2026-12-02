@@ -118,7 +118,9 @@ describe("EndpointList (SPEC F3 rows, handoff sidebar)", () => {
   it("shows the template's evidence glyph with its level in words, for every row", () => {
     const { list } = setup([row("a", { templateLevel: "Observed once" })]);
     const ev = within(list).getByRole("option").querySelector(".endpoint-ev");
-    expect(ev?.querySelector(".g-rule")).not.toBeNull();
+    // A horizontal rule after the digits read as a typed "--", "—" or an n/a dash (G6 sign-off):
+    // the column draws the mark upright, where no typed character looks like it (ADR-0037).
+    expect(ev?.querySelector(".g-rule.g-rule-v")).not.toBeNull();
     expect(ev?.textContent).toBe("Observed once");
   });
 

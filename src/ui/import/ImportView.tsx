@@ -13,6 +13,7 @@ import type { PhaseLog, PhaseRecord } from "../../state/store";
 import type { Phase } from "../../worker/protocol";
 import { Button } from "../primitives/Button";
 import { Icon } from "../primitives/Icon";
+import { Corners } from "../primitives/Overlays";
 import { Progress } from "../primitives/Progress";
 import { count, displayName, formatSize } from "../importText";
 
@@ -121,10 +122,7 @@ export function ImportView({ fileName, phases, onCancel }: Props) {
       </section>
       {diagnostics === undefined ? null : (
         <section className="raised import-so-far" aria-labelledby={soFarId}>
-          <span className="corner corner-tl" />
-          <span className="corner corner-tr" />
-          <span className="corner corner-bl" />
-          <span className="corner corner-br" />
+          <Corners />
           <h3 id={soFarId} className="caption">
             Diagnostics so far
           </h3>

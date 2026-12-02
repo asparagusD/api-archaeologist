@@ -433,6 +433,7 @@
   "src/ui/export/ExportDialog.test.tsx": "Export dialog tests: safe defaults, no origin chosen while several, the example-values warning and report request, the report following every option, the destination text, writing and resetting the option, failure with Try again for the rest, a declined replace, the browser build, Escape and focus return.",
   "src/ui/export/export.css": "Export dialog styles: two-column choices and report, ruled options, destination, file outcomes.",
   "docs/adr/ADR-0036-stageshow-demos.md": "Decision: hand-built looping empty-state demo on src/motion; the Stageshow kit only on a dev-only lab page for the README demo.",
+  "docs/adr/ADR-0037-legible-grammar-marks.md": "Decision: no pie at n = 1, an upright evidence mark in the sidebar column, corner marks 2 px inside the frame.",
   "src/ui/import/demo/HarDemo.test.tsx": "Tests the empty-state demo: only the still under reduced motion, unmounted when hidden, Pause holds the loop.",
   "src/ui/import/demo/HarDemo.tsx": "Empty-state demo wrapper: still frame at once, lazy live loop only when motion is allowed, visible and on screen.",
   "src/ui/import/demo/HarDemoLive.tsx": "Lazy chunk that runs the empty-state demo loop over the scene; Pause holds it.",

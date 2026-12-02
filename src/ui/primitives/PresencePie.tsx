@@ -1,7 +1,9 @@
 // Presence pie (C8.3a, handoff Components): how many of n samples contained something, as a
 // small pie beside the "k/n" count. Full only when k = n (otherwise at most 94%, so "almost
 // always" never looks like "always"); a dotted ring when seen in exactly one sample (uncertain).
-// Drawn only where n is a real whole; with no whole (n < 1) only the count is shown.
+// Drawn only where n is a real whole of more than one sample: with n < 1 there is no whole,
+// and with n = 1 no share to draw (a disc in a dotted ring read as a sunburst, an empty one as
+// "absent"; ADR-0037), so only the count is shown.
 // radius = size/2 - 1, a 1 px non-scaling ring, the wedge clockwise from 12 o'clock; for one
 // sample the fill stays inside the dotted ring.
 
@@ -72,7 +74,7 @@ function PieMark({ size, fraction, once }: { size: PieSize; fraction: number; on
 
 export function PresencePie({ k, n, size = "md", noun = "samples" }: Props) {
   const text = `${format.format(k)}/${format.format(n)}`;
-  if (!Number.isInteger(k) || !Number.isInteger(n) || n < 1 || k < 0 || k > n) {
+  if (!Number.isInteger(k) || !Number.isInteger(n) || n <= 1 || k < 0 || k > n) {
     return <span className="pie-count">{text}</span>;
   }
   return (

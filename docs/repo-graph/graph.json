@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2953,
+  "fileCount": 2954,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -540,6 +540,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: hand-built looping empty-state demo on src/motion; the Stageshow kit only on a dev-only lab page for the README demo."
+    },
+    {
+      "id": "docs/adr/ADR-0037-legible-grammar-marks.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: no pie at n = 1, an upright evidence mark in the sidebar column, corner marks 2 px inside the frame."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -6371,6 +6377,11 @@
     {
       "from": "src/ui/import/ImportView.tsx",
       "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/ImportView.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
       "kind": "import"
     },
     {

@@ -203,11 +203,12 @@ export function KeyPage({ onClose }: { onClose: () => void }) {
             <PresenceKeySample fraction={0.5} />
             <PresenceKeySample fraction={0.75} />
             <PresenceKeySample fraction={1} />
-            <PresenceKeySample fraction={0} once />
+            <PresenceKeySample fraction={0.2} once />
           </p>
           <p>
             The share of samples a property or parameter appeared in, with its count beside it. A
-            dotted ring means one sample.
+            dotted ring means it appeared in one sample only. With a single sample in all, only the
+            count is shown.
           </p>
         </Aside>
         <Aside title="Find number">

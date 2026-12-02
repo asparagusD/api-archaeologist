@@ -50,7 +50,7 @@ export function chainOrigin(origin: string): string {
 function ChainLink({ level }: { level: EvidenceLevel }) {
   return (
     <li className="chain-link" aria-hidden="true">
-      <EvidenceRule level={level} length="sm" />
+      <EvidenceRule level={level} length="md" />
     </li>
   );
 }
@@ -194,7 +194,7 @@ export function DetailHeader({ row, detail }: Props) {
         {detail === null ? null : <Chain row={row} detail={detail} />}
       </div>
       <p className="detail-evidence">
-        <EvidenceRule level={level} length="sm" />
+        <EvidenceRule level={level} length="md" />
         <span className="detail-level">{level}</span>
         <span>{`${count(row.requestCount)} ${row.requestCount === 1 ? "request" : "requests"}`}</span>
         {detail === null ? null : (
@@ -202,7 +202,7 @@ export function DetailHeader({ row, detail }: Props) {
         )}
         {row.dynamicSegments.length > 0 ? (
           <span className="detail-dynamic">
-            <EvidenceRule level="Uncertain" length="sm" />
+            <EvidenceRule level="Uncertain" length="md" />
             {`${count(row.dynamicSegments.length)} ${row.dynamicSegments.length === 1 ? "segment" : "segments"} may be dynamic`}
           </span>
         ) : null}

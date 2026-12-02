@@ -104,14 +104,25 @@ describe("presence pie", () => {
     expect(ring?.getAttribute("stroke-dasharray")).toBe("1 2");
   });
 
-  it("one sample of one: the fill sits inside the dotted ring, so the ring still shows", () => {
-    // A full disc of radius c - 1 painted over the dotted ring read as "always" (C10.7b).
-    render(<PresencePie k={1} n={1} size="sm" />);
+  it("one sample of one: the count alone, no pie (G6, ADR-0037)", () => {
+    // A disc in a dotted ring read as a sunburst at 12 px, and an empty ring as "absent"
+    // (G6 sign-off, second opinion): one sample has no share to draw.
+    const { container } = render(<PresencePie k={1} n={1} size="sm" noun="requests" />);
+    expect(container.querySelector("svg")).toBeNull();
+    expect(container.textContent).toBe("1/1");
+  });
+
+  it("a share of zero stays a solid empty ring", () => {
+    render(<PresencePie k={0} n={4} />);
+    const pie = screen.getByRole("img", { name: "present in 0 of 4 samples" });
+    expect(pie.querySelector(".pie-wedge")).toBeNull();
+    expect(pie.querySelector(".pie-ring")?.getAttribute("stroke-dasharray")).toBeNull();
+  });
+
+  it("one sample of many keeps its small wedge inside the dotted ring", () => {
+    render(<PresencePie k={1} n={2} size="sm" />);
     const svg = screen.getByRole("img").querySelector("svg");
-    expect(svg?.querySelector(".pie-ring")?.getAttribute("stroke-dasharray")).toBe("1 2");
-    const fill = svg?.querySelector("circle.pie-wedge");
-    // 12 px pie: ring at r 5 with a 1 px stroke (4.5 to 5.5); the fill stops 1 px inside it.
-    expect(Number(fill?.getAttribute("r"))).toBeLessThanOrEqual(3.5);
+    expect(svg?.querySelector(".pie-wedge")).not.toBeNull();
   });
 
   it("with no real whole shows only the count, no pie", () => {

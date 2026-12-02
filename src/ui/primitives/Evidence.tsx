@@ -52,7 +52,8 @@ export function EvidenceRule({
   length = "md",
 }: {
   level: EvidenceLevel;
-  length?: "sm" | "md" | "full";
+  /** "v": an upright mark for a column of marks (the sidebar's EV), ADR-0037. */
+  length?: "sm" | "md" | "full" | "v";
 }) {
   return <span className={`${grammarClass(level, "rule")} g-rule-${length}`} aria-hidden="true" />;
 }

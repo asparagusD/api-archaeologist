@@ -26,7 +26,7 @@ CD1.2. Direction A "Survey sheet" with the borrowings in [DIRECTION.md](DIRECTIO
 - **Spacing:** 2, 4, 6, 8, 12, 16, 24, 32, 48.
 - **Radius:** 2 px on controls, 0 on data surfaces.
 - **Borders:** 1 px hairline. The focus ring is 2 px solid accent, offset 2 px.
-- **Elevation:** none. A raised surface has a 1 px ink frame and corner registration marks drawn in ink-2; dialogs sit on a scrim of the ground colour at 78–80% opacity.
+- **Elevation:** none. A raised surface has a 1 px ink frame and corner registration marks drawn in ink-2, 2 px inside the frame (ADR-0037); dialogs sit on a scrim of the ground colour at 78–80% opacity.
 - **Sizes:** title bar 36, row 30 (26 dense), Key strip 32, sidebar 320 (280 at 1024 wide).
 
 ### Line grammar (exact)
@@ -139,7 +139,7 @@ The large-scale sheet is `D01-details` on [Stratum Details and Motion](https://c
 
 **Line styles:** every pattern starts at the element's left edge. Edges are drawn as gradients or SVG at the exact pattern. "Withheld" never appears as a line: it is always an area with the word `[REDACTED]`.
 
-**Pie:** radius = size/2 − 1, a 1 px ring at every size (non-scaling stroke), the wedge clockwise from 12 o'clock. It is drawn full only when k = n (otherwise at most 94%), and gets a dotted ring for one sample. Sizes: 14 px by default, 12 px in dense tables, 16 px in the Key.
+**Pie:** radius = size/2 − 1, a 1 px ring at every size (non-scaling stroke), the wedge clockwise from 12 o'clock. It is drawn full only when k = n (otherwise at most 94%), and gets a dotted ring for one sample; with a single sample in all (n = 1) only the count is shown (ADR-0037). Sizes: 14 px by default, 12 px in dense tables, 16 px in the Key.
 
 **Find number:** `№`, one space, then digits zero-padded to the capture's largest find number (at least 4), all tabular.
 

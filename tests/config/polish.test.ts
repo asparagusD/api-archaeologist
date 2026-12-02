@@ -53,4 +53,14 @@ describe("gate G6 sign-off fixes (C10.8)", () => {
     const css = readText("src/ui/detail/detail.css");
     expect(rule(css, ".detail-template .endpoint-path > span")).toMatch(/display: inline-block;/);
   });
+
+  it("corner marks sit inside the frame with a gap, so ink 2 never lies on the ink frame", () => {
+    // On the frame (-1 px) the ink-2 mark only lightened the corner: invisible (G6 sign-off).
+    const css = readText("src/ui/primitives/overlays.css");
+    for (const c of ["tl", "tr", "bl", "br"]) {
+      expect(rule(css, `.corner-${c}`)).toMatch(/var\(--corner-inset\)/);
+      expect(rule(css, `.corner-${c}`)).not.toMatch(/\* -1\)/);
+    }
+    expect(readText("src/styles/tokens.css")).toMatch(/--corner-inset: var\(--sp-1\);/);
+  });
 });

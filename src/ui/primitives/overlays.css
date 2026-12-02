@@ -1,5 +1,6 @@
 /* Overlays and feedback (C8.3c, handoff C02). Raised surfaces are a 1 px ink frame plus 8 px
-   corner marks in ink 2: never a shadow or blur. Tokens only. Motion arrives in C8.4. */
+   corner marks in ink 2: never a shadow or blur. The marks sit inside the frame with a gap
+   (ADR-0037): drawn on it, the lighter ink only thinned the corner. Tokens only. */
 
 .visually-hidden {
   position: absolute;
@@ -25,26 +26,26 @@
   pointer-events: none;
 }
 .corner-tl {
-  top: calc(var(--bw-hair) * -1);
-  left: calc(var(--bw-hair) * -1);
+  top: var(--corner-inset);
+  left: var(--corner-inset);
   border-top-width: var(--bw-hair);
   border-left-width: var(--bw-hair);
 }
 .corner-tr {
-  top: calc(var(--bw-hair) * -1);
-  right: calc(var(--bw-hair) * -1);
+  top: var(--corner-inset);
+  right: var(--corner-inset);
   border-top-width: var(--bw-hair);
   border-right-width: var(--bw-hair);
 }
 .corner-bl {
-  bottom: calc(var(--bw-hair) * -1);
-  left: calc(var(--bw-hair) * -1);
+  bottom: var(--corner-inset);
+  left: var(--corner-inset);
   border-bottom-width: var(--bw-hair);
   border-left-width: var(--bw-hair);
 }
 .corner-br {
-  bottom: calc(var(--bw-hair) * -1);
-  right: calc(var(--bw-hair) * -1);
+  bottom: var(--corner-inset);
+  right: var(--corner-inset);
   border-bottom-width: var(--bw-hair);
   border-right-width: var(--bw-hair);
 }

@@ -712,6 +712,11 @@ against the handoff; then G6 runs again.
   - C10.8a: Parameters and Headers drop the FIRST column below 1280 (M01; CRITIQUE-2 #18):
     the table measured 722 px in a 695 px column at 1024, now 695. The endpoint title breaks
     between "/segment" units, never at a hyphen inside one.
+  - C10.8b (ADR-0037, second opinion: agree with changes): no pie when n = 1, only the count
+    (1/2 to 1/5 checked at 1x: wedges still read as pies); the sidebar EV column draws an
+    upright 18 px mark (a horizontal rule read as "--", "—" or n/a); corner marks 2 px inside
+    the frame (on it, ink 2 only lightened the corner); the import box uses `Corners`; the Key's
+    one-sample example and copy follow.
 
 ## C11 release
 
