@@ -4968,6 +4968,11 @@
     },
     {
       "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/shell/KeyStrip.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
       "to": "src/ui/theme.ts",
       "kind": "type-import"
     },

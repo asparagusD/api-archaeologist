@@ -7,6 +7,7 @@ import { count } from "../importText";
 import { Button, Kbd } from "../primitives/Button";
 import { Icon } from "../primitives/Icon";
 import { Tooltip } from "../primitives/Overlays";
+import { KEY_STRIP_ID } from "./KeyStrip";
 import type { ThemePreference } from "../theme";
 
 const NEXT_THEME: Record<ThemePreference, ThemePreference> = {
@@ -82,7 +83,9 @@ export function TitleBar(p: TitleBarProps) {
             <Icon name="theme" />
           </Button>
         </Tooltip>
-        <Button aria-pressed={p.keyShown} onClick={p.onToggleKey}>
+        {/* A disclosure of the Key strip, so it stays outlined (S03a, S07); the ink fill is
+            the open popover's (C01 "Open toggle"). */}
+        <Button aria-expanded={p.keyShown} aria-controls={KEY_STRIP_ID} onClick={p.onToggleKey}>
           Key <Kbd>Ctrl L</Kbd>
         </Button>
       </span>

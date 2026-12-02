@@ -87,11 +87,14 @@ describe("TitleBar", () => {
     expect(onExport).toHaveBeenCalledOnce();
   });
 
-  it("cycles the theme and reports the Key toggle", () => {
+  it("cycles the theme and reports the Key strip as a disclosure", () => {
     const p = props({ theme: "dark", keyShown: false });
     render(<TitleBar {...p} />);
     fireEvent.click(screen.getByRole("button", { name: "Theme: dark. Switch to system" }));
     expect(p.onTheme).toHaveBeenCalledWith("system");
-    expect(screen.getByRole("button", { name: /^Key/ }).getAttribute("aria-pressed")).toBe("false");
+    const key = screen.getByRole("button", { name: /^Key/ });
+    expect(key.getAttribute("aria-expanded")).toBe("false");
+    expect(key.getAttribute("aria-controls")).toBe("key-strip");
+    expect(key.hasAttribute("aria-pressed")).toBe(false);
   });
 });

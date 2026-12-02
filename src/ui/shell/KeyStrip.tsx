@@ -5,9 +5,12 @@ import type { ReactNode } from "react";
 import { EvidenceRule, WithheldRule } from "../primitives/Evidence";
 import { PresencePie } from "../primitives/PresencePie";
 
+/** The strip's id, which the title bar's Key button controls. */
+export const KEY_STRIP_ID = "key-strip";
+
 export function KeyStrip({ shown, status }: { shown: boolean; status?: ReactNode }) {
   return (
-    <footer className="shell-key">
+    <footer className="shell-key" id={KEY_STRIP_ID}>
       {shown && (
         <>
           <h2 className="shell-key-title">Key</h2>
