@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2392,
+  "fileCount": 2393,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -403,6 +403,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
+    },
+    {
+      "id": "docs/design/REFERENCES.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Researched design references (dev tools, archaeological and cartographic drawing, object and motion craft): link, principle taken, what is not copied; ends with ten traced design principles."
     },
     {
       "id": "docs/design/SKILL_NOTES.md",

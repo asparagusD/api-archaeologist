@@ -51,3 +51,6 @@ $RECYCLE.BIN/
 
 # MCP tool output (Playwright MCP snapshots, logs)
 .playwright-mcp/
+
+# Design study screenshots (CD1.0): third-party pages, never committed or shipped
+design/references/

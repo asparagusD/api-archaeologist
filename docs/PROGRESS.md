@@ -49,7 +49,7 @@ inconsistencies were all fixed in the gate commit; record in `docs/architecture/
 
 Time: planned — / actual —
 
-- [ ] CD1.0 references
+- [x] CD1.0 references
 - [ ] CD1.1 directions and choice
 - [ ] CD1.2 full system
 - [ ] CD1.3 craft and motion
