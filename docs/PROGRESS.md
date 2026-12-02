@@ -641,15 +641,18 @@ Gate: G6
     the Cookie withheld in Request, the Export dialog. Writes docs/media/demo.png and a 13-frame
     APNG (12.9 s, 0.86 MB, dependency-free writer). Lives in tools/; a test and a graph rule keep
     it out of src/; the production build has no trace of it.
-- [ ] C10.6 motion review
+- [x] C10.6 motion review
   - Done: improve-animations audit (static: no finding beyond settled decisions); reduced-motion
     walk of every screen (instrumented: every transition, keyframe and WAAPI call, with the
     element's real movement); 2,000-endpoint traces (BENCHMARKS, Motion review); 15
     interruptions with a per-frame jump sampler. Fixed: C10.6a demo still glided, C10.6b travel
     restarted mid-flight, C10.6c old tab panel (and a revealed value) drawn a frame after the
     tab change, C10.6d centred dialog jumped when its content grew.
-  - Waiting: `review-animations` runs only when the owner types `/review-animations`
-    (disable-model-invocation); its findings and the tick come after.
+  - review-animations (run by the owner): two findings, fixed: C10.6f the Key popover rose away
+    from its trigger (now scales from Base UI's --transform-origin); C10.6g the strata lifts
+    started on ease-in-out (now ease-out). Re-review: Approve. Kept by decision: the selection
+    travel on every click (ADR-0035), the 1 px press travel (handoff), the reveal ring under
+    reduced motion (a timer, MOTION.md).
 - [ ] C10.7 critique 2 + polish
 - [ ] C10.G gate G6
 
