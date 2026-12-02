@@ -270,5 +270,19 @@
   "DESIGN.md": "Impeccable design context (C8.1): Stratum tokens as DESIGN.md frontmatter mirroring the handoff, North Star, colour, type, layout, depth, shape, component rules, dos and donts, taste-skill settings.",
   "docs/design/BRIEF.md": "The design brief saved verbatim in C8.1, with a Handoff section saying the Claude Design handoff takes precedence and where it narrows the brief.",
   ".impeccable/config.json": "Impeccable project config: the design-detector hook is turned off (ADR-0025).",
-  "docs/adr/ADR-0025-design-hooks-stay-off.md": "Decision: Impeccable design hook and the taste skill Stop hook stay off; the detector runs by hand once per UI subchunk on our own UI source."
+  "docs/adr/ADR-0025-design-hooks-stay-off.md": "Decision: Impeccable design hook and the taste skill Stop hook stay off; the detector runs by hand once per UI subchunk on our own UI source.",
+  "src/styles/tokens.css": "Stratum tokens, the only place raw values live: OKLCH colours as light-dark() pairs from the handoff, type, space, radius, borders, sizes, and the four line-grammar patterns (ADR-0026).",
+  "src/styles/index.css": "Entry stylesheet linked from index.html and lab.html: Tailwind v4 with its default theme removed and mapped only to Stratum tokens, dark: variant disabled, base layer (ground, ink, selection, caret, solid focus ring).",
+  "src/lab/README.md": "Folder purpose: the development-only Stratum lab, never a build input and never imported by the app.",
+  "src/lab/color.ts": "Colour maths for the lab and token tests: OKLCH parse/format, OKLCH <-> sRGB hex, WCAG relative luminance and contrast ratio.",
+  "src/lab/color.test.ts": "Unit tests for the colour maths: known conversions, hex round trips, alpha parsing, WCAG contrast extremes.",
+  "src/lab/pairs.ts": "The foreground/background token pairs Stratum uses with their WCAG minimum (4.5 text, 3 non-text); shared by the contrast test and the lab.",
+  "src/lab/main.tsx": "Development-only entry of the Stratum lab (lab.html); not a build input.",
+  "src/lab/TokensLab.tsx": "Lab token page: colour chips with computed OKLCH, hex and contrast, live WCAG table of used pairs, type scale, space and radius, line grammar at 1x and 2x, theme radio.",
+  "src/lab/lab.css": "Lab page layout, written in tokens only.",
+  "lab.html": "Development-only HTML page for the Stratum lab, served by the Vite dev server at /lab.html; not built.",
+  "tests/config/tokens.test.ts": "Token tests: every colour is the handoff hex in OKLCH (both themes), every used pair meets WCAG AA, plain tokens equal the handoff, grammar patterns use the dash/dot/hatch tokens, no literal values in other CSS.",
+  "tests/config/lab.test.ts": "Checks the lab stays out of production: no extra Vite build input, not referenced by index.html, not imported outside src/lab.",
+  "docs/adr/ADR-0026-tokens-tailwind-and-themes.md": "Decision: tokens as CSS variables with light-dark() OKLCH colours, Tailwind v4 defaults removed and mapped to tokens, stylesheet linked not imported, theme set before paint by an external script.",
+  "design/shots/c8/**": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes."
 }

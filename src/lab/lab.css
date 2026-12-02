@@ -1,0 +1,159 @@
+/* Stratum lab layout (development only). Tokens only, like every stylesheet. */
+.lab {
+  max-width: calc(var(--size-sidebar) * 4);
+  margin: 0 auto;
+  padding: var(--sp-8) var(--sp-7);
+}
+.lab h2 {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+  margin: var(--sp-8) 0 var(--sp-5);
+  padding-bottom: var(--sp-3);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.lab-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-6);
+}
+.lab-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-display);
+  margin: 0;
+}
+.lab-theme {
+  display: flex;
+  gap: var(--sp-5);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.lab-theme legend {
+  float: left;
+  margin-right: var(--sp-4);
+  color: var(--ink-2);
+}
+.lab-theme label {
+  display: inline-flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+.lab-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-sidebar-compact), 1fr));
+  gap: var(--sp-5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.lab-chip {
+  display: grid;
+  grid-template-columns: var(--size-button) 1fr;
+  column-gap: var(--sp-4);
+  row-gap: var(--sp-1);
+  align-items: center;
+}
+.lab-swatch {
+  grid-row: span 3;
+  height: 100%;
+  border: var(--bw-hair) solid var(--ink-border);
+}
+.lab-value,
+.lab code {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+}
+.lab-value {
+  color: var(--ink-2);
+}
+.lab-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.lab-table th,
+.lab-table td {
+  text-align: left;
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.lab-table th {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lab-num {
+  text-align: right;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+.lab-type,
+.lab-space,
+.lab-line-row {
+  display: grid;
+  grid-template-columns: var(--size-sidebar) 1fr;
+  align-items: center;
+  gap: var(--sp-5);
+  margin: var(--sp-4) 0;
+}
+.lab-bar {
+  display: block;
+  height: var(--size-chip);
+  background: var(--ink);
+}
+.lab-radius {
+  display: inline-block;
+  justify-self: start;
+  padding: var(--sp-4) var(--sp-5);
+  border: var(--bw-hair) solid var(--ink);
+  border-radius: var(--r-data);
+}
+.lab-radius-control {
+  border-radius: var(--r-control);
+}
+.lab-lines {
+  padding: var(--sp-5) 0;
+}
+.lab-zoom {
+  zoom: 2;
+  width: 50%;
+}
+.lab-zoom .lab-line-row {
+  grid-template-columns: calc(var(--size-sidebar-compact) / 2) 1fr;
+}
+.lab-zoom .lab-line,
+.lab-zoom .lab-hatch {
+  width: calc(var(--size-sidebar-compact) / 2);
+}
+.lab-line {
+  display: block;
+  height: var(--line-width);
+  width: var(--size-sidebar-compact);
+}
+.line-solid {
+  background: var(--ink);
+}
+.line-dash {
+  background: var(--pattern-dash-x) 0 0 / var(--dash-period) var(--line-width) repeat-x;
+}
+.line-dot {
+  background: var(--pattern-dot-x) 0 0 / var(--dot-period) var(--line-width) repeat-x;
+}
+.lab-hatch {
+  display: inline-block;
+  width: var(--size-sidebar-compact);
+  padding: 0 var(--sp-3);
+  border: var(--line-width) solid var(--ink);
+  background: var(--pattern-hatch);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.lab-hatch span {
+  background: var(--surface);
+  padding: 0 var(--sp-2);
+}

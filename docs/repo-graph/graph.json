@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2692,
+  "fileCount": 2707,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -251,6 +251,13 @@
       "fileCount": 15
     },
     {
+      "id": "design/shots/c8/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
+      "fileCount": 2
+    },
+    {
       "id": "design/shots/desktop/**",
       "type": "group",
       "layer": "docs",
@@ -444,6 +451,12 @@
       "purpose": "Decision: Impeccable design hook and the taste skill Stop hook stay off; the detector runs by hand once per UI subchunk on our own UI source."
     },
     {
+      "id": "docs/adr/ADR-0026-tokens-tailwind-and-themes.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: tokens as CSS variables with light-dark() OKLCH colours, Tailwind v4 defaults removed and mapped to tokens, stylesheet linked not imported, theme set before paint by an external script."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -552,6 +565,12 @@
       "purpose": "Vite HTML entry: the page title and the root element, loading src/main.tsx as a module."
     },
     {
+      "id": "lab.html",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Development-only HTML page for the Stratum lab, served by the Vite dev server at /lab.html; not built."
+    },
+    {
       "id": "node:child_process",
       "type": "builtin",
       "layer": "external"
@@ -610,6 +629,11 @@
     },
     {
       "id": "pkg:@seriousme/openapi-schema-validator",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:@tailwindcss/vite",
       "type": "package",
       "layer": "external"
     },
@@ -1214,6 +1238,48 @@
       "purpose": "Display escaping shared by the Safe constructors, the CLI report and exports: control, DEL, C1, zero-width, bidirectional and U+2028/U+2029 line separator characters become \\u{..}."
     },
     {
+      "id": "src/lab/README.md",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Folder purpose: the development-only Stratum lab, never a build input and never imported by the app."
+    },
+    {
+      "id": "src/lab/TokensLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab token page: colour chips with computed OKLCH, hex and contrast, live WCAG table of used pairs, type scale, space and radius, line grammar at 1x and 2x, theme radio."
+    },
+    {
+      "id": "src/lab/color.test.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Unit tests for the colour maths: known conversions, hex round trips, alpha parsing, WCAG contrast extremes."
+    },
+    {
+      "id": "src/lab/color.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Colour maths for the lab and token tests: OKLCH parse/format, OKLCH <-> sRGB hex, WCAG relative luminance and contrast ratio."
+    },
+    {
+      "id": "src/lab/lab.css",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page layout, written in tokens only."
+    },
+    {
+      "id": "src/lab/main.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Development-only entry of the Stratum lab (lab.html); not a build input."
+    },
+    {
+      "id": "src/lab/pairs.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "The foreground/background token pairs Stratum uses with their WCAG minimum (4.5 text, 3 non-text); shared by the contrast test and the lab."
+    },
+    {
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
@@ -1272,6 +1338,18 @@
       "type": "file",
       "layer": "app",
       "purpose": "Layer rule: design tokens and CSS only, with fonts and assets bundled locally."
+    },
+    {
+      "id": "src/styles/index.css",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Entry stylesheet linked from index.html and lab.html: Tailwind v4 with its default theme removed and mapped only to Stratum tokens, dark: variant disabled, base layer (ground, ink, selection, caret, solid focus ring)."
+    },
+    {
+      "id": "src/styles/tokens.css",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Stratum tokens, the only place raw values live: OKLCH colours as light-dark() pairs from the handoff, type, space, radius, borders, sizes, and the four line-grammar patterns (ADR-0026)."
     },
     {
       "id": "src/ui/App.test.tsx",
@@ -1394,6 +1472,12 @@
       "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins; no Tauri plugin on the Rust or npm side; npm runtime dependencies equal an allow-list with exact versions and licences, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
     },
     {
+      "id": "tests/config/lab.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Checks the lab stays out of production: no extra Vite build input, not referenced by index.html, not imported outside src/lab."
+    },
+    {
       "id": "tests/config/mcp.test.ts",
       "type": "file",
       "layer": "tests",
@@ -1410,6 +1494,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins."
+    },
+    {
+      "id": "tests/config/tokens.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Token tests: every colour is the handoff hex in OKLCH (both themes), every used pair meets WCAG AA, plain tokens equal the handoff, grammar patterns use the dash/dot/hatch tokens, no literal values in other CSS."
     },
     {
       "id": "tests/contract/exports.test.ts",
@@ -3509,6 +3599,46 @@
       "kind": "type-import"
     },
     {
+      "from": "src/lab/TokensLab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/TokensLab.tsx",
+      "to": "src/lab/color.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/TokensLab.tsx",
+      "to": "src/lab/pairs.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/color.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/color.test.ts",
+      "to": "src/lab/color.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/main.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/main.tsx",
+      "to": "pkg:react-dom",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/main.tsx",
+      "to": "src/lab/TokensLab.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/main.tsx",
       "to": "pkg:react",
       "kind": "import"
@@ -4049,6 +4179,16 @@
       "kind": "import"
     },
     {
+      "from": "tests/config/lab.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/lab.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/config/mcp.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -4080,6 +4220,26 @@
     },
     {
       "from": "tests/config/tauri-conf.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tokens.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tokens.test.ts",
+      "to": "src/lab/color.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tokens.test.ts",
+      "to": "src/lab/pairs.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tokens.test.ts",
       "to": "tests/config/read.ts",
       "kind": "import"
     },
@@ -4921,6 +5081,11 @@
     {
       "from": "tools/run-steps.mjs",
       "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "vite.config.ts",
+      "to": "pkg:@tailwindcss/vite",
       "kind": "import"
     },
     {
