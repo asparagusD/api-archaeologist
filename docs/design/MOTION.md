@@ -5,6 +5,8 @@ CD1.3 (decision: [ADR-0024](../adr/ADR-0024-stratum-motion-rules.md)).
 - **Storyboards:** canvas [Stratum Details and Motion](https://claude.ai/artifact/6eLzQQxDRsjuQxRNGZd6Ph) (private), artboards `D02-motion` in light and dark.
 - **Captures:** `design/handoff/cd1-3/D02-motion*.png`.
 - This file is the text a builder needs.
+- What C10 builds, and where it departs from these storyboards (selection travel and sort FLIPs
+  refused, switch thumb added): [MOTION_PLAN.md](MOTION_PLAN.md), ADR-0033.
 
 ## Tokens
 

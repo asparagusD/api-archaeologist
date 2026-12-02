@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2885,
+  "fileCount": 2887,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -511,6 +511,12 @@
       "purpose": "ADR-0032: the export dialog keeps one native Save dialog per file (ADR-0002), which asks before replacing; a cancel stops the rest; the handoff's folder field and Open folder are dropped."
     },
     {
+      "id": "docs/adr/ADR-0033-motion-plan.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0033: the C10 motion plan: storyboards built minus selection travel and sort FLIPs, switch thumb added, demo plays once, import lifts never queue, and a root pointer/keyboard attribute gating input-driven transitions."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -569,6 +575,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Stratum motion spec: rules, five storyboards with timings and easings, what is not animated, reduced-motion versions."
+    },
+    {
+      "id": "docs/design/MOTION_PLAN.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "C10 motion plan: every element with trigger, job, frequency, animate or not, tokens, interruption, reduced-motion version and subchunk; the will-not-animate list with reasons; the pointer-only gate."
     },
     {
       "id": "docs/design/REFERENCES.md",

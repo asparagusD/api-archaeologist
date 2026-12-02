@@ -594,7 +594,11 @@ actual 3.7 h (2026-12-02, 19:09 after the C8 time record to 22:51 after the merg
 Time: planned — / actual —
 Gate: G6
 
-- [ ] C10.1 motion plan
+- [x] C10.1 motion plan
+  - docs/design/MOTION_PLAN.md and ADR-0033: find-animation-opportunities sweep reconciled with
+    the storyboards. Refused against the handoff: selection travel, sidebar and table sort FLIPs.
+    Added: switch thumb; a root pointer/keyboard gate for input-driven transitions. G6 wording
+    now allows the 120 ms reduced-motion crossfades.
 - [ ] C10.2 excavation
 - [ ] C10.3 reconstruction
 - [ ] C10.4 micro-interactions
