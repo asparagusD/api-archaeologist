@@ -44,8 +44,10 @@
   outline-offset: var(--focus-offset);
 }
 /* Open toggle (handoff C01, the Key): pressed = ink fill. */
-.btn-secondary[aria-pressed="true"],
-.btn-secondary[data-popup-open] {
+/* Same weight as .btn:hover:not(:disabled) and later, so the ink fill holds under the pointer
+   (C10.7j: hovering the open Key left the sunken fill under ground-coloured text). */
+.btn.btn-secondary[aria-pressed="true"],
+.btn.btn-secondary[data-popup-open] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--ground);

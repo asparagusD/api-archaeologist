@@ -24,4 +24,13 @@ describe("critique round 2 layout (C10.7)", () => {
     );
     expect(readText("src/styles/tokens.css")).toMatch(/--size-status-dist: 120px;/);
   });
+
+  it("an open or pressed toggle keeps its ink fill under the pointer (S05a, C10.7j)", () => {
+    // .btn:hover:not(:disabled) is (0,3,0): the open state needs the same weight, later.
+    const css = readText("src/ui/primitives/controls.css");
+    const hover = css.indexOf(".btn:hover:not(:disabled)");
+    const open = css.indexOf(".btn.btn-secondary[data-popup-open] {");
+    expect(css).toContain('.btn.btn-secondary[aria-pressed="true"],');
+    expect(open).toBeGreaterThan(hover);
+  });
 });
