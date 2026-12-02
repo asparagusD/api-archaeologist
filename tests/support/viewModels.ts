@@ -41,6 +41,7 @@ export function emptyDetail(row: EndpointRow): EndpointDetail {
     originalUrls: [],
     originalCount: 0,
     parameters: [],
+    responseHeaders: [],
     cookieNames: [],
     auth: { authorizationSeen: 0, cookieSeen: 0, of: 1 },
     templateClaim: claim,

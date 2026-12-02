@@ -40,23 +40,32 @@
 /* The chain: origin, segments, method; parameter boxes in the template's line style. */
 .chain {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: var(--sp-4);
   max-width: 50%;
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow: hidden;
 }
 .chain-box {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   min-width: 0;
+  max-width: var(--size-value);
   padding: var(--sp-2) var(--sp-4);
   background: var(--surface);
   border: var(--bw-hair) solid var(--ink);
 }
-.chain-box + .chain-box {
+.chain > li + li {
   margin-left: var(--sp-5);
+}
+.chain-gap {
+  align-self: center;
+  font-family: var(--font-data);
+  color: var(--ink-2);
 }
 .chain-param {
   padding: 0;

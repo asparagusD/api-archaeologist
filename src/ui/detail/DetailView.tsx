@@ -7,7 +7,9 @@ import type { DetailState } from "../../state/store";
 import { Button } from "../primitives/Button";
 import { Tabs, type TabItem } from "../primitives/Fields";
 import { DetailHeader } from "./DetailHeader";
+import { HeadersTab } from "./HeadersTab";
 import { OverviewTab } from "./OverviewTab";
+import { ParametersTab } from "./ParametersTab";
 
 interface Props {
   row: EndpointRow;
@@ -41,17 +43,26 @@ export function DetailView({ row, state, largest, onRetry }: Props) {
     );
   else {
     const d = state.detail;
-    const params = d.parameters.filter((p) => p.location !== "header").length;
-    const headers = d.parameters.filter((p) => p.location === "header").length;
+    const reported = (n: string) => ["authorization", "cookie"].includes(n.toLowerCase());
+    const params = d.parameters.filter(
+      (p) => !(p.location === "header" && reported(p.name)),
+    ).length;
+    const headers =
+      d.parameters.filter((p) => p.location === "header").length + d.responseHeaders.length;
     const items: TabItem[] = [
       { value: "overview", label: "Overview", panel: <OverviewTab detail={d} largest={largest} /> },
       {
         value: "parameters",
         label: "Parameters",
         count: params,
-        panel: <Pending name="Parameters" />,
+        panel: <ParametersTab detail={d} largest={largest} />,
       },
-      { value: "headers", label: "Headers", count: headers, panel: <Pending name="Headers" /> },
+      {
+        value: "headers",
+        label: "Headers",
+        count: headers,
+        panel: <HeadersTab detail={d} largest={largest} />,
+      },
       { value: "request", label: "Request", panel: <Pending name="Request" /> },
       {
         value: "response",

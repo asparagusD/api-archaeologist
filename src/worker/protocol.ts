@@ -240,28 +240,28 @@ const VALUE: Shape = {
   },
   optional: ["reveal"],
 };
+const PARAMETER: Shape = {
+  obj: {
+    location: { oneOf: ["path", "query", "header"] },
+    name: "string",
+    nameClaim: CLAIM,
+    values: { list: VALUE },
+    moreValues: "count",
+    type: { oneOf: ["integer", "number", "boolean", "string"] },
+    typeClaim: CLAIM,
+    seenIn: "count",
+    of: "count",
+    group: { oneOf: ["standard", "application"] },
+  },
+  optional: ["group"],
+};
 const DETAIL: Shape = {
   obj: {
     row: ROW,
     originalUrls: { list: "string" },
     originalCount: "count",
-    parameters: {
-      list: {
-        obj: {
-          location: { oneOf: ["path", "query", "header"] },
-          name: "string",
-          nameClaim: CLAIM,
-          values: { list: VALUE },
-          moreValues: "count",
-          type: { oneOf: ["integer", "number", "boolean", "string"] },
-          typeClaim: CLAIM,
-          seenIn: "count",
-          of: "count",
-          group: { oneOf: ["standard", "application"] },
-        },
-        optional: ["group"],
-      },
-    },
+    parameters: { list: PARAMETER },
+    responseHeaders: { list: PARAMETER },
     cookieNames: { list: { obj: { name: "string", seenIn: "count", of: "count" } } },
     auth: { obj: { authorizationSeen: "count", cookieSeen: "count", of: "count" } },
     templateClaim: CLAIM,

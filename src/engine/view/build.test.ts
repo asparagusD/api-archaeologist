@@ -216,3 +216,33 @@ describe("detail overview fields (C9.4)", () => {
     ]);
   });
 });
+
+describe("response headers (C9.5)", () => {
+  it("lists response header names with presence, values redacted, reveal on the response side", () => {
+    const text = har()
+      .entry((e) =>
+        e
+          .get(`${A}/me`)
+          .responseHeader("ETag", 'W/"a1"')
+          .responseHeader("Set-Cookie", "sid=CANARY-set-cookie; HttpOnly")
+          .responseJson({}),
+      )
+      .entry((e) => e.get(`${A}/me`).responseHeader("ETag", 'W/"b2"').responseJson({}))
+      .text();
+    const r = analyze(text, text.length);
+    if (!r.ok || r.endpoints[0] === undefined) throw new Error("fixture must open");
+    const detail = buildDetail(r.endpoints[0], r.store, new ViewContext());
+    expect(JSON.stringify(detail)).not.toContain("CANARY-set-cookie");
+    const byName = (n: string) => detail.responseHeaders.find((h) => h.name === n);
+    expect(byName("ETag")).toMatchObject({ location: "header", seenIn: 2, of: 2 });
+    expect(byName("ETag")?.values.map((v) => v.text)).toEqual(['W/"a1"', 'W/"b2"']);
+    const cookie = byName("Set-Cookie");
+    expect(cookie).toMatchObject({ seenIn: 1, of: 2 });
+    expect(cookie?.values[0]).toMatchObject({
+      redacted: true,
+      reveal: { entryId: 1, field: { location: "response.header" } },
+    });
+    expect(cookie?.group).toBeUndefined();
+    expect(detail.parameters.some((p) => p.name === "ETag")).toBe(false);
+  });
+});

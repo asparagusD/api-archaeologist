@@ -527,7 +527,14 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     keeps min, lower median and max, all observed values.
   - Correction to C9.3b: "the virtualized list holds 10,000 rows" was not measured then; it is
     now (EndpointList.test.tsx, 10,000 rows, a window of under 80 options).
-- [ ] C9.5 parameters + headers
+- [x] C9.5 parameters + headers
+  - Parameters: one sortable table (path, query, application headers; browser-set headers in a
+    counted fold, A21), A8 note instead of Authorization and Cookie rows, type through its
+    level, presence pie with k of n, values (withheld hatched) expanding in place, first find
+    number, level in words. Headers: request (grouped) and response tables. Engine: response
+    header names with values and presence; no A21 group claimed for them (the A21 list is about
+    request headers). The "in every sample" / "seen once" labels of S03b are not drawn: the pie
+    and k of n carry the same fact without implying a required parameter.
 - [ ] C9.6 bodies + schemas
 - [ ] C9.7 evidence + reveal
 - [ ] C9.8 export dialog

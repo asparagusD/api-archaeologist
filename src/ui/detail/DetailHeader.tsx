@@ -17,6 +17,16 @@ interface Props {
   detail: EndpointDetail | null;
 }
 
+/** Above three segments the chain keeps the first and last with "…" between, like the list. */
+function chainSegments(
+  detail: EndpointDetail,
+): readonly (EndpointDetail["segments"][number] | null)[] {
+  const all = detail.segments;
+  const first = all[0];
+  const last = all.at(-1);
+  return all.length > 3 && first !== undefined && last !== undefined ? [first, null, last] : all;
+}
+
 function Chain({ row, detail }: { row: EndpointRow; detail: EndpointDetail }) {
   return (
     <ol className="chain" aria-label="Path chain">
@@ -24,8 +34,12 @@ function Chain({ row, detail }: { row: EndpointRow; detail: EndpointDetail }) {
         <span className="chain-caption">Origin</span>
         <span className="chain-value">{row.origin}</span>
       </li>
-      {detail.segments.map((s, i) =>
-        s.kind === "param" ? (
+      {chainSegments(detail).map((s, i) =>
+        s === null ? (
+          <li key={i} className="chain-gap" aria-label="more segments">
+            …
+          </li>
+        ) : s.kind === "param" ? (
           <li key={i} className="chain-box chain-param">
             <Evidence level={row.templateLevel} shape="frame" className="chain-frame">
               <span className="chain-caption">Parameter</span>

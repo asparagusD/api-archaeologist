@@ -150,15 +150,29 @@ export function buildSessionView(
 }
 
 /** The first entry a value was seen in, and its field, when the value is an indexed field. */
-function revealOf(p: ParameterClaim, value: string, ids: readonly EntryId[], store: EvidenceStore) {
+function revealOf(
+  p: ParameterClaim,
+  value: string,
+  ids: readonly EntryId[],
+  store: EvidenceStore,
+  side: Side,
+) {
   const entryId = ids[0];
   const e = entryId === undefined ? undefined : store.entry(entryId);
   if (e === undefined || entryId === undefined || p.location === "path") return undefined;
-  const name = p.name.value;
+  const lname = p.name.value.toLowerCase();
+  const sameHeader = (h: { lname: string; value: string }) =>
+    h.lname === lname && h.value === value;
+  if (side === "response") {
+    const index = e.response?.headers.findIndex(sameHeader) ?? -1;
+    return index < 0
+      ? undefined
+      : { entryId, field: { location: "response.header", index } as const };
+  }
   const index =
     p.location === "query"
-      ? e.request.query.findIndex((q) => q.name === name && q.value === value)
-      : e.request.headers.findIndex((h) => h.lname === name.toLowerCase() && h.value === value);
+      ? e.request.query.findIndex((q) => q.name === p.name.value && q.value === value)
+      : e.request.headers.findIndex(sameHeader);
   const location = p.location === "query" ? "request.query" : "request.header";
   return index < 0 ? undefined : { entryId, field: { location, index } as const };
 }
@@ -168,6 +182,7 @@ function parameterView(
   origin: string,
   store: EvidenceStore,
   ctx: ViewContext,
+  side: Side = "request",
 ): ParameterView {
   const name = p.name.value;
   const values = [...p.values].map(([value, ids]): ValueView => {
@@ -176,8 +191,8 @@ function parameterView(
         ? safeSegment(value, origin, ctx)
         : p.location === "query"
           ? safeNamedValue(name, value, "query", origin, ctx)
-          : safeHeaderValue({ name, lname: name.toLowerCase(), value }, "request", origin, ctx);
-    const reveal = v.redacted ? revealOf(p, value, ids, store) : undefined;
+          : safeHeaderValue({ name, lname: name.toLowerCase(), value }, side, origin, ctx);
+    const reveal = v.redacted ? revealOf(p, value, ids, store, side) : undefined;
     return { text: v.text, count: ids.length, redacted: v.redacted, ...(reveal ? { reveal } : {}) };
   });
   return {
@@ -185,7 +200,7 @@ function parameterView(
     name: safeToken(
       name,
       ctx,
-      p.location === "header" ? "request.header" : p.location === "query" ? "query" : "url",
+      p.location === "header" ? `${side}.header` : p.location === "query" ? "query" : "url",
     ),
     nameClaim: claimView(p.name),
     values,
@@ -218,6 +233,9 @@ export function buildDetail(
       .map((u) => safeUrl(u, origin, ctx)),
     originalCount: urls.length,
     parameters: params.parameters.map((p) => parameterView(p, origin, store, ctx)),
+    responseHeaders: params.responseHeaders.map((p) =>
+      parameterView(p, origin, store, ctx, "response"),
+    ),
     cookieNames: params.cookies.map((k) => ({
       name: safeToken(k.name.value, ctx, "request.cookie"),
       seenIn: k.presence.seenIn,

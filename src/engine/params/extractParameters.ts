@@ -42,6 +42,9 @@ export interface CookieNameClaim {
 export interface EndpointParameters {
   readonly parameters: readonly ParameterClaim[];
   readonly cookies: readonly CookieNameClaim[];
+  /** Response header names (C9.5), shaped like header parameters: values, presence over every
+   *  entry of the endpoint, A21 group. Shown, never exported as parameters. */
+  readonly responseHeaders: readonly ParameterClaim[];
 }
 
 export interface EntrySource {
@@ -116,6 +119,7 @@ export function extractParameters(
   const of = endpoint.entryIds.length;
   const query = new Map<string, Collector>();
   const headers = new Map<string, Collector>();
+  const responseHeaders = new Map<string, Collector>();
   const cookies = new Map<string, Set<EntryId>>();
   const collect = (map: Map<string, Collector>, key: string, name: string) => {
     let c = map.get(key);
@@ -131,6 +135,10 @@ export function extractParameters(
       if (h.lname.startsWith(":")) continue; // HTTP/2 pseudo-headers are not parameters (F4)
       collect(headers, h.lname, h.name).add(h.value, id);
     }
+    for (const h of e.response?.headers ?? []) {
+      if (h.lname.startsWith(":")) continue;
+      collect(responseHeaders, h.lname, h.name).add(h.value, id);
+    }
     for (const k of e.request.cookies) {
       let ids = cookies.get(k.name);
       if (ids === undefined) cookies.set(k.name, (ids = new Set()));
@@ -144,23 +152,32 @@ export function extractParameters(
     name: observed(c.name, nonEmpty(sortedIds(c.entries))),
     ...valueClaims(c, of),
   }));
-  const headerParams = named(headers).map(({ key, c }): ParameterClaim => {
-    const ids = sortedIds(c.entries);
-    const group: HeaderGroup = isStandardHeader(key) ? "standard" : "application";
-    return {
-      location: "header",
-      name: observed(c.name, nonEmpty(ids)),
-      ...valueClaims(c, of),
-      group: inferred(group, {
-        rule: "A21-header-group",
-        support: ids.length,
-        outOf: ids.length,
-        entryIds: ids,
-      }),
-    };
-  });
+  // A21's groups come from the browser-managed request-header list, so only request headers
+  // are grouped; a response header gets no group rather than a borrowed one.
+  const headerClaims = (map: Map<string, Collector>, grouped: boolean) =>
+    named(map).map(({ key, c }): ParameterClaim => {
+      const ids = sortedIds(c.entries);
+      const group: HeaderGroup = isStandardHeader(key) ? "standard" : "application";
+      return {
+        location: "header",
+        name: observed(c.name, nonEmpty(ids)),
+        ...valueClaims(c, of),
+        ...(grouped
+          ? {
+              group: inferred(group, {
+                rule: "A21-header-group",
+                support: ids.length,
+                outOf: ids.length,
+                entryIds: ids,
+              }),
+            }
+          : {}),
+      };
+    });
+  const headerParams = headerClaims(headers, true);
   return {
     parameters: [...pathParameters(endpoint, of), ...queryParams, ...headerParams],
+    responseHeaders: headerClaims(responseHeaders, false),
     cookies: [...cookies]
       .sort(([a], [b]) => byCodeUnit(a, b))
       .map(([name, ids]) => ({

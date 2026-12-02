@@ -110,6 +110,8 @@ export interface EndpointDetail {
   readonly originalUrls: readonly SafeText[];
   readonly originalCount: number;
   readonly parameters: readonly ParameterView[];
+  /** Response header names with values and presence (C9.5); no A21 group. */
+  readonly responseHeaders: readonly ParameterView[];
   readonly cookieNames: readonly {
     readonly name: SafeText;
     readonly seenIn: number;

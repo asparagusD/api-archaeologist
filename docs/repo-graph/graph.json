@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2838,
+  "fileCount": 2845,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1206,7 +1206,7 @@
       "id": "src/engine/params/extractParameters.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Parameter claims of one endpoint (SPEC F4): path parameters from template positions (name inferred with the template), query parameters from the decoded query and request headers by lower-cased name (names observed, first spelling; pseudo-headers skipped; headers grouped standard or application by the A21 policy list), each with raw distinct values and find numbers capped by params.maxDistinctValues plus a count of the rest, presence k of n and a type over every value; cookie names with presence only; never marked required; capture keys only in Maps."
+      "purpose": "Parameter claims of one endpoint (SPEC F4): path parameters from template positions (name inferred with the template), query parameters from the decoded query and request headers by lower-cased name (names observed, first spelling; pseudo-headers skipped; headers grouped standard or application by the A21 policy list), each with raw distinct values and find numbers capped by params.maxDistinctValues plus a count of the rest, presence k of n and a type over every value; cookie names with presence only; never marked required; capture keys only in Maps; also response header names with values and presence (no A21 group)."
     },
     {
       "id": "src/engine/params/inferScalarType.test.ts",
@@ -1338,13 +1338,13 @@
       "id": "src/engine/view/build.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Builder tests on a capture with a secret in every place read: rows, session view, detail and evidence carry no canary, show placeholders and REDACTED-n, parameters keep their claims and reveal references, claimView caps find numbers; Overview fields: template claim and segments, original paths redacted, status, bodies and durations, no durations without times, traffic claim, possibly dynamic flags."
+      "purpose": "Builder tests on a capture with a secret in every place read: rows, session view, detail and evidence carry no canary, show placeholders and REDACTED-n, parameters keep their claims and reveal references, claimView caps find numbers; Overview fields: template claim and segments, original paths redacted, status, bodies and durations, no durations without times, traffic claim, possibly dynamic flags; response headers with presence, a redacted Set-Cookie and its response-side reveal reference."
     },
     {
       "id": "src/engine/view/build.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "View builders: claimView (level, rule, k of n, capped find numbers), buildRow, buildSessionView, buildDetail (Safe parameter values, claims, reveal references, cookie names, auth counts, originals page), buildEvidence (one entry's request and response with field references); every capture string through safe.ts; the detail also carries the template claim and segments, original paths with capped find numbers, status counts, captured bodies, durations when known and the traffic claim with its rule's fixed words."
+      "purpose": "View builders: claimView (level, rule, k of n, capped find numbers), buildRow, buildSessionView, buildDetail (Safe parameter values, claims, reveal references, cookie names, auth counts, originals page), buildEvidence (one entry's request and response with field references); every capture string through safe.ts; the detail also carries the template claim and segments, original paths with capped find numbers, status counts, captured bodies, durations when known and the traffic claim with its rule's fixed words; response headers as parameter views with response-side reveal references."
     },
     {
       "id": "src/engine/view/safe.test.ts",
@@ -1368,7 +1368,7 @@
       "id": "src/engine/view/types.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "The single UI and state contract (ADR-0017): view-model types the worker sends the UI plus value-free re-exports of the diagnostic, summary and phase types: SessionView, EndpointRow, EndpointDetail, ParameterView, ValueView with reveal references, ClaimView, EvidenceView (one entry redacted), FieldView, BodyView, FieldRef; every capture-derived string is SafeText; C9.4 adds row dynamic segments and the detail's template claim and segments, original paths, status counts, bodies, durations and traffic claim."
+      "purpose": "The single UI and state contract (ADR-0017): view-model types the worker sends the UI plus value-free re-exports of the diagnostic, summary and phase types: SessionView, EndpointRow, EndpointDetail, ParameterView, ValueView with reveal references, ClaimView, EvidenceView (one entry redacted), FieldView, BodyView, FieldRef; every capture-derived string is SafeText; C9.4 adds row dynamic segments and the detail's template claim and segments, original paths, status counts, bodies, durations and traffic claim; C9.5 adds responseHeaders."
     },
     {
       "id": "src/engine/view/visible.ts",
@@ -1687,7 +1687,13 @@
       "id": "src/ui/detail/DetailView.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview built and the rest marked not in this build."
+      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters and Headers built and the rest marked not in this build."
+    },
+    {
+      "id": "src/ui/detail/HeadersTab.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Headers tab: request headers (application first, then set by the browser, A21) and response headers (no group claimed), each with presence, values (withheld hatched) and first find number."
     },
     {
       "id": "src/ui/detail/NoSelection.tsx",
@@ -1702,6 +1708,24 @@
       "purpose": "Overview tab: claims with evidence chips and k-of-n support (template rules in words, possibly dynamic segments with their reason, responses, captured bodies, traffic class with its rule's words, authorization counts), original paths with counts and find numbers, and the grouping note."
     },
     {
+      "id": "src/ui/detail/ParametersTab.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Parameters tab: the A8 Authorization note with k of n, one sortable table of path, query and application header parameters, and a counted fold for headers set by the browser (A21)."
+    },
+    {
+      "id": "src/ui/detail/SortableTable.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Sortable data table: native table semantics, sort buttons in column headers with aria-sort, stable sorts from the engine's order, optional grouped bodies with spanning heading rows, row accessible names."
+    },
+    {
+      "id": "src/ui/detail/ValuesCell.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Observed values of a parameter or header: three shown, an in-place toggle for the rest (focus kept), values past the engine cap counted, withheld values only as the Withheld component, long values truncated with a title."
+    },
+    {
       "id": "src/ui/detail/detail.css",
       "type": "file",
       "layer": "ui",
@@ -1712,6 +1736,24 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Words for the header and Overview: count formatting, SPEC F2 rule words, possibly-dynamic reasons, observed level from a count, status, bodies and authorization lines; never required, always or must."
+    },
+    {
+      "id": "src/ui/detail/paramColumns.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Shared table columns for parameters and headers: location, name, type through its evidence level, presence pie with k of n, values, first find number, level in short words; with their sort comparators."
+    },
+    {
+      "id": "src/ui/detail/tables.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Data table styles: hairline rows, caption headers, sort buttons, tabular numbers, group heading rows, values with truncation and the in-place toggle, the fold button, side-by-side header tables; tokens only."
+    },
+    {
+      "id": "src/ui/detail/tables.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Parameters and Headers tests: table contents and the browser fold, the A8 note instead of an Authorization row, presence pies with k of n, type and level cells, values expanding and folding in place, sorting both ways with aria-sort, request and response header tables, withheld cells only as [REDACTED], empty response headers."
     },
     {
       "id": "src/ui/import/EmptyScreen.tsx",
@@ -1777,7 +1819,7 @@
       "id": "src/ui/primitives/Icon.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export, theme, minimize, maximize, restore, check, lock)."
+      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export, theme, minimize, maximize, restore, check, lock) (chevron up added for sort marks)."
     },
     {
       "id": "src/ui/primitives/Overlays.tsx",
@@ -1981,7 +2023,7 @@
       "id": "src/worker/protocol.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Typed worker protocol: import, list, detail, evidence and reveal requests; progress (read, parse, normalize with an optional diagnostics count, group), ready with the session view, invalid, failed, rows, detail, evidence, revealed (the one raw value) and refused replies; exact-shape validators that reject unknown keys and fields, so a message that could carry stray text is dropped; detail Overview fields checked exactly (traffic words from a fixed list, durations optional and non-negative)."
+      "purpose": "Typed worker protocol: import, list, detail, evidence and reveal requests; progress (read, parse, normalize with an optional diagnostics count, group), ready with the session view, invalid, failed, rows, detail, evidence, revealed (the one raw value) and refused replies; exact-shape validators that reject unknown keys and fields, so a message that could carry stray text is dropped; detail Overview fields checked exactly (traffic words from a fixed list, durations optional and non-negative); responseHeaders checked with the parameter shape."
     },
     {
       "id": "src/worker/reveal.ts",
@@ -2444,13 +2486,13 @@
       "id": "tools/shots/manifest.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
+      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, its Parameters and Headers tabs, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
     },
     {
       "id": "tools/shots/shots.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click once and wait again before its shot."
+      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click a sequence (endpoint, tab) with a wait after each before its shot."
     },
     {
       "id": "tsconfig.json",
@@ -5134,7 +5176,17 @@
     },
     {
       "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/detail/HeadersTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
       "to": "src/ui/detail/OverviewTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/detail/ParametersTab.tsx",
       "kind": "import"
     },
     {
@@ -5145,6 +5197,21 @@
     {
       "from": "src/ui/detail/DetailView.tsx",
       "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/HeadersTab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/HeadersTab.tsx",
+      "to": "src/ui/detail/SortableTable.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/HeadersTab.tsx",
+      "to": "src/ui/detail/paramColumns.tsx",
       "kind": "import"
     },
     {
@@ -5198,9 +5265,129 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/detail/ParametersTab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/ParametersTab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/ParametersTab.tsx",
+      "to": "src/ui/detail/SortableTable.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/ParametersTab.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/ParametersTab.tsx",
+      "to": "src/ui/detail/paramColumns.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/ParametersTab.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/SortableTable.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/SortableTable.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/ValuesCell.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/ValuesCell.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/ValuesCell.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/ValuesCell.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/detail/overviewText.ts",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/paramColumns.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/paramColumns.tsx",
+      "to": "src/ui/detail/SortableTable.tsx",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/paramColumns.tsx",
+      "to": "src/ui/detail/ValuesCell.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/paramColumns.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/paramColumns.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/paramColumns.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/tables.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/tables.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/tables.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/tables.test.tsx",
+      "to": "src/ui/detail/HeadersTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/tables.test.tsx",
+      "to": "src/ui/detail/ParametersTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/tables.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
     },
     {
       "from": "src/ui/import/EmptyScreen.tsx",
