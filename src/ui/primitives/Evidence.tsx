@@ -57,12 +57,22 @@ export function EvidenceRule({
   return <span className={`${grammarClass(level, "rule")} g-rule-${length}`} aria-hidden="true" />;
 }
 
+/** The engine's numbered placeholder for a withheld path value (ADR-0009): the only other
+ *  word a withheld mark may carry. Typed, so no raw value can be passed as a label. */
+export type RedactedLabel = "[REDACTED]" | `REDACTED-${number}`;
+
 /** A withheld (redacted) value: the hatch and the word, never the value. */
-export function Withheld({ size = "inline" }: { size?: "inline" | "code" }) {
+export function Withheld({
+  size = "inline",
+  label = "[REDACTED]",
+}: {
+  size?: "inline" | "code";
+  label?: RedactedLabel;
+}) {
   return (
     <span className="g-withheld" data-size={size}>
       <span className="g-hatch" aria-hidden="true" />
-      <span className="g-withheld-text">[REDACTED]</span>
+      <span className="g-withheld-text">{label}</span>
     </span>
   );
 }

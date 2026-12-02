@@ -5903,6 +5903,11 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/detail/ParametersTab.tsx",
       "to": "pkg:react",
       "kind": "import"
@@ -6200,6 +6205,11 @@
     {
       "from": "src/ui/evidence/EvidenceTab.tsx",
       "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
       "kind": "import"
     },
     {
@@ -6725,6 +6735,11 @@
     {
       "from": "src/ui/primitives/grammar.test.tsx",
       "to": "src/ui/primitives/StatusBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
       "kind": "import"
     },
     {

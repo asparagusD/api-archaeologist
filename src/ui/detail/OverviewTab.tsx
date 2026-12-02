@@ -3,6 +3,7 @@
 // k-of-n support; possibly dynamic segments with the reason they stayed literal; captured
 // bodies, the traffic class and the rule that chose it, responses and authentication as counts;
 // then the original paths with counts and find numbers. Nothing here upgrades a claim.
+import { PathText } from "../sidebar/TemplatePath";
 import { Fragment, useState } from "react";
 import type { ClaimView, EndpointDetail, EvidenceLevel } from "../../engine/view/types";
 import { Button } from "../primitives/Button";
@@ -106,7 +107,9 @@ function OriginalPaths({ d, largest }: { d: EndpointDetail; largest: number }) {
       <ul className="originals-list" aria-label="Original paths">
         {shown.map((p) => (
           <li key={p.path} className="originals-row">
-            <span className="originals-path">{p.path}</span>
+            <span className="originals-path">
+              <PathText text={p.path} />
+            </span>
             <span className="originals-count">{count(p.count)}</span>
             <span className="originals-finds">
               {p.entryIds.map((id, i) => (

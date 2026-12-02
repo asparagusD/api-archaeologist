@@ -4,6 +4,7 @@
 // the pages it draws; selection follows the keyboard cursor and shows that entry's redacted
 // request and response through the code viewer. Beside it: the original paths and the
 // diagnostics that name this endpoint's entries. Everything is Safe text, rendered as text.
+import { PathText } from "../sidebar/TemplatePath";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type {
@@ -66,7 +67,7 @@ function Stratum({ r, largest }: { r: StratumView; largest: number }) {
         {r.durationMs === undefined ? "no time" : ms(r.durationMs)}
       </span>
       <span className="stratum-url" title={r.path}>
-        {r.path}
+        <PathText text={r.path} />
       </span>
     </>
   );
@@ -316,7 +317,9 @@ export function EvidenceTab(props: Props) {
         <p className="section-caption">Original paths · {count(detail.originalPathCount)}</p>
         <ul className="evidence-paths">
           {paths.map((p) => (
-            <li key={p.path}>{p.path}</li>
+            <li key={p.path}>
+              <PathText text={p.path} />
+            </li>
           ))}
         </ul>
         {morePaths > 0 ? (
