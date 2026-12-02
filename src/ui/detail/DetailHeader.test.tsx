@@ -61,6 +61,20 @@ describe("selection travel (C10.4b, storyboard 4)", () => {
     expect(waapi.all).toHaveLength(0);
   });
 
+  it("a new selection mid-travel swaps at once: the copy goes, no second travel starts", () => {
+    markTravel("d", from());
+    const { rerender } = render(<DetailHeader row={row("d")} detail={null} />);
+    expect(document.querySelector(".travel-clone")).not.toBeNull();
+    const started = waapi.all.length;
+    markTravel("e", from());
+    rerender(<DetailHeader row={row("e")} detail={null} />);
+    expect(document.querySelector(".travel-clone")).toBeNull();
+    expect(waapi.all.slice(started).filter((a) => a.frames[0]?.transform !== undefined)).toEqual(
+      [],
+    );
+    expect(document.querySelector(".detail-title")?.textContent).toContain("/e/{id}");
+  });
+
   it("reduced motion: no travel, the title crossfades in 120 ms", () => {
     document.documentElement.dataset.motion = "reduce";
     markTravel("c", from());

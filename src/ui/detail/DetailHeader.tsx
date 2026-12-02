@@ -83,7 +83,9 @@ function useSelectionTravel(id: string) {
   const [from, setFrom] = useState<{ left: number; top: number } | null>(null);
   if (seen !== id) {
     setSeen(id);
-    setFrom(takeTravel(id));
+    // A new endpoint while a copy is still travelling swaps at once (ADR-0035): restarting from
+    // the new row would make the copy in flight vanish mid-air.
+    setFrom(from === null ? takeTravel(id) : null);
   }
   const reduced = prefersReducedMotion();
 
