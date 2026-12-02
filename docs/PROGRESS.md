@@ -54,7 +54,9 @@ Time: planned — / actual —
 - [x] CD1.2 full system
 - [x] CD1.3 craft and motion
 - [x] CD1.4 critique
-- [ ] CD1.5 handoff summary
+- [x] CD1.5 handoff summary
+  - Time: planned 1.5 h / actual ≈ 0.25 h by the machine clock (`date`: 15:10 to 15:22 BST on
+    2026-12-02, before PR and CI). Cuts: none.
 
 ## C2 scaffold
 

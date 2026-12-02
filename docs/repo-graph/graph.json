@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2605,
+  "fileCount": 2687,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -199,18 +199,31 @@
       "purpose": "Project instructions loaded every session: sources of truth, roles, safe-to-cut list, commands, the eight hard constraints, working method, commit and git workflow, shared concepts, skills and MCP routing."
     },
     {
+      "id": "design/HANDOFF_SUMMARY.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Stratum design handoff for C8-C10: tokens, exact line styles, motion, fonts and licences, components with states, screen notes, storyboard table, chunk mapping, line-grammar check, gaps with assumptions."
+    },
+    {
       "id": "design/handoff/**",
       "type": "group",
       "layer": "docs",
-      "purpose": "Design handoff assets from Claude Design (CD1): README with the canvas links, and playwright captures of the direction prototypes.",
-      "fileCount": 118
+      "purpose": "Design handoff assets from Claude Design (CD1): README with the canvas links, playwright captures per subchunk, and the single-file exported Stratum prototype.",
+      "fileCount": 119
     },
     {
       "id": "design/prototypes/**",
       "type": "group",
       "layer": "docs",
-      "purpose": "Static HTML copies of the Claude Design canvas artboards (CD1.1 directions A, B, C), synthetic data, captured with playwright; not shipped.",
-      "fileCount": 87
+      "purpose": "Static HTML copies of the Claude Design canvas artboards (CD1.1 directions, the Stratum system) and the Python generators that build them, the canvas files and the one-file export; synthetic data, not shipped.",
+      "fileCount": 88
+    },
+    {
+      "id": "design/screens/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "One playwright capture per Stratum artboard, named <screen>-<theme>-<width>.png (CD1.5).",
+      "fileCount": 79
     },
     {
       "id": "design/shots/browser/**",

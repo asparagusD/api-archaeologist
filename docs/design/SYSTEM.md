@@ -56,7 +56,7 @@ Rules:
 | signature | 560 ms ease-in-out `cubic-bezier(0.77, 0, 0.175, 1)` | import phases, schema strata settling |
 | hold | 600 ms, linear fill; 200 ms snap back | press-and-hold reveal |
 
-- Animation always shows real state: the ranging-pole bands advance only with progress.
+- Animation always shows real state: the progress fill advances only with progress.
 - Keyboard-started actions do not animate (for example, the K toggle).
 - Reduced motion: no movement, opacity changes stay at 120 ms, and progress is shown as numbers.
 - Storyboards come in CD1.3.
@@ -70,7 +70,7 @@ Canvas pages "System · light" and "System · dark" carry these sheets:
 | `T01-tokens` | colour, grammar, type, spacing, radius, borders, elevation, sizes, motion |
 | `C01-controls` | buttons (primary, secondary, ghost, icon, open toggle), segmented control, tabs, search field, checkbox, switch |
 | `C02-overlays` | tooltip, popover, dialog, toast, banners (info, warn, error, uncertain) |
-| `C03-data` | chips (method, status class, evidence level, traffic class), list row, table row, tree row, code viewer, ranging-pole progress, presence pie, status distribution, redaction bar (with hover, focus, holding and revealed states), find-number tag, scrollbar, resize handle, empty-state block, the Key strip |
+| `C03-data` | chips (method, status class, evidence level, traffic class), list row, table row, tree row, code viewer, progress (solid fill), presence pie, status distribution, redaction bar (with hover, focus, holding and revealed states), find-number tag, scrollbar, resize handle, empty-state block, the Key strip |
 | `S07-title-bars` | the custom bar with Windows window buttons (default, close hovered, no capture) and the bar under the native title bar |
 
 `C01-controls` shows every control in six columns: default, hover, active, focus-visible, disabled and loading.

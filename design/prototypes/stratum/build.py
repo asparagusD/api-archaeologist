@@ -321,8 +321,8 @@ def tab_parameters():
         ('header', 'If-None-Match', '<span class="g-inf">string</span>', presence(1204, 5000), '<span class="data">W/"a1f0…" <span class="muted">+1,203</span></span>', '0102', 'inf'),
         ('header', 'Accept-Language', '<span class="g-inf">string</span>', presence(4988, 5000), '<span class="data">en-GB · de-DE</span>', '0017', 'inf'),
     ]
-    out = ('<div class="note-row"><span class="glyph">' + hatch(14, 9) + '</span><span><span class="data">Authorization</span> header observed on 5,000 of 5,000 requests. '
-           'Reported, not modelled as a parameter; its value and scheme stay withheld (see Headers).</span></div>')
+    out = ('<div class="note-row"><span class="glyph" style="font: 600 12px/18px var(--font-data)">i</span><span><span class="data">Authorization</span> header observed on 5,000 of 5,000 requests. '
+           'Reported, not modelled as a parameter; its value and scheme stay withheld (see Headers).</span></div>')  # CD1.5: no hatch without [REDACTED]
     out += '<table class="tbl"><thead><tr><th>In</th><th>Name</th><th>Type</th><th>Presence</th><th>Values seen</th><th class="first">First</th><th class="ev">Evidence</th></tr></thead><tbody>'
     for loc, name, typ, pres, vals, fn, ind in rows:
         out += (f'<tr><td class="muted">{loc}</td><td class="data">{name}</td><td class="data">{typ}</td><td>{pres}</td><td>{vals}</td>'
@@ -676,8 +676,9 @@ def overlay_export(t, success=False, state=None):
                  'Secrets stay <span class="data">[REDACTED]</span>. Turns itself off after this export.</span></div>'
                  '<label class="sw is-disabled"><i></i>Include original secret values <span style="font-size: 12px">needs observed values on</span></label></div>'
                  '<div style="grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px">'
-                 '<div><div class="cap" style="padding-bottom: 4px">Will be redacted</div><div style="font-size: 12.5px">' + hatch(18, 8) +
-                 ' Header values: <span class="data">Authorization, Cookie, Set-Cookie, X-Csrf-Token</span><br>' + hatch(18, 8) + ' Body property: <span class="data">session_token</span></div></div>'
+                 '<div><div class="cap" style="padding-bottom: 4px">Will be redacted</div><div style="font-size: 12.5px; display: flex; flex-direction: column; gap: 4px">'
+                 '<span>Header values: <span class="data">Authorization, Cookie, Set-Cookie, X-Csrf-Token</span></span><span>Body property: <span class="data">session_token</span></span>'
+                 '<span>Each is written as ' + red() + '</span></div></div>'
                  '<div><div class="cap" style="padding-bottom: 4px">Will be omitted</div><div style="font-size: 12.5px">171 static assets · 12 preflights · 2 unsupported (WebSocket, GraphQL) · 4 with no response</div></div></div>'
                  '<div style="grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span class="cap">Destination</span>'
                  '<div style="display: flex; gap: 8px"><span class="field data" style="flex: 1">C:\\Users\\you\\Documents\\Exports\\checkout-session</span><span class="btn">Choose folder…</span></div>'
@@ -762,10 +763,10 @@ def sheet_tokens(t, key):
                  f'<span class="{c}" style="font-size: {s}px">{"№ 0142 · 0O 1lI {} / [ ]" if c == "data" else "Reconstruct the API"}</span><span class="data muted" style="font-size: 11px">{d}</span></div>' for n, c, s, d in types)
     sp = ''.join(f'<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start"><span style="width: {v}px; height: 12px; background: var(--ink)"></span><span class="data muted" style="font-size: 11px">{v}</span></div>' for v in (2, 4, 6, 8, 12, 16, 24, 32, 48))
     grammar = ''.join(f'<div style="display: grid; grid-template-columns: 120px 220px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule)"><b style="font-weight: 600">{n}</b><span>{g}</span><span class="data muted" style="font-size: 11.5px">{d}</span></div>' for n, g, d in (
-        ('Observed', line('obs', 200), 'solid 1 px ink (SVG glyphs 1.5 px); underline, border, connector'),
+        ('Observed', line('obs', 200), 'solid 1 px ink (SVG glyphs 1 px on half-pixels); underline, border, connector'),
         ('Inferred', line('inf', 200), 'dash 4 on / 3 off, 1 px ink; never on controls or focus'),
         ('Withheld', hatch(200, 12), 'hatch 1 px ink every 4 px at 135°, inside a 1 px ink frame; never for disabled'),
-        ('Uncertain', line('unc', 200), 'dot 1 on / 2 off, 1 px ink (SVG round caps 3 px period)')))
+        ('Uncertain', line('unc', 200), 'dot 1 on / 2 off, 1 px ink, butt caps (3 px period)')))
     motion = ''.join(f'<div style="display: grid; grid-template-columns: 160px 120px 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--rule)"><span>{a}</span><span class="data">{b}</span><span class="muted">{c}</span></div>' for a, b, c in (
         ('micro', '140 ms', 'hover, press, toggle; ease-out cubic-bezier(0.23, 1, 0.32, 1)'), ('short', '180 ms', 'tab underline, popover in; exit 120 ms'),
         ('signature', '560 ms', 'import phases, schema strata settling; ease-in-out (0.77, 0, 0.175, 1)'), ('hold', '600 ms', 'press-and-hold reveal; linear fill, 200 ms snap back'),
@@ -807,7 +808,7 @@ def sheet_controls(t, key):
              ('Segmented', seg), ('Tab', tabs_r), ('Search field', fld), ('Checkbox', chk), ('Switch', sw)]
     return ('<main style="padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">'
             f'<h1 class="display" style="margin: 0; font-size: 26px">Components · controls · {t}</h1>'
-            '<p class="muted" style="margin: 0">Loading never hides the label: a ranging-pole band runs beside it. Disabled is lower contrast only, never hatched. '
+            '<p class="muted" style="margin: 0">Loading never hides the label: a small solid progress fill runs beside it. Disabled is lower contrast only, never hatched. '
             'Focus is always the solid 2 px accent ring, offset 2 px.</p>' + state_cols(cells) + '</main>')
 
 
@@ -858,8 +859,8 @@ def sheet_data(t, key):
             f'<section><div class="cap" style="padding-bottom: 6px">Table row</div>{trows}</section>'
             f'<section style="grid-column: 1 / -1"><div class="cap" style="padding-bottom: 6px">Tree row</div>{tree}</section>'
             f'<section><div class="cap" style="padding-bottom: 6px">Code viewer</div>{code}</section>'
-            '<section><div class="cap" style="padding-bottom: 6px">Progress · ranging-pole bands, determinate</div><span class="pole" style="width: 320px"><b style="width: 36%"></b></span>'
-            '<div class="data muted" style="font-size: 11.5px; margin-top: 4px">1,240 of 3,400 · bands move only with real progress</div></section>'
+            '<section><div class="cap" style="padding-bottom: 6px">Progress · solid fill, determinate</div><span class="pole" style="width: 320px"><b style="width: 36%"></b></span>'
+            '<div class="data muted" style="font-size: 11.5px; margin-top: 4px">1,240 of 3,400 · the fill moves only with real progress</div></section>'
             f'<section><div class="cap" style="padding-bottom: 6px">Presence pie and status distribution</div><span style="display: flex; gap: 16px; align-items: center">{presence(3112, 5000)}{presence(1, 5000, "seen once", True)}<span style="width: 160px; display: block">{dist([4871, 96, 31, 2], "dist lg")}</span></span></section>'
             f'<section><div class="cap" style="padding-bottom: 6px">Redaction bar · default, hover, focus, holding, revealed</div>{reds}</section>'
             '<section><div class="cap" style="padding-bottom: 6px">Find-number tag</div><span class="fn tag">№ 0142</span> <span class="fn">№ 0017–6398</span></section>'

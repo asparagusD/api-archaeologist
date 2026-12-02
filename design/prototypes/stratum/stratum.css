@@ -81,7 +81,7 @@
 .g-hatch { background-image: repeating-linear-gradient(var(--hatch-angle), var(--ink) 0 var(--hatch-line), transparent var(--hatch-line) calc(var(--hatch-line) + var(--hatch-gap))); }
 .b-obs { border: 1px solid var(--ink); } .b-inf { border: 1px dashed var(--ink); } .b-unc { border: 1px dotted var(--ink); }
 
-/* ---------- Registration marks (panel corners only, rule colour) ---------- */
+/* ---------- Registration marks (panel corners only, ink-2) ---------- */
 .reg { position: relative; }
 .reg > i.rm { position: absolute; width: 8px; height: 8px; border: 0 solid var(--ink-2); pointer-events: none; }
 .reg > i.tl { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; }
@@ -114,11 +114,11 @@
 .kbd { font: var(--fw-regular) 11px/1 var(--font-data); border: 1px solid var(--rule); border-radius: var(--r-control); padding: 2px 4px; color: var(--ink-2); background: var(--surface); }
 .btn-primary .kbd { background: transparent; border-color: currentColor; color: inherit; opacity: .8; }
 
-/* Ranging-pole bands: determinate progress and loading */
+/* Progress: a solid ink fill in a bordered block (the CD1.2 ranging-pole bands read as dashes and were dropped) */
 .pole { display: flex; height: 8px; border: 1px solid var(--ink); background: var(--surface); }
 .pole > b { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; } /* solid fill, animated with scaleX; bands read as dashes */
-.pole > b.done { background: var(--ink); } /* finished phases are a plain fill; bands only while running */
-/* Loading mark: a short ranging pole (bordered block of accent bands), 8 px tall so it never reads as a dashed line */
+.pole > b.done { background: var(--ink); } /* finished phases are a plain fill */
+/* Loading mark: a short bordered block with a solid ink fill, 8 px tall */
 .pole-mini { display: inline-block; width: 22px; height: 8px; border: 1px solid var(--ink); background-color: var(--surface); background-image: linear-gradient(90deg, var(--ink) 0 40%, transparent 40%); flex: none; } /* determinate: fill = progress */
 
 /* ---------- Segmented control ---------- */
