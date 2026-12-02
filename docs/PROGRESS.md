@@ -815,7 +815,13 @@ ships instead (C11.6).
     past the per-endpoint cap (no worker `search` message); the §5.3 export of original values is
     not built (ADR-0007, A7); unsupported traffic is still exported (A3); form fields are not typed
     parameters (A4); no test covers the `view.*` row caps.
-- [ ] C11.5 README
+- [x] C11.5 README
+  - README.md: demo and two screenshots, promise and line grammar, HAR capture in Chrome, Edge
+    and Firefox (sanitized default since Chromium 130; Firefox keeps cookies), install with the
+    SmartScreen note, build from source, exports and `x-archaeologist`, security model, known
+    limitations, links. Fact-checked against the code (second opinion: 8 corrections, all taken).
+  - For C11.6: confirm the Install section and the `tauri build` output path against the real
+    installer (name, per-user install, SmartScreen screen) and update the README in that commit.
 - [ ] C11.6 installer
 - [ ] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
   the whole history, not only HEAD, for secrets, local paths and personal data in files and

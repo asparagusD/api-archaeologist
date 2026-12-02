@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2970,
+  "fileCount": 2971,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -221,6 +221,12 @@
       "type": "file",
       "layer": "config",
       "purpose": "Impeccable product context (C8.1): platform, users, purpose, positioning, constraints, brand commitments, evidence on hand, principles; inferred lines marked; SPEC wins."
+    },
+    {
+      "id": "README.md",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Project README: what the app does with the demo and two screenshots, the promise and the line grammar, capturing a HAR in Chrome, Edge and Firefox (sanitized exports), install with the SmartScreen note, build from source, export structure and x-archaeologist fields, the security model, known limitations and links to the documents."
     },
     {
       "id": "THIRD_PARTY_NOTICES.md",
