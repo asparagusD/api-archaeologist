@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2965,
+  "fileCount": 2968,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -281,7 +281,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -546,6 +546,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: no pie at n = 1, an upright evidence mark in the sidebar column, corner marks 2 px inside the frame."
+    },
+    {
+      "id": "docs/adr/ADR-0038-renderer-out-of-memory-recovery.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: a renderer out-of-memory shows WebView2's own error page and its Refresh restores an empty app; ADR-0001's shell reload and ADR-0003's ask-to-continue are withdrawn."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",

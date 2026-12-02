@@ -452,5 +452,6 @@
   "tests/config/polish.test.ts": "Layout invariants from critique round 2 (C10.7) a screenshot alone would not hold, such as the shared evidence column of the Overview claims.",
   "docs/design/CRITIQUE-2.md": "Critique round 2 (C10.7): 4x measurements against the handoff, the Impeccable critique, the detector, the independent review, and every finding fixed with its commit or deferred with its reason.",
   "tools/audit/audit.ts": "Dependency audit gate (T12, ADR-0010): runs npm audit and fails on any advisory not covered by a live exception that names the advisory, the allowed dependents and an expiry date; run in CI as npm run audit.",
-  "tests/tools/audit.test.ts": "Audit gate tests: clean reports pass, a live exception passes through its last day, expiry, a new dependent and an unlisted advisory fail."
+  "tests/tools/audit.test.ts": "Audit gate tests: clean reports pass, a live exception passes through its last day, expiry, a new dependent and an unlisted advisory fail.",
+  "docs/adr/ADR-0038-renderer-out-of-memory-recovery.md": "Decision: a renderer out-of-memory shows WebView2's own error page and its Refresh restores an empty app; ADR-0001's shell reload and ADR-0003's ask-to-continue are withdrawn."
 }

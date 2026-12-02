@@ -179,8 +179,8 @@ export const policy: Policy = Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
     /**
-     * ADR-0003 (A17): above this the import warns it may run out of memory and asks to continue
-     * (`file-above-supported`). A placeholder until the C3 benchmark measures it.
+     * ADR-0003 (A17), ADR-0038: above this the file is still read, and the result carries the
+     * `file-above-supported` warning that it may run out of memory; nothing asks to continue.
      */
     supportedFileBytes: 100_000_000,
     /** ADR-0003: string-aware nesting pre-scan of the whole file; the root counts as level 1. */

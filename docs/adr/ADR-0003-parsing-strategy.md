@@ -1,6 +1,8 @@
 # ADR-0003 Parsing strategy
 
-Status: accepted, 2026-12-01 (C1.4). Decision D3.
+Status: accepted, 2026-12-01 (C1.4). Decision D3. Amended by ADR-0038 (2026-12-03): above
+`supportedFileBytes` the file is read and the warning comes with the result; no step asks to
+continue before reading (the empty screen says so before every import).
 
 ## Context
 How is the HAR file parsed? §5.4 rejects files over 500 MB and bodies deeper than 64 levels;

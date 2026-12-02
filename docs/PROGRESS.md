@@ -793,9 +793,9 @@ ships instead (C11.6).
   - Reliability: refusal above 500 MB in 25 ms naming the limit; one malformed entry among 3,000
     skipped with the rest kept; a second import shares nothing; the desktop window kept
     responding to real keys during a 150 MB import; policy patterns ≤ 2.35 ms on 1 MB strings.
-  - Open, owner C11.3 (decision record): a forced out-of-memory (V8 heap capped at 128 MB) ends
-    the whole renderer and leaves WebView2's error page; ADR-0001's reload with a value-free
-    message is not built. `supportedFileBytes` stays 100 MB (no budget missed; 8 GB machine
+  - Decided in C11.3 (ADR-0038): a forced out-of-memory (V8 heap capped at 128 MB) ends the
+    whole renderer and leaves WebView2's error page; its Refresh restores an empty, working app;
+    ADR-0001's shell reload is withdrawn. `supportedFileBytes` stays 100 MB (no budget missed; 8 GB machine
     unmeasured). Not done: three extra property-test seeds (G1 carry-over), left for C11.G.
 - [ ] C11.3 security review
 - [ ] C11.4 graph + docs audit
@@ -817,7 +817,7 @@ opinion each). Amendment decisions are in `docs/SPEC_AMENDMENTS.md`.
 
 | ID | Decision | Chosen | ADR |
 |---|---|---|---|
-| D1 | Where the engine runs | One pure-TS Web Worker per capture, out-of-memory handled | ADR-0001 |
+| D1 | Where the engine runs | One pure-TS Web Worker per capture; a renderer out-of-memory shows WebView2's error page, Refresh restores an empty app | ADR-0001, ADR-0038 |
 | D2 | How files get in and out | File API import; Rust `save_export` command, no fs plugin (changed) | ADR-0002 |
 | D3 | Parsing strategy | `JSON.parse` behind `parseHar`; 500 MB refusal; measured supported size (changed) | ADR-0003 |
 | D4 | Validation | Hand-written tolerant normalizer with one wrong-type rule table | ADR-0004 |

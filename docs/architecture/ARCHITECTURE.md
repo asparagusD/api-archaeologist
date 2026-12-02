@@ -154,7 +154,8 @@ without relying on our own cleanup. Every message carries a session id and a req
 store applies a reply only if its session is current and it answers the latest request of its
 kind and target (ADR-0008). A crashed worker (for example out of memory, A17) reports a
 value-free error and the UI offers a new import; if an out-of-memory takes down the whole
-renderer, the shell reloads the window with a value-free message (to be verified in C3).
+renderer, WebView2 shows its own value-free error page and its Refresh returns to an empty app
+(ADR-0038, verified on the release exe in C11.3).
 
 > **Tradeoff: terminate, never reuse.** Gain: isolation and memory release by construction.
 > Pay: worker start-up per import (tens of milliseconds, to be measured).
