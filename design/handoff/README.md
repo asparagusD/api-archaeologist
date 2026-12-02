@@ -1,0 +1,18 @@
+# Design handoff: Stratum
+
+Exports and links from the Claude Design chunk (CD1). Images here are captures of the
+prototypes; the canvas is the editable source.
+
+| Subchunk | What | Where |
+|---|---|---|
+| CD1.0 | Reference sheet (canvas) | <https://claude.ai/artifact/HwuWrzic7pVa86d3FFopBY> |
+| CD1.1 | Three directions (canvas: A, B, C at 1280x800 with notes) | <https://claude.ai/artifact/7pjFwNKnYFAboELRi7pUTR> |
+| CD1.1 | A · Survey sheet | `cd1-1-a-survey-sheet.png`, source `design/prototypes/a-survey-sheet.html` |
+| CD1.1 | B · Night trench | `cd1-1-b-night-trench.png`, source `design/prototypes/b-night-trench.html` |
+| CD1.1 | C · Section | `cd1-1-c-section.png`, source `design/prototypes/c-section.html` |
+
+The canvases are private Claude artifacts: only their owner can open them until shared.
+The prototypes are static HTML copies of the canvas artboards (the canvas runtime line
+removed), captured with playwright at 1280x800 from a local server. They load Google
+Fonts for the study only; the app bundles its fonts (CLAUDE.md constraint 5). All data
+shown is synthetic (`api.example.test`).

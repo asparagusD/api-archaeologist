@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B Night trench: Explorer</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1C1814}
+.b{--g:#1C1814;--p:#221D18;--r:#2A241E;--ink:#ECE5D8;--ink2:#A89C8A;--rule:#3A322A;--acc:#5BB09C;--ok:#8DB36F;--warn:#D9A53F;--err:#E07A5F;
+ width:1280px;height:800px;box-sizing:border-box;background:var(--g);color:var(--ink);font:13px/1.4 'Hanken Grotesk',sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;font-variant-numeric:tabular-nums}
+.cap{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.tb{height:38px;display:flex;align-items:center;gap:14px;padding:0 12px;border-bottom:1px solid var(--rule);background:var(--p)}
+.btn{font:inherit;color:var(--ink);background:var(--r);border:1px solid #6E6254;border-radius:3px;height:24px;padding:0 9px;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{border-color:var(--ink)}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:10.5px;border:1px solid var(--rule);border-radius:2px;padding:0 4px;color:var(--ink2)}
+.side{width:320px;border-right:1px solid var(--rule);display:flex;flex-direction:column;background:var(--p)}
+.field{display:flex;align-items:center;gap:8px;height:26px;border:1px solid #6E6254;border-radius:3px;padding:0 8px;background:var(--g)}
+.field.focus{outline:2px solid var(--acc);outline-offset:2px}
+.mf{font-family:'JetBrains Mono',monospace;font-size:10.5px;border:1px solid #6E6254;border-radius:2px;padding:1px 5px}
+.mf.off{border-color:var(--rule);color:var(--ink2)}
+.row{display:grid;grid-template-columns:50px 1fr 30px 44px 16px;align-items:center;gap:8px;height:28px;padding:0 12px;border-bottom:1px solid var(--rule)}
+.row>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.sel{background:var(--r);outline:1px solid var(--acc);outline-offset:-1px}
+.m{font-family:'JetBrains Mono',monospace;font-size:11px}
+.m.get{color:var(--ink2)} .m.post{font-weight:700;color:#E7C98F} .m.patch{font-weight:700;color:#CFD6B0;font-style:italic} .m.del{font-weight:700;color:#E8A08B}
+.inf{background-image:linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);background-size:7px 1px;background-repeat:repeat-x;background-position:0 100%;padding-bottom:1px}
+.unc{background-image:linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px);background-size:3px 1px;background-repeat:repeat-x;background-position:0 100%;padding-bottom:1px}
+.obs{border-bottom:1px solid currentColor}
+.wh{display:inline-block;width:92px;height:12px;vertical-align:middle;border:1px solid var(--ink2);background-image:repeating-linear-gradient(135deg,var(--ink2) 0 1px,transparent 1px 4px)}
+.meter{display:flex;gap:1px;height:8px}
+.meter i{display:block;height:100%;flex:1}
+.r{text-align:right}
+.read{border:1px solid var(--rule);padding:8px 10px;display:flex;flex-direction:column;gap:3px;background:var(--p)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule);padding:0 16px}
+.tab{padding:7px 10px;color:var(--ink2);font-family:'JetBrains Mono',monospace;font-size:11.5px;border:1px solid transparent;border-bottom:0;border-radius:3px 3px 0 0;margin-bottom:-1px}
+.tab.cur{color:var(--ink);border-color:var(--rule);background:var(--g)}
+table{border-collapse:collapse;width:100%}
+th{font-family:'JetBrains Mono',monospace;font-weight:400;text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:6px 10px;border-bottom:1px solid var(--rule)}
+td{padding:0 10px;height:30px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td+td,th+th{border-left:1px solid var(--rule)}
+</style>
+</helmet>
+<div class="b">
+  <header class="tb">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" fill="none" stroke="#ECE5D8"></rect><line x1="0.5" y1="6" x2="15.5" y2="6" stroke="#ECE5D8"></line><line x1="0.5" y1="11" x2="15.5" y2="11" stroke="#ECE5D8" stroke-dasharray="3 2"></line></svg>
+    <span class="cap" style="color: #ECE5D8">API Archaeologist</span>
+    <span class="mono">checkout-session.har</span>
+    <span class="cap">412 entries</span>
+    <span style="flex-grow: 1"></span>
+    <button class="btn" type="button">Import <span class="kbd">Ctrl O</span></button>
+    <button class="btn pri" type="button">Export</button>
+    <button class="btn" type="button" aria-label="Switch to light theme"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#ECE5D8"></circle><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="#ECE5D8"></path></svg></button>
+    <button class="btn" type="button" aria-pressed="true" style="border-color: #5BB09C">Key <span class="kbd">K</span></button>
+  </header>
+  <div style="display: flex; flex-grow: 1; min-height: 0">
+    <aside class="side">
+      <div style="padding: 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #3A322A">
+        <label class="field focus"><span class="cap">/</span><input aria-label="Filter endpoints" placeholder="filter endpoints" style="border: 0; background: transparent; font: 12px 'JetBrains Mono', monospace; flex-grow: 1; outline: none; color: #ECE5D8"><span class="kbd">Ctrl K</span></label>
+        <div style="display: flex; gap: 6px; align-items: center"><span class="cap" style="width: 50px">origin</span><span class="field mono" style="flex-grow: 1; height: 22px">api.example.test<span style="flex-grow: 1"></span><span class="cap">1 of 2</span></span></div>
+        <div style="display: flex; gap: 5px; align-items: center"><span class="cap" style="width: 50px">method</span><span class="mf">GET</span><span class="mf">POST</span><span class="mf">PATCH</span><span class="mf">DELETE</span><span class="mf off">PUT</span></div>
+      </div>
+      <div class="row" style="height: 24px"><span class="cap">mth</span><span class="cap">path · 12</span><span class="cap r">n</span><span class="cap">2·4·5</span><span class="cap">ev</span></div>
+      <div class="row"><span class="m get">GET</span><span class="mono">/users</span><span class="mono r">12</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i></span><svg width="16" height="8" aria-label="Observed multiple times" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5"></line></svg></div>
+      <div class="row sel"><span class="m get" style="color: #ECE5D8">GET</span><span class="mono">/users/<span class="inf">{id}</span></span><span class="mono r">48</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #D9A53F"></i><i style="background: #E07A5F"></i></span><svg width="16" height="8" aria-label="Inferred from multiple samples" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+      <div class="row"><span class="m patch">PATCH</span><span class="mono">/users/<span class="inf">{id}</span></span><span class="mono r">6</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #D9A53F"></i></span><svg width="16" height="8" aria-label="Inferred from multiple samples" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+      <div class="row"><span class="m get">GET</span><span class="mono">/users/<span class="inf">{id}</span>/orders</span><span class="mono r">21</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i></span><svg width="16" height="8" aria-label="Inferred from multiple samples" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+      <div class="row"><span class="m post">POST</span><span class="mono">/orders</span><span class="mono r">9</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #D9A53F"></i></span><svg width="16" height="8" aria-label="Observed multiple times" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5"></line></svg></div>
+      <div class="row"><span class="m get">GET</span><span class="mono">/orders/<span class="inf">{orderId}</span></span><span class="mono r">17</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #D9A53F"></i></span><svg width="16" height="8" aria-label="Inferred from multiple samples" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+      <div class="row"><span class="m del">DELETE</span><span class="mono">/carts/<span class="inf">{cartId}</span>/items</span><span class="mono r">3</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i></span><svg width="16" height="8" aria-label="Inferred from multiple samples" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+      <div class="row"><span class="m get">GET</span><span class="mono">/products</span><span class="mono r">30</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i></span><svg width="16" height="8" aria-label="Observed multiple times" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5"></line></svg></div>
+      <div class="row"><span class="m get">GET</span><span class="mono">/products/<span class="inf">{sku}</span></span><span class="mono r">25</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #D9A53F"></i></span><svg width="16" height="8" aria-label="Inferred from multiple samples" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+      <div class="row"><span class="m post">POST</span><span class="mono">/auth/token</span><span class="mono r">4</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #8DB36F"></i><i style="background: #D9A53F"></i><i style="background: #D9A53F"></i></span><svg width="16" height="8" aria-label="Observed multiple times" role="img"><line x1="0" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5"></line></svg></div>
+      <div class="row"><span class="m get">GET</span><span class="mono">/search</span><span class="mono r">1</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #3A322A"></i><i style="background: #3A322A"></i><i style="background: #3A322A"></i><i style="background: #3A322A"></i></span><svg width="16" height="8" aria-label="Observed once" role="img"><line x1="1" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.1 3"></line></svg></div>
+      <div class="row"><span class="m get">GET</span><span class="mono">/feature-flags</span><span class="mono r">1</span><span class="meter"><i style="background: #8DB36F"></i><i style="background: #3A322A"></i><i style="background: #3A322A"></i><i style="background: #3A322A"></i><i style="background: #3A322A"></i></span><svg width="16" height="8" aria-label="Observed once" role="img"><line x1="1" y1="4" x2="16" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.1 3"></line></svg></div>
+    </aside>
+    <main style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+      <section style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span class="mono" style="font-size: 18px; color: #A89C8A">GET</span>
+          <h1 class="mono" style="margin: 0; font-size: 18px; font-weight: 500"><span class="obs">/users/</span><span class="inf">{id}</span></h1>
+          <span style="flex-grow: 1"></span>
+          <span class="mono" style="color: #A89C8A">https://api.example.test</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <div class="read"><span class="cap">requests</span><span class="mono" style="font-size: 20px">48</span><span class="cap">№ 0017 → № 0402</span></div>
+          <div class="read" style="grid-column: span 2"><span class="cap">status · 2xx 4xx 5xx</span><span class="meter" style="height: 10px; margin: 6px 0"><i style="background: #8DB36F; flex: 44"></i><i style="background: #D9A53F; flex: 3"></i><i style="background: #E07A5F; flex: 1"></i></span><span class="mono"><span style="color: #8DB36F">200</span> 44   <span style="color: #D9A53F">404</span> 3   <span style="color: #E07A5F">500</span> 1</span></div>
+          <div class="read"><span class="cap">avg duration</span><span class="mono" style="font-size: 20px">142<span style="font-size: 12px; color: #A89C8A"> ms</span></span><span class="cap">mean of 48</span></div>
+        </div>
+      </section>
+      <nav class="tabs" aria-label="Endpoint detail"><span class="tab">overview</span><span class="tab cur">parameters 6</span><span class="tab">headers</span><span class="tab">request</span><span class="tab">response</span><span class="tab">schema</span><span class="tab">evidence</span></nav>
+      <div style="padding: 0 16px; flex-grow: 1">
+        <table>
+          <thead><tr><th>name</th><th>in</th><th>type</th><th>presence</th><th>values seen</th><th>first №</th></tr></thead>
+          <tbody>
+            <tr><td class="mono"><span class="inf">id</span></td><td class="mono">path</td><td class="mono"><span class="inf">integer</span></td><td><span style="display: inline-flex; gap: 8px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 48 of 48"><circle cx="7" cy="7" r="6" fill="#ECE5D8" stroke="#ECE5D8"></circle></svg><span class="mono">48/48</span><span class="inf mono" style="color: #A89C8A">required</span></span></td><td class="mono">1042 2210 77 <span style="color: #A89C8A">+45</span></td><td class="mono" style="color: #A89C8A">0017</td></tr>
+            <tr><td class="mono">include</td><td class="mono">query</td><td class="mono"><span class="inf">string</span></td><td><span style="display: inline-flex; gap: 8px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 31 of 48"><circle cx="7" cy="7" r="6" fill="none" stroke="#ECE5D8"></circle><path d="M7 7 L7 1 A6 6 0 1 1 2.24 10.65 Z" fill="#ECE5D8"></path></svg><span class="mono">31/48</span></span></td><td class="mono">orders profile</td><td class="mono" style="color: #A89C8A">0019</td></tr>
+            <tr><td class="mono">fields</td><td class="mono">query</td><td class="mono"><span class="inf">string</span></td><td><span style="display: inline-flex; gap: 8px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 9 of 48"><circle cx="7" cy="7" r="6" fill="none" stroke="#ECE5D8"></circle><path d="M7 7 L7 1 A6 6 0 0 1 12.54 4.70 Z" fill="#ECE5D8"></path></svg><span class="mono">9/48</span></span></td><td class="mono">name,email</td><td class="mono" style="color: #A89C8A">0044</td></tr>
+            <tr><td class="mono"><span class="unc">debug</span></td><td class="mono">query</td><td class="mono"><span class="unc">string</span></td><td><span style="display: inline-flex; gap: 8px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 1 of 48"><circle cx="7" cy="7" r="6" fill="none" stroke="#ECE5D8" stroke-dasharray="0.8 1.6"></circle><path d="M7 7 L7 1 A6 6 0 0 1 7.78 1.05 Z" fill="#ECE5D8"></path></svg><span class="mono">1/48</span><span class="unc mono" style="color: #A89C8A">once</span></span></td><td class="mono">1</td><td class="mono" style="color: #A89C8A">0391</td></tr>
+            <tr><td class="mono">Authorization</td><td class="mono">header</td><td class="mono"><span class="inf">string</span></td><td><span style="display: inline-flex; gap: 8px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 48 of 48"><circle cx="7" cy="7" r="6" fill="#ECE5D8" stroke="#ECE5D8"></circle></svg><span class="mono">48/48</span></span></td><td><span class="wh" role="img" aria-label="Value withheld"></span> <span class="cap">withheld</span></td><td class="mono" style="color: #A89C8A">0017</td></tr>
+            <tr><td class="mono">If-None-Match</td><td class="mono">header</td><td class="mono"><span class="inf">string</span></td><td><span style="display: inline-flex; gap: 8px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 12 of 48"><circle cx="7" cy="7" r="6" fill="none" stroke="#ECE5D8"></circle><path d="M7 7 L7 1 A6 6 0 0 1 13 7 Z" fill="#ECE5D8"></path></svg><span class="mono">12/48</span></span></td><td class="mono">W/"a1f0…" <span style="color: #A89C8A">+11</span></td><td class="mono" style="color: #A89C8A">0102</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <footer aria-label="Key" style="height: 32px; display: flex; align-items: center; gap: 22px; padding: 0 12px; border-top: 1px solid #5BB09C; background: #221D18">
+    <span class="cap" style="color: #5BB09C">key</span>
+    <span style="display: inline-flex; gap: 8px; align-items: center"><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="#ECE5D8" stroke-width="1.5"></line></svg><span class="cap" style="color: #ECE5D8">observed</span></span>
+    <span style="display: inline-flex; gap: 8px; align-items: center"><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-dasharray="4 3"></line></svg><span class="cap" style="color: #ECE5D8">inferred</span></span>
+    <span style="display: inline-flex; gap: 8px; align-items: center"><span class="wh" style="width: 28px; height: 8px"></span><span class="cap" style="color: #ECE5D8">withheld</span></span>
+    <span style="display: inline-flex; gap: 8px; align-items: center"><svg width="28" height="8" aria-hidden="true"><line x1="1" y1="4" x2="28" y2="4" stroke="#ECE5D8" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.1 3"></line></svg><span class="cap" style="color: #ECE5D8">uncertain · seen once</span></span>
+    <span style="display: inline-flex; gap: 8px; align-items: center"><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#ECE5D8"></circle><path d="M7 7 L7 1 A6 6 0 1 1 2.24 10.65 Z" fill="#ECE5D8"></path></svg><span class="cap" style="color: #ECE5D8">present k/n</span></span>
+    <span class="cap" style="color: #ECE5D8">№ find number = entry position</span>
+    <span style="flex-grow: 1"></span>
+    <span class="kbd">K hide</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

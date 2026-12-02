@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C Section: Explorer</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E8E3D9}
+.c{--g:#E8E3D9;--p:#F5F2EC;--ink:#221C16;--ink2:#5E5448;--rule:#C9C0B1;--acc:#B4391B;--ok:#3F6B3A;--warn:#8E6210;--err:#9E2F23;--dk:#2A231C;--dk2:#B7AB98;--dkr:#463C31;--dki:#EDE6DA;
+ width:1280px;height:800px;box-sizing:border-box;background:var(--g);color:var(--ink);font:13px/1.4 'Atkinson Hyperlegible Next',sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.mono{font-family:'Atkinson Hyperlegible Mono',monospace;font-size:12px;font-variant-numeric:tabular-nums}
+.lbl{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.tb{height:42px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--ink);background:var(--p)}
+.btn{font:inherit;color:var(--ink);background:var(--p);border:1px solid var(--ink);border-radius:3px;height:26px;padding:0 10px;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#FFF8F2}
+.kbd{font-family:'Atkinson Hyperlegible Mono',monospace;font-size:11px;border:1px solid currentColor;border-radius:2px;padding:0 4px;opacity:.75}
+.idx{width:316px;background:var(--dk);color:var(--dki);display:flex;flex-direction:column}
+.field{display:flex;align-items:center;gap:8px;height:28px;border:1px solid var(--dk2);border-radius:3px;padding:0 8px}
+.field.focus{outline:2px solid #E0704F;outline-offset:2px}
+.mf{font-family:'Atkinson Hyperlegible Mono',monospace;font-size:11px;border:1px solid var(--dk2);border-radius:2px;padding:1px 5px}
+.mf.off{border-color:var(--dkr);color:var(--dk2)}
+.t{display:grid;grid-template-columns:minmax(0,1fr) 26px 34px 14px;gap:6px;align-items:center;height:24px;padding:0 12px 0 14px;font-family:'Atkinson Hyperlegible Mono',monospace;font-size:12px}
+.t.sel{background:#4A3E32;box-shadow:inset 0 0 0 1px #E0704F}
+.tr{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
+.sp{grid-column:1/-1}
+.br{width:18px;height:24px;flex:none;position:relative;margin-right:-6px}
+.br.v::before,.br.e::before{content:"";position:absolute;left:6px;top:0;bottom:0;border-left:1px solid #6E6254}
+.br.e.last::before{bottom:12px}
+.br.e::after{content:"";position:absolute;left:6px;top:12px;width:10px;border-top:1px solid var(--dki)}
+.br.e.d::after{border-top-style:dashed}
+.br.e.o::after{border-top-style:dotted}
+.m{font-family:'Atkinson Hyperlegible Mono',monospace;font-size:11px}
+.m.get{color:var(--dk2)} .m.post,.m.patch,.m.del{font-weight:600} .m.patch{font-style:italic} .m.del{color:#F0A98F}
+.inf{background-image:linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);background-size:7px 1px;background-repeat:repeat-x;background-position:0 100%;padding-bottom:1px}
+.unc{background-image:linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px);background-size:3px 1px;background-repeat:repeat-x;background-position:0 100%;padding-bottom:1px}
+.wh{display:inline-block;width:80px;height:12px;vertical-align:middle;border:1px solid var(--ink);background-image:repeating-linear-gradient(135deg,var(--ink) 0 1px,transparent 1px 4px)}
+.sd{display:flex;height:5px}
+.sd i{display:block;height:100%}
+.r{text-align:right}
+.box{border:1px solid var(--ink);padding:6px 10px;background:var(--p);font-family:'Atkinson Hyperlegible Mono',monospace;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.box.d{border-style:dashed}
+.box small{font-family:'Atkinson Hyperlegible Next',sans-serif;font-size:10.5px;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.lk{width:22px;border-top:1px solid var(--ink)}
+.lk.d{border-top-style:dashed}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--ink);padding:0 20px}
+.tab{padding:7px 0;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.cur{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding:6px 8px;border-bottom:1px solid var(--ink)}
+td{padding:0 8px;height:30px;border-bottom:1px solid var(--rule);vertical-align:middle}
+</style>
+</helmet>
+<div class="c">
+  <header class="tb">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" fill="none" stroke="#221C16"></rect><line x1="1" y1="7" x2="17" y2="7" stroke="#221C16"></line><line x1="1" y1="12" x2="17" y2="12" stroke="#221C16" stroke-dasharray="3 2"></line></svg>
+    <span style="font-weight: 600">API Archaeologist</span>
+    <span class="mono">checkout-session.har</span>
+    <span class="mono" style="color: #5E5448">412 entries</span>
+    <span style="flex-grow: 1"></span>
+    <button class="btn" type="button">Import <span class="kbd">Ctrl O</span></button>
+    <button class="btn pri" type="button">Export</button>
+    <button class="btn" type="button" aria-label="Switch to dark theme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#221C16"></circle><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="#221C16"></path></svg></button>
+    <button class="btn" type="button" aria-pressed="true">Key <span class="kbd">K</span></button>
+  </header>
+  <div style="display: flex; flex-grow: 1; min-height: 0">
+    <aside class="idx">
+      <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #463C31">
+        <label class="field focus"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="5" cy="5" r="3.8" fill="none" stroke="#EDE6DA"></circle><line x1="8" y1="8" x2="11" y2="11" stroke="#EDE6DA"></line></svg><input aria-label="Filter endpoints" placeholder="Filter endpoints" style="border: 0; background: transparent; font: inherit; flex-grow: 1; outline: none; color: #EDE6DA"><span class="kbd">Ctrl K</span></label>
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap"><span class="mf">GET</span><span class="mf">POST</span><span class="mf">PATCH</span><span class="mf">DELETE</span><span class="mf off">PUT</span><span style="flex-grow: 1"></span><span class="mono" style="color: #B7AB98; font-size: 11px">origins 1/2 ▾</span></div>
+      </div>
+      <div style="padding: 8px 0; display: flex; flex-direction: column" role="tree" aria-label="Endpoints by path">
+        <div class="t"><span class="tr" style="font-weight: 600">api.example.test</span><span class="r" style="grid-column: 2 / -1; color: #B7AB98">12 ep.</span></div>
+        <div class="t"><span class="tr sp"><span class="br e"></span>users</span></div>
+        <div class="t"><span class="tr"><span class="br v"></span><span class="br e"></span><span class="m get">GET</span></span><span class="r">12</span><span class="sd"><i style="width: 100%; background: #8DB36F"></i></span><svg width="14" height="8" role="img" aria-label="Observed multiple times"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5"></line></svg></div>
+        <div class="t"><span class="tr sp"><span class="br v"></span><span class="br e d last"></span><span class="inf">{id}</span></span></div>
+        <div class="t sel"><span class="tr"><span class="br v"></span><span class="br"></span><span class="br e d"></span><span class="m get" style="color: #EDE6DA">GET</span></span><span class="r">48</span><span class="sd"><i style="width: 92%; background: #8DB36F"></i><i style="width: 6%; background: #D9A53F"></i><i style="width: 2%; background: #E07A5F"></i></span><svg width="14" height="8" role="img" aria-label="Inferred from multiple samples"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br v"></span><span class="br"></span><span class="br e d"></span><span class="m patch">PATCH</span></span><span class="r">6</span><span class="sd"><i style="width: 83%; background: #8DB36F"></i><i style="width: 17%; background: #D9A53F"></i></span><svg width="14" height="8" role="img" aria-label="Inferred from multiple samples"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br v"></span><span class="br"></span><span class="br e last"></span>orders <span class="m get">GET</span></span><span class="r">21</span><span class="sd"><i style="width: 100%; background: #8DB36F"></i></span><svg width="14" height="8" role="img" aria-label="Inferred from multiple samples"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+        <div class="t"><span class="tr sp"><span class="br e"></span>orders</span></div>
+        <div class="t"><span class="tr"><span class="br v"></span><span class="br e"></span><span class="m post">POST</span></span><span class="r">9</span><span class="sd"><i style="width: 89%; background: #8DB36F"></i><i style="width: 11%; background: #D9A53F"></i></span><svg width="14" height="8" role="img" aria-label="Observed multiple times"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br v"></span><span class="br e d last"></span><span class="inf">{orderId}</span> <span class="m get">GET</span></span><span class="r">17</span><span class="sd"><i style="width: 94%; background: #8DB36F"></i><i style="width: 6%; background: #D9A53F"></i></span><svg width="14" height="8" role="img" aria-label="Inferred from multiple samples"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br e d"></span><span>carts/<span class="inf">{cartId}</span>/items</span><span class="m del">DEL</span></span><span class="r">3</span><span class="sd"><i style="width: 100%; background: #8DB36F"></i></span><svg width="14" height="8" role="img" aria-label="Inferred from multiple samples"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br e"></span>products <span class="m get">GET</span></span><span class="r">30</span><span class="sd"><i style="width: 100%; background: #8DB36F"></i></span><svg width="14" height="8" role="img" aria-label="Observed multiple times"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br v"></span><span class="br e d last"></span><span class="inf">{sku}</span> <span class="m get">GET</span></span><span class="r">25</span><span class="sd"><i style="width: 96%; background: #8DB36F"></i><i style="width: 4%; background: #D9A53F"></i></span><svg width="14" height="8" role="img" aria-label="Inferred from multiple samples"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5" stroke-dasharray="4 3"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br e"></span>auth/token <span class="m post">POST</span></span><span class="r">4</span><span class="sd"><i style="width: 75%; background: #8DB36F"></i><i style="width: 25%; background: #D9A53F"></i></span><svg width="14" height="8" role="img" aria-label="Observed multiple times"><line x1="0" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br e o"></span><span class="unc">search</span> <span class="m get">GET</span></span><span class="r">1</span><span class="sd"><i style="width: 100%; background: #8DB36F"></i></span><svg width="14" height="8" role="img" aria-label="Observed once"><line x1="1" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.1 3"></line></svg></div>
+        <div class="t"><span class="tr"><span class="br e o last"></span><span class="unc">feature-flags</span> <span class="m get">GET</span></span><span class="r">1</span><span class="sd"><i style="width: 100%; background: #8DB36F"></i></span><svg width="14" height="8" role="img" aria-label="Observed once"><line x1="1" y1="4" x2="14" y2="4" stroke="#EDE6DA" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.1 3"></line></svg></div>
+      </div>
+    </aside>
+    <main style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+      <section style="padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center" aria-label="Path as a sequence of segments">
+          <div class="box"><small>origin</small>api.example.test</div><span class="lk"></span>
+          <div class="box"><small>segment</small>users</div><span class="lk d"></span>
+          <div class="box d"><small>parameter</small>{id}</div><span class="lk"></span>
+          <div class="box" style="border-width: 2px"><small>method</small><span style="font-weight: 600">GET</span></div>
+        </div>
+        <div style="display: flex; gap: 28px; align-items: baseline">
+          <span><span class="lbl">Requests</span> <span class="mono">48</span> <span class="mono" style="color: #5E5448">№ 0017–0402</span></span>
+          <span><span class="lbl">Status</span> <span class="mono"><span style="color: #3F6B3A">200</span>×44 <span style="color: #8E6210">404</span>×3 <span style="color: #9E2F23">500</span>×1</span></span>
+          <span><span class="lbl">Avg</span> <span class="mono">142 ms</span></span>
+        </div>
+      </section>
+      <nav class="tabs" aria-label="Endpoint detail"><span class="tab">Overview</span><span class="tab cur">Parameters</span><span class="tab">Headers</span><span class="tab">Request</span><span class="tab">Response</span><span class="tab">Schema</span><span class="tab">Evidence</span></nav>
+      <div style="padding: 6px 20px">
+        <table>
+          <thead><tr><th>Name</th><th>In</th><th>Type</th><th>Presence</th><th>Values</th><th>№</th></tr></thead>
+          <tbody>
+            <tr><td class="mono"><span class="inf">id</span></td><td>path</td><td class="mono"><span class="inf">integer</span></td><td><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 48 of 48"><circle cx="7" cy="7" r="6" fill="#221C16" stroke="#221C16"></circle></svg><span class="mono">48/48</span></span></td><td class="mono">1042 · 2210 · 77 …</td><td class="mono" style="color: #5E5448">0017</td></tr>
+            <tr><td class="mono">include</td><td>query</td><td class="mono"><span class="inf">string</span></td><td><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 31 of 48"><circle cx="7" cy="7" r="6" fill="none" stroke="#221C16"></circle><path d="M7 7 L7 1 A6 6 0 1 1 2.24 10.65 Z" fill="#221C16"></path></svg><span class="mono">31/48</span></span></td><td class="mono">orders · profile</td><td class="mono" style="color: #5E5448">0019</td></tr>
+            <tr><td class="mono">fields</td><td>query</td><td class="mono"><span class="inf">string</span></td><td><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 9 of 48"><circle cx="7" cy="7" r="6" fill="none" stroke="#221C16"></circle><path d="M7 7 L7 1 A6 6 0 0 1 12.54 4.70 Z" fill="#221C16"></path></svg><span class="mono">9/48</span></span></td><td class="mono">name,email</td><td class="mono" style="color: #5E5448">0044</td></tr>
+            <tr><td class="mono"><span class="unc">debug</span></td><td>query</td><td class="mono"><span class="unc">string</span></td><td><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 1 of 48"><circle cx="7" cy="7" r="6" fill="none" stroke="#221C16" stroke-dasharray="0.8 1.6"></circle><path d="M7 7 L7 1 A6 6 0 0 1 7.78 1.05 Z" fill="#221C16"></path></svg><span class="mono">1/48</span></span></td><td class="mono">1</td><td class="mono" style="color: #5E5448">0391</td></tr>
+            <tr><td class="mono">Authorization</td><td>header</td><td class="mono"><span class="inf">string</span></td><td><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 48 of 48"><circle cx="7" cy="7" r="6" fill="#221C16" stroke="#221C16"></circle></svg><span class="mono">48/48</span></span></td><td><span class="wh" role="img" aria-label="Value withheld"></span></td><td class="mono" style="color: #5E5448">0017</td></tr>
+            <tr><td class="mono">If-None-Match</td><td>header</td><td class="mono"><span class="inf">string</span></td><td><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="present in 12 of 48"><circle cx="7" cy="7" r="6" fill="none" stroke="#221C16"></circle><path d="M7 7 L7 1 A6 6 0 0 1 13 7 Z" fill="#221C16"></path></svg><span class="mono">12/48</span></span></td><td class="mono">W/"a1f0…"</td><td class="mono" style="color: #5E5448">0102</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <aside aria-label="Key" style="width: 216px; border-left: 1px solid #221C16; background: #F5F2EC; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <span class="lbl" style="color: #221C16">Key</span>
+      <div style="display: flex; flex-direction: column; gap: 4px"><svg width="100%" height="8" aria-hidden="true"><line x1="0" y1="4" x2="184" y2="4" stroke="#221C16" stroke-width="1.5"></line></svg><span><b style="font-weight: 600">Observed.</b> Seen in the capture.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px"><svg width="100%" height="8" aria-hidden="true"><line x1="0" y1="4" x2="184" y2="4" stroke="#221C16" stroke-width="1.5" stroke-dasharray="4 3"></line></svg><span><b style="font-weight: 600">Inferred.</b> Worked out from several samples.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px"><span class="wh" style="width: 184px; height: 8px"></span><span><b style="font-weight: 600">Withheld.</b> A secret, hidden by default.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px"><svg width="100%" height="8" aria-hidden="true"><line x1="1" y1="4" x2="184" y2="4" stroke="#221C16" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.1 3"></line></svg><span><b style="font-weight: 600">Uncertain.</b> One observation only.</span></div>
+      <div style="display: flex; gap: 8px; align-items: center; border-top: 1px solid #C9C0B1; padding-top: 12px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#221C16"></circle><path d="M7 7 L7 1 A6 6 0 1 1 2.24 10.65 Z" fill="#221C16"></path></svg><span>Present in <span class="mono">k/n</span> samples</span></div>
+      <div style="display: flex; gap: 8px; align-items: center"><span class="mono">№</span><span>Entry's position in the HAR file</span></div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
