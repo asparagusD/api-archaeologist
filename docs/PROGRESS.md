@@ -797,7 +797,13 @@ ships instead (C11.6).
     whole renderer and leaves WebView2's error page; its Refresh restores an empty, working app;
     ADR-0001's shell reload is withdrawn. `supportedFileBytes` stays 100 MB (no budget missed; 8 GB machine
     unmeasured). Not done: three extra property-test seeds (G1 carry-over), left for C11.G.
-- [ ] C11.3 security review
+- [x] C11.3 security review
+  - THREAT_MODEL "Verification, v0.1.0": evidence for T1–T17 (7 verified, T10 verified for messages, 9 partly; what
+    is unverified stated); src searches, CSP and capability allow-lists, debug build and `dist/`
+    scan, chrome-devtools network list (own origin only, no CSP report), e2e, canary harness,
+    npm audit, /security-review (no findings). Fixes: CI audit gate (`npm run audit`), licence
+    list with every Rust crate, a T10 canary test across sessions, ADR-0038 (renderer
+    out-of-memory), T14 row amended for ADR-0030.
 - [ ] C11.4 graph + docs audit
 - [ ] C11.5 README
 - [ ] C11.6 installer
