@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2540,
+  "fileCount": 2580,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -203,14 +203,14 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Design handoff assets from Claude Design (CD1): README with the canvas links, and playwright captures of the direction prototypes.",
-      "fileCount": 71
+      "fileCount": 104
     },
     {
       "id": "design/prototypes/**",
       "type": "group",
       "layer": "docs",
       "purpose": "Static HTML copies of the Claude Design canvas artboards (CD1.1 directions A, B, C), synthetic data, captured with playwright; not shipped.",
-      "fileCount": 72
+      "fileCount": 77
     },
     {
       "id": "design/shots/browser/**",
@@ -401,6 +401,12 @@
       "purpose": "Decision: status colours separated from the vermilion accent by lightness, accent kept off state displays, per-value reveal with a keyboard path, Ctrl L for the Key, exact dash and dot edges."
     },
     {
+      "id": "docs/adr/ADR-0024-stratum-motion-rules.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: motion on transform and opacity only, bound to real events or data; reconstruction only in Evidence; reveal auto-hide from policy, pausable, extendable, shown as text."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -435,6 +441,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "The chosen Stratum design direction: the three CD1.1 directions, scores, choice of A, borrowings from B and C, decisions carried into CD1.2."
+    },
+    {
+      "id": "docs/design/MOTION.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Stratum motion spec: rules, five storyboards with timings and easings, what is not animated, reduced-motion versions."
     },
     {
       "id": "docs/design/REFERENCES.md",

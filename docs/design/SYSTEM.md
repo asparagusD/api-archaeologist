@@ -33,7 +33,7 @@ CD1.2. Direction A "Survey sheet" with the borrowings in [DIRECTION.md](DIRECTIO
 
 | Meaning | Pattern | Used on |
 |---|---|---|
-| Observed | solid, 1 px ink (SVG glyphs 1.5 px) | literal path segments, chain boxes, schema connectors to observed keys, original URLs |
+| Observed | solid, 1 px ink (SVG glyphs 1 px on half-pixels) | literal path segments, chain boxes, schema connectors to observed keys, original URLs |
 | Inferred | dash 4 on, 3 off, 1 px ink | `{id}`, types, "in every sample", "required", inferred chips (traffic class, evidence) |
 | Withheld | 1 px ink lines every 4 px at 135°, inside a 1 px ink frame, with the text `[REDACTED]` | redacted values (SPEC 5.2 fixed text), "type only" schema values |
 | Uncertain | dot 1 on, 2 off, 1 px ink | single-sample names and types, `oneOf`, limit-reached schemas |
@@ -42,10 +42,10 @@ Rules:
 
 - Disabled is lower contrast only, never hatched.
 - Focus is never dashed.
-- Loading and progress are ink ranging-pole bands in a bordered block, 8 px tall, so they never read as a dashed line. Finished phases are a plain fill. The accent never appears on progress, loading or a revealed value (ADR-0023).
+- Loading and progress are a solid ink fill in a bordered block, 8 px tall, scaled with `scaleX` (CD1.3). The striped ranging-pole bands were dropped because they read as dashes. The accent never appears on progress, loading or a revealed value (ADR-0023, ADR-0024).
 - Draw dashed and dotted edges with gradients or SVG at the exact 4/3 and 1/2 patterns. CSS `dashed` and `dotted` borders cannot draw them (classes `.b-inf`, `.b-unc`, `.chip.inf`, `.edge-unc`, `.link-inf`).
 - When a limit is reached (for example the 100-body sample cap), every inference in that schema is drawn dotted (Uncertain). Keys stay observed, with solid connectors.
-- Underlines are reserved for the grammar: no method, link or label is underlined for decoration.
+- Underlines are reserved for the grammar: no method, link or label is underlined for decoration. Links have `text-decoration: none` and are recognised by context and focus.
 
 ### Motion
 
@@ -126,6 +126,40 @@ Contrast was computed (WCAG) for both themes.
 - **Accent against 2xx:** in CD1.1 the vermilion and the 2xx green sat at 1.05:1 in lightness. That is the same flaw for which verdigris was rejected, made worse because red/green is the colour-blind pair. The 2xx green was moved to give 1.66 (light) and 1.9 (dark). Status also never relies on colour: the number is always shown.
 - **Keyboard:** checked with playwright on `S03b`. The focus order is title bar, filter, endpoint rows, Show, tabs, and every stop shows the solid accent ring (capture `K01-keyboard-focus-list-row.png`). In the app the endpoint list will be one tab stop with arrow keys (roving tabindex); the prototype makes every row a tab stop.
 - **Methods** are told apart by weight and slant (GET regular, POST/PUT bold, PATCH bold italic, DELETE bold with letter-spacing), with tint only as a second cue.
+
+## Details (CD1.3)
+
+The large-scale sheet is `D01-details` on [Stratum Details and Motion](https://claude.ai/artifact/6eLzQQxDRsjuQxRNGZd6Ph). Its blue measurement lines are spec-only and never appear in the app. Zoom crops from the real screens are in `design/handoff/cd1-3/zoom-*.png`.
+
+**Buttons:**
+- 28 px tall, 12 px side padding, a 1 px border and 2 px radius.
+- Pressed: a 1 px `translateY` and the border turns ink.
+- Focus: a 2 px ring with a 2 px offset (4 px outside the border), appearing with no transition.
+- Dark theme only: a 1 px inner highlight on the top edge (ink at 7%, accent-ink at 22% on primary). It is never a drop shadow.
+
+**Line styles:** every pattern starts at the element's left edge. Edges are drawn as gradients or SVG at the exact pattern. "Withheld" never appears as a line: it is always an area with the word `[REDACTED]`.
+
+**Pie:** radius = size/2 − 1, a 1 px ring at every size (non-scaling stroke), the wedge clockwise from 12 o'clock. It is drawn full only when k = n (otherwise at most 94%), and gets a dotted ring for one sample. Sizes: 14 px by default, 12 px in dense tables, 16 px in the Key.
+
+**Find number:** `№`, one space, then digits zero-padded to the capture's largest find number (at least 4), all tabular.
+
+**List row:** 30 px tall, a 2 px bar plus 14 px of padding, then columns of 50 · 1fr · 42 · 40 · 18 with 8 px gaps.
+- Counts are right-aligned and tabular.
+- Long paths truncate in the middle (`/carts/…/{id2}`), computed by measuring, and never fade; the CSS ellipsis is only a fallback. The full path is the row's title.
+- Selected: the accent wash and a 2 px bar. Keyboard focus: a 2 px ring inset by 2 px.
+
+**Icons:**
+- One family on a 14 px grid: 1 px strokes, square caps, mitred joins.
+- Straight strokes sit on half-pixels so they land on one device pixel at 100%.
+- Fills appear only for state dots and the theme half.
+
+**Section mark:** a square cut into three strata, drawn in the grammar itself (a solid rule, a dashed rule that starts and ends on a dash, and three short hatch strokes clear of the rules). It is not a trowel, a magnifying glass or a pair of braces. The stroke is held at 1 px up to 32 px (non-scaling), and is size/32 above.
+
+**Type:**
+- The mono method and the serif title share a baseline.
+- Icons sit 0.5 px low next to 13 px text.
+- All data figures are tabular.
+- Minimum sizes: 11 px anywhere (captions, keyboard hints, chain labels, chips); the find number is 11.5 px; table and code data is 12 px. The CD1.2 chain labels were 10 px and are fixed.
 
 ## Fonts (to bundle in C8)
 

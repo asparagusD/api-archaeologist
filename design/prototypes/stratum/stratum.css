@@ -116,10 +116,10 @@
 
 /* Ranging-pole bands: determinate progress and loading */
 .pole { display: flex; height: 8px; border: 1px solid var(--ink); background: var(--surface); }
-.pole > b { display: block; height: 100%; background-image: repeating-linear-gradient(90deg, var(--ink) 0 16px, var(--surface) 16px 32px); }
+.pole > b { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; } /* solid fill, animated with scaleX; bands read as dashes */
 .pole > b.done { background: var(--ink); } /* finished phases are a plain fill; bands only while running */
 /* Loading mark: a short ranging pole (bordered block of accent bands), 8 px tall so it never reads as a dashed line */
-.pole-mini { display: inline-block; width: 22px; height: 8px; border: 1px solid var(--ink); background-color: var(--surface); background-image: repeating-linear-gradient(90deg, var(--ink) 0 5px, var(--surface) 5px 10px); flex: none; }
+.pole-mini { display: inline-block; width: 22px; height: 8px; border: 1px solid var(--ink); background-color: var(--surface); background-image: linear-gradient(90deg, var(--ink) 0 40%, transparent 40%); flex: none; } /* determinate: fill = progress */
 
 /* ---------- Segmented control ---------- */
 .seg { display: inline-flex; border: 1px solid var(--ink-border); border-radius: var(--r-control); background: var(--surface); }
@@ -199,8 +199,9 @@
 .red > .h { width: 40px; height: 12px; background-image: repeating-linear-gradient(var(--hatch-angle), var(--ink) 0 1px, transparent 1px 4px); }
 .red > .t { font: 400 11px/1 var(--font-data); padding: 0 5px; color: var(--ink); }
 .red.is-hover { background-color: var(--sunken); } .red.is-focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-.red.holding > .h { background-image: linear-gradient(90deg, var(--ink) 0 58%, transparent 58%), repeating-linear-gradient(var(--hatch-angle), var(--ink) 0 1px, transparent 1px 4px); }
-.revealed { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--ink); padding: 1px 6px; font: 400 12px/1.4 var(--font-data); background: var(--sunken); }
+/* holding: the ring replaces the hatch swatch inside the bar, so it cannot be read as a pie */
+.red.holding > .h { background: none; display: grid; place-items: center; }
+.revealed { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 1px solid var(--ink); padding: 1px 6px; font: 400 12px/1.4 var(--font-data); background: var(--sunken); }
 .pie { width: 14px; height: 14px; flex: none; }
 .dist { display: flex; height: 6px; border: 1px solid var(--ink); background: var(--surface); }
 .dist > i { display: block; height: 100%; }
@@ -292,3 +293,11 @@ a.red, button.red { height: 24px; cursor: default; text-decoration: none; color:
 .tb-l.e.unc::after { border-top: 0; height: 1px; background: linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 3px) 0 0 / 3px 1px repeat-x; }
 .compact .tbl .first { display: none; }
 .side .chip { padding: 0 5px; }
+
+/* ---------- Craft pass (CD1.3) ---------- */
+.st[data-theme="dark"] .btn { box-shadow: inset 0 1px 0 rgba(236, 229, 216, 0.07); } /* inner highlight: 1 px, top edge only; not a drop shadow */
+.st[data-theme="dark"] .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 248, 242, 0.22); }
+.st[data-theme="dark"] .btn-ghost, .st[data-theme="dark"] .btn[disabled], .st[data-theme="dark"] .btn.is-disabled { box-shadow: none; }
+.lrow, .trow, .tbl tr { transition: none; } /* hovered hundreds of times a day: no animation */
+.ring { flex: none; }
+.st a { text-decoration: none; } /* underlines belong to the grammar; links are recognised by context and focus */

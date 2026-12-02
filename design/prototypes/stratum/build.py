@@ -48,10 +48,10 @@ def path_html(p):
 
 
 def line(style, w=18, h=8):
-    dash = {'obs': '', 'once': '', 'inf': ' stroke-dasharray="4 3"', 'unc': ' stroke-dasharray="0.01 3" stroke-linecap="round"'}[style]
-    x1 = 1 if style == 'unc' else 0
+    dash = {'obs': '', 'once': '', 'inf': ' stroke-dasharray="4 3"', 'unc': ' stroke-dasharray="1 2"'}[style]
+    x1 = 0
     return (f'<svg width="{w}" height="{h}" role="img" aria-label="{IND_TEXT.get(style, style)}">'
-            f'<line x1="{x1}" y1="{h / 2}" x2="{w}" y2="{h / 2}" stroke="currentColor" stroke-width="1.5"{dash}></line></svg>')
+            f'<line x1="{x1}" y1="{h // 2 + 0.5}" x2="{w}" y2="{h // 2 + 0.5}" stroke="currentColor" stroke-width="1"{dash}></line></svg>')
 
 
 def hatch(w=40, h=10):
@@ -60,15 +60,15 @@ def hatch(w=40, h=10):
 
 def pie(k, n, unc=False):
     f = k / n
-    ring = ' stroke-dasharray="0.8 1.6"' if unc else ''
+    ring = ' stroke-dasharray="1 2"' if unc else ''
     label = f'present in {k:,} of {n:,}'
     if f >= 1:
-        body = '<circle cx="7" cy="7" r="6" fill="currentColor" stroke="currentColor"></circle>'
+        body = '<circle cx="7" cy="7" r="6" fill="currentColor" stroke="currentColor" vector-effect="non-scaling-stroke"></circle>'
     else:
         a = 2 * math.pi * min(max(f, 0.012), 0.94)  # a pie draws full only when k == n
         x, y = 7 + 6 * math.sin(a), 7 - 6 * math.cos(a)
         large = 1 if f > 0.5 else 0
-        body = (f'<circle cx="7" cy="7" r="6" fill="none" stroke="currentColor"{ring}></circle>'
+        body = (f'<circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"{ring}></circle>'
                 f'<path d="M7 7 L7 1 A6 6 0 {large} 1 {x:.2f} {y:.2f} Z" fill="currentColor"></path>')
     return f'<svg class="pie" viewBox="0 0 14 14" role="img" aria-label="{label}">{body}</svg>'
 
@@ -84,8 +84,17 @@ def dist(counts, cls='dist'):
     return f'<span class="{cls}" role="img" aria-label="status classes {" ".join(f"{i + 2}xx {c}" for i, c in enumerate(counts) if c)}">{segs}</span>'
 
 
+def ring(frac=0.58, size=16):
+    c = 2 * math.pi * 6.5
+    return (f'<svg class="ring" width="{size}" height="{size}" viewBox="0 0 16 16" role="img" aria-label="holding, {int(frac * 600)} of 600 ms">'
+            '<circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--rule)" stroke-width="1.5"></circle>'
+            f'<circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="{c * frac:.2f} {c:.2f}" transform="rotate(-90 8 8)"></circle></svg>')
+
+
 def red(label='[REDACTED]', href=None, cls=''):
     inner = f'<span class="h"></span><span class="t">{label}</span>'
+    if 'holding' in cls:
+        return f'<span class="red {cls}" role="img" aria-label="Value withheld, holding to reveal"><span class="h">{ring(size=14)}</span><span class="t">{label}</span></span>'
     if href:
         return f'<a class="red {cls}" href="{href}" aria-label="Reveal original value (press and hold)">{inner}</a>'
     return f'<span class="red {cls}" role="img" aria-label="Value withheld">{inner}</span>'
@@ -95,24 +104,45 @@ def regmarks():
     return '<i class="rm tl"></i><i class="rm tr"></i><i class="rm bl"></i><i class="rm br"></i>'
 
 
-def ico(name):
-    p = {
-        'search': '<circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor"></circle><line x1="9.2" y1="9.2" x2="13" y2="13" stroke="currentColor"></line>',
-        'theme': '<circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor"></circle><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"></path>',
-        'mark': '<rect x="1" y="1" width="14" height="14" fill="none" stroke="currentColor"></rect><line x1="1" y1="6" x2="15" y2="6" stroke="currentColor"></line><line x1="1" y1="11" x2="15" y2="11" stroke="currentColor" stroke-dasharray="3 2"></line>',
-        'min': '<line x1="2" y1="7" x2="12" y2="7" stroke="currentColor"></line>',
-        'max': '<rect x="2.5" y="2.5" width="9" height="9" fill="none" stroke="currentColor"></rect>',
-        'close': '<line x1="2.5" y1="2.5" x2="11.5" y2="11.5" stroke="currentColor"></line><line x1="11.5" y1="2.5" x2="2.5" y2="11.5" stroke="currentColor"></line>',
-        'x': '<line x1="3" y1="3" x2="11" y2="11" stroke="currentColor"></line><line x1="11" y1="3" x2="3" y2="11" stroke="currentColor"></line>',
-        'check': '<path d="M2.5 7.5 L5.5 10.5 L11.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"></path>',
-        'lock': '<rect x="3" y="6.5" width="8" height="6" fill="none" stroke="currentColor"></rect><path d="M4.8 6.5V4.6a2.2 2.2 0 0 1 4.4 0v1.9" fill="none" stroke="currentColor"></path>',
-        'folder': '<path d="M1.5 3.5h4l1.2 1.4h5.8v6.6h-11z" fill="none" stroke="currentColor"></path>',
-        'play': '<path d="M4 2.5 L11 7 L4 11.5 Z" fill="none" stroke="currentColor"></path>',
-        'pause': '<line x1="5" y1="3" x2="5" y2="11" stroke="currentColor" stroke-width="1.5"></line><line x1="9" y1="3" x2="9" y2="11" stroke="currentColor" stroke-width="1.5"></line>',
-        'chev': '<path d="M4 5.5 L7 8.5 L10 5.5" fill="none" stroke="currentColor"></path>',
-        'file': '<path d="M3 1.5h5.5l2.5 2.5v8.5h-8z" fill="none" stroke="currentColor"></path><path d="M8.5 1.5v2.5h2.5" fill="none" stroke="currentColor"></path>',
-    }[name]
-    return f'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">{p}</svg>'
+ICONS = {
+    'search': '<circle cx="5.5" cy="5.5" r="4"></circle><path d="M8.5 8.5 L12.5 12.5"></path>',
+    'theme': '<circle cx="7" cy="7" r="5.5"></circle><path d="M7 1.5 A5.5 5.5 0 0 1 7 12.5 Z" fill="currentColor" stroke="none"></path>',
+    'min': '<path d="M2.5 7.5 H11.5"></path>',
+    'max': '<rect x="2.5" y="2.5" width="9" height="9"></rect>',
+    'close': '<path d="M2.5 2.5 L11.5 11.5 M11.5 2.5 L2.5 11.5"></path>',
+    'x': '<path d="M3.5 3.5 L10.5 10.5 M10.5 3.5 L3.5 10.5"></path>',
+    'check': '<path d="M2.5 7.5 L5.5 10.5 L11.5 3.5"></path>',
+    'lock': '<rect x="3.5" y="6.5" width="7" height="6"></rect><path d="M5.5 6.5 V4.5 A1.5 1.5 0 0 1 8.5 4.5 V6.5"></path>',
+    'folder': '<path d="M1.5 3.5 H5.5 L6.5 5 H12.5 V11.5 H1.5 Z"></path>',
+    'file': '<path d="M3.5 1.5 H8.5 L10.5 3.5 V12.5 H3.5 Z M8.5 1.5 V3.5 H10.5"></path>',
+    'play': '<path d="M4.5 2.5 L11 7 L4.5 11.5 Z"></path>',
+    'pause': '<path d="M5.5 3 V11 M8.5 3 V11"></path>',
+    'chev': '<path d="M4.5 5.5 L7 8 L9.5 5.5"></path>',
+    'copy': '<rect x="4.5" y="4.5" width="7" height="7"></rect><path d="M2.5 9.5 V2.5 H9.5"></path>',
+    'sort': '<path d="M4.5 2.5 V11.5 M2.5 9.5 L4.5 11.5 L6.5 9.5 M9.5 11.5 V2.5 M7.5 4.5 L9.5 2.5 L11.5 4.5"></path>',
+    'filter': '<path d="M1.5 2.5 H12.5 L8.5 7.5 V11.5 L5.5 12.5 V7.5 Z"></path>',
+    'import': '<path d="M6.5 1.5 V8.5 M4 6 L6.5 8.5 L9 6 M2.5 9.5 V12.5 H11.5 V9.5"></path>',
+    'export': '<path d="M6.5 8.5 V1.5 M4 4 L6.5 1.5 L9 4 M2.5 9.5 V12.5 H11.5 V9.5"></path>',
+    'key': '<rect x="1.5" y="2.5" width="11" height="9"></rect><path d="M3.5 5.5 H10.5"></path><path d="M3.5 8.5 H10.5" stroke-dasharray="2 1.5"></path>',
+    'warning': '<path d="M6.5 1.5 L12 11.5 H1 Z"></path><rect x="6" y="5" width="1" height="3.5" fill="currentColor" stroke="none"></rect><rect x="6" y="9.5" width="1" height="1" fill="currentColor" stroke="none"></rect>',
+    'info': '<circle cx="7" cy="7" r="5.5"></circle><rect x="6.5" y="6" width="1" height="4" fill="currentColor" stroke="none"></rect><rect x="6.5" y="4" width="1" height="1" fill="currentColor" stroke="none"></rect>',
+    'mark': '',
+}
+MARK16 = ('<rect x="0.5" y="0.5" width="15" height="15"></rect><path d="M0.5 5.5 H15.5"></path>'
+          '<path d="M1.5 10.5 H14.5" stroke-dasharray="3 2"></path>'
+          '<path d="M3 14 L5.5 11.5 M7 14 L9.5 11.5 M11 14 L13.5 11.5" stroke-linecap="square"></path>')
+
+
+def mark(size=16):
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" '
+            f'stroke-width="{1 if size <= 32 else size / 32:g}" vector-effect="non-scaling-stroke">{MARK16.replace("<path ", "<path vector-effect=" + chr(34) + "non-scaling-stroke" + chr(34) + " ").replace("<rect ", "<rect vector-effect=" + chr(34) + "non-scaling-stroke" + chr(34) + " ")}</svg>')
+
+
+def ico(name, size=14):
+    if name == 'mark':
+        return mark(16)
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" '
+            f'stroke-width="1" stroke-linecap="square" stroke-linejoin="miter">{ICONS[name]}</svg>')
 
 
 # ---------------------------------------------------------------- document shell
@@ -202,7 +232,11 @@ def sidebar(t, sel=1, query='', focus=False, rows=None, empty=None, width=None):
         cls = ' sel' if i == sel else ''
         href = link('S03a-overview', t) if (m, p) == ('GET', '/users/{id}') else '#'
         bar = '<span class="stc" title="status classes seen">' + ''.join(f'<span class="t{i + 2}">{i + 2}</span>' for i, v in enumerate(c) if v) + '</span>'
-        body += (f'<a class="lrow{cls}{" compact" if width else ""}" href="{href}"><span class="m m-{m.lower()}">{m}</span><span class="p">{path_html(p)}</span>'
+        shown = p
+        parts = p.split('/')[1:]
+        if len(p) > 20 and len(parts) > 2:
+            shown = '/' + parts[0] + '/…/' + parts[-1]  # middle truncation keeps the first and last segments
+        body += (f'<a class="lrow{cls}{" compact" if width else ""}" href="{href}"><span class="m m-{m.lower()}">{m}</span><span class="p" title="{p}">{path_html(shown)}</span>'
                  f'<span class="n">{n}</span>{bar}<span title="{IND_TEXT[ind]}">{line(ind)}</span></a>')
     if empty:
         body = empty
@@ -213,13 +247,13 @@ def sidebar(t, sel=1, query='', focus=False, rows=None, empty=None, width=None):
 
 def chain():
     return ('<div style="display: flex; align-items: center" role="group" aria-label="GET /users/{id} on api.example.test">'
-            '<span class="b-obs" style="padding: 4px 9px; background-color: var(--surface)"><span class="cap" style="display: block; font-size: 10px">origin</span><span class="data">api.example.test</span></span>'
+            '<span class="b-obs" style="padding: 4px 9px; background-color: var(--surface)"><span class="cap" style="display: block; font-size: 11px">origin</span><span class="data">api.example.test</span></span>'
             '<span class="link-obs" style="width: 18px"></span>'
-            '<span class="b-obs" style="padding: 4px 9px; background-color: var(--surface)"><span class="cap" style="display: block; font-size: 10px">segment</span><span class="data">users</span></span>'
+            '<span class="b-obs" style="padding: 4px 9px; background-color: var(--surface)"><span class="cap" style="display: block; font-size: 11px">segment</span><span class="data">users</span></span>'
             '<span class="link-inf" style="width: 18px"></span>'
-            '<span class="b-inf" style="padding: 4px 9px; background-color: var(--surface)"><span class="cap" style="display: block; font-size: 10px">parameter</span><span class="data">{id}</span></span>'
+            '<span class="b-inf" style="padding: 4px 9px; background-color: var(--surface)"><span class="cap" style="display: block; font-size: 11px">parameter</span><span class="data">{id}</span></span>'
             '<span class="link-obs" style="width: 18px"></span>'
-            '<span class="b-obs" style="padding: 4px 9px; background: var(--ink); color: var(--surface)"><span class="cap" style="display: block; font-size: 10px; color: inherit">method</span><span class="data" style="font-weight: 700">GET</span></span></div>')
+            '<span class="b-obs" style="padding: 4px 9px; background: var(--ink); color: var(--surface)"><span class="cap" style="display: block; font-size: 11px; color: inherit">method</span><span class="data" style="font-weight: 700">GET</span></span></div>')
 
 
 def detail_head(compact=False):
@@ -326,12 +360,14 @@ def tab_request(t, state='idle'):
         val = red(href=link('S03e-request-reveal', t)) + ' ' + rv
         note = 'Hold a value for 600 ms to reveal it, or focus it and press Enter, then confirm. One value at a time.'
     elif state == 'holding':
-        val = (red(cls='holding is-focus') + ' <span class="pole" style="display: inline-flex; width: 90px; height: 8px; vertical-align: middle"><b style="width: 58%"></b></span>'
+        val = (red(cls='holding is-focus') +
                f' <a class="muted" href="{link("S03e2-request-revealed", t)}" style="font-family: var(--font-ui); font-size: 12px">holding 350 / 600 ms</a>')
         note = 'Releasing early cancels. Keyboard and screen readers: Enter opens a confirm step instead of a hold.'
     else:
-        val = f'<span class="revealed">Bearer test-token-0017</span> <a class="btn btn-ghost btn-sm" href="{link("S03d-request", t)}">Hide</a>'
-        note = 'Only this value is shown. It hides when you leave this endpoint or close the app, and is never exported.'
+        val = (f'<span class="revealed">Bearer test-token-0017</span> <span class="muted" style="font-family: var(--font-ui); font-size: 12px">hides in 8 s</span>'
+               f' <span class="btn btn-ghost btn-sm" role="button" tabindex="0">Keep shown</span> <a class="btn btn-ghost btn-sm" href="{link("S03d-request", t)}">Hide</a>')
+        note = ('Only this value is shown. The timer pauses while the value is hovered or focused; Keep shown holds it until you leave this endpoint. '
+                'It is never stored or exported.')
     act = f'<span class="muted" style="font-size: 12px">{note}</span>'
     lines = [
         ('<span class="k">GET</span> <span class="pn">/users/1042?include=orders</span>'),
