@@ -16,4 +16,12 @@ describe("critique round 2 layout (C10.7)", () => {
     expect(rule(css, ".claim")).toMatch(/grid-template-columns: subgrid;/);
     expect(rule(css, ".claim-ev")).toMatch(/justify-self: start;/);
   });
+
+  it("the readout's status distribution bar has the artboard's fixed width (S03a)", () => {
+    const css = readText("src/ui/detail/detail.css");
+    expect(rule(css, ".readout-status-line .status-bar")).toMatch(
+      /flex: 0 0 var\(--size-status-dist\);/,
+    );
+    expect(readText("src/styles/tokens.css")).toMatch(/--size-status-dist: 120px;/);
+  });
 });

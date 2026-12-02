@@ -156,9 +156,10 @@
   align-items: center;
   gap: var(--sp-5);
 }
+/* A fixed strip, as on S03a (C10.7d): stretched to the cell it became a solid slab heavier
+   than the title, and with one class a "finished" bar. The class counts follow it. */
 .readout-status-line .status-bar {
-  flex: 1 1 auto;
-  min-width: var(--size-col-method);
+  flex: 0 0 var(--size-status-dist);
 }
 .readout-note {
   font-family: var(--font-ui);
