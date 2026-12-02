@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2879,
+  "fileCount": 2885,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -617,7 +617,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "The committed subset of npm run shots (shell in both themes, the imported app at 1024, two 4x details), rewritten by every run and reviewed in diffs.",
-      "fileCount": 6
+      "fileCount": 12
     },
     {
       "id": "eslint.config.js",
