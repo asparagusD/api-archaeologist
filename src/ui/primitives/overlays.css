@@ -129,9 +129,16 @@
   position: fixed;
   left: var(--sp-6);
   bottom: calc(var(--size-key) + var(--sp-6));
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
+}
+/* Stacked bottom-up by Base UI's measured offsets (C10.4c): the newest at the bottom; when one
+   leaves, the others slide into place on transform instead of jumping. */
+.toast-viewport > .toast {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  --toast-y: calc(var(--toast-offset-y) * -1 - var(--toast-index) * var(--sp-4));
+  transform: translateY(var(--toast-y));
+  white-space: nowrap;
 }
 .toast {
   display: inline-flex;
@@ -186,4 +193,77 @@
 }
 .banner[data-kind="error"] .banner-glyph {
   color: var(--s5);
+}
+
+/* ---------- Motion (C10.4c, MOTION.md storyboard 5) ---------- */
+/* Base UI marks the first and last frame (data-starting-style, data-ending-style) and cancels
+   midway when an overlay reverses. Distances are --rise, --toast-rise and --scale-enter, which
+   reduced motion sets to 0 and 1, so only opacity remains. */
+.tip {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--dur-tooltip-in) var(--ease-out),
+    transform var(--dur-tooltip-in) var(--ease-out);
+}
+.tip[data-starting-style],
+.tip[data-ending-style] {
+  opacity: 0;
+  transform: scale(var(--scale-enter));
+}
+.tip[data-ending-style] {
+  transition-duration: var(--dur-tooltip-out);
+}
+/* Opened by focus, or next to a tooltip already open: at once. */
+.tip[data-instant] {
+  transition: none;
+}
+
+/* The Key popover and the Export dialog also open from Ctrl L and Ctrl E: those are instant. */
+:root[data-input="pointer"] .pop {
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+}
+.pop[data-starting-style],
+.pop[data-ending-style] {
+  opacity: 0;
+  transform: translateY(var(--rise));
+}
+:root[data-input="pointer"] .pop[data-ending-style] {
+  transition-duration: var(--dur-exit);
+}
+
+:root[data-input="pointer"] .dialog[role="dialog"],
+:root[data-input="pointer"] .scrim {
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+}
+.dialog[role="dialog"][data-starting-style],
+.dialog[role="dialog"][data-ending-style] {
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + var(--rise)));
+}
+.scrim[data-starting-style],
+.scrim[data-ending-style] {
+  opacity: 0;
+}
+:root[data-input="pointer"] .dialog[role="dialog"][data-ending-style],
+:root[data-input="pointer"] .scrim[data-ending-style] {
+  transition-duration: var(--dur-exit);
+}
+
+/* A toast follows an event (an export ended), not a keystroke: never gated. */
+.toast-viewport > .toast {
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+}
+.toast[data-starting-style],
+.toast[data-ending-style] {
+  opacity: 0;
+  transform: translateY(calc(var(--toast-y) + var(--toast-rise)));
+}
+.toast[data-ending-style] {
+  transition-duration: var(--dur-exit);
 }

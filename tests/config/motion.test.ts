@@ -129,6 +129,23 @@ describe("micro-interactions (C10.4)", () => {
     expect(css).not.toMatch(/transition:[^;]*(background|color|border)/);
   });
 
+  it("overlays enter and leave on Base UI's transition attributes (C10.4c)", () => {
+    const css = readText("src/ui/primitives/overlays.css");
+    for (const cls of ["tip", "pop", 'dialog[role="dialog"]', "scrim", "toast"]) {
+      expect(css, cls).toContain(`.${cls}[data-starting-style]`);
+      expect(css, cls).toContain(`.${cls}[data-ending-style]`);
+    }
+    // A tooltip opened by focus or next to an open one shows at once.
+    expect(css).toMatch(/\.tip\[data-instant\] \{\s*transition: none;/);
+    // The Key popover and the Export dialog open from the keyboard too (Ctrl L, Ctrl E): only
+    // pointer input animates them.
+    expect(css).toMatch(/:root\[data-input="pointer"\] \.pop \{\s*transition:/);
+    expect(css).toMatch(/:root\[data-input="pointer"\] \.dialog\[role="dialog"\],/);
+    // Entering content rises by the tokens reduced motion sets to 0.
+    expect(css).toMatch(/var\(--toast-rise\)/);
+    expect(css).toMatch(/var\(--scale-enter\)/);
+  });
+
   it("the tab underline slides only after a pointer changed the tab (C10.4b)", () => {
     const css = readText("src/ui/primitives/controls.css");
     expect(css).toMatch(

@@ -154,6 +154,8 @@ Fixture: 2,000 endpoints made by a scratch script with the fixture builder (5 or
 
 | Selection travel and tabs (C10.4b): five list-row clicks, 2,000 endpoints | 13.6 | 0 | 0 of 3 recorded (the trace under-counts: a page observer saw one travelling copy per click) | 0 | 2026-12-03 | C10.4b |
 
+| Overlays (C10.4c): Key popover open and close, Export dialog open, a checkbox and a switch in it, Cancel; 2,000 endpoints | 20.0 | 0 | 0 of 4 recorded; a page observer saw opacity and transform transitions only (popover, scrim, dialog, check box, check mark, switch track, thumb) | 0 | 2026-12-03 | C10.4c |
+
 Erratum (C10.2 row, replaced above): the chrome-devtools browser reports
 `prefers-reduced-motion: reduce` unless emulated, so the C10.2 trace (42.6 ms, 6 animations)
 recorded the reduced crossfades, not the lifts. Every motion trace now emulates

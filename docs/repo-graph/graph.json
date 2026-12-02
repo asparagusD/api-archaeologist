@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2930,
+  "fileCount": 2933,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -267,7 +267,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C10 motion screenshots and frame-by-frame captures (before and after each animation), captured with Playwright MCP from synthetic captures only.",
-      "fileCount": 34
+      "fileCount": 37
     },
     {
       "id": "design/shots/c8/**",
@@ -2048,7 +2048,7 @@
       "id": "src/ui/primitives/overlays.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper."
+      "purpose": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper; C10.4c motion on Base UI's starting and ending styles: tooltip fade and scale from the trigger (instant when data-instant), popover and dialog rise under the pointer gate, scrim fade, toasts stacked by Base UI offsets on transform."
     },
     {
       "id": "src/ui/primitives/overlays.test.tsx",
