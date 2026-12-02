@@ -51,7 +51,7 @@
   padding-right: var(--sp-4);
   box-sizing: border-box;
   text-align: right;
-  color: var(--ink-3);
+  color: var(--ink-2);
   background: var(--sunken);
   border-right: var(--bw-hair) solid var(--rule);
   user-select: none;

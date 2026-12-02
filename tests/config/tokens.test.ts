@@ -129,6 +129,24 @@ describe("colour tokens", () => {
   );
 });
 
+describe("--ink-3 is for disabled text only (WCAG 1.4.3 exemption, src/lab/pairs.ts)", () => {
+  // C11.1: axe found line numbers, a Key example word and a loading row set in --ink-3 at about
+  // 3:1. Text colour in --ink-3 is allowed only in a rule whose selector names a disabled state.
+  const css = listFiles("src")
+    .filter((f) => f.endsWith(".css") && !f.startsWith("src/lab/") && f !== "src/styles/tokens.css")
+    .map((f) => [f, readText(f)] as const);
+
+  it.each(css)("%s", (_file, text) => {
+    const offenders: string[] = [];
+    for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selector = (m[1] ?? "").trim();
+      if (/(^|[\s;])color:\s*var\(--ink-3\)/.test(m[2] ?? "") && !/disabled/.test(selector))
+        offenders.push(selector);
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe("plain tokens", () => {
   it.each(Object.entries(PLAIN))("--%s is %s", (name, value) => {
     expect(declared(name)).toBe(value);
