@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2391,
+  "fileCount": 2392,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -203,7 +203,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Browser-build check screenshots of the running app, captured with Playwright MCP.",
-      "fileCount": 14
+      "fileCount": 15
     },
     {
       "id": "design/shots/desktop/**",
