@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2845,
+  "fileCount": 2851,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1590,13 +1590,13 @@
       "id": "src/state/store.test.ts",
       "type": "file",
       "layer": "state",
-      "purpose": "Session store tests with a hand-settled client: summary then rows, progress once per frame, every phase logged with its times even within one frame, stable snapshots, old-session import, rows and detail replies ignored, a second import clears everything, invalid and failed imports, detail cache and wrong-endpoint replies, a revealed reply never stored, selection kept while visible, closeSession."
+      "purpose": "Session store tests with a hand-settled client: summary then rows, progress once per frame, every phase logged with its times even within one frame, stable snapshots, old-session import, rows and detail replies ignored, a second import clears everything, invalid and failed imports, detail cache and wrong-endpoint replies, a revealed reply never stored, selection kept while visible, closeSession; schema and evidence caches asked once and dropped across sessions or for the wrong target."
     },
     {
       "id": "src/state/store.ts",
       "type": "file",
       "layer": "state",
-      "purpose": "UI session store (ADR-0008): hand-written external store of Safe view-models (import state with a per-phase log, summary, endpoint rows, filters, sort, selection, detail cache keyed by session and endpoint); importFile, select, setFilter, setSort, closeSession; drops replies from older sessions and superseded detail requests, progress once per frame, no reveal action."
+      "purpose": "UI session store (ADR-0008): hand-written external store of Safe view-models (import state with a per-phase log, summary, endpoint rows, filters, sort, selection, detail cache keyed by session and endpoint); importFile, select, setFilter, setSort, closeSession; drops replies from older sessions and superseded detail requests, progress once per frame, no reveal action; keeps the schema view per endpoint and evidence per entry, once per session, with the same stale-reply rule."
     },
     {
       "id": "src/state/useSessionState.ts",
@@ -1645,7 +1645,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail or the no-selection view above the summary and export, driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view above the summary and export, driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
     },
     {
       "id": "src/ui/ExportScreen.test.tsx",
@@ -1672,6 +1672,42 @@
       "purpose": "Layer rule: React components render Safe view-models as text and import only engine types."
     },
     {
+      "id": "src/ui/body/CodeViewer.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Virtualized code viewer: numbered lines from the --size-code-line token, token colour classes, withheld tokens as the Withheld bar, lines over 4,000 characters clipped with a show-whole-line button; a focusable named region."
+    },
+    {
+      "id": "src/ui/body/MessageTab.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Body viewer tests: lossless JSON lines with numbers, withheld bars, malformed JSON as captured, HTML as text with its notice, binary notice, group and sample pickers asking for the chosen entry, the reconstructed head, a 5,000-item body virtualized, the request tab without a body."
+    },
+    {
+      "id": "src/ui/body/MessageTab.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Request and Response tabs: body-group and find-number sample pickers from the schema view, the entry's head reconstructed from method or status and headers, and the body: JSON re-indented by token, other text as captured, notices for binary, empty, too large, too deep, malformed and non-JSON bodies."
+    },
+    {
+      "id": "src/ui/body/body.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Code viewer and message tab styles: fixed-height non-wrapping lines, sticky gutter, prototype token colours, pickers and notes; tokens only."
+    },
+    {
+      "id": "src/ui/body/jsonLines.test.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tokenizer tests: 20-digit integers, 1.0, exponents and -0 kept exactly; escapes and duplicate keys kept; indentation and empty containers; token kinds and withheld strings; malformed inputs rejected; linear on 50,000 items and 64 levels; text lines, JSON fallback and visible control marks."
+    },
+    {
+      "id": "src/ui/body/jsonLines.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Body text into display lines (A15): a linear JSON lexer and stack checker that re-indents token by token, copying numbers, strings and literals exactly as written; null for malformed JSON; plain text lines; withheld placeholders as their own tokens; control and bidi characters made visible."
+    },
+    {
       "id": "src/ui/detail/DetailHeader.tsx",
       "type": "file",
       "layer": "ui",
@@ -1687,7 +1723,7 @@
       "id": "src/ui/detail/DetailView.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters and Headers built and the rest marked not in this build."
+      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters, Headers, Request and Response built and the rest marked not in this build."
     },
     {
       "id": "src/ui/detail/HeadersTab.tsx",
@@ -2486,7 +2522,7 @@
       "id": "tools/shots/manifest.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, its Parameters and Headers tabs, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
+      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, its Parameters, Headers, Request and Response tabs, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
     },
     {
       "id": "tools/shots/shots.ts",
@@ -5095,6 +5131,111 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/body/CodeViewer.tsx",
+      "to": "pkg:@tanstack/react-virtual",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/CodeViewer.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/CodeViewer.tsx",
+      "to": "src/ui/body/jsonLines.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/body/CodeViewer.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/CodeViewer.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.test.tsx",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.test.tsx",
+      "to": "src/ui/body/MessageTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.tsx",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.tsx",
+      "to": "src/ui/body/CodeViewer.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.tsx",
+      "to": "src/ui/body/jsonLines.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/MessageTab.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/jsonLines.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/jsonLines.test.ts",
+      "to": "src/ui/body/jsonLines.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/body/jsonLines.ts",
+      "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/detail/DetailHeader.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
@@ -5168,6 +5309,11 @@
       "from": "src/ui/detail/DetailView.tsx",
       "to": "src/state/store.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/body/MessageTab.tsx",
+      "kind": "import"
     },
     {
       "from": "src/ui/detail/DetailView.tsx",

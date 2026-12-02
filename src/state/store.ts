@@ -6,8 +6,14 @@
 // Stale replies: every action captures the store's session number; a reply is applied only if
 // that session is still current and, for a detail, if it answers the latest request for that
 // endpoint. Importing a file or closing the session clears everything first.
-import type { EndpointDetail, EndpointRow, SessionView } from "../engine/view/types";
-import type { EngineClient, ImportOutcome } from "../worker/client";
+import type {
+  EndpointDetail,
+  EndpointRow,
+  EvidenceView,
+  SchemaGroupView,
+  SessionView,
+} from "../engine/view/types";
+import type { EngineClient, ImportOutcome, ViewReply } from "../worker/client";
 import type { Phase, Progress } from "../worker/protocol";
 import {
   DEFAULT_FILTERS,
@@ -58,6 +64,12 @@ export type DetailState =
   | { readonly kind: "ready"; readonly detail: EndpointDetail }
   | { readonly kind: "failed" };
 
+/** A cached answer from the worker: asked, answered, or refused or lost. */
+export type Loaded<T> =
+  { readonly kind: "loading" } | ({ readonly kind: "ready" } & T) | { readonly kind: "failed" };
+export type SchemasState = Loaded<{ readonly groups: readonly SchemaGroupView[] }>;
+export type EvidenceState = Loaded<{ readonly evidence: EvidenceView }>;
+
 export interface StoreState {
   /** Increments on every import and close; replies from an older session are dropped. */
   readonly session: number;
@@ -69,6 +81,10 @@ export interface StoreState {
   readonly selectedId: string | null;
   /** Keyed by `detailKey(endpointId)`: session and endpoint id. */
   readonly details: ReadonlyMap<string, DetailState>;
+  /** Body groups and schemas per endpoint (C9.6), keyed like details. */
+  readonly schemas: ReadonlyMap<string, SchemasState>;
+  /** One entry's redacted request and response (C9.6), keyed by `evidenceKey(entryId)`. */
+  readonly evidence: ReadonlyMap<string, EvidenceState>;
 }
 
 export interface SessionStore {
@@ -77,6 +93,11 @@ export interface SessionStore {
   /** The filtered and sorted rows of the current snapshot (memoized). */
   visibleRows(): readonly EndpointRow[];
   detailKey(endpointId: string): string;
+  evidenceKey(entryId: number): string;
+  /** Asks for an endpoint's body groups and schemas once per session. */
+  loadSchemas(endpointId: string): void;
+  /** Asks for one entry's redacted request and response once per session. */
+  loadEvidence(entryId: number): void;
   importFile(file: File): Promise<void>;
   select(endpointId: string | null): void;
   setFilter(patch: Partial<Filters>): void;
@@ -102,6 +123,8 @@ const cleared = (session: number): StoreState => ({
   sort: DEFAULT_SORT,
   selectedId: null,
   details: new Map(),
+  schemas: new Map(),
+  evidence: new Map(),
 });
 
 export function createSessionStore(client: EngineClient, options: StoreOptions = {}): SessionStore {
@@ -124,6 +147,32 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
   const visible = memoLast(filterAndSort);
   const visibleRows = () => visible(rowsOf(state), state.filters, state.sort);
   const detailKey = (endpointId: string) => `${String(state.session)}:${endpointId}`;
+  const evidenceKey = (entryId: number) => `${String(state.session)}:#${String(entryId)}`;
+
+  /** Asks once per key and session; a reply is kept only if its session is still current and
+   *  `accept` finds the right kind of answer for this target (anything else is "failed"). */
+  function cached<T>(
+    field: "schemas" | "evidence",
+    key: string,
+    ask: () => Promise<ViewReply>,
+    accept: (reply: ViewReply) => T | null,
+  ) {
+    const map = state[field] as ReadonlyMap<string, Loaded<T>>;
+    const known = map.get(key);
+    if (known !== undefined && known.kind !== "failed") return;
+    const session = state.session;
+    const put = (value: Loaded<T>) => {
+      const next = new Map(state[field] as ReadonlyMap<string, Loaded<T>>);
+      next.set(key, value);
+      update({ [field]: next });
+    };
+    put({ kind: "loading" });
+    void ask().then((reply) => {
+      if (!current(session)) return;
+      const ok = accept(reply);
+      put(ok === null ? { kind: "failed" } : { kind: "ready", ...ok });
+    });
+  }
 
   const setDetail = (key: string, value: DetailState) => {
     const details = new Map(state.details);
@@ -208,6 +257,26 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
     },
     visibleRows,
     detailKey,
+    evidenceKey,
+    loadSchemas(endpointId) {
+      cached(
+        "schemas",
+        detailKey(endpointId),
+        () => client.schemas(endpointId),
+        (r) => (r.type === "schemas" && r.endpointId === endpointId ? { groups: r.groups } : null),
+      );
+    },
+    loadEvidence(entryId) {
+      cached(
+        "evidence",
+        evidenceKey(entryId),
+        () => client.evidence(entryId),
+        (r) =>
+          r.type === "evidence" && Number(r.evidence.entryId) === entryId
+            ? { evidence: r.evidence }
+            : null,
+      );
+    },
     async importFile(file) {
       const fileName = file.name;
       reset({ kind: "importing", fileName, progress: null, phases: {} });

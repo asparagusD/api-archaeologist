@@ -336,3 +336,13 @@ Template:
 - Fix: `displayName` checks code points in one pass (no regex, new hostile-name test); the test
   keeps its own `vi.fn()` reference. No rule disabled. Commit: the C9.2 commit.
 - Recognize it next time: match control and bidi characters by code point, not by regex.
+
+## 2026-12-02 · C9.6a · Storage scan matched "caches" again, and an unneeded cast
+- Reproduce: `npm run verify`: lint (`no-unnecessary-type-assertion` on `update({ [field]: next }
+  as Partial<StoreState>)` in src/state/store.ts) and then tests/config/storage.test.ts on the
+  test name "schemas and evidence caches (C9.6)" in src/state/store.test.ts.
+- Hypotheses: (1) the same whole-word scan as C9.1: confirmed by grep; (2) the cast was left from
+  a draft: confirmed by the rule message.
+- Root cause: the C9.1 lesson was in the log but not in the habit; the scan is right.
+- Fix: renamed the test; removed the cast. Commit: the C9.6a commit.
+- Recognize it next time: grep the diff for `\bcaches\b` before running verify.

@@ -536,6 +536,11 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     request headers). The "in every sample" / "seen once" labels of S03b are not drawn: the pie
     and k of n carry the same fact without implying a required parameter.
 - [ ] C9.6 bodies + schemas
+  - C9.6a: Request and Response tabs with a lossless body viewer (JSON re-indented by token,
+    never parsed into values), reconstructed heads, notices for every body state, virtualized
+    lines (20,004 lines scroll at 13-16 ms a frame, no long task). C6.1's deferral (show bodies
+    through the classifier, so base64 JSON decodes) stays open: bodies still come from safeBody,
+    base64 shows as binary; it needs its own canary review (owner C9.9).
 - [ ] C9.7 evidence + reveal
 - [ ] C9.8 export dialog
 - [ ] C9.9 states

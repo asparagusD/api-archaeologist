@@ -201,6 +201,10 @@ function App({ client, platform, limits }: AppProps) {
           state={session.details.get(store.detailKey(selectedRow.id)) ?? { kind: "loading" }}
           largest={ready.entries}
           onRetry={() => store.select(selectedRow.id)}
+          schemas={session.schemas.get(store.detailKey(selectedRow.id))}
+          evidenceOf={(id) => session.evidence.get(store.evidenceKey(id))}
+          loadSchemas={() => store.loadSchemas(selectedRow.id)}
+          loadEvidence={(id) => store.loadEvidence(id)}
         />
       ) : (
         <div className="app-page">

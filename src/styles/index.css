@@ -12,6 +12,7 @@
 @import "../ui/sidebar/sidebar.css";
 @import "../ui/detail/detail.css";
 @import "../ui/detail/tables.css";
+@import "../ui/body/body.css";
 /* Last, so a grammar frame always wins over a component border. */
 @import "../ui/primitives/grammar.css";
 

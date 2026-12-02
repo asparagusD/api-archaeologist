@@ -42,21 +42,23 @@ function fakeClient() {
   const imports: { resolve: (o: ImportOutcome) => void; progress: (p: Progress) => void }[] = [];
   const lists: ((r: ViewReply) => void)[] = [];
   const details: { id: string; resolve: (r: ViewReply) => void }[] = [];
+  const schemas: { id: string; resolve: (r: ViewReply) => void }[] = [];
+  const evidence: { id: number; resolve: (r: ViewReply) => void }[] = [];
   let disposed = 0;
   const client: EngineClient = {
     importFile: (_file, onProgress) =>
       new Promise((resolve) => imports.push({ resolve, progress: (p) => onProgress?.(p) })),
     list: () => new Promise((resolve) => lists.push(resolve)),
     detail: (id) => new Promise((resolve) => details.push({ id, resolve })),
-    schemas: () => Promise.resolve({ type: "no-session" }),
-    evidence: () => Promise.resolve({ type: "no-session" }),
+    schemas: (id) => new Promise((resolve) => schemas.push({ id, resolve })),
+    evidence: (id) => new Promise((resolve) => evidence.push({ id, resolve })),
     reveal: () => Promise.resolve({ type: "no-session" }),
     exportFiles: () => Promise.resolve({ type: "no-session" }),
     dispose: () => {
       disposed++;
     },
   };
-  return { client, imports, lists, details, disposed: () => disposed };
+  return { client, imports, lists, details, schemas, evidence, disposed: () => disposed };
 }
 
 const env = { sessionId: 1, requestId: 1 };
@@ -325,5 +327,63 @@ describe("session store (ADR-0008)", () => {
     s.details[0]?.resolve({ ...env, type: "detail", detail: detailOf(row("a")) });
     await tick();
     expect(s.store.getState().details.size).toBe(0);
+  });
+});
+
+describe("schemas and evidence answers kept per session (C9.6)", () => {
+  const evidenceOf = (entryId: number) => ({
+    entryId: entryId as never,
+    request: {
+      method: safeText("GET"),
+      url: safeText("/a"),
+      headers: [],
+      query: [],
+      cookies: [],
+      body: { state: "empty" as const },
+    },
+  });
+
+  it("asks once per endpoint and per entry, and keeps the answers for the session", async () => {
+    const s = setup();
+    await open(s, [row("a")]);
+    s.store.loadSchemas("a");
+    s.store.loadSchemas("a");
+    expect(s.schemas.map((x) => x.id)).toEqual(["a"]);
+    expect(s.store.getState().schemas.get(s.store.detailKey("a"))).toEqual({ kind: "loading" });
+    s.schemas[0]?.resolve({ ...env, type: "schemas", endpointId: "a", groups: [] });
+    s.store.loadEvidence(7);
+    s.store.loadEvidence(7);
+    expect(s.evidence.map((x) => x.id)).toEqual([7]);
+    s.evidence[0]?.resolve({ ...env, type: "evidence", evidence: evidenceOf(7) });
+    await tick();
+    expect(s.store.getState().schemas.get(s.store.detailKey("a"))).toEqual({
+      kind: "ready",
+      groups: [],
+    });
+    expect(s.store.getState().evidence.get(s.store.evidenceKey(7))).toMatchObject({
+      kind: "ready",
+    });
+  });
+
+  it("drops answers from an older session and answers for another target", async () => {
+    const s = setup();
+    await open(s, [row("a")], "old.har");
+    s.store.loadSchemas("a");
+    s.store.loadEvidence(3);
+    const oldSchemas = s.schemas[0];
+    const oldEvidence = s.evidence[0];
+    await open(s, [row("a")], "new.har");
+    oldSchemas?.resolve({ ...env, type: "schemas", endpointId: "a", groups: [] });
+    oldEvidence?.resolve({ ...env, type: "evidence", evidence: evidenceOf(3) });
+    await tick();
+    expect(s.store.getState().schemas.size).toBe(0);
+    expect(s.store.getState().evidence.size).toBe(0);
+    s.store.loadSchemas("a");
+    s.schemas.at(-1)?.resolve({ ...env, type: "schemas", endpointId: "b", groups: [] });
+    s.store.loadEvidence(4);
+    s.evidence.at(-1)?.resolve({ ...env, type: "evidence", evidence: evidenceOf(5) });
+    await tick();
+    expect(s.store.getState().schemas.get(s.store.detailKey("a"))).toEqual({ kind: "failed" });
+    expect(s.store.getState().evidence.get(s.store.evidenceKey(4))).toEqual({ kind: "failed" });
   });
 });

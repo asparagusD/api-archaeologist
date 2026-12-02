@@ -3,7 +3,8 @@
 // the panel says so, and a failed read offers to try again. Tabs after Overview fill in C9.5 to
 // C9.7; until then each says which part of the build adds it.
 import type { EndpointRow } from "../../engine/view/types";
-import type { DetailState } from "../../state/store";
+import type { DetailState, EvidenceState, SchemasState } from "../../state/store";
+import { MessageTab } from "../body/MessageTab";
 import { Button } from "../primitives/Button";
 import { Tabs, type TabItem } from "../primitives/Fields";
 import { DetailHeader } from "./DetailHeader";
@@ -17,13 +18,29 @@ interface Props {
   /** The capture's entry count, for padding find numbers. */
   largest: number;
   onRetry: () => void;
+  /** Body groups and schemas for this endpoint, and one entry's evidence (C9.6). */
+  schemas?: SchemasState | undefined;
+  evidenceOf?: (entryId: number) => EvidenceState | undefined;
+  loadSchemas?: () => void;
+  loadEvidence?: (entryId: number) => void;
 }
 
 function Pending({ name }: { name: string }) {
   return <p className="tab-pending">The {name} view is not in this build yet.</p>;
 }
 
-export function DetailView({ row, state, largest, onRetry }: Props) {
+const none = () => undefined;
+
+export function DetailView({
+  row,
+  state,
+  largest,
+  onRetry,
+  schemas,
+  evidenceOf = none,
+  loadSchemas = none,
+  loadEvidence = none,
+}: Props) {
   const detail = state.kind === "ready" ? state.detail : null;
   let body;
   if (state.kind === "loading")
@@ -63,12 +80,36 @@ export function DetailView({ row, state, largest, onRetry }: Props) {
         count: headers,
         panel: <HeadersTab detail={d} largest={largest} />,
       },
-      { value: "request", label: "Request", panel: <Pending name="Request" /> },
+      {
+        value: "request",
+        label: "Request",
+        panel: (
+          <MessageTab
+            side="request"
+            detail={d}
+            schemas={schemas}
+            evidenceOf={evidenceOf}
+            loadSchemas={loadSchemas}
+            loadEvidence={loadEvidence}
+            largest={largest}
+          />
+        ),
+      },
       {
         value: "response",
         label: "Response",
         count: d.statusCounts.length,
-        panel: <Pending name="Response" />,
+        panel: (
+          <MessageTab
+            side="response"
+            detail={d}
+            schemas={schemas}
+            evidenceOf={evidenceOf}
+            loadSchemas={loadSchemas}
+            loadEvidence={loadEvidence}
+            largest={largest}
+          />
+        ),
       },
       { value: "schema", label: "Schema", panel: <Pending name="Schema" /> },
       {
