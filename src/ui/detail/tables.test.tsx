@@ -171,6 +171,15 @@ describe("Parameters tab (SPEC F4, handoff S03b)", () => {
     sortBy("First");
     expect(names(table)[0]).toBe("id");
   });
+
+  it("names each column on its header and cells, so a compact layout can drop one (M01)", () => {
+    render(<ParametersTab detail={detail()} largest={6431} />);
+    const table = screen.getByRole("table", { name: "Parameters" });
+    const first = within(table).getByRole("columnheader", { name: /First/ });
+    expect(first.getAttribute("data-col")).toBe("first");
+    const debug = within(table).getByRole("row", { name: /debug/ });
+    expect(debug.querySelectorAll('td[data-col="first"]')).toHaveLength(1);
+  });
 });
 
 describe("Headers tab (handoff S03c)", () => {

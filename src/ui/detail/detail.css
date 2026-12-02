@@ -36,6 +36,12 @@
   line-height: var(--lh-display);
   overflow-wrap: anywhere;
 }
+/* Each "/segment" is one unit: the title breaks between segments, never at a hyphen inside one
+   ("/ctrl-" / "segment" read as two paths). A segment longer than the line still breaks. */
+.detail-template .endpoint-path > span {
+  display: inline-block;
+  max-width: 100%;
+}
 
 /* The chain: origin, segments, method; parameter boxes in the template's line style. */
 /* One row, joined by grammar links (handoff S03a, C10.7f): boxes shrink and truncate their

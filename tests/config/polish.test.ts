@@ -40,3 +40,17 @@ describe("critique round 2 layout (C10.7)", () => {
     );
   });
 });
+
+describe("gate G6 sign-off fixes (C10.8)", () => {
+  it("the compact layout drops the FIRST column, so tables fit the detail column (M01)", () => {
+    const css = readText("src/ui/detail/tables.css");
+    expect(css).toMatch(
+      /@container style\(--sidebar-default: var\(--size-sidebar-compact\)\) \{\s*\.data-table \[data-col="first"\] \{\s*display: none;/,
+    );
+  });
+
+  it("the endpoint title breaks between path segments, never at a hyphen inside one", () => {
+    const css = readText("src/ui/detail/detail.css");
+    expect(rule(css, ".detail-template .endpoint-path > span")).toMatch(/display: inline-block;/);
+  });
+});

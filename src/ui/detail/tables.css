@@ -136,6 +136,13 @@
 .params > .banner {
   margin-bottom: var(--sp-5);
 }
+/* Below 1280 wide the FIRST (find number) column goes (handoff M01): the table then fits the
+   detail column; the find numbers stay one click away in the Evidence tab. */
+@container style(--sidebar-default: var(--size-sidebar-compact)) {
+  .data-table [data-col="first"] {
+    display: none;
+  }
+}
 
 /* Headers (S03c): request and response side by side, stacked when narrow. */
 .headers {

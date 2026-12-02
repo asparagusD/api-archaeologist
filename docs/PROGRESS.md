@@ -706,6 +706,13 @@ Also seen in the gate: the lab search field clips its placeholder ("Filter endpo
 Next: C10.8 fixes 1–4, 6–8, 10, 11 and the tabs' loading cell; it decides 5 and 9 with an ADR
 against the handoff; then G6 runs again.
 
+### C10.8 gate G6 fixes
+
+- [ ] C10.8 sign-off defects from the first G6 run
+  - C10.8a: Parameters and Headers drop the FIRST column below 1280 (M01; CRITIQUE-2 #18):
+    the table measured 722 px in a 695 px column at 1024, now 695. The endpoint title breaks
+    between "/segment" units, never at a hyphen inside one.
+
 ## C11 release
 
 Time: planned — / actual —
