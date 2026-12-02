@@ -507,6 +507,8 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     the ask before reading a file above 100 MB (the copy says what happens instead) and S02b
     (a failure keeps the phase rows): both to C9.9. One commit over the ~200-line guide, as asked.
 - [ ] C9.3 sidebar
+  - C9.3a: virtualized endpoint list (ADR-0031, TanStack Virtual 3.14.26), rows, origin groups,
+    keyboard cursor. C9.3b (search, filters, sort, no-matches state) closes the item.
 - [ ] C9.4 overview
 - [ ] C9.5 parameters + headers
 - [ ] C9.6 bodies + schemas

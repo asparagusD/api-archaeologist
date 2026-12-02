@@ -1,22 +1,28 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { group, safeText } from "../../tests/support/viewModels.ts";
-import type { SessionView } from "../engine/view/types";
+import type { EndpointRow, SessionView } from "../engine/view/types";
 import { browserPlatform } from "../platform/browser";
 import type { EngineClient, ImportOutcome } from "../worker/client";
 import type { Progress } from "../worker/protocol";
 import App from "./App";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  listRows = [];
+});
 
 /** A client whose imports the test settles by hand, reporting progress as it goes. */
+/** Rows the fake worker answers `list` with (empty by default). */
+let listRows: readonly EndpointRow[] = [];
+
 function controlledClient() {
   const dispose = vi.fn();
   const calls: { resolve: (o: ImportOutcome) => void; progress: (p: Progress) => void }[] = [];
   const client: EngineClient = {
     importFile: (_file, onProgress) =>
       new Promise((resolve) => calls.push({ resolve, progress: (p) => onProgress?.(p) })),
-    list: () => Promise.resolve({ type: "no-session" }),
+    list: () => Promise.resolve({ type: "rows", sessionId: 1, requestId: 1, rows: listRows }),
     detail: () => Promise.resolve({ type: "no-session" }),
     schemas: () => Promise.resolve({ type: "no-session" }),
     evidence: () => Promise.resolve({ type: "no-session" }),
@@ -361,6 +367,50 @@ describe("import screen", () => {
     const { drop } = setup();
     drop(2);
     expect(status()).toBe("Drop one file at a time.");
+  });
+});
+
+describe("endpoint list (C9.3)", () => {
+  // jsdom has no layout: give the list a viewport so the virtualizer draws rows.
+  beforeAll(() => {
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("endpoint-list") ? 600 : 0;
+      },
+    });
+  });
+
+  const row = (id: string, requestCount: number): EndpointRow => ({
+    id,
+    method: safeText("GET"),
+    template: safeText(`/${id}`),
+    origin: safeText("https://api.example.test"),
+    requestCount,
+    statuses: [200],
+    normalized: false,
+    templateLevel: "Observed multiple times",
+    trafficClass: "api",
+    hidden: false,
+    searchText: [],
+    searchTruncated: false,
+  });
+
+  it("lists the rows after an import, busiest first, and a click selects one", async () => {
+    listRows = [row("few", 2), row("many", 9)];
+    const { drop, settle } = setup();
+    expect(screen.queryByRole("listbox", { name: "Endpoints" })).toBeNull();
+    drop();
+    await settle(ready({ endpoints: 2 }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const list = screen.getByRole("listbox", { name: "Endpoints" });
+    const options = within(list).getAllByRole("option");
+    expect(options.map((o) => o.getAttribute("data-id"))).toEqual(["many", "few"]);
+    expect(screen.getByText("2 endpoints")).toBeDefined();
+    fireEvent.click(options[1] as HTMLElement);
+    expect(within(list).getAllByRole("option")[1]?.getAttribute("aria-selected")).toBe("true");
   });
 });
 

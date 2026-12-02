@@ -9,6 +9,7 @@
 @import "../ui/primitives/overlays.css";
 @import "../ui/shell/shell.css";
 @import "../ui/import/import.css";
+@import "../ui/sidebar/sidebar.css";
 /* Last, so a grammar frame always wins over a component border. */
 @import "../ui/primitives/grammar.css";
 

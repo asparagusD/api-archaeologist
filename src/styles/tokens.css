@@ -153,6 +153,10 @@
   --size-phase-meta: 96px;
   --size-howto-bar: 6px; /* the request rows drawn in step 2 (solid fill, not a grammar line) */
   --measure-intro: 520px; /* intro paragraph */
+  /* Endpoint list columns (C9.3, handoff S03 sidebar at 1280). */
+  --size-col-method: 48px;
+  --size-col-status: 44px; /* up to four status digits */
+  --size-col-ev: 24px; /* evidence glyph */
   --gutter-import: calc(var(--sp-9) + var(--sp-6)); /* 64: S01 and S02 side margins */
 
   /* ---------- Motion (C8.4, ADR-0024, ADR-0029; docs/design/MOTION.md). Values are the

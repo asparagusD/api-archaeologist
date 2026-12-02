@@ -11,12 +11,14 @@ import { useWindowChrome } from "./shell/WindowChrome";
 import { applyTheme, readTheme, type ThemePreference } from "./theme";
 import type { PlatformPort } from "../platform/port";
 import { createSessionStore, type ImportState } from "../state/store";
+import { listCounts } from "../state/selectors";
 import { useSessionState } from "../state/useSessionState";
 import type { EngineClient } from "../worker/client";
 import { ExportScreen } from "./ExportScreen";
 import { ImportSummary } from "./ImportResult";
 import { EmptyScreen, type FileLimits } from "./import/EmptyScreen";
 import { ImportView } from "./import/ImportView";
+import { Sidebar } from "./sidebar/Sidebar";
 import { CANCELLED_TEXT, openedText, PHASE_TEXT } from "./importText";
 
 /** A one-off line for the status bar, cleared by the next import. */
@@ -132,10 +134,21 @@ function App({ client, platform, limits }: AppProps) {
   };
 
   const failure = status.kind === "invalid" || status.kind === "failed" ? status : null;
+  const allRows = session.rows.kind === "ready" ? session.rows.rows : null;
+  const sidebar =
+    ready === null || allRows === null || allRows.length === 0 ? undefined : (
+      <Sidebar
+        rows={store.visibleRows()}
+        {...listCounts(allRows, session.filters, session.sort)}
+        selectedId={session.selectedId}
+        onSelect={(id) => store.select(id)}
+      />
+    );
 
   return (
     <Shell
       keyShown={keyShown}
+      sidebar={sidebar}
       status={statusLine(status, session.summary, notice)}
       titleBar={
         <TitleBar

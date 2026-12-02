@@ -1,0 +1,113 @@
+/* The sidebar (C9.3, handoff S03, S06g, S06j, C03 list row). Rows are fixed height
+   (--size-row) for the virtualizer; columns line up across rows: method, path, count, status
+   classes, evidence glyph. Selection is the accent wash; the keyboard cursor is the inset
+   accent ring, shown only while the list has focus. No motion: rows never animate for keys. */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.sidebar-count {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* ---------- The list (native scroll element: ADR-0028, ADR-0031) ---------- */
+.endpoint-list {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.endpoint-list:focus-visible:not(:has([data-active])) {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+.endpoint-list-body {
+  position: relative;
+  width: 100%;
+}
+.endpoint-option,
+.endpoint-origin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+}
+.endpoint-option {
+  display: grid;
+  grid-template-columns:
+    var(--size-col-method) minmax(0, 1fr) auto var(--size-col-status)
+    var(--size-col-ev);
+  align-items: center;
+  column-gap: var(--sp-4);
+  padding: 0 var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+  cursor: default;
+  user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .endpoint-option:hover {
+    background: var(--sunken);
+  }
+}
+.endpoint-option[aria-selected="true"] {
+  background: var(--accent-wash);
+}
+.endpoint-list:focus-visible .endpoint-option[data-active] {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+.endpoint-template {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.endpoint-count {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.endpoint-ev {
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Origin group header (S06j) ---------- */
+.endpoint-origin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--ink);
+}
+.endpoint-origin-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.endpoint-origin-count {
+  flex: none;
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}

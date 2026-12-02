@@ -64,9 +64,10 @@ describe("Tauri plugins", () => {
 });
 
 /** Runtime npm dependencies, exact versions and licences (constraint 8); ADR-0020 adds yaml,
- *  ADR-0028 adds Base UI. */
+ *  ADR-0028 adds Base UI, ADR-0031 adds TanStack Virtual. */
 const NPM_RUNTIME: Record<string, { version: string; license: string }> = {
   "@base-ui/react": { version: "1.9.0", license: "MIT" },
+  "@tanstack/react-virtual": { version: "3.14.26", license: "MIT" },
   "@tauri-apps/api": { version: "2.12.5", license: "Apache-2.0 OR MIT" },
   react: { version: "19.3.1", license: "MIT" },
   "react-dom": { version: "19.3.1", license: "MIT" },
@@ -83,6 +84,36 @@ describe("package.json runtime dependencies", () => {
       const installed = readJson(`node_modules/${name}/package.json`) as Record<string, string>;
       expect(installed.license, name).toBe(d.license);
     }
+  });
+
+  it("install TanStack Virtual's one dependency at the version its release pins (ADR-0031)", () => {
+    const core = readJson("node_modules/@tanstack/virtual-core/package.json") as Record<
+      string,
+      string
+    >;
+    expect([core.version, core.license]).toEqual(["3.19.11", "MIT"]);
+    const react = readJson("node_modules/@tanstack/react-virtual/package.json") as Record<
+      string,
+      Record<string, string> | undefined
+    >;
+    expect(react.dependencies).toEqual({ "@tanstack/virtual-core": "3.19.11" });
+  });
+
+  it("ship TanStack Virtual without network APIs, eval or new Function (constraints 3, 5)", () => {
+    const files: string[] = [];
+    const walk = (rel: string) => {
+      for (const f of listDir(rel)) {
+        const p = `${rel}/${f}`;
+        if (/\.(m?js|cjs)$/.test(p)) files.push(p);
+        else if (!f.includes(".")) walk(p);
+      }
+    };
+    walk("node_modules/@tanstack/react-virtual/dist");
+    walk("node_modules/@tanstack/virtual-core/dist");
+    expect(files.length).toBeGreaterThan(4);
+    const banned =
+      /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|new Function|\beval\s*\(|innerHTML/;
+    for (const f of files) expect(readText(f), f).not.toMatch(banned);
   });
 
   it("keep the OpenAPI validator a dev dependency (ADR-0021)", () => {

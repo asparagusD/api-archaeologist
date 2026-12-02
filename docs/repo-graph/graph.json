@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2822,
+  "fileCount": 2829,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -499,6 +499,12 @@
       "purpose": "Decision: the custom title bar ships (decorations false is the one switch), window calls only through the platform port, eight explicit permissions; the C8.5 desktop check results and known limits."
     },
     {
+      "id": "docs/adr/ADR-0031-list-virtualization.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: long lists use @tanstack/react-virtual 3.14.26 with virtual-core 3.19.11 pinned (the brief asks for a library; a hand-written fixed-row virtualizer is the fallback); listbox keeps focus with aria-activedescendant, active row always mounted, rows placed with top; open items for Evidence paging and long code lines."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -675,7 +681,7 @@
       "id": "package.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Root npm manifest: private package, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api and dev tooling, and the build, tauri, tauri:dev:cdp, desktop:cdp, analyze, fixtures, lint, typecheck, test, format, rust, graph and verify scripts."
+      "purpose": "Root npm manifest: private package, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api, Base UI, TanStack Virtual, yaml and dev tooling, and the build, tauri, tauri:dev:cdp, desktop:cdp, analyze, fixtures, lint, typecheck, test, format, rust, graph and verify scripts."
     },
     {
       "id": "perm:allow-save-export",
@@ -739,6 +745,11 @@
     },
     {
       "id": "pkg:@tailwindcss/vite",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:@tanstack/react-virtual",
       "type": "package",
       "layer": "external"
     },
@@ -1628,13 +1639,13 @@
       "id": "src/ui/App.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "jsdom tests for the import experience with a hand-settled client: empty screen contents, drag-over state, Choose file and Ctrl+O, phase rows one frame apart with diagnostics so far, cancel ending the session, summary counts and diagnostic lists with find numbers, no-entries state, soft-limit banner, every error kind with the file name and advice, a second import clearing the first, one-file rule."
+      "purpose": "jsdom tests for the import experience with a hand-settled client: empty screen contents, drag-over state, Choose file and Ctrl+O, phase rows one frame apart with diagnostics so far, cancel ending the session, summary counts and diagnostic lists with find numbers, no-entries state, soft-limit banner, every error kind with the file name and advice, a second import clearing the first, one-file rule, the endpoint list after an import with click selection."
     },
     {
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or the summary and export, driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or the summary and export with the endpoint sidebar, driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
     },
     {
       "id": "src/ui/ExportScreen.test.tsx",
@@ -1835,6 +1846,42 @@
       "purpose": "Tests the custom frame: named window buttons calling the port, Restore after maximize, drag and double-click only from empty bar, no buttons under a native frame or in the browser; toasts held while the window is unfocused."
     },
     {
+      "id": "src/ui/sidebar/EndpointList.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Endpoint list tests: template segments, option names and positions, inferred and uncertain parameters drawn in the template level, the evidence glyph with its word, keyboard cursor and selection, a 2,000-row window with End reaching the last row, origin grouping."
+    },
+    {
+      "id": "src/ui/sidebar/EndpointList.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The virtualized endpoint listbox (ADR-0031): origin group headers when there are several origins, aria-activedescendant cursor kept mounted, aria-setsize/posinset from the real total, arrows, Page keys, Home, End, Enter and Space, click to select, row height from the --size-row token."
+    },
+    {
+      "id": "src/ui/sidebar/EndpointRow.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "One endpoint row: method word, template path (collapsed past three segments), request count in tabular figures, status class digits, the template evidence glyph with its level in words, and the option accessible name."
+    },
+    {
+      "id": "src/ui/sidebar/Sidebar.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The sidebar: the endpoint count line (k of n, origins) and the endpoint list, fed filtered and sorted rows by the store."
+    },
+    {
+      "id": "src/ui/sidebar/TemplatePath.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Splits a template on slashes into literal and {param} segments (captured braces arrive percent-encoded) and draws parameters through the Evidence component in the template level."
+    },
+    {
+      "id": "src/ui/sidebar/sidebar.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Sidebar styles: count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers; tokens only."
+    },
+    {
       "id": "src/ui/theme.test.ts",
       "type": "file",
       "layer": "ui",
@@ -1922,7 +1969,7 @@
       "id": "tests/config/dependencies.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins; no Tauri plugin on the Rust or npm side; npm runtime dependencies equal an allow-list with exact versions and licences, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
+      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins; no Tauri plugin on the Rust or npm side; npm runtime dependencies equal an allow-list with exact versions and licences, TanStack Virtual and its pinned core installed as recorded with no network API, eval or new Function in their dist, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
     },
     {
       "id": "tests/config/fonts.test.ts",
@@ -4799,6 +4846,11 @@
     },
     {
       "from": "src/ui/App.tsx",
+      "to": "src/state/selectors.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
       "to": "src/state/store.ts",
       "kind": "import"
     },
@@ -4845,6 +4897,11 @@
     {
       "from": "src/ui/App.tsx",
       "to": "src/ui/shell/WindowChrome.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/sidebar/Sidebar.tsx",
       "kind": "import"
     },
     {
@@ -5335,6 +5392,96 @@
     {
       "from": "src/ui/shell/windowChrome.test.tsx",
       "to": "src/ui/shell/WindowChrome.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.test.tsx",
+      "to": "src/ui/sidebar/EndpointList.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.test.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "pkg:@tanstack/react-virtual",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/ui/sidebar/EndpointRow.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointRow.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointRow.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointRow.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointRow.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/ui/sidebar/EndpointList.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/TemplatePath.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/TemplatePath.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
       "kind": "import"
     },
     {
