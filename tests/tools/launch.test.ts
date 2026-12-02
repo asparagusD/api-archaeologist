@@ -10,6 +10,12 @@ const servers = (JSON.parse(repoFile(".mcp.json")) as { mcpServers: Record<strin
   .mcpServers;
 
 describe("devtoolsEnv", () => {
+  it("adds a V8 heap limit for this process only when asked (C11.2 forced out-of-memory)", () => {
+    expect(devtoolsEnv({}, DEVTOOLS_PORT, 256).WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS).toBe(
+      `--remote-debugging-port=${String(DEVTOOLS_PORT)} --js-flags=--max-old-space-size=256`,
+    );
+  });
+
   it("adds the debugging port to a copy of the environment and leaves the input untouched", () => {
     const base = { PATH: "x", OTHER: "y" };
     const env = devtoolsEnv(base);

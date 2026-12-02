@@ -15,6 +15,7 @@
     "tauri:dev:cdp": "node tools/desktop/launch.ts dev",
     "desktop:cdp": "node tools/desktop/launch.ts release",
     "analyze": "node tools/cli/analyze.ts",
+    "bench": "node tools/bench/bench.ts",
     "fixtures": "node tools/fixtures/write.ts",
     "fixtures:large": "node tools/fixtures/writeLarge.ts",
     "lint": "node tools/run-steps.mjs lint:eslint lint:grammar",

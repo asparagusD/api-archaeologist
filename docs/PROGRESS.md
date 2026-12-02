@@ -784,7 +784,19 @@ ships instead (C11.6).
     count as a status message (C11.1c). Kept as a WCAG exception: reveal bars inside a code line
     (2.5.8 inline). No keyboard defect found: every action was already reachable and ringed.
   - Not verified: Narrator speech (names and roles checked in the UI Automation tree instead).
-- [ ] C11.2 performance
+- [x] C11.2 performance
+  - `npm run bench` (Edge, production build), chrome-devtools traces and heap readings, and a
+    desktop run of the release exe; every result in BENCHMARKS "C11.2". Every ARCHITECTURE budget
+    is met (50 MB to first list 0.5 s; UI tasks ≤ 43.9 ms up to 150 MB; filter ≤ 40 ms at 2,000
+    and 5,000 endpoints; a 500-sample endpoint opens in ≤ 88 ms; export of 500 endpoints 0.3 s;
+    renderer peak 5.6× the file at 150 MB). No code change was needed.
+  - Reliability: refusal above 500 MB in 25 ms naming the limit; one malformed entry among 3,000
+    skipped with the rest kept; a second import shares nothing; the desktop window kept
+    responding to real keys during a 150 MB import; policy patterns ≤ 2.35 ms on 1 MB strings.
+  - Open, owner C11.3 (decision record): a forced out-of-memory (V8 heap capped at 128 MB) ends
+    the whole renderer and leaves WebView2's error page; ADR-0001's reload with a value-free
+    message is not built. `supportedFileBytes` stays 100 MB (no budget missed; 8 GB machine
+    unmeasured). Not done: three extra property-test seeds (G1 carry-over), left for C11.G.
 - [ ] C11.3 security review
 - [ ] C11.4 graph + docs audit
 - [ ] C11.5 README
