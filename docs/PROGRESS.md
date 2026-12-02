@@ -498,7 +498,14 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
 - [x] C9.1 store + client
   - `src/state/`: hand-written store (ADR-0008 option B, no dependency), selectors, React hook;
     App's import flow reads it. One commit over the ~200-line guide, as the subchunk brief asked.
-- [ ] C9.2 import experience
+- [x] C9.2 import experience
+  - Empty screen, drop-over, keyboard path, privacy line and the C10.5 demo slot (a still drawing
+    of the three steps; the handoff's 12 s loop has no storyboard). Import view from the worker's
+    real phases: a `group` phase and a diagnostics count on normalize progress were added to the
+    engine and protocol. Progress is the handoff's solid fill, not ranging-pole bands (dropped in
+    CD1.3). The summary and export stay as plain placeholders until C9.3 to C9.8. Not built here:
+    the ask before reading a file above 100 MB (the copy says what happens instead) and S02b
+    (a failure keeps the phase rows): both to C9.9. One commit over the ~200-line guide, as asked.
 - [ ] C9.3 sidebar
 - [ ] C9.4 overview
 - [ ] C9.5 parameters + headers

@@ -105,13 +105,28 @@ describe("openCapture: progress", () => {
       onProgress: (p: IngestProgress) => events.push(p),
       normalizeStep: 5,
     });
-    expect(events).toEqual([
+    expect(events.map(({ phase, done, total }) => ({ phase, done, total }))).toEqual([
       { phase: "parse", done: 0, total: null },
       { phase: "normalize", done: 0, total: 12 },
       { phase: "normalize", done: 5, total: 12 },
       { phase: "normalize", done: 10, total: 12 },
       { phase: "normalize", done: 12, total: 12 },
     ]);
+  });
+
+  it("counts diagnostics so far on every normalize event, ending at the summary's total", () => {
+    const events: IngestProgress[] = [];
+    const r = opened(malformedEntries(), {
+      onProgress: (p: IngestProgress) => events.push(p),
+      normalizeStep: 5,
+    });
+    expect(events[0]?.diagnostics).toBeUndefined();
+    const counts = events.slice(1).map((e) => e.diagnostics ?? -1);
+    expect(counts.every((n) => n >= 0)).toBe(true);
+    expect(counts).toEqual([...counts].sort((a, b) => a - b));
+    const total = r.summary.diagnostics.reduce((sum, g) => sum + g.count, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(counts.at(-1)).toBe(total);
   });
 
   it("reports only parse when the file does not open, and returns its diagnostic", () => {
@@ -130,6 +145,6 @@ describe("openCapture: progress", () => {
     opened('{"log": {"version": "1.2", "entries": []}}', {
       onProgress: (p: IngestProgress) => events.push(p),
     });
-    expect(events.at(-1)).toEqual({ phase: "normalize", done: 0, total: 0 });
+    expect(events.at(-1)).toEqual({ phase: "normalize", done: 0, total: 0, diagnostics: 0 });
   });
 });

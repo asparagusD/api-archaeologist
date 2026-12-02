@@ -8,7 +8,7 @@
 // endpoint. Importing a file or closing the session clears everything first.
 import type { EndpointDetail, EndpointRow, SessionView } from "../engine/view/types";
 import type { EngineClient, ImportOutcome } from "../worker/client";
-import type { Progress } from "../worker/protocol";
+import type { Phase, Progress } from "../worker/protocol";
 import {
   DEFAULT_FILTERS,
   DEFAULT_SORT,
@@ -18,9 +18,25 @@ import {
   type SortOrder,
 } from "./selectors";
 
+/** One import phase as the worker reported it: its latest counts and when it started and ended
+ *  (the next phase's first event ends it). Times are this page's clock, in milliseconds. */
+export interface PhaseRecord {
+  readonly done: number;
+  readonly total: number | null;
+  readonly diagnostics?: number;
+  readonly startedAt: number;
+  readonly endedAt: number | null;
+}
+export type PhaseLog = Readonly<Partial<Record<Phase, PhaseRecord>>>;
+
 export type ImportState =
   | { readonly kind: "idle" }
-  | { readonly kind: "importing"; readonly fileName: string; readonly progress: Progress | null }
+  | {
+      readonly kind: "importing";
+      readonly fileName: string;
+      readonly progress: Progress | null;
+      readonly phases: PhaseLog;
+    }
   | { readonly kind: "ready"; readonly fileName: string }
   | ({ readonly kind: "invalid"; readonly fileName: string } & Pick<
       Invalid,
@@ -71,6 +87,8 @@ export interface SessionStore {
 export interface StoreOptions {
   /** Schedules one progress update per frame (ADR-0008); tests pass a manual scheduler. */
   readonly frame?: (cb: () => void) => void;
+  /** The clock for phase times; tests pass their own. */
+  readonly now?: () => number;
 }
 
 const NO_ROWS: readonly EndpointRow[] = Object.freeze([]);
@@ -88,11 +106,12 @@ const cleared = (session: number): StoreState => ({
 
 export function createSessionStore(client: EngineClient, options: StoreOptions = {}): SessionStore {
   const frame = options.frame ?? ((cb: () => void) => requestAnimationFrame(() => cb()));
+  const now = options.now ?? (() => performance.now());
   let state = cleared(0);
   const listeners = new Set<() => void>();
   let requestSeq = 0;
   const latestDetail = new Map<string, number>();
-  let pendingProgress: { session: number; progress: Progress } | null = null;
+  let pendingProgress: { session: number; progress: Progress; phases: PhaseLog } | null = null;
 
   const set = (next: StoreState) => {
     state = next;
@@ -119,15 +138,39 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
     set({ ...cleared(state.session + 1), import: importState });
   };
 
+  /** Every event updates the log (so a phase that starts and ends within a frame is kept);
+   *  the screen gets the latest log once per frame. */
+  const logPhase = (phases: PhaseLog, p: Progress): PhaseLog => {
+    const at = now();
+    const next: Partial<Record<Phase, PhaseRecord>> = { ...phases };
+    const counts = {
+      done: p.done,
+      total: p.total,
+      ...(p.diagnostics === undefined ? {} : { diagnostics: p.diagnostics }),
+    };
+    const known = next[p.phase];
+    if (known === undefined) {
+      for (const [name, r] of Object.entries(next) as [Phase, PhaseRecord][])
+        if (r.endedAt === null) next[name] = { ...r, endedAt: at };
+      next[p.phase] = { ...counts, startedAt: at, endedAt: null };
+    } else {
+      next[p.phase] = { ...known, ...counts };
+    }
+    return next;
+  };
+
   const onProgress = (session: number) => (progress: Progress) => {
+    if (!current(session)) return;
     const scheduled = pendingProgress !== null;
-    pendingProgress = { session, progress };
+    const base =
+      pendingProgress?.phases ?? (state.import.kind === "importing" ? state.import.phases : {});
+    pendingProgress = { session, progress, phases: logPhase(base, progress) };
     if (scheduled) return;
     frame(() => {
       const p = pendingProgress;
       pendingProgress = null;
       if (p === null || !current(p.session) || state.import.kind !== "importing") return;
-      update({ import: { ...state.import, progress: p.progress } });
+      update({ import: { ...state.import, progress: p.progress, phases: p.phases } });
     });
   };
 
@@ -167,7 +210,7 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
     detailKey,
     async importFile(file) {
       const fileName = file.name;
-      reset({ kind: "importing", fileName, progress: null });
+      reset({ kind: "importing", fileName, progress: null, phases: {} });
       const session = state.session;
       const outcome = await client.importFile(file, onProgress(session));
       if (!current(session) || outcome.kind === "superseded") return;

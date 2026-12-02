@@ -23,7 +23,28 @@ export const PHASE_TEXT: Readonly<Record<Phase, string>> = {
   read: "Reading the file…",
   parse: "Parsing the JSON…",
   normalize: "Reading entries…",
+  group: "Grouping endpoints…",
 };
+
+export const CANCELLED_TEXT = "Import cancelled; nothing was kept.";
+
+/** C0 and C1 controls, DEL, the LRM/RLM marks and the bidi embeddings, overrides and isolates. */
+function isHidden(cp: number): boolean {
+  return (
+    cp <= 0x1f ||
+    (cp >= 0x7f && cp <= 0x9f) ||
+    cp === 0x200e ||
+    cp === 0x200f ||
+    (cp >= 0x202a && cp <= 0x202e) ||
+    (cp >= 0x2066 && cp <= 0x2069)
+  );
+}
+
+/** Control and bidirectional-override characters made visible as U+FFFD, so a file name can
+ *  never reorder or hide the text around it (untrusted-input rule 6). One pass, no regex. */
+export function displayName(name: string): string {
+  return Array.from(name, (ch) => (isHidden(ch.codePointAt(0) ?? 0) ? "\ufffd" : ch)).join("");
+}
 
 /** One label per code; the record type makes a new code fail the typecheck until it has words. */
 const CODE_TEXT: Readonly<Record<DiagnosticCode, string>> = {

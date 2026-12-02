@@ -27,6 +27,8 @@ export function analyze(
   const opened = openCapture(text, byteLength, options);
   if (!opened.ok) return opened;
   const { store } = opened;
+  // Grouping has no partial count worth reporting: started, total unknown (rule 9).
+  options.onProgress?.({ phase: "group", done: 0, total: null });
   const grouping = groupEndpoints(store.entries());
   store.addDiagnostics(grouping.diagnostics);
   const perGroup = options.findNumbersPerGroup ?? policy.ingest.findNumbersPerGroup;

@@ -1,32 +1,11 @@
-// The outcome of one import: progress while it runs, then the summary or the error. Plain HTML
-// for legibility until the C8 design system; every string is app-authored or a number, code or
-// HAR field name from the worker, rendered as React text (never markup).
+// The summary of one finished import: counts, the soft-limit warning and the diagnostics by
+// severity with find numbers. It stands in the detail area until the Explorer screens replace it
+// (C9.3, C9.4, C9.9 diagnostics panel). Every string is app-authored or a number, code or HAR
+// field name from the worker, rendered as React text (never markup).
 import { useId } from "react";
 import type { DiagnosticGroup, SessionSummary, Severity } from "../engine/view/types";
-import type { ImportOutcome } from "../worker/client";
-import type { Progress } from "../worker/protocol";
-import { aboveSupportedText, count, errorText, formatSize, groupText } from "./importText";
-
-export function ImportProgress({ progress }: { progress: Progress | null }) {
-  if (progress === null) return null;
-  const { phase, done, total } = progress;
-  const amount =
-    total === null
-      ? null
-      : phase === "read"
-        ? `${formatSize(done)} of ${formatSize(total)}`
-        : `${count(done)} of ${count(total)} entries`;
-  return (
-    <p>
-      {total === null ? (
-        <progress aria-label="Import progress" />
-      ) : (
-        <progress aria-label="Import progress" value={done} max={Math.max(total, 1)} />
-      )}
-      {amount === null ? null : <> {amount}</>}
-    </p>
-  );
-}
+import { Banner } from "./primitives/Overlays";
+import { aboveSupportedText, count, groupText } from "./importText";
 
 const SECTIONS: readonly [Exclude<Severity, "fatal">, string][] = [
   ["skipped", "Skipped entries"],
@@ -55,7 +34,7 @@ export function ImportSummary({ summary }: { summary: SessionSummary }) {
   return (
     <section aria-labelledby={id}>
       <h2 id={id}>Summary</h2>
-      {above === undefined ? null : <p role="note">{aboveSupportedText(above)}</p>}
+      {above === undefined ? null : <Banner kind="warn">{aboveSupportedText(above)}</Banner>}
       <dl>
         <dt>Entries in the file</dt>
         <dd>{count(summary.entries)}</dd>
@@ -75,22 +54,6 @@ export function ImportSummary({ summary }: { summary: SessionSummary }) {
           <GroupList key={severity} title={title} groups={groups} />
         );
       })}
-    </section>
-  );
-}
-
-export function ImportError({
-  outcome,
-}: {
-  outcome: Extract<ImportOutcome, { kind: "invalid" | "failed" }>;
-}) {
-  const id = useId();
-  const { reason, advice } = errorText(outcome);
-  return (
-    <section aria-labelledby={id}>
-      <h2 id={id}>This file could not be opened</h2>
-      <p>{reason}</p>
-      <p>{advice}</p>
     </section>
   );
 }

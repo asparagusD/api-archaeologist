@@ -1,0 +1,277 @@
+/* Import screens (C9.2, handoff S01, S01b, S02, S06a, S06b). Hairlines and one ink frame, no
+   shadows; the accent marks only the drop-over state and the one primary button. Tokens only.
+   Nothing here animates: state changes are instant (C10 owns signature motion). */
+
+/* ---------- Empty screen ---------- */
+/* Two columns at every width (S01 at 1280: 590 and 512 with a 48 gap inside 64 margins); they
+   shrink in that ratio down to 1024 and stop growing past the artboard on wide windows. */
+.empty-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 590fr) minmax(0, 512fr); /* the two size tokens' ratio */
+  align-items: start;
+  gap: var(--sp-9);
+  box-sizing: content-box;
+  max-width: calc(var(--size-import-main) + var(--size-import-aside) + var(--sp-9));
+  padding: var(--sp-9) var(--gutter-import);
+  margin: 0 auto;
+}
+.empty-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+.empty-title {
+  margin: var(--sp-5) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-display);
+  text-wrap: balance;
+}
+.empty-intro {
+  max-width: var(--measure-intro);
+  margin: 0;
+  color: var(--ink-2);
+}
+.import-failure .banner-text strong {
+  font-weight: var(--fw-semibold);
+}
+.import-advice {
+  display: block;
+}
+
+/* ---------- Drop area ---------- */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--sp-5);
+  min-height: var(--size-dropzone);
+  padding: var(--sp-8);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--ink);
+  border-radius: var(--r-data);
+}
+/* Drop-over (S01b): the accent ring and wash, the only accent besides the primary button. */
+.dropzone[data-over] {
+  background: var(--accent-wash);
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: calc(var(--bw-hair) * -1);
+}
+.dropzone-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-display-s);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-tight);
+}
+.dropzone-limits {
+  margin: 0;
+  color: var(--ink-2);
+}
+.dropzone .kbd {
+  margin-left: var(--sp-4);
+}
+
+/* ---------- Privacy line ---------- */
+.privacy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin: 0;
+  color: var(--ink-2);
+}
+.privacy strong {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+}
+
+/* ---------- How to save a HAR: the demo slot (C10.5) and the steps ---------- */
+.howto {
+  min-width: 0;
+}
+.howto-frame {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin: 0 0 var(--sp-6);
+  padding: var(--sp-6);
+  background: var(--sunken);
+  border: var(--bw-hair) solid var(--ink);
+}
+.howto-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: var(--size-howto-panel);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--rule);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+.howto-num {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.howto-key {
+  align-self: center;
+  justify-self: center;
+  padding: var(--sp-2) var(--sp-5);
+  font-family: var(--font-data);
+  font-size: var(--fs-ui);
+  color: var(--ink);
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+}
+.howto-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-top: var(--sp-5);
+}
+/* Solid filled bars of unequal length: requests arriving, drawn as blocks, never as lines. */
+.howto-rows > span {
+  display: block;
+  height: var(--size-howto-bar);
+  background: var(--ink-2);
+}
+.howto-rows > span:nth-child(1) {
+  width: 92%;
+}
+.howto-rows > span:nth-child(2) {
+  width: 72%;
+}
+.howto-rows > span:nth-child(3) {
+  width: 84%;
+}
+.howto-rows > span:nth-child(4) {
+  width: 62%;
+}
+.howto-rows > span:nth-child(5) {
+  width: 78%;
+}
+.howto-save {
+  align-self: start;
+  margin-top: var(--sp-6);
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--ink);
+  border: var(--bw-hair) solid var(--ink);
+}
+.howto-cap {
+  font-size: var(--fs-caption);
+}
+.howto-title {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+}
+.howto-steps {
+  margin: 0;
+  padding: 0;
+  list-style: decimal inside;
+  color: var(--ink-2);
+}
+.howto-steps li + li {
+  margin-top: var(--sp-2);
+}
+
+/* ---------- Import in progress (S02) ---------- */
+/* S02 at 1280: the phase list takes what the 340 panel leaves (764). */
+.import-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--size-import-so-far);
+  align-items: start;
+  gap: var(--sp-9);
+  box-sizing: content-box;
+  max-width: calc(var(--size-import-run) + var(--size-import-so-far) + var(--sp-9));
+  padding: var(--sp-9) var(--gutter-import);
+  margin: 0 auto;
+}
+.import-run .caption {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.capture-name {
+  margin: var(--sp-3) 0 var(--sp-7);
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-display);
+  overflow-wrap: anywhere;
+}
+.phases {
+  margin: 0 0 var(--sp-6);
+  padding: 0;
+  list-style: none;
+  border-top: var(--bw-hair) solid var(--rule);
+}
+.phase {
+  display: grid;
+  grid-template-columns:
+    var(--size-check) var(--size-phase-label) minmax(0, 1fr)
+    var(--size-phase-meta);
+  align-items: center;
+  column-gap: var(--sp-6);
+  padding: var(--sp-5) 0;
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.phase-mark {
+  display: inline-flex;
+  color: var(--ink);
+}
+.phase-label {
+  font-weight: var(--fw-semibold);
+}
+.phase[data-state="waiting"] .phase-label,
+.phase[data-state="waiting"] .phase-detail,
+.phase[data-state="waiting"] .phase-meta {
+  color: var(--ink-2);
+}
+.phase[data-state="waiting"] .phase-label {
+  font-weight: var(--fw-regular);
+}
+.phase-track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.phase-track .progress {
+  width: 100%;
+}
+.phase-detail {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+}
+.phase-meta {
+  justify-self: end;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- Diagnostics so far ---------- */
+.import-so-far {
+  padding: var(--sp-6);
+}
+.import-so-far-count {
+  margin: var(--sp-4) 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-variant-numeric: tabular-nums;
+}
+.import-so-far-note {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}

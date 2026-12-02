@@ -1,17 +1,10 @@
-// The plain import screen (C3.5): choose or drop one HAR file, follow the real import phases,
-// then read the session summary (counts and diagnostics with find numbers) or a clear error with
-// what to do, and export what was found (C7.4). Each import replaces everything shown before: the
-// session store (C9.1, ADR-0008) clears itself and drops replies from a replaced import. Nothing
-// from the capture is rendered, only counts, codes and HAR field names the worker sends, as text.
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type DragEvent,
-} from "react";
+// The app inside the Stratum shell. Before a capture: the empty screen (drop area, privacy line,
+// how to save a HAR, and the error of a failed import). During an import: the real phases from
+// the worker, with Cancel. After it: the session summary and export, until the Explorer screens
+// replace them (C9.3 onwards). Each import replaces everything shown before: the session store
+// (C9.1, ADR-0008) clears itself and drops replies from a replaced import. Nothing from the
+// capture is rendered, only counts, codes and HAR field names the worker sends, as text.
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Shell } from "./shell/Shell";
 import { TitleBar } from "./shell/TitleBar";
 import { useWindowChrome } from "./shell/WindowChrome";
@@ -21,15 +14,21 @@ import { createSessionStore, type ImportState } from "../state/store";
 import { useSessionState } from "../state/useSessionState";
 import type { EngineClient } from "../worker/client";
 import { ExportScreen } from "./ExportScreen";
-import { ImportError, ImportProgress, ImportSummary } from "./ImportResult";
-import { openedText, PHASE_TEXT } from "./importText";
+import { ImportSummary } from "./ImportResult";
+import { EmptyScreen, type FileLimits } from "./import/EmptyScreen";
+import { ImportView } from "./import/ImportView";
+import { CANCELLED_TEXT, openedText, PHASE_TEXT } from "./importText";
+
+/** A one-off line for the status bar, cleared by the next import. */
+type Notice = "drop-one" | "cancelled" | null;
 
 function statusLine(
   status: ImportState,
   summary: Parameters<typeof openedText>[0] | null,
-  dropOne: boolean,
+  notice: Notice,
 ): string {
-  if (dropOne) return "Drop one file at a time.";
+  if (notice === "drop-one") return "Drop one file at a time.";
+  if (notice === "cancelled") return CANCELLED_TEXT;
   switch (status.kind) {
     case "idle":
       return "No file opened yet.";
@@ -46,15 +45,15 @@ function statusLine(
 export interface AppProps {
   client: EngineClient;
   platform: PlatformPort;
+  /** The policy's file limits, passed in by main.tsx (the UI imports engine types only). */
+  limits: FileLimits;
 }
 
-function App({ client, platform }: AppProps) {
-  const inputId = useId();
+function App({ client, platform, limits }: AppProps) {
   const store = useMemo(() => createSessionStore(client), [client]);
   const session = useSessionState(store);
   const status = session.import;
-  /** Several files were dropped: said in the status line until the next import. */
-  const [dropOne, setDropOne] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [keyShown, setKeyShown] = useState(true);
   const picker = useRef<HTMLInputElement>(null);
@@ -62,7 +61,8 @@ function App({ client, platform }: AppProps) {
   const exportRegion = useRef<HTMLDivElement>(null);
   const ready = status.kind === "ready" ? session.summary : null;
   /** The opened file's own name (chosen by the user, not read from the capture). */
-  const captureName = status.kind === "ready" ? status.fileName : null;
+  const captureName =
+    status.kind === "ready" || status.kind === "importing" ? status.fileName : null;
   const canExport = ready !== null && ready.endpoints > 0;
   const startImport = () => picker.current?.click();
   /** Until the export dialog (C9.8), Export moves focus to the export section's heading. */
@@ -75,6 +75,15 @@ function App({ client, platform }: AppProps) {
   const chooseTheme = (t: ThemePreference) => {
     applyTheme(t);
     setTheme(t);
+  };
+
+  const open = (file: File) => {
+    setNotice(null);
+    void store.importFile(file);
+  };
+  const cancel = () => {
+    store.closeSession();
+    setNotice("cancelled");
   };
 
   // Shortcuts named in the title bar (handoff S03): Ctrl O, Ctrl E, Ctrl L.
@@ -92,21 +101,29 @@ function App({ client, platform }: AppProps) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // ADR-0002: a drop outside the drop area must not navigate the page away.
+  // SPEC §6.2: a file dropped anywhere in the window opens; ADR-0002: a drop never navigates
+  // the page away, whatever is dropped.
   useEffect(() => {
     const block = (e: Event) => e.preventDefault();
+    const onDrop = (e: DragEvent) => {
+      e.preventDefault();
+      const files = e.dataTransfer?.files;
+      if (files === undefined || files.length === 0) return;
+      const file = files[0];
+      if (files.length !== 1 || file === undefined) {
+        setNotice("drop-one");
+        return;
+      }
+      setNotice(null);
+      void store.importFile(file);
+    };
     window.addEventListener("dragover", block);
-    window.addEventListener("drop", block);
+    window.addEventListener("drop", onDrop);
     return () => {
       window.removeEventListener("dragover", block);
-      window.removeEventListener("drop", block);
+      window.removeEventListener("drop", onDrop);
     };
-  }, []);
-
-  const open = (file: File) => {
-    setDropOne(false);
-    void store.importFile(file);
-  };
+  }, [store]);
 
   const onPick = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.currentTarget.files?.[0];
@@ -114,18 +131,12 @@ function App({ client, platform }: AppProps) {
     if (file !== undefined) open(file);
   };
 
-  const onDrop = (e: DragEvent<HTMLElement>) => {
-    e.preventDefault();
-    const files = e.dataTransfer.files;
-    const file = files[0];
-    if (files.length !== 1 || file === undefined) setDropOne(true);
-    else open(file);
-  };
+  const failure = status.kind === "invalid" || status.kind === "failed" ? status : null;
 
   return (
     <Shell
       keyShown={keyShown}
-      status={statusLine(status, session.summary, dropOne)}
+      status={statusLine(status, session.summary, notice)}
       titleBar={
         <TitleBar
           captureName={captureName}
@@ -141,42 +152,42 @@ function App({ client, platform }: AppProps) {
         />
       }
     >
-      <div className="app-page">
-        <p>Running in the {platform.isDesktop ? "desktop app" : "browser"}.</p>
-        <p>
-          <label htmlFor={inputId}>Open a HAR file</label>{" "}
-          <input
-            ref={picker}
-            id={inputId}
-            type="file"
-            accept=".har,application/json"
-            onChange={onPick}
-          />
-        </p>
-        <section aria-label="Drop area" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-          <p>Or drop one HAR file here.</p>
-        </section>
-        {status.kind === "importing" ? <ImportProgress progress={status.progress} /> : null}
-        {ready !== null ? <ImportSummary summary={ready} /> : null}
-        {canExport ? (
-          <div ref={exportRegion}>
-            <ExportScreen
-              key={session.session}
-              client={client}
-              platform={platform}
-              origins={ready.origins}
-            />
-          </div>
-        ) : null}
-        {status.kind === "invalid" ? (
-          <ImportError
-            outcome={{ kind: "invalid", error: status.error, diagnostic: status.diagnostic }}
-          />
-        ) : null}
-        {status.kind === "failed" ? (
-          <ImportError outcome={{ kind: "failed", code: status.code }} />
-        ) : null}
-      </div>
+      {/* Opened only by Ctrl O and the Import and Choose file buttons, which are the controls
+          assistive tech sees; the input itself stays out of the tab order and the tree. */}
+      <input
+        ref={picker}
+        className="visually-hidden"
+        type="file"
+        accept=".har,application/json"
+        aria-label="Open a HAR file"
+        aria-hidden="true"
+        tabIndex={-1}
+        onChange={onPick}
+      />
+      {status.kind === "importing" ? (
+        <ImportView fileName={status.fileName} phases={status.phases} onCancel={cancel} />
+      ) : ready === null ? (
+        <EmptyScreen
+          limits={limits}
+          failure={failure}
+          onChoose={startImport}
+          focusOnMount={notice === "cancelled" || failure !== null}
+        />
+      ) : (
+        <div className="app-page">
+          <ImportSummary summary={ready} />
+          {canExport ? (
+            <div ref={exportRegion}>
+              <ExportScreen
+                key={session.session}
+                client={client}
+                platform={platform}
+                origins={ready.origins}
+              />
+            </div>
+          ) : null}
+        </div>
+      )}
     </Shell>
   );
 }

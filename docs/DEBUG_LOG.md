@@ -324,3 +324,15 @@ Template:
   Commit: the C9.1 commit.
 - Recognize it next time: avoid the words localStorage, sessionStorage, indexedDB and caches in
   any src/ file, comments and test names included.
+
+## 2026-12-02 · C9.2 · Two lint errors before the commit
+- Reproduce: `npm run verify`, lint step: `no-control-regex` on the file-name escape in
+  `src/ui/importText.ts` (a character class from U+0000) and `unbound-method` on
+  `expect(client.dispose)` in `src/ui/App.test.tsx`.
+- Layer: UI source and its test; no app behaviour involved.
+- Hypotheses: (1) both rules fire as designed on new code: confirmed by reading each message.
+- Root cause: a regex is the wrong tool for a code-point check the rule forbids; the test read a
+  method off an object.
+- Fix: `displayName` checks code points in one pass (no regex, new hostile-name test); the test
+  keeps its own `vi.fn()` reference. No rule disabled. Commit: the C9.2 commit.
+- Recognize it next time: match control and bidi characters by code point, not by regex.

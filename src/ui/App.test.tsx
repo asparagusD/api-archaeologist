@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { group, safeText } from "../../tests/support/viewModels.ts";
 import type { SessionView } from "../engine/view/types";
 import { browserPlatform } from "../platform/browser";
@@ -11,6 +11,7 @@ afterEach(cleanup);
 
 /** A client whose imports the test settles by hand, reporting progress as it goes. */
 function controlledClient() {
+  const dispose = vi.fn();
   const calls: { resolve: (o: ImportOutcome) => void; progress: (p: Progress) => void }[] = [];
   const client: EngineClient = {
     importFile: (_file, onProgress) =>
@@ -21,16 +22,19 @@ function controlledClient() {
     evidence: () => Promise.resolve({ type: "no-session" }),
     reveal: () => Promise.resolve({ type: "no-session" }),
     exportFiles: () => Promise.resolve({ type: "no-session" }),
-    dispose: () => undefined,
+    dispose,
   };
-  return { client, calls };
+  return { client, calls, dispose };
 }
 
+const LIMITS = { fileRefuseBytes: 500_000_000, supportedFileBytes: 100_000_000 };
+
 function setup() {
-  const { client, calls } = controlledClient();
-  render(<App client={client} platform={browserPlatform} />);
+  const { client, calls, dispose } = controlledClient();
+  render(<App client={client} platform={browserPlatform} limits={LIMITS} />);
+  /** A drop anywhere in the window imports (SPEC §6.2), not only on the drop area. */
   const drop = (n = 1) =>
-    fireEvent.drop(screen.getByRole("region", { name: "Drop area" }), {
+    fireEvent.drop(screen.getByRole("main"), {
       dataTransfer: { files: Array.from({ length: n }, (_, i) => new File(["{}"], `a${i}.har`)) },
     });
   const settle = async (outcome: ImportOutcome) => {
@@ -45,7 +49,7 @@ function setup() {
       calls.at(-1)?.progress(p);
       await new Promise<void>((r) => requestAnimationFrame(() => r()));
     });
-  return { drop, settle, report };
+  return { drop, settle, report, calls, dispose };
 }
 
 const ready = (summary: Partial<SessionView> = {}): ImportOutcome => ({
@@ -62,29 +66,94 @@ const ready = (summary: Partial<SessionView> = {}): ImportOutcome => ({
   },
 });
 
-const status = () => screen.getByRole("status").textContent;
+/** The status line in the Key strip (banners are status regions too). */
+const status = () => document.querySelector(".shell-status")?.textContent;
 
 describe("import screen", () => {
-  it("offers a labelled file input and a drop area", () => {
+  it("shows the empty screen: what a HAR is, the drop area with its limits, privacy, how to save one", () => {
     setup();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("API Archaeologist");
+    expect(
+      screen.getByRole("heading", { name: "Reconstruct an API from captured traffic" }),
+    ).toBeDefined();
+    const zone = screen.getByRole("region", { name: "Drop area" });
+    expect(within(zone).getByRole("heading", { name: "Drop a .har file here" })).toBeDefined();
+    expect(zone.textContent).toMatch(/up to 500 MB/);
+    expect(zone.textContent).toMatch(/above 100 MB/);
+    expect(within(zone).getByRole("button", { name: /Choose file/ })).toBeDefined();
+    expect(screen.getByText("Nothing leaves this computer.")).toBeDefined();
+    const howTo = screen.getByRole("region", { name: "Save a HAR from your browser" });
+    expect(within(howTo).getAllByRole("listitem")).toHaveLength(3);
+    expect(howTo.querySelector("[data-slot='demo']")).not.toBeNull();
     expect(screen.getByLabelText("Open a HAR file")).toBeDefined();
     expect(status()).toBe("No file opened yet.");
   });
 
-  it("shows real phases: bytes read, parsing without a total, entries normalized k of n", async () => {
+  it("marks the drop area while a file is dragged over it, and clears it on leave", () => {
+    setup();
+    const zone = screen.getByRole("region", { name: "Drop area" });
+    fireEvent.dragEnter(zone, { dataTransfer: { types: ["Files"] } });
+    expect(zone.hasAttribute("data-over")).toBe(true);
+    expect(zone.textContent).toMatch(/Release to open/);
+    fireEvent.dragLeave(zone, { dataTransfer: { types: ["Files"] } });
+    expect(zone.hasAttribute("data-over")).toBe(false);
+  });
+
+  it("opens the file picker from the button and from Ctrl+O, and imports the chosen file", () => {
+    const { calls } = setup();
+    const input = screen.getByLabelText<HTMLInputElement>("Open a HAR file");
+    const click = vi.spyOn(input, "click").mockImplementation(() => undefined);
+    const button = screen.getByRole("button", { name: /Choose file/ });
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    fireEvent.keyDown(window, { key: "o", ctrlKey: true });
+    expect(click).toHaveBeenCalledTimes(2);
+    fireEvent.change(input, { target: { files: [new File(["{}"], "picked.har")] } });
+    expect(calls).toHaveLength(1);
+    expect(
+      within(screen.getByRole("main")).getByRole("heading", { name: "picked.har" }),
+    ).toBeDefined();
+  });
+
+  it("shows real phases: bytes read, parsing without a total, entries k of n, diagnostics so far", async () => {
     const { drop, report } = setup();
     drop();
+    const rows = () =>
+      within(screen.getByRole("list", { name: "Import phases" }))
+        .getAllByRole("listitem")
+        .map((li) => li.textContent);
     await report({ phase: "read", done: 0, total: 2_500_000 });
     expect(status()).toBe("Reading the file…");
-    const bar = () => screen.getByRole("progressbar");
-    expect([bar().getAttribute("value"), bar().getAttribute("max")]).toEqual(["0", "2500000"]);
+    expect(rows()[0]).toMatch(/Reading0 bytes of 2.5 MB0 %/);
+    expect(rows()[3]).toMatch(/Grouping.*waiting/);
+    const bar = screen.getByRole("progressbar", { name: "Reading" });
+    expect(bar.getAttribute("aria-valuemax")).toBe("2500000");
     await report({ phase: "parse", done: 0, total: null });
     expect(status()).toBe("Parsing the JSON…");
-    expect(bar().hasAttribute("value")).toBe(false);
-    await report({ phase: "normalize", done: 1_000, total: 4_000 });
+    expect(rows()[0]).toMatch(/2.5 MB read.*in \d/);
+    expect(rows()[1]).toMatch(/Parsing.*running/);
+    expect(screen.queryByRole("progressbar", { name: "Parsing" })).toBeNull();
+    await report({ phase: "normalize", done: 1_000, total: 4_000, diagnostics: 9 });
     expect(status()).toBe("Reading entries…");
-    expect(screen.getByText("1,000 of 4,000 entries")).toBeDefined();
+    expect(rows()[2]).toMatch(/1,000 of 4,000 entries25 %/);
+    const so = screen.getByRole("region", { name: "Diagnostics so far" });
+    expect(within(so).getByText("9")).toBeDefined();
+    await report({ phase: "group", done: 0, total: null });
+    expect(status()).toBe("Grouping endpoints…");
+    expect(rows()[2]).toMatch(/1,000 of 4,000 entries/);
+    expect(rows()[3]).toMatch(/Grouping.*running/);
+  });
+
+  it("cancels an import: the worker session ends and the empty screen returns", async () => {
+    const { drop, report, dispose } = setup();
+    drop();
+    await report({ phase: "read", done: 0, total: 10 });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel import" }));
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("list", { name: "Import phases" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Drop area" })).toBeDefined();
+    expect(status()).toBe("Import cancelled; nothing was kept.");
   });
 
   it("shows the summary: counts, then diagnostics by severity with find numbers", async () => {
@@ -163,9 +232,10 @@ describe("import screen", () => {
         diagnostics: [group({ code: "file-above-supported", severity: "warning", detail })],
       }),
     );
-    expect(screen.getByRole("note").textContent).toBe(
+    const warning = screen.getByText(
       "This file is 123.4 MB, above the 100 MB this app has been measured to open; it may run out of memory.",
     );
+    expect(warning.closest(".banner")?.getAttribute("data-kind")).toBe("warn");
   });
 
   it.each<[string, ImportOutcome, RegExp]>([
@@ -246,6 +316,8 @@ describe("import screen", () => {
     const error = screen.getByRole("region", { name: "This file could not be opened" });
     expect(error.textContent).toMatch(message);
     expect(error.textContent).toMatch(/Re-export|Export a smaller|Try opening|Check that the file/);
+    expect(error.textContent).toMatch(/a0\.har was not opened\./);
+    expect(screen.getByRole("region", { name: "Drop area" })).toBeDefined();
   });
 
   it("replaces everything on a second import", async () => {

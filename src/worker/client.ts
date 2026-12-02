@@ -132,7 +132,12 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
     if (p === undefined || p.sessionId !== data.sessionId) return;
     switch (data.type) {
       case "progress":
-        p.onProgress?.({ phase: data.phase, done: data.done, total: data.total });
+        p.onProgress?.({
+          phase: data.phase,
+          done: data.done,
+          total: data.total,
+          ...(data.diagnostics === undefined ? {} : { diagnostics: data.diagnostics }),
+        });
         return;
       case "ready":
         pending.delete(data.requestId);

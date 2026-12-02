@@ -12,6 +12,8 @@ const PATHS = {
   minimize: "M2.5 7.5 H11.5",
   maximize: "M2.5 2.5 H11.5 V11.5 H2.5 Z",
   restore: "M2.5 4.5 H9.5 V11.5 H2.5 Z M4.5 4.5 V2.5 H11.5 V9.5 H9.5",
+  check: "M2.5 7.5 L5.5 10.5 L11.5 3.5",
+  lock: "M3.5 6.5 H10.5 V12.5 H3.5 Z M5 6.5 V4.5 A2 2 0 0 1 9 4.5 V6.5",
 } as const;
 
 export type IconName = keyof typeof PATHS;

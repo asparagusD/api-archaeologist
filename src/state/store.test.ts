@@ -71,9 +71,13 @@ const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 function setup() {
   const fake = fakeClient();
   const frames: (() => void)[] = [];
-  const store = createSessionStore(fake.client, { frame: (cb) => frames.push(cb) });
+  const clock = { t: 0 };
+  const store = createSessionStore(fake.client, {
+    frame: (cb) => frames.push(cb),
+    now: () => clock.t,
+  });
   const flushFrames = () => frames.splice(0).forEach((cb) => cb());
-  return { ...fake, store, flushFrames };
+  return { ...fake, store, flushFrames, clock };
 }
 
 /** Imports a file and answers the import and the row list. */
@@ -100,6 +104,7 @@ describe("session store (ADR-0008)", () => {
       kind: "importing",
       fileName: "a.har",
       progress: null,
+      phases: {},
     });
     s.imports[0]?.resolve({ kind: "ready", summary: summary() });
     await tick();
@@ -119,6 +124,39 @@ describe("session store (ADR-0008)", () => {
     expect(s.store.getState().import).toMatchObject({ progress: null });
     s.flushFrames();
     expect(s.store.getState().import).toMatchObject({ progress: { done: 3, total: 4 } });
+  });
+
+  it("logs every phase from every event, even several within one frame", () => {
+    const s = setup();
+    void s.store.importFile(new File(["{}"], "a.har"));
+    const report = s.imports[0]?.progress ?? (() => undefined);
+    s.clock.t = 10;
+    report({ phase: "read", done: 0, total: 4 });
+    s.clock.t = 18;
+    report({ phase: "read", done: 4, total: 4 });
+    s.clock.t = 20;
+    report({ phase: "parse", done: 0, total: null });
+    s.clock.t = 50;
+    report({ phase: "normalize", done: 0, total: 6, diagnostics: 0 });
+    report({ phase: "normalize", done: 3, total: 6, diagnostics: 2 });
+    s.flushFrames();
+    expect(s.store.getState().import).toMatchObject({
+      progress: { phase: "normalize", done: 3, total: 6, diagnostics: 2 },
+      phases: {
+        read: { done: 4, total: 4, startedAt: 10, endedAt: 20 },
+        parse: { done: 0, total: null, startedAt: 20, endedAt: 50 },
+        normalize: { done: 3, total: 6, diagnostics: 2, startedAt: 50, endedAt: null },
+      },
+    });
+    s.clock.t = 70;
+    report({ phase: "group", done: 0, total: null });
+    s.flushFrames();
+    expect(s.store.getState().import).toMatchObject({
+      phases: {
+        normalize: { done: 3, total: 6, diagnostics: 2, endedAt: 70 },
+        group: { startedAt: 70, endedAt: null },
+      },
+    });
   });
 
   it("keeps the snapshot identity until something changes", async () => {
@@ -146,6 +184,7 @@ describe("session store (ADR-0008)", () => {
       kind: "importing",
       fileName: "new.har",
       progress: null,
+      phases: {},
     });
     expect(s.store.getState().summary).toBeNull();
   });

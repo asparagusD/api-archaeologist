@@ -55,7 +55,7 @@ describe("import request", () => {
     });
   });
 
-  it("reports real phases in order, each adding up: read bytes, parse, normalize k of n", async () => {
+  it("reports real phases in order, each adding up: read bytes, parse, normalize k of n, group", async () => {
     const text = malformedEntries();
     const file = fileOf(text);
     const progress = (await run(file)).flatMap((m) =>
@@ -64,11 +64,57 @@ describe("import request", () => {
     expect(progress[0]).toEqual(["read", 0, file.size]);
     expect(progress[1]).toEqual(["read", file.size, file.size]);
     expect(progress[2]).toEqual(["parse", 0, null]);
-    const normalize = progress.slice(3);
+    const normalize = progress.slice(3, -1);
     expect(normalize.every(([phase]) => phase === "normalize")).toBe(true);
     const done = normalize.map(([, d]) => d as number);
     expect(done).toEqual([...done].sort((a, b) => a - b));
     expect(normalize.at(-1)).toEqual(["normalize", 12, 12]);
+    // Grouping has no honest partial count: it is reported started, with no total.
+    expect(progress.at(-1)).toEqual(["group", 0, null]);
+  });
+
+  it("carries a value-free diagnostics count on normalize progress only", async () => {
+    const messages = await run(fileOf(malformedEntries()));
+    const counts = messages.flatMap((m) =>
+      m.type === "progress" && m.phase === "normalize" ? [m.diagnostics] : [],
+    );
+    expect(counts.length).toBeGreaterThan(0);
+    expect(counts.every((n) => typeof n === "number" && n >= 0)).toBe(true);
+    expect(
+      messages.some((m) => m.type === "progress" && m.phase !== "normalize" && "diagnostics" in m),
+    ).toBe(false);
+    expect(
+      isWorkerResponse({
+        sessionId: 1,
+        requestId: 1,
+        type: "progress",
+        phase: "group",
+        done: 0,
+        total: null,
+      }),
+    ).toBe(true);
+    expect(
+      isWorkerResponse({
+        sessionId: 1,
+        requestId: 1,
+        type: "progress",
+        phase: "normalize",
+        done: 1,
+        total: 2,
+        diagnostics: -1,
+      }),
+    ).toBe(false);
+    expect(
+      isWorkerResponse({
+        sessionId: 1,
+        requestId: 1,
+        type: "progress",
+        phase: "read",
+        done: 1,
+        total: 2,
+        diagnostics: 1,
+      }),
+    ).toBe(false);
   });
 
   it("answers invalid input with its error kind and value-free diagnostic", async () => {

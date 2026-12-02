@@ -142,6 +142,18 @@
   --size-dialog: 560px;
   --size-rule-sm: 14px; /* assumption: legend sample lines are not measured in the handoff */
   --size-rule-md: 28px;
+  /* Import screens (C9.2, handoff S01, S02, measured on the 1280 artboards). */
+  --size-import-main: 590px; /* empty screen: intro, drop area, privacy line */
+  --size-import-aside: 512px; /* the how-to frame and its steps */
+  --size-import-run: 764px; /* the phase list */
+  --size-import-so-far: 340px; /* diagnostics so far */
+  --size-dropzone: 248px; /* drop area height */
+  --size-howto-panel: 248px; /* one panel of the how-to drawing */
+  --size-phase-label: 132px;
+  --size-phase-meta: 96px;
+  --size-howto-bar: 6px; /* the request rows drawn in step 2 (solid fill, not a grammar line) */
+  --measure-intro: 520px; /* intro paragraph */
+  --gutter-import: calc(var(--sp-9) + var(--sp-6)); /* 64: S01 and S02 side margins */
 
   /* ---------- Motion (C8.4, ADR-0024, ADR-0029; docs/design/MOTION.md). Values are the
      handoff storyboards' (design/HANDOFF_SUMMARY.md); curves are the Emil Kowalski tables'.

@@ -23,13 +23,28 @@ export interface Screen {
 
 export const LAB_PAGES = ["tokens", "grammar", "controls", "overlays", "motion", "shell"] as const;
 
+/** Import screen states drawn in the lab from sample props (src/lab/ImportLab.tsx). */
+export const IMPORT_LAB_STATES = [
+  "empty",
+  "over",
+  "not-a-har",
+  "too-large",
+  "running",
+  "grouping",
+] as const;
+
 export const SCREENS: readonly Screen[] = [
   ...LAB_PAGES.map((p) => ({
     id: `lab-${p}`,
     path: `/lab.html#${p}`,
     waitFor: p === "shell" ? ".shell" : ".lab main",
   })),
-  { id: "app-empty", path: "/", waitFor: ".shell" },
+  ...IMPORT_LAB_STATES.map((s) => ({
+    id: `lab-import-${s}`,
+    path: `/lab.html#import/${s}`,
+    waitFor: s === "running" || s === "grouping" ? ".phases" : ".dropzone",
+  })),
+  { id: "app-empty", path: "/", waitFor: ".dropzone" },
   {
     id: "app-imported",
     path: "/",
@@ -40,7 +55,19 @@ export const SCREENS: readonly Screen[] = [
     id: "app-not-a-har",
     path: "/",
     importFile: { name: "notes.json", text: "{}" },
-    waitFor: "text=This file could not be opened",
+    waitFor: ".import-failure",
+  },
+  {
+    id: "app-not-json",
+    path: "/",
+    importFile: { name: "notes.har", text: "not json at all" },
+    waitFor: ".import-failure",
+  },
+  {
+    id: "app-truncated",
+    path: "/",
+    importFile: { name: "cut.har", text: '{"log": {"entries": [' },
+    waitFor: ".import-failure",
   },
 ];
 
@@ -79,6 +106,7 @@ export const COMMITTED: readonly string[] = [
   screenFile("light", "1280x800", "lab-shell"),
   screenFile("dark", "1280x800", "lab-shell"),
   screenFile("light", "1024x640", "app-imported"),
+  screenFile("light", "1280x800", "lab-import-running"),
   detailFile("light", "grammar-row-1"),
   detailFile("dark", "key-strip"),
 ];

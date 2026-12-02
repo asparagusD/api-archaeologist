@@ -43,7 +43,7 @@ export type Phase = "read" | IngestPhase;
 export type FailedCode = "file-read-failed" | "internal-error";
 
 /** Honest progress: `done` comes from the loop doing the work; `total` is null when unknown. */
-export type Progress = { phase: Phase; done: number; total: number | null };
+export type Progress = { phase: Phase; done: number; total: number | null; diagnostics?: number };
 
 export type WorkerResponse = Envelope &
   (
@@ -66,7 +66,7 @@ export type WorkerResponse = Envelope &
     | { type: "refused"; reason: RefusedReason }
   );
 
-const PHASES: readonly string[] = ["read", "parse", "normalize"] satisfies Phase[];
+const PHASES: readonly string[] = ["read", "parse", "normalize", "group"] satisfies Phase[];
 const READ_ERRORS: readonly string[] = [
   "too-large",
   "too-deep",
@@ -457,8 +457,10 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
   switch (value["type"]) {
     case "progress":
       return (
-        onlyKeys(value, [...envelope, "phase", "done", "total"]) &&
+        onlyKeys(value, [...envelope, "phase", "done", "total", "diagnostics"]) &&
         PHASES.includes(value["phase"] as string) &&
+        (value["diagnostics"] === undefined ||
+          (value["phase"] === "normalize" && isCount(value["diagnostics"]))) &&
         isCount(value["done"]) &&
         (value["total"] === null || isCount(value["total"]))
       );
