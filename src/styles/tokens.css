@@ -162,6 +162,7 @@
   --size-col-method: 48px;
   --size-col-status: 44px; /* up to four status digits */
   --size-col-ev: 24px; /* evidence glyph */
+  --size-chain-box: 88px; /* a chain box at its narrowest: the caption "PARAMETER" and padding */
   --size-status-dist: 120px; /* status distribution strip in the readouts (handoff S03a) */
   --size-col-caption: 52px; /* ORIGIN, METHOD, SORT captions */
   --size-value: 160px; /* one observed value in a table cell before it truncates */

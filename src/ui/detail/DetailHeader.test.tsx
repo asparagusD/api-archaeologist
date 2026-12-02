@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { safeText } from "../../../tests/support/viewModels.ts";
+import { emptyDetail, safeText } from "../../../tests/support/viewModels.ts";
 import type { EndpointRow } from "../../engine/view/types";
 import { installWaapi } from "../../motion/waapi.fake";
 import { DetailHeader } from "./DetailHeader";
@@ -83,5 +83,42 @@ describe("selection travel (C10.4b, storyboard 4)", () => {
     expect(waapi.all).toHaveLength(1);
     expect(waapi.all[0]?.options.duration).toBe(120);
     expect(waapi.all[0]?.frames.every((f) => f.transform === undefined)).toBe(true);
+  });
+});
+
+describe("path chain (C10.7f, handoff S03a)", () => {
+  const detailOf = (r: EndpointRow) => ({
+    ...emptyDetail(r),
+    segments: [
+      { kind: "literal" as const, text: safeText("users") },
+      { kind: "param" as const, name: safeText("id"), rules: ["N2" as const], distinct: 3 },
+    ],
+  });
+
+  it("shows the origin's host, the full origin in its title, and joins boxes with grammar links", () => {
+    const r = { ...row("p"), origin: safeText("https://paths.example.com:443") };
+    render(<DetailHeader row={r} detail={detailOf(r)} />);
+    const chain = document.querySelector(".chain");
+    const origin = chain?.querySelector(".chain-box .chain-value");
+    expect(origin?.textContent).toBe("paths.example.com");
+    expect(origin?.closest(".chain-box")?.getAttribute("title")).toBe(
+      "https://paths.example.com:443",
+    );
+    const boxes = chain?.querySelectorAll(".chain-box") ?? [];
+    const links = [...(chain?.querySelectorAll(".chain-link") ?? [])];
+    expect(links).toHaveLength(boxes.length - 1);
+    // Into the parameter box the link takes the template's level (inferred: dashed).
+    const styles = links.map((l) =>
+      ["observed", "inferred", "uncertain"].find((st) => l.querySelector(`.g-${st}`) !== null),
+    );
+    expect(styles).toEqual(["observed", "inferred", "observed"]);
+  });
+
+  it("keeps a non-default port and an http origin's scheme", () => {
+    const r = { ...row("q"), origin: safeText("http://localhost:8080") };
+    render(<DetailHeader row={r} detail={detailOf(r)} />);
+    expect(document.querySelector(".chain .chain-value")?.textContent).toBe(
+      "http://localhost:8080",
+    );
   });
 });

@@ -38,12 +38,14 @@
 }
 
 /* The chain: origin, segments, method; parameter boxes in the template's line style. */
+/* One row, joined by grammar links (handoff S03a, C10.7f): boxes shrink and truncate their
+   value rather than wrap into a second row. */
 .chain {
   display: flex;
   flex: 0 1 auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
-  row-gap: var(--sp-4);
+  align-items: stretch;
   max-width: 50%;
   margin: 0;
   padding: 0;
@@ -51,19 +53,22 @@
 }
 .chain-box {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   flex-direction: column;
-  min-width: 0;
+  min-width: var(--size-chain-box); /* never narrower than its caption */
   max-width: var(--size-value);
   padding: var(--sp-2) var(--sp-4);
   background: var(--surface);
   border: var(--bw-hair) solid var(--ink);
 }
-.chain > li + li {
-  margin-left: var(--sp-5);
+.chain-link {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
 }
 .chain-gap {
   align-self: center;
+  padding: 0 var(--sp-3);
   font-family: var(--font-data);
   color: var(--ink-2);
 }

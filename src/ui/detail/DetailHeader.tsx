@@ -9,8 +9,8 @@
 // (translate only, 260 ms) and the serif title fades in between 40% and 60%. The title is in
 // the DOM throughout. Without a recorded origin the header swaps at once; reduced motion fades
 // the title in 120 ms.
-import { useLayoutEffect, useRef, useState } from "react";
-import type { EndpointDetail, EndpointRow } from "../../engine/view/types";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import type { EndpointDetail, EndpointRow, EvidenceLevel } from "../../engine/view/types";
 import { interrupt, play } from "../../motion/play";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { DURATION } from "../../motion/tokens";
@@ -20,49 +20,73 @@ import { Evidence, EvidenceRule } from "../primitives/Evidence";
 import { Corners } from "../primitives/Overlays";
 import { StatusBar, statusReadout } from "../primitives/StatusBar";
 import { TemplatePath } from "../sidebar/TemplatePath";
-import { count, ms } from "./overviewText";
+import { count, ms, observedLevel } from "./overviewText";
 
 interface Props {
   row: EndpointRow;
   detail: EndpointDetail | null;
 }
 
-/** Above three segments the chain keeps the first and last with "…" between, like the list. */
+/** Above two segments the chain keeps the first and last with "…" between, like the list, so
+ *  it stays on one row within its half of the header (C10.7f). */
 function chainSegments(
   detail: EndpointDetail,
 ): readonly (EndpointDetail["segments"][number] | null)[] {
   const all = detail.segments;
   const first = all[0];
   const last = all.at(-1);
-  return all.length > 3 && first !== undefined && last !== undefined ? [first, null, last] : all;
+  return all.length > 2 && first !== undefined && last !== undefined ? [first, null, last] : all;
+}
+
+/** The chain's origin: the host when the scheme is https on its default port (the evidence
+ *  line beside it and the box's title keep the whole origin); anything else as written. */
+export function chainOrigin(origin: string): string {
+  const m = /^https:\/\/([^/:]+)(?::443)?$/.exec(origin);
+  return m?.[1] ?? origin;
+}
+
+/** A link between two boxes in the grammar (handoff S03a): solid where the next box was
+ *  observed, the template's level into a parameter box. */
+function ChainLink({ level }: { level: EvidenceLevel }) {
+  return (
+    <li className="chain-link" aria-hidden="true">
+      <EvidenceRule level={level} length="sm" />
+    </li>
+  );
 }
 
 function Chain({ row, detail }: { row: EndpointRow; detail: EndpointDetail }) {
+  const observed = observedLevel(row.requestCount);
+  const parts = chainSegments(detail);
   return (
     <ol className="chain" aria-label="Path chain">
-      <li className="chain-box">
+      <li className="chain-box" title={row.origin}>
         <span className="chain-caption">Origin</span>
-        <span className="chain-value">{row.origin}</span>
+        <span className="chain-value">{chainOrigin(row.origin)}</span>
       </li>
-      {chainSegments(detail).map((s, i) =>
-        s === null ? (
-          <li key={i} className="chain-gap" aria-label="more segments">
-            …
-          </li>
-        ) : s.kind === "param" ? (
-          <li key={i} className="chain-box chain-param">
-            <Evidence level={row.templateLevel} shape="frame" className="chain-frame">
-              <span className="chain-caption">Parameter</span>
-              <span className="chain-value">{`{${s.name}}`}</span>
-            </Evidence>
-          </li>
-        ) : (
-          <li key={i} className="chain-box">
-            <span className="chain-caption">Segment</span>
-            <span className="chain-value">{s.text === "" ? "(empty)" : s.text}</span>
-          </li>
-        ),
-      )}
+      {parts.map((s, i) => (
+        <Fragment key={i}>
+          <ChainLink level={s !== null && s.kind === "param" ? row.templateLevel : observed} />
+          {s === null ? (
+            <li className="chain-gap" aria-label="more segments">
+              …
+            </li>
+          ) : s.kind === "param" ? (
+            <li className="chain-box chain-param">
+              <Evidence level={row.templateLevel} shape="frame" className="chain-frame">
+                <span className="chain-caption">Parameter</span>
+                <span className="chain-value">{`{${s.name}}`}</span>
+              </Evidence>
+            </li>
+          ) : (
+            <li className="chain-box">
+              <span className="chain-caption">Segment</span>
+              <span className="chain-value">{s.text === "" ? "(empty)" : s.text}</span>
+            </li>
+          )}
+        </Fragment>
+      ))}
+      <ChainLink level={observed} />
       <li className="chain-box">
         <span className="chain-caption">Method</span>
         <span className="chain-value">{row.method}</span>
