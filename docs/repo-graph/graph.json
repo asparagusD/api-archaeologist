@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2730,
+  "fileCount": 2747,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -261,7 +261,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
-      "fileCount": 4
+      "fileCount": 7
     },
     {
       "id": "design/shots/desktop/**",
@@ -1268,16 +1268,34 @@
       "purpose": "Display escaping shared by the Safe constructors, the CLI report and exports: control, DEL, C1, zero-width, bidirectional and U+2028/U+2029 line separator characters become \\u{..}."
     },
     {
+      "id": "src/lab/GrammarLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page for the line grammar and data marks: every variant of every component in both themes, synthetic data."
+    },
+    {
+      "id": "src/lab/Lab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab shell: hash navigation between lab pages and the system/light/dark theme switch."
+    },
+    {
       "id": "src/lab/README.md",
       "type": "file",
       "layer": "app",
       "purpose": "Folder purpose: the development-only Stratum lab, never a build input and never imported by the app."
     },
     {
+      "id": "src/lab/ThemePanes.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Renders lab samples twice, in a light and a dark pane side by side, using color-scheme per pane."
+    },
+    {
       "id": "src/lab/TokensLab.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "Lab token page: colour chips with computed OKLCH, hex and contrast, live WCAG table of used pairs, type scale, space and radius, line grammar at 1x and 2x, theme radio."
+      "purpose": "Lab token page: colour chips with computed OKLCH, hex and contrast, live WCAG table of used pairs, type scale, space and radius, line grammar drawn by the primitives at 1x and 2x."
     },
     {
       "id": "src/lab/color.test.ts",
@@ -1301,7 +1319,7 @@
       "id": "src/lab/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "Development-only entry of the Stratum lab (lab.html); not a build input."
+      "purpose": "Development-only entry of the Stratum lab (lab.html), rendering the lab shell; not a build input."
     },
     {
       "id": "src/lab/pairs.ts",
@@ -1437,6 +1455,60 @@
       "purpose": "Words for the import screen: a label for every diagnostic code (exhaustive by type), phase text, decimal size formatting, group lines with find numbers, the soft-limit warning, and reason plus advice for each read error kind and failure."
     },
     {
+      "id": "src/ui/primitives/Chips.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Chips: method label, status class chip and digits, evidence chip framed by its level, traffic-class chip (always dashed, an inference)."
+    },
+    {
+      "id": "src/ui/primitives/Evidence.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Line-grammar wrappers: lineStyleFor maps an evidence level to solid, dashed or dotted; Evidence, EvidenceRule and Withheld (hatch plus [REDACTED], no children)."
+    },
+    {
+      "id": "src/ui/primitives/FindNumber.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Find number: № plus digits padded to the capture largest (at least 4), tabular, optional range and tag frame."
+    },
+    {
+      "id": "src/ui/primitives/PresencePie.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Presence pie: k of n as a small pie (full only at k = n, at most 94% otherwise, dotted ring when seen once) with the count and an accessible name; count only when there is no whole."
+    },
+    {
+      "id": "src/ui/primitives/Progress.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Determinate progress: solid ink fill in a bordered block, role progressbar, real counts only."
+    },
+    {
+      "id": "src/ui/primitives/StatusBar.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Status distribution: a continuous bar split by status class in exact proportion, with the counts spelled out as its accessible name."
+    },
+    {
+      "id": "src/ui/primitives/data.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Data-mark styles: chips, method labels by weight and slant, status swatches and digits, presence pie, find number, status distribution bar, progress."
+    },
+    {
+      "id": "src/ui/primitives/grammar.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The only stylesheet that draws the line grammar: underline, frame and rule in observed (solid), inferred (dashed 4/3), uncertain (dotted 1/2), and the withheld hatch bar with [REDACTED]."
+    },
+    {
+      "id": "src/ui/primitives/grammar.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests that each evidence level maps to its line style, withheld is always [REDACTED], and pie, find number, chips, status bar and progress follow the handoff rules."
+    },
+    {
       "id": "src/ui/theme.test.ts",
       "type": "file",
       "layer": "ui",
@@ -1531,6 +1603,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Checks the bundled fonts are the pinned upstream files, declared with local URLs, loaded by the entry stylesheet, licensed in public/licenses and recorded in THIRD_PARTY_NOTICES.md."
+    },
+    {
+      "id": "tests/config/grammar.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Tests the grammar check: the repo passes, each violation kind is flagged, comments and copy are ignored, allowed files pass, the CLI fails on a temporary violation."
     },
     {
       "id": "tests/config/lab.test.ts",
@@ -1868,6 +1946,12 @@
       "type": "file",
       "layer": "tools",
       "purpose": "npm run golden:update: rewrites tests/golden/out/<fixture>/ from the engine, printing a readable diff for every changed, added or removed file; run by hand only."
+    },
+    {
+      "id": "tools/grammar/check.mjs",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Line-grammar check run with lint: rejects dashed/dotted borders, the dash/dot/hatch patterns, dash arrays and grammar classes outside the grammar primitives."
     },
     {
       "id": "tools/repo_graph/build.mjs",
@@ -3662,13 +3746,83 @@
     },
     {
       "from": "src/engine/view/types.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
       "to": "src/engine/view/safe.ts",
       "kind": "type-import"
     },
     {
-      "from": "src/lab/TokensLab.tsx",
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/lab/ThemePanes.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/Progress.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/StatusBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
       "to": "pkg:react",
       "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/GrammarLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/TokensLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/ui/theme.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ThemePanes.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/lab/TokensLab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/lab/TokensLab.tsx",
@@ -3682,7 +3836,7 @@
     },
     {
       "from": "src/lab/TokensLab.tsx",
-      "to": "src/ui/theme.ts",
+      "to": "src/ui/primitives/Evidence.tsx",
       "kind": "import"
     },
     {
@@ -3707,7 +3861,7 @@
     },
     {
       "from": "src/lab/main.tsx",
-      "to": "src/lab/TokensLab.tsx",
+      "to": "src/lab/Lab.tsx",
       "kind": "import"
     },
     {
@@ -3964,6 +4118,76 @@
       "from": "src/ui/importText.ts",
       "to": "src/worker/protocol.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Chips.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Chips.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Evidence.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Evidence.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/StatusBar.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/Progress.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/StatusBar.tsx",
+      "kind": "import"
     },
     {
       "from": "src/ui/theme.test.ts",
@@ -4288,6 +4512,41 @@
     {
       "from": "tests/config/fonts.test.ts",
       "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "node:os",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "tools/grammar/check.mjs",
       "kind": "import"
     },
     {
@@ -5133,6 +5392,21 @@
     {
       "from": "tools/golden/update.ts",
       "to": "tools/golden/exports.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/grammar/check.mjs",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/grammar/check.mjs",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tools/grammar/check.mjs",
+      "to": "node:url",
       "kind": "import"
     },
     {

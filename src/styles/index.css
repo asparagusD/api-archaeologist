@@ -4,6 +4,9 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./fonts.css";
+@import "../ui/primitives/data.css";
+/* Last, so a grammar frame always wins over a component border. */
+@import "../ui/primitives/grammar.css";
 
 /* Themes come only from tokens (light-dark()); the dark: variant would miss "system + OS dark". */
 @custom-variant dark (&:not(*));

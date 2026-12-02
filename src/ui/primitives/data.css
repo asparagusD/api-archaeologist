@@ -1,0 +1,198 @@
+/* Data marks (C8.3a, handoff C03): chips, method labels, status classes, presence pie, find
+   number, status distribution and progress. Tokens only; no grammar marks here (grammar.css). */
+
+/* ---------- Chip ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--size-chip);
+  padding: 0 var(--sp-3);
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* ---------- Method: weight and slant first, tint second ---------- */
+.method {
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-method);
+}
+.method-get,
+.method-other {
+  font-weight: var(--fw-regular);
+  color: var(--ink-2);
+}
+.method-post,
+.method-put {
+  font-weight: var(--fw-bold);
+  color: var(--method-tint-post);
+}
+.method-patch {
+  font-weight: var(--fw-bold);
+  font-style: italic;
+  color: var(--method-tint-post);
+}
+.method-delete {
+  font-weight: var(--fw-bold);
+  color: var(--method-tint-del);
+  letter-spacing: var(--tracking-caption);
+}
+.method-head,
+.method-options {
+  font-weight: var(--fw-regular);
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+/* ---------- Status class ---------- */
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: var(--size-swatch);
+  height: var(--size-swatch);
+  background: var(--ink-2);
+}
+.swatch[data-class="2"] {
+  background: var(--s2);
+}
+.swatch[data-class="3"] {
+  background: var(--s3);
+}
+.swatch[data-class="4"] {
+  background: var(--s4);
+}
+.swatch[data-class="5"] {
+  background: var(--s5);
+}
+.status-digits {
+  display: inline-flex;
+  gap: var(--sp-2);
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+.status-digits > [data-class="1"] {
+  color: var(--ink-2);
+}
+.status-digits > [data-class="2"] {
+  color: var(--s2);
+}
+.status-digits > [data-class="3"] {
+  color: var(--s3);
+}
+.status-digits > [data-class="4"] {
+  color: var(--s4);
+}
+.status-digits > [data-class="5"] {
+  color: var(--s5);
+}
+
+/* ---------- Presence pie ---------- */
+.pie {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--ink);
+}
+.pie-mark {
+  flex: none;
+  width: var(--size-pie);
+  height: var(--size-pie);
+}
+.pie-mark[data-size="sm"] {
+  width: var(--size-pie-sm);
+  height: var(--size-pie-sm);
+}
+.pie-mark[data-size="lg"] {
+  width: var(--size-pie-lg);
+  height: var(--size-pie-lg);
+}
+.pie-wedge {
+  fill: currentColor;
+}
+.pie-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line-width);
+}
+.pie-count {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Find number ---------- */
+.find {
+  font-family: var(--font-data);
+  font-size: var(--fs-find);
+  line-height: 1;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.find-tag {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-3);
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* ---------- Status distribution ---------- */
+.status-bar {
+  display: flex;
+  min-width: var(--size-rule-md);
+  height: var(--size-status-bar);
+  border: var(--bw-hair) solid var(--ink);
+  background: var(--surface);
+}
+.status-bar-seg {
+  display: block;
+  height: 100%;
+}
+.status-bar-seg[data-class="1"] {
+  background: var(--ink-2);
+}
+.status-bar-seg[data-class="2"] {
+  background: var(--s2);
+}
+.status-bar-seg[data-class="3"] {
+  background: var(--s3);
+}
+.status-bar-seg[data-class="4"] {
+  background: var(--s4);
+}
+.status-bar-seg[data-class="5"] {
+  background: var(--s5);
+}
+
+/* ---------- Progress: a solid fill, never bands ---------- */
+.progress {
+  display: block;
+  height: var(--size-progress);
+  border: var(--bw-hair) solid var(--ink);
+  background: var(--surface);
+  overflow: hidden;
+}
+.progress-mini {
+  display: inline-block;
+  flex: none;
+  width: var(--size-progress-mini);
+  vertical-align: middle;
+}
+.progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: 0 50%;
+}

@@ -2,10 +2,10 @@
 // hex and contrast, the pairs the system uses with live WCAG ratios, the type scale, spacing,
 // radii and the four line styles at 1x and 2x. Values are read from the rendered CSS, so the
 // page shows what the stylesheet really produces in the current theme.
-import { useState } from "react";
 import { contrastRatio, oklchToHex, parseOklch } from "./color";
 import { PAIRS } from "./pairs";
-import { applyTheme, readTheme, type ThemePreference } from "../ui/theme";
+import type { EvidenceLevel } from "../engine/view/types";
+import { EvidenceRule, Withheld } from "../ui/primitives/Evidence";
 
 const COLOURS = [
   "ground",
@@ -42,11 +42,11 @@ const TYPE = [
   ["caption", "fs-caption", "font-ui", "INFERRED"],
 ] as const;
 const SPACE = ["sp-1", "sp-2", "sp-3", "sp-4", "sp-5", "sp-6", "sp-7", "sp-8", "sp-9"];
-const LINES = [
-  ["observed", "line-solid", "solid: seen in the capture"],
-  ["inferred", "line-dash", "dashed: inferred by the tool"],
-  ["uncertain", "line-dot", "dotted: uncertain"],
-] as const;
+const LINES: [EvidenceLevel, string][] = [
+  ["Observed multiple times", "solid: seen in the capture"],
+  ["Inferred from multiple samples", "dashed: inferred by the tool"],
+  ["Uncertain", "dotted: uncertain"],
+];
 
 /** Hex of a colour token as the browser resolves it right now. */
 function resolved(name: string): { text: string; hex: string; alpha: number } {
@@ -60,28 +60,8 @@ function resolved(name: string): { text: string; hex: string; alpha: number } {
 }
 
 export function TokensLab() {
-  const [theme, setTheme] = useState<ThemePreference>(readTheme);
-  // Apply before re-rendering, so the values below are read in the new theme.
-  const choose = (t: ThemePreference) => {
-    applyTheme(t);
-    setTheme(t);
-  };
-
   return (
-    <main className="lab">
-      <header className="lab-head">
-        <h1 className="lab-title">Stratum tokens</h1>
-        <fieldset className="lab-theme">
-          <legend>Theme</legend>
-          {(["system", "light", "dark"] as const).map((t) => (
-            <label key={t}>
-              <input type="radio" name="theme" checked={theme === t} onChange={() => choose(t)} />
-              {t}
-            </label>
-          ))}
-        </fieldset>
-      </header>
-
+    <div className="lab-page">
       <section aria-labelledby="h-colour">
         <h2 id="h-colour">Colour</h2>
         <ul className="lab-chips">
@@ -169,21 +149,19 @@ export function TokensLab() {
         <h2 id="h-lines">Line grammar at 1x and 2x</h2>
         {[1, 2].map((zoom) => (
           <div key={zoom} className={zoom === 2 ? "lab-lines lab-zoom" : "lab-lines"}>
-            {LINES.map(([name, cls, label]) => (
-              <p key={name} className="lab-line-row">
-                <span className={`lab-line ${cls}`} />
+            {LINES.map(([level, label]) => (
+              <p key={level} className="lab-line-row">
+                <EvidenceRule level={level} />
                 <span>{label}</span>
               </p>
             ))}
             <p className="lab-line-row">
-              <span className="lab-hatch">
-                <span>[REDACTED]</span>
-              </span>
+              <Withheld />
               <span>hatched: withheld</span>
             </p>
           </div>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

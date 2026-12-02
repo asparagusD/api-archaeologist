@@ -81,6 +81,7 @@
   --fw-semibold: 600;
   --fw-bold: 700;
   --tracking-caption: 0.06em;
+  --tracking-method: 0.02em;
 
   /* ---------- Space ---------- */
   --sp-1: 2px;
@@ -115,6 +116,17 @@
   --size-chip-sidebar: 24px;
   --size-status-bar: 6px; /* status distribution bar */
   --size-corner-mark: 8px;
+  --size-redaction-code: 18px; /* redaction bar inside the code viewer */
+  --size-hatch-swatch: 40px; /* hatch area of a redaction bar (stratum.css .red > .h) */
+  --size-hatch-swatch-h: 12px;
+  --size-pie-sm: 12px; /* dense tables */
+  --size-pie: 14px;
+  --size-pie-lg: 16px; /* the Key */
+  --size-swatch: 8px; /* status class square */
+  --size-progress: 8px;
+  --size-progress-mini: 22px;
+  --size-rule-sm: 14px; /* assumption: legend sample lines are not measured in the handoff */
+  --size-rule-md: 28px;
 
   /* ---------- Line grammar (exact patterns; start at the element's left/top edge) ---------- */
   --line-width: 1px;

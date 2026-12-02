@@ -456,6 +456,8 @@ Time: planned 7 h / actual —
     (ADR-0026). C8.2b: bundled fonts and THIRD_PARTY_NOTICES.md, theme preference applied
     before first paint, localStorage limited to that one value (ADR-0027).
 - [ ] C8.3 line grammar + primitives
+  - C8.3a: grammar wrappers (level-driven), withheld, pie, find number, chips, status bar,
+    progress; grammar check in lint. Next: b controls, c overlays.
 - [ ] C8.4 motion language
 - [ ] C8.5 shell + title bar
 - [ ] C8.6 design-language skill + screenshots
