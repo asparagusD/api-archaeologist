@@ -130,6 +130,12 @@
 .btn-load[data-on] {
   visibility: visible;
 }
+/* A label and its keyboard hint sit 8 px apart (handoff S07), whatever the markup spacing. */
+.btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
 .btn[data-loading] .btn-label {
   opacity: var(--opacity-loading);
 }
@@ -152,9 +158,6 @@
   font-family: var(--font-data);
   font-size: var(--fs-caption);
   line-height: 1;
-}
-.btn .kbd {
-  margin-left: var(--sp-1);
 }
 .btn-primary .kbd {
   background: transparent;
