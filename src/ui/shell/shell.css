@@ -59,18 +59,21 @@
 }
 
 /* ---------- Key strip and status line ---------- */
+/* One row, 32 px including its rule (handoff C03, M01), at every width: the Key never wraps;
+   the status line gives way first and ends in an ellipsis (screen readers still get it all). */
 .shell-key {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--sp-7);
-  min-height: var(--size-key);
+  gap: var(--sp-7);
+  height: var(--size-key);
   padding: 0 var(--sp-5);
   border-top: var(--bw-hair) solid var(--ink-border);
   background: var(--ground);
   font-size: var(--fs-caption);
+  white-space: nowrap;
 }
 .shell-key-title {
+  flex: none;
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-title);
@@ -78,8 +81,8 @@
 }
 .shell-key-items {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-7);
+  flex: none;
+  gap: var(--sp-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -88,26 +91,26 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-4);
-  white-space: nowrap;
 }
-/* The status line and the hint stay together at the right; at 1024 wide they wrap under the
-   Key as one row, so neither the legend nor the status is cut. */
 .shell-key-end {
   display: flex;
-  flex: 1 0 auto;
+  flex: 1 1 0;
   justify-content: flex-end;
-  gap: var(--sp-7);
-  min-height: var(--size-key);
   align-items: center;
+  gap: var(--sp-7);
+  min-width: 0;
 }
 .shell-status {
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   color: var(--ink-2);
+  text-overflow: ellipsis;
 }
 .shell-key-hint {
+  flex: none;
   color: var(--ink-2);
   font-family: var(--font-data);
-  white-space: nowrap;
 }
 
 /* ---------- The plain import page inside the shell (until C9) ---------- */

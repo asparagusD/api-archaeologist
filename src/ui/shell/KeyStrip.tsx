@@ -33,9 +33,14 @@ export function KeyStrip({ shown, status }: { shown: boolean; status?: ReactNode
           </ul>
         </>
       )}
-      {/* Status and hint wrap together: under the Key when the window is narrow. */}
+      {/* The status line shrinks first, with an ellipsis; its full text is in the title. */}
       <span className="shell-key-end">
-        <p className="shell-status" role="status" aria-live="polite">
+        <p
+          className="shell-status"
+          role="status"
+          aria-live="polite"
+          title={typeof status === "string" ? status : undefined}
+        >
           {status}
         </p>
         <span className="shell-key-hint">{shown ? "Ctrl L hides" : "Ctrl L shows the Key"}</span>
