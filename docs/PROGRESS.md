@@ -668,6 +668,44 @@ Gate: G6
     src/motion/timing.ts and `--r-round`; tokens.test.ts now fails on either. Kept outside: the
     download revoke delay in src/platform/browser.ts (browser plumbing, not design).
 
+G6: FAIL (2026-12-03) the independent sign-off answered "distinctive: yes, finished: no" with
+concrete visible defects (below). Checks run on `52542d4`:
+
+| Check | Result | Evidence |
+|---|---|---|
+| Line grammar | Pass | `lint:grammar` (C8.3a check): "grammar check OK"; no dashed, dotted or hatched mark outside the five grammar files |
+| Tokens | Pass after C10.Ga | search of src/ for colour literals, durations and radii outside src/styles and src/motion: only colour-maths helpers in src/lab/color.ts and the platform revoke delay; tokens.test.ts enforces it |
+| States | Pass with a gap | `npm run shots`, lab-controls in both themes: buttons (4 kinds), search, checkbox, switch, segmented show default, hover, active, focus, disabled, loading ("instant: no loading" where none). Gap: tabs show five, no loading cell or note |
+| Handoff deviations | Pass | CRITIQUE-2.md: every open item (12–26) has a written reason |
+| Motion | Pass | review-animations re-review: Approve (C10.6); reduced-motion walk clean (C10.6); BENCHMARKS "Motion review": no frame over 50 ms caused by animation, 0 ms forced layout during motion |
+| Contrast | Pass | tests/config/tokens.test.ts: every PAIRS entry meets WCAG AA in light and dark (in `npm run verify`, 1483 tests) |
+| Impeccable detector | Pass | `impeccable detect --json src/ui src/lab src/styles`: `[]` |
+| Independent sign-off | **Fail** | second-opinion subagent, brief + docs/screenshots/: "Distinctive: yes, Finished: no" |
+
+Sign-off defects, confirmed on the fresh 1024×640 shot where marked (✓):
+
+1. ✓ Parameters at 1024: the table runs to the window edge past the readouts and tab rule
+   (~999 px); EVIDENCE "Uncertain" sits flush with no gutter.
+2. ✓ Endpoint title breaks inside a path segment at its hyphen ("/ctrl-" / "segment").
+3. Overview: "k of n" counts ragged (about x 1170 and 1216 at 1280) because the level boxes
+   differ in width.
+4. Export dialog: one kind of opt-in drawn as a switch above a checkbox; the switch state is
+   hard to read (CRITIQUE-2 #25 kept it, after S04a).
+5. Sidebar EV column and summary line: inferred and observed read as typed "--" and "—"
+   (CRITIQUE-2 #15, deferred).
+6. "Responses 200 3" lacks the "×" the status readout uses.
+7. ✓ 1/1 presence pie at 1024 reads as a sunburst.
+8. ✓ Key strip status truncated at 1024 ("Opened: 6 en…").
+9. Corner registration marks not visible at 1280 (CRITIQUE-2 #13, deferred).
+10. ~50 px dead gap under "From 3 original paths"; the template's count sits above the box
+    baseline.
+11. Unconfirmed: sidebar CLASSES digits may carry a green tint in dark.
+
+Also seen in the gate: the lab search field clips its placeholder ("Filter endpoin").
+
+Next: C10.8 fixes 1–4, 6–8, 10, 11 and the tabs' loading cell; it decides 5 and 9 with an ADR
+against the handoff; then G6 runs again.
+
 ## C11 release
 
 Time: planned — / actual —
