@@ -55,6 +55,7 @@ export function SortableTable<T>({ label, columns, groups, rowKey, rowLabel }: P
             <th
               key={c.key}
               scope="col"
+              data-col={c.key}
               className={c.numeric === true ? "num" : undefined}
               aria-sort={
                 c.compare === undefined ? undefined : sort?.key === c.key ? sort.dir : "none"
@@ -65,10 +66,13 @@ export function SortableTable<T>({ label, columns, groups, rowKey, rowLabel }: P
               ) : (
                 <button type="button" className="sort" onClick={() => press(c.key)}>
                   {c.label}
-                  <span className="sort-mark" aria-hidden="true">
-                    {sort?.key === c.key ? (
-                      <Icon name={sort.dir === "ascending" ? "chevronUp" : "chevronDown"} />
-                    ) : null}
+                  {/* One chevron that turns (C10.4d): the rows themselves reorder at once. */}
+                  <span
+                    className="sort-mark"
+                    aria-hidden="true"
+                    data-dir={sort?.key === c.key ? sort.dir : undefined}
+                  >
+                    {sort?.key === c.key ? <Icon name="chevronDown" /> : null}
                   </span>
                 </button>
               )}
@@ -88,7 +92,7 @@ export function SortableTable<T>({ label, columns, groups, rowKey, rowLabel }: P
           {order(g.rows).map((r) => (
             <tr key={rowKey(r)} aria-label={rowLabel(r)}>
               {columns.map((c) => (
-                <td key={c.key} className={c.numeric === true ? "num" : undefined}>
+                <td key={c.key} data-col={c.key} className={c.numeric === true ? "num" : undefined}>
                   {c.render(r)}
                 </td>
               ))}

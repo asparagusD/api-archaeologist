@@ -4,11 +4,16 @@
 // says it is running and draws no fill, because there is no honest partial count. Waiting phases
 // show an empty frame. The handoff's progress is a solid ink fill: the ranging-pole bands were
 // dropped in CD1.3 because they read as dashes (HANDOFF_SUMMARY). Cancel ends the worker.
+// Excavation (C10.2, storyboard 1): each row is a stratum. Its cover carries the live counter;
+// when the worker reports the phase done (the next phase starts), the cover lifts away and
+// uncovers the record of what the phase did. Only that real change moves it (a CSS transition
+// on data-state), so a stalled worker leaves it covered and a fast one lifts several at once.
 import { useId } from "react";
 import type { PhaseLog, PhaseRecord } from "../../state/store";
 import type { Phase } from "../../worker/protocol";
 import { Button } from "../primitives/Button";
 import { Icon } from "../primitives/Icon";
+import { Corners } from "../primitives/Overlays";
 import { Progress } from "../primitives/Progress";
 import { count, displayName, formatSize } from "../importText";
 
@@ -65,15 +70,28 @@ function PhaseRow({ phase, record }: { phase: Phase; record: PhaseRecord | undef
     ) : (
       <span className="progress" aria-hidden="true" />
     );
+  const done = state === "done";
   return (
     <li className="phase" data-state={state}>
-      <span className="phase-mark">{state === "done" ? <Icon name="check" /> : null}</span>
-      <span className="phase-label">{LABEL[phase]}</span>
-      <span className="phase-track">
-        <span className="phase-detail">{detail(phase, record)}</span>
-        {bar}
+      {done ? (
+        <span className="phase-record">
+          <span className="phase-mark">
+            <Icon name="check" />
+          </span>
+          <span className="phase-label">{LABEL[phase]}</span>
+          <span className="phase-detail">{detail(phase, record)}</span>
+          <span className="phase-meta">{meta}</span>
+        </span>
+      ) : null}
+      <span className="phase-cover" aria-hidden={done || undefined}>
+        <span className="phase-mark" />
+        <span className="phase-label">{LABEL[phase]}</span>
+        <span className="phase-track">
+          <span className="phase-detail">{detail(phase, record)}</span>
+          {bar}
+        </span>
+        <span className="phase-meta">{meta}</span>
       </span>
-      <span className="phase-meta">{meta}</span>
     </li>
   );
 }
@@ -104,10 +122,7 @@ export function ImportView({ fileName, phases, onCancel }: Props) {
       </section>
       {diagnostics === undefined ? null : (
         <section className="raised import-so-far" aria-labelledby={soFarId}>
-          <span className="corner corner-tl" />
-          <span className="corner corner-tr" />
-          <span className="corner corner-bl" />
-          <span className="corner corner-br" />
+          <Corners />
           <h3 id={soFarId} className="caption">
             Diagnostics so far
           </h3>

@@ -44,8 +44,10 @@
   outline-offset: var(--focus-offset);
 }
 /* Open toggle (handoff C01, the Key): pressed = ink fill. */
-.btn-secondary[aria-pressed="true"],
-.btn-secondary[data-popup-open] {
+/* Same weight as .btn:hover:not(:disabled) and later, so the ink fill holds under the pointer
+   (C10.7j: hovering the open Key left the sunken fill under ground-coloured text). */
+.btn.btn-secondary[aria-pressed="true"],
+.btn.btn-secondary[data-popup-open] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--ground);
@@ -131,16 +133,20 @@
 /* Loading: the label stays; the reserved slot shows the block. */
 .btn-load {
   display: inline-flex;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-press) var(--ease-out);
 }
 .btn-load[data-on] {
-  visibility: visible;
+  opacity: 1;
 }
 /* A label and its keyboard hint sit 8 px apart (handoff S07), whatever the markup spacing. */
 .btn-label {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-4);
+}
+.btn-label {
+  transition: opacity var(--dur-press) var(--ease-out);
 }
 .btn[data-loading] .btn-label {
   opacity: var(--opacity-loading);
@@ -238,6 +244,8 @@
   color: var(--ink-3);
 }
 .check-box {
+  position: relative;
+  isolation: isolate;
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -255,15 +263,41 @@
 }
 .check-box[data-checked],
 .check-box[data-indeterminate] {
-  background: var(--ink);
   border-color: var(--ink);
+}
+/* The ink fill is a layer whose opacity changes (colours never tween, MOTION.md). */
+.check-box::before,
+.switch-track::before,
+.seg-item::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--bw-hair) * -1);
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: 0;
+}
+.check-box[data-checked]::before,
+.check-box[data-indeterminate]::before,
+.switch-track[data-checked]::before,
+.seg-item[data-checked]::before {
+  opacity: 1;
 }
 .check-box[data-disabled] {
   border-color: var(--rule);
   background: var(--surface);
 }
+/* Disabled and checked: the fill stays (so on still reads apart from off), at disabled contrast. */
+.check-box[data-disabled]::before {
+  background: var(--ink-3);
+}
 .check-mark {
   display: block;
+  opacity: 0;
+}
+.check-mark[data-checked],
+.check-mark[data-indeterminate] {
+  opacity: 1;
 }
 .check-mark[data-checked] {
   width: var(--sp-4);
@@ -280,6 +314,7 @@
 /* ---------- Switch ---------- */
 .switch-track {
   position: relative;
+  isolation: isolate;
   flex: none;
   width: var(--size-switch-w);
   height: var(--size-switch-h);
@@ -293,7 +328,6 @@
   border-color: var(--ink);
 }
 .switch-track[data-checked] {
-  background: var(--ink);
   border-color: var(--ink);
 }
 .switch-track[data-disabled] {
@@ -324,6 +358,8 @@
   background: var(--surface);
 }
 .seg-item {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-3);
@@ -343,8 +379,8 @@
   background: var(--sunken);
   color: var(--ink);
 }
-.seg-item[data-checked] {
-  background: var(--ink);
+.seg-item[data-checked],
+.seg-item[data-checked]:hover:not([data-disabled]) {
   color: var(--surface);
 }
 .seg-item[data-disabled] {
@@ -356,6 +392,7 @@
 
 /* ---------- Tabs ---------- */
 .tabs {
+  position: relative;
   display: flex;
   gap: var(--sp-7);
   border-bottom: var(--bw-hair) solid var(--ink);
@@ -379,7 +416,17 @@
 .tab[data-active] {
   color: var(--ink);
   font-weight: var(--fw-semibold);
-  border-bottom-color: var(--accent);
+}
+/* The current tab's underline (Base UI Tabs.Indicator): where the tab's 2 px bottom edge was. */
+.tabs-indicator {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--line-width) * -1);
+  width: var(--line-width);
+  height: var(--bw-focus);
+  background: var(--accent);
+  transform-origin: 0 0;
+  pointer-events: none;
 }
 .tab[data-disabled] {
   color: var(--ink-3);
@@ -407,7 +454,46 @@
    own colours, which already meet contrast; system colours would erase both states. */
 @media (forced-colors: active) {
   .tab,
+  .tabs-indicator,
   .btn-secondary[aria-pressed="true"] {
     forced-color-adjust: none;
   }
+}
+
+/* ---------- Motion (C10.4a, MOTION.md storyboard 5, MOTION_PLAN) ---------- */
+/* Pointer input only: with the keyboard (data-input="keyboard") every change here is instant.
+   The press travels --press-travel (0 under reduced motion: colour only); the switch thumb
+   slides on --dur-slide (0 under reduced motion: it jumps); fills fade their ink layer. */
+:root[data-input="pointer"] .btn {
+  transition: transform var(--dur-press) var(--ease-out);
+}
+:root[data-input="pointer"] .switch-thumb {
+  transition: transform var(--dur-slide) var(--ease-out);
+}
+:root[data-input="pointer"] .check-box::before,
+:root[data-input="pointer"] .switch-track::before,
+:root[data-input="pointer"] .seg-item::before,
+:root[data-input="pointer"] .check-mark {
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+/* The tab underline slides only after a pointer changed the tab (C10.4b, storyboard 5). */
+:root[data-input="pointer"] .tabs[data-slide] .tabs-indicator {
+  transition: transform var(--dur-slide) var(--ease-out);
+}
+/* Copy confirmation (C10.4d): the copy icon and the check share one cell and crossfade. */
+.copy-icons {
+  display: inline-grid;
+}
+.copy-icons > .icon {
+  grid-area: 1 / 1;
+}
+.copy-icons > .icon:last-child,
+.btn[data-copied] .copy-icons > .icon:first-child {
+  opacity: 0;
+}
+.btn[data-copied] .copy-icons > .icon:last-child {
+  opacity: 1;
+}
+:root[data-input="pointer"] .copy-icons > .icon {
+  transition: opacity var(--dur-press) var(--ease-out);
 }

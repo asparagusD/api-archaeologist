@@ -355,7 +355,7 @@ const SCENARIOS: readonly Scenario[] = [
       await page.locator(".endpoint-option").first().waitFor();
       await page.keyboard.press("Control+e");
       const dialog = page.getByRole("dialog", { name: "Export" });
-      const examples = dialog.getByRole("switch", { name: /real example values/ });
+      const examples = dialog.getByRole("checkbox", { name: "Include observed values" });
       check(
         (await examples.getAttribute("aria-checked")) === "false",
         "example values on by default",

@@ -5,6 +5,7 @@
 // connector and type through the evidence level, presence as a pie with k of n, and notes in
 // words ("in every sampled object (k of n)", never "required"). When nothing could be inferred
 // the tab says why, with find numbers, and offers the bodies.
+import { CopyButton } from "../primitives/CopyButton";
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import type { SchemaGroupView } from "../../engine/view/types";
 import type { SchemasState } from "../../state/store";
@@ -44,7 +45,7 @@ function notesOf(t: TreeNode): string[] {
   if (n.required === true && n.presence !== undefined)
     out.push(`in every sampled object (${count(n.presence.present)} of ${count(n.presence.of)})`);
   if (n.requiredWithheld === true)
-    out.push("in every object seen, from too few bodies to infer more (A5)");
+    out.push("in every object seen, from too few bodies to infer more");
   for (const note of n.notes) if (NOTE_WORDS[note] !== "") out.push(NOTE_WORDS[note] ?? note);
   return out;
 }
@@ -228,7 +229,6 @@ export function SchemaTab({ schemas, loadSchemas, onShowBodies, largest }: Props
   }, [schemas, loadSchemas]);
   const [index, setIndex] = useState(0);
   const [raw, setRaw] = useState(false);
-  const [copied, setCopied] = useState(false);
   const groups = schemas?.kind === "ready" ? schemas.groups : [];
   const g = groups[index] ?? groups[0];
   const json = useMemo(
@@ -304,15 +304,7 @@ export function SchemaTab({ schemas, loadSchemas, onShowBodies, largest }: Props
                 <span className="body-note">
                   JSON Schema built from this tree; the export adds its notes.
                 </span>
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    void navigator.clipboard.writeText(json).then(() => setCopied(true));
-                  }}
-                  aria-label="Copy JSON Schema"
-                >
-                  {copied ? "Copied" : "Copy"}
-                </Button>
+                <CopyButton label="Copy JSON Schema" text={() => json} />
               </div>
               <CodeViewer label="JSON Schema" lines={jsonLines(json) ?? []} />
             </>

@@ -29,6 +29,8 @@ interface ShellProps {
   status?: ReactNode;
   /** Whether the Key strip is shown (Ctrl L and the Key button toggle it). */
   keyShown: boolean;
+  /** Laid over the body (sidebar and detail) while it plays: the excavation finish (C10.2). */
+  cover?: ReactNode;
   children: ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function Shell({
   sidebarLabel = "Endpoints",
   status,
   keyShown,
+  cover,
   children,
 }: ShellProps) {
   const [width, setWidth] = useState<number | null>(null);
@@ -54,6 +57,7 @@ export function Shell({
         </>
       )}
       <main className="shell-detail">{children}</main>
+      {cover === undefined ? null : <div className="shell-cover">{cover}</div>}
       <KeyStrip shown={keyShown} status={status} />
     </div>
   );

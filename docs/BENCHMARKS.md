@@ -139,6 +139,50 @@ list draws about 66 rows of the 2,000. Typing "h3 post bc" then "api bcd list" i
 | Worst keystroke (INP), development build | 208 (handlers 198) | same trace in `npm run dev`; React development mode, not shipped | 2026-12-02 | app C9.3b (on 80f91e2) |
 | filterAndSort only, 2,000 rows with 20 original paths each, median of 30 | < 50 asserted | `src/state/selectors.test.ts` (jsdom, Vitest) | 2026-12-02 | app C9.3b (on 80f91e2) |
 
+## Motion during import (C10)
+
+Fixture: 2,000 endpoints made by a scratch script with the fixture builder (5 origins, 4 methods,
+2 requests each, 4,000 entries, 4.3 MB; `.cache/`, not committed). Production build (`vite build`
++ `vite preview`), chrome-devtools MCP trace from the file choice to 1.5 s after the Explorer.
+
+| Animation | Longest main-thread task (ms) | Tasks over 50 ms | Composite failures | Dropped frames | Date | Commit |
+|---|---|---|---|---|---|---|
+| Excavation: strata lifts, fill, finish cover, row settle (motion on: all six kinds seen) | 29.1 | 0 | 0 of 9 animations | 0 | 2026-12-03 | C10.3 (on 88aef2d) |
+| Reconstruction: three first openings in the Overview, 2,000 endpoints with `{id}` (6,000 entries) | 17.1 | 0 | 0 of 25 animations | 0 | 2026-12-03 | C10.3 |
+
+| Controls (C10.4a): four method-toggle clicks re-filtering 2,000 rows | 14.1 | 0 | no animation recorded: a CDP click presses and releases in one frame, so the 140 ms press has nothing to run (the press was measured in playwright instead) | 0 | 2026-12-03 | C10.4a |
+
+| Selection travel and tabs (C10.4b): five list-row clicks, 2,000 endpoints | 13.6 | 0 | 0 of 3 recorded (the trace under-counts: a page observer saw one travelling copy per click) | 0 | 2026-12-03 | C10.4b |
+
+| Overlays (C10.4c): Key popover open and close, Export dialog open, a checkbox and a switch in it, Cancel; 2,000 endpoints | 20.0 | 0 | 0 of 4 recorded; a page observer saw opacity and transform transitions only (popover, scrim, dialog, check box, check mark, switch track, thumb) | 0 | 2026-12-03 | C10.4c |
+
+| Feedback (C10.4d): method toggle twice and a pointer sort by path, 2,000 endpoints | 14.3 | 0 | 0 of 1; the path sort replaces every drawn row, so none slides (11 rows and headers slid in the spec-examples check) | 0 | 2026-12-03 | C10.4d |
+
+Erratum (C10.2 row, replaced above): the chrome-devtools browser reports
+`prefers-reduced-motion: reduce` unless emulated, so the C10.2 trace (42.6 ms, 6 animations)
+recorded the reduced crossfades, not the lifts. Every motion trace now emulates
+`no-preference` first, and lists the animation kinds seen during the trace.
+
+## Motion review (C10.6)
+
+Production build (`vite build` + `vite preview`), Chromium through the chrome-devtools MCP,
+`prefers-reduced-motion: no-preference` emulated, 1280x800, CPU 1x. Fixture
+`.cache/fixtures/c10-2000-templates.har` (2,000 endpoints with `{id}`, 5.7 MB, not committed).
+Long frames come from a `long-animation-frame` observer in the page (every frame of 50 ms or
+more, with its scripts and their forced style and layout); traces are in
+`.cache/traces/c10.6-*.json.gz`.
+
+| Scenario | Frames over 50 ms | Worst frame | Forced style and layout | Animations seen | Date | Commit |
+|---|---|---|---|---|---|---|
+| Import of 2,000 endpoints, file choice to 1.5 s after the Explorer (3 runs) | 1 in the first run, 0 in the next two | 67 ms, `Worker.onmessage` (the results commit), first run only | 9 ms in that frame; 0 elsewhere | demo (until it unmounts), phase covers, progress fill, finish cover, row settle | 2026-12-03 | C10.6 (on 6d02377) |
+| Scroll the list top to bottom, 120 px per frame (497 frames, 6.6 s) | 0 | 15 ms | 0 | none (scrolling never animates) | 2026-12-03 | C10.6 |
+| Open ten endpoints by pointer, 900 ms apart (travel, reconstruction) | 0 | no frame of 50 ms or more | 0 | travel copy, title, reconstruction lines, segments, names, frame, note | 2026-12-03 | C10.6 |
+| Export dialog: open and Cancel, three times | 0 | 27 ms | 0 | scrim, dialog (opacity, transform) | 2026-12-03 | C10.6 |
+
+No frame over 50 ms is caused by animation: the one long frame is the import's results
+commit (React drawing the Explorer) before any Explorer motion starts, and it did not recur.
+No layout thrash: forced style and layout is 0 ms in every frame where motion runs.
+
 ## Export time
 
 | Export | Endpoints | Time (ms) | Output size (MB) | Date | Commit |

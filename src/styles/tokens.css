@@ -97,6 +97,8 @@
   /* ---------- Radius, borders, focus ---------- */
   --r-control: 2px;
   --r-data: 0;
+  /* Circles only: the demo's record dot and the reveal hold ring. */
+  --r-round: 50%;
   --bw-hair: 1px;
   --bw-focus: 2px;
   --focus-offset: 2px;
@@ -121,6 +123,7 @@
   --size-chip-sidebar: 24px;
   --size-status-bar: 6px; /* status distribution bar */
   --size-corner-mark: 8px;
+  --corner-inset: var(--sp-1); /* marks inside the frame, a 2 px gap (ADR-0037) */
   --size-redaction-code: 18px; /* redaction bar inside the code viewer */
   --size-hatch-swatch: 40px; /* hatch area of a redaction bar (stratum.css .red > .h) */
   --size-hatch-swatch-h: 12px;
@@ -141,23 +144,30 @@
   --size-popover: 360px; /* assumption: popover and dialog widths are not measured in the handoff */
   --size-dialog: 560px;
   --size-dialog-wide: 720px; /* export dialog (handoff S04a) */
+  --dialog-top: 8vh; /* dialogs hang from here (C10.6d): content growing inside never moves them */
   --size-rule-sm: 14px; /* assumption: legend sample lines are not measured in the handoff */
   --size-rule-md: 28px;
+  --size-rule-v: 18px; /* upright mark in the sidebar EV column: 3 dashes, 6 dots (ADR-0037) */
   /* Import screens (C9.2, handoff S01, S02, measured on the 1280 artboards). */
   --size-import-main: 590px; /* empty screen: intro, drop area, privacy line */
   --size-import-aside: 512px; /* the how-to frame and its steps */
   --size-import-run: 764px; /* the phase list */
   --size-import-so-far: 340px; /* diagnostics so far */
   --size-dropzone: 248px; /* drop area height */
-  --size-howto-panel: 248px; /* one panel of the how-to drawing */
+  /* Empty-state demo (C10.5a, MOTION.md storyboard 6): the scene's height and its cursor. */
+  --size-demo: 288px;
+  --size-demo-cursor: 16px;
+  --size-demo-drop: 96px; /* the drop area drawn in the demo */
   --size-phase-label: 132px;
   --size-phase-meta: 96px;
-  --size-howto-bar: 6px; /* the request rows drawn in step 2 (solid fill, not a grammar line) */
+  --size-howto-bar: 6px; /* placeholder words drawn in the demo (solid fill, not a grammar line) */
   --measure-intro: 520px; /* intro paragraph */
   /* Endpoint list columns (C9.3, handoff S03 sidebar at 1280). */
   --size-col-method: 48px;
   --size-col-status: 44px; /* up to four status digits */
   --size-col-ev: 24px; /* evidence glyph */
+  --size-chain-box: 88px; /* a chain box at its narrowest: the caption "PARAMETER" and padding */
+  --size-status-dist: 120px; /* status distribution strip in the readouts (handoff S03a) */
   --size-col-caption: 52px; /* ORIGIN, METHOD, SORT captions */
   --size-value: 160px; /* one observed value in a table cell before it truncates */
   /* Code viewer (C9.6, prototype .code: 12/20 mono, 44 px gutter). */
@@ -181,7 +191,8 @@
   --dur-press: 140ms; /* button press, chip fill, copy check; in and out */
   --dur-tooltip-in: 125ms;
   --dur-tooltip-out: 80ms;
-  --dur-enter: 180ms; /* popover, dialog, toast, progress fill per event */
+  --dur-enter: 180ms; /* popover, dialog, toast */
+  --dur-fill: 180ms; /* progress fill per worker event: pure movement, so reduced motion jumps */
   --dur-slide: 180ms; /* tab underline: pure movement, so reduced motion makes it jump */
   --dur-exit: 120ms;
   --dur-reorder: 200ms; /* sort FLIP, only when 40 or fewer visible rows move */
@@ -191,14 +202,18 @@
   --dur-settle: 240ms; /* one list row settling after import */
   --dur-travel: 260ms; /* selection: row to header (shared element) */
   --dur-lift: 400ms; /* one import stratum lifting away */
-  --dur-outline: 560ms; /* reconstruction frame growing edge by edge */
+  --dur-outline: 150ms; /* one stroke of the reconstruction frame; the frame is two strokes */
   --dur-hold: 600ms; /* press-and-hold reveal */
   --dur-crossfade: 120ms; /* every reduced-motion replacement */
+  --dur-demo-travel: 600ms; /* empty-state demo: the cursor travels between targets */
+  --dur-demo-carry: 1200ms; /* empty-state demo: the file carried onto the drop area */
+  --dur-demo-fill: 1200ms; /* empty-state demo: the dropped file's fill */
   --stagger-row: 30ms;
   --rise: 4px; /* entering content rises this far */
   --toast-rise: 8px;
   --press-travel: 1px;
   --scale-enter: 0.97; /* tooltip; never from 0 */
+  --lift: -100%; /* an import stratum lifts by its own height (storyboard 1) */
 
   /* ---------- Line grammar (exact patterns; start at the element's left/top edge) ---------- */
   --line-width: 1px;
@@ -256,6 +271,8 @@
     --press-travel: 0px;
     --scale-enter: 1;
     --dur-slide: 0ms;
+    --dur-fill: 0ms;
+    --lift: 0%;
     --dur-reorder: 0ms;
     --dur-travel: 0ms;
     --dur-settle: 0ms;
@@ -271,6 +288,8 @@
   --press-travel: 0px;
   --scale-enter: 1;
   --dur-slide: 0ms;
+  --dur-fill: 0ms;
+  --lift: 0%;
   --dur-reorder: 0ms;
   --dur-travel: 0ms;
   --dur-settle: 0ms;

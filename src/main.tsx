@@ -6,10 +6,13 @@ import { selectPlatform } from "./platform/index";
 import App from "./ui/App";
 import { Toaster, TooltipGroup } from "./ui/primitives/Overlays";
 import { createEngineClient } from "./worker/client";
+import { trackInput } from "./motion/input";
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("root element missing");
 const platform = selectPlatform();
+// Pointer or keyboard, for the input-driven transitions (C10.4a).
+trackInput();
 
 ReactDOM.createRoot(root).render(
   <React.StrictMode>

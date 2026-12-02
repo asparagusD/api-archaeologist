@@ -3,9 +3,23 @@
 // uncertain) through the Evidence component; literal segments are plain observed text, as the
 // handoff rows draw them. A literal the engine flags as possibly dynamic (N3, N4 without sibling
 // evidence) is drawn dotted, as Uncertain. Braces captured in a URL arrive percent-encoded (A6),
-// so a brace pair here can only be a parameter the engine made. Text only: never markup.
+// so a brace pair here can only be a parameter the engine made. Text only: never markup. The
+// engine's withheld placeholders are drawn hatched, with their word (C10.7i).
 import type { EvidenceLevel } from "../../engine/view/types";
-import { Evidence } from "../primitives/Evidence";
+import { Evidence, Withheld, type RedactedLabel } from "../primitives/Evidence";
+
+/** The engine's placeholders for withheld values in a path (SPEC §5.2, ADR-0009). */
+const WITHHELD = /(\[REDACTED\]|REDACTED-\d+)/;
+
+/** Path text with its withheld placeholders drawn as Withheld marks (C10.7i). */
+export function PathText({ text }: { text: string }) {
+  if (!WITHHELD.test(text)) return text;
+  return text
+    .split(WITHHELD)
+    .map((part, i) =>
+      i % 2 === 1 ? <Withheld key={i} label={part as RedactedLabel} /> : part === "" ? null : part,
+    );
+}
 
 export interface Segment {
   readonly kind: "literal" | "param";
@@ -57,9 +71,11 @@ export function TemplatePath({ template, level, collapse = false, dynamic = [] }
           {s.kind === "param" ? (
             <Evidence level={level}>{s.text}</Evidence>
           ) : s.index !== null && dynamic.includes(s.index) ? (
-            <Evidence level="Uncertain">{s.text}</Evidence>
+            <Evidence level="Uncertain">
+              <PathText text={s.text} />
+            </Evidence>
           ) : (
-            s.text
+            <PathText text={s.text} />
           )}
         </span>
       ))}

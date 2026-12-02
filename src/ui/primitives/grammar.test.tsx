@@ -8,6 +8,7 @@ import { EvidenceChip, MethodLabel, StatusDigits, TrafficChip, statusClassOf } f
 import { Evidence, Withheld, grammarClass, lineStyleFor } from "./Evidence";
 import { FindNumber, padFind } from "./FindNumber";
 import { PresencePie, pieFraction } from "./PresencePie";
+import { PathText, TemplatePath } from "../sidebar/TemplatePath";
 import { Progress } from "./Progress";
 import { StatusBar, statusReadout } from "./StatusBar";
 
@@ -103,6 +104,27 @@ describe("presence pie", () => {
     expect(ring?.getAttribute("stroke-dasharray")).toBe("1 2");
   });
 
+  it("one sample of one: the count alone, no pie (G6, ADR-0037)", () => {
+    // A disc in a dotted ring read as a sunburst at 12 px, and an empty ring as "absent"
+    // (G6 sign-off, second opinion): one sample has no share to draw.
+    const { container } = render(<PresencePie k={1} n={1} size="sm" noun="requests" />);
+    expect(container.querySelector("svg")).toBeNull();
+    expect(container.textContent).toBe("1/1");
+  });
+
+  it("a share of zero stays a solid empty ring", () => {
+    render(<PresencePie k={0} n={4} />);
+    const pie = screen.getByRole("img", { name: "present in 0 of 4 samples" });
+    expect(pie.querySelector(".pie-wedge")).toBeNull();
+    expect(pie.querySelector(".pie-ring")?.getAttribute("stroke-dasharray")).toBeNull();
+  });
+
+  it("one sample of many keeps its small wedge inside the dotted ring", () => {
+    render(<PresencePie k={1} n={2} size="sm" />);
+    const svg = screen.getByRole("img").querySelector("svg");
+    expect(svg?.querySelector(".pie-wedge")).not.toBeNull();
+  });
+
   it("with no real whole shows only the count, no pie", () => {
     const { container } = render(<PresencePie k={3} n={0} />);
     expect(container.querySelector("svg")).toBeNull();
@@ -138,5 +160,36 @@ describe("status bar and progress", () => {
     const p = screen.getByRole("progressbar", { name: "entries read" });
     expect(p.getAttribute("aria-valuenow")).toBe("1240");
     expect(p.getAttribute("aria-valuemax")).toBe("3400");
+  });
+});
+
+// Path text draws the engine's withheld placeholders as Withheld marks (C10.7i).
+describe("TemplatePath withheld values", () => {
+  it("hatches [REDACTED] and REDACTED-<n> inside a literal segment, keeping the rest", () => {
+    const { container } = render(
+      <TemplatePath
+        template="/accounts/REDACTED-1;jsessionid=[REDACTED]/ctrl"
+        level="Observed multiple times"
+      />,
+    );
+    const marks = [...container.querySelectorAll(".g-withheld")];
+    expect(marks.map((m) => m.querySelector(".g-withheld-text")?.textContent)).toEqual([
+      "REDACTED-1",
+      "[REDACTED]",
+    ]);
+    expect(marks.every((m) => m.querySelector(".g-hatch") !== null)).toBe(true);
+    expect(container.textContent).toBe("/accounts/REDACTED-1;jsessionid=[REDACTED]/ctrl");
+  });
+
+  it("leaves a path with no withheld value as plain text", () => {
+    const { container } = render(<TemplatePath template="/users/me" level="Observed once" />);
+    expect(container.querySelector(".g-withheld")).toBeNull();
+    expect(container.textContent).toBe("/users/me");
+  });
+
+  it("draws an original path's withheld values the same way (Overview, Evidence)", () => {
+    const { container } = render(<PathText text="/a/[REDACTED]?q=REDACTED-2" />);
+    expect(container.querySelectorAll(".g-withheld")).toHaveLength(2);
+    expect(container.textContent).toBe("/a/[REDACTED]?q=REDACTED-2");
   });
 });

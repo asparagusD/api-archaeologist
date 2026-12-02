@@ -27,7 +27,7 @@ export function HeadersTab({ detail, largest }: { detail: EndpointDetail; larges
             groups={[
               { rows: app },
               ...(browser.length > 0
-                ? [{ heading: "Set by the browser (inferred, A21)", rows: browser }]
+                ? [{ heading: "Set by the browser (inferred)", rows: browser }]
                 : []),
             ]}
             rowKey={rowKey}

@@ -87,7 +87,7 @@ function Samples() {
             <span className="lab-na">same as focus</span>
           ) : (
             <SearchField
-              label="Filter endpoints"
+              label="Filter"
               hint="Ctrl K"
               data-force={force(s)}
               className={undefined}
@@ -150,7 +150,10 @@ function Samples() {
           )
         }
       />
-      <h3 className="lab-h3">Tabs (hover on Schema, focus on Parameters, Evidence disabled)</h3>
+      <h3 className="lab-h3">
+        Tabs (default and active: Overview, selected on press; hover on Schema; focus on Parameters;
+        Evidence disabled; instant: no loading)
+      </h3>
       <Tabs label="Endpoint tabs, hover sample" items={TABS} shortcuts force="schema:hover" />
       <Tabs label="Endpoint tabs, focus sample" items={TABS} force="params:focus" />
 

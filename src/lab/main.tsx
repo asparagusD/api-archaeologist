@@ -3,9 +3,12 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { Lab } from "./Lab";
+import { trackInput } from "../motion/input";
 
 const root = document.getElementById("lab");
 if (root === null) throw new Error("lab root element missing");
+
+trackInput();
 
 ReactDOM.createRoot(root).render(
   <React.StrictMode>

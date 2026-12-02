@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2885,
+  "fileCount": 2957,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -263,6 +263,13 @@
       "fileCount": 16
     },
     {
+      "id": "design/shots/c10/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "C10 motion screenshots and frame-by-frame captures (before and after each animation), captured with Playwright MCP from synthetic captures only.",
+      "fileCount": 38
+    },
+    {
       "id": "design/shots/c8/**",
       "type": "group",
       "layer": "docs",
@@ -274,7 +281,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -511,6 +518,36 @@
       "purpose": "ADR-0032: the export dialog keeps one native Save dialog per file (ADR-0002), which asks before replacing; a cancel stops the rest; the handoff's folder field and Open folder are dropped."
     },
     {
+      "id": "docs/adr/ADR-0033-motion-plan.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0033: the C10 motion plan: storyboards built minus selection travel and sort FLIPs, switch thumb added, demo plays once, import lifts never queue, and a root pointer/keyboard attribute gating input-driven transitions."
+    },
+    {
+      "id": "docs/adr/ADR-0034-reconstruction-on-first-open.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0034: the reconstruction plays in the Overview on an endpoint's first opening in a session (click, Enter, Space; never arrow keys), 620 ms from the tokens, frame at the template claim's level; supersedes ADR-0033's switch trigger."
+    },
+    {
+      "id": "docs/adr/ADR-0035-selection-travel-and-list-sort.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0035: builds the selection travel (click or Enter, never arrows or Space; mono copy to the title, no header rise) and the sidebar sort FLIP (pointer, 40 rows or fewer, rects measured, origin headers too), superseding ADR-0033 on both; tables keep the turning arrow."
+    },
+    {
+      "id": "docs/adr/ADR-0036-stageshow-demos.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: hand-built looping empty-state demo on src/motion; the Stageshow kit only on a dev-only lab page for the README demo."
+    },
+    {
+      "id": "docs/adr/ADR-0037-legible-grammar-marks.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: no pie at n = 1, an upright evidence mark in the sidebar column, corner marks 2 px inside the frame."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -559,6 +596,12 @@
       "purpose": "Design critique round 1 (C8.7): method (shots, live measurements, detector, taste check, second opinion), every finding by severity with its measurement and outcome (fixed with commit, deferred or rejected with reason)."
     },
     {
+      "id": "docs/design/CRITIQUE-2.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Critique round 2 (C10.7): 4x measurements against the handoff, the Impeccable critique, the detector, the independent review, and every finding fixed with its commit or deferred with its reason."
+    },
+    {
       "id": "docs/design/DIRECTION.md",
       "type": "file",
       "layer": "docs",
@@ -569,6 +612,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Stratum motion spec: rules, five storyboards with timings and easings, what is not animated, reduced-motion versions."
+    },
+    {
+      "id": "docs/design/MOTION_PLAN.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "C10 motion plan: every element with trigger, job, frequency, animate or not, tokens, interruption, reduced-motion version and subchunk; the will-not-animate list with reasons; the pointer-only gate."
     },
     {
       "id": "docs/design/REFERENCES.md",
@@ -593,6 +642,18 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Verbatim copy of the taste skill Stop hook removed in C0.2; C8.1 decided it stays removed (ADR-0025)."
+    },
+    {
+      "id": "docs/media/demo.apng.png",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "README animation (APNG): drop a capture, endpoints, the template reconstructed, a withheld cookie, export (npm run demo:readme)."
+    },
+    {
+      "id": "docs/media/demo.png",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "README still: the reconstructed /api/orders/{id} template in the real app (written by npm run demo:readme)."
     },
     {
       "id": "docs/repo-graph/REPO_MAP.md",
@@ -674,6 +735,11 @@
     },
     {
       "id": "node:url",
+      "type": "builtin",
+      "layer": "external"
+    },
+    {
+      "id": "node:zlib",
       "type": "builtin",
       "layer": "external"
     },
@@ -1482,7 +1548,7 @@
       "id": "src/lab/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "Development-only entry of the Stratum lab (lab.html), rendering the lab shell; not a build input."
+      "purpose": "Development-only entry of the Stratum lab (lab.html), rendering the lab shell; not a build input; starts the input gate (C10.4a)."
     },
     {
       "id": "src/lab/pairs.ts",
@@ -1494,7 +1560,7 @@
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "App entry: selects the platform adapter once, creates the engine client and mounts App with the policy's file limits under StrictMode inside CSPProvider (no style elements), the tooltip group and the Toaster fed the window focus signal."
+      "purpose": "App entry: selects the platform adapter once, creates the engine client and mounts App with the policy's file limits under StrictMode inside CSPProvider (no style elements), the tooltip group and the Toaster fed the window focus signal; starts the input gate (pointer or keyboard, C10.4a)."
     },
     {
       "id": "src/motion/README.md",
@@ -1509,6 +1575,12 @@
       "purpose": "FLIP helpers: measure, flip for the shared-element move (translate only, pointer only, crossfade under reduced motion) and flipRows for sort (instant above 40 moving rows or under reduced motion)."
     },
     {
+      "id": "src/motion/input.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "The input gate (C10.4a): trackInput marks the root data-input=pointer|keyboard from the latest pointerdown or keydown (capture phase, written only on change); lastInput reads it. Input-driven CSS transitions are written under the pointer value."
+    },
+    {
       "id": "src/motion/motion.test.tsx",
       "type": "file",
       "layer": "app",
@@ -1518,7 +1590,7 @@
       "id": "src/motion/play.ts",
       "type": "file",
       "layer": "app",
-      "purpose": "play: the one way script animates; transform and opacity frames only, named tokens, no animation for keyboard input, reduced motion as a 120 ms crossfade or nothing, interrupts from the current computed value."
+      "purpose": "play: the one way script animates; transform and opacity frames only, named tokens, no animation for keyboard input, reduced motion as a 120 ms crossfade or nothing, interrupts from the current computed value; plays nothing where Web Animations are missing (jsdom)."
     },
     {
       "id": "src/motion/presence.ts",
@@ -1542,7 +1614,7 @@
       "id": "src/motion/timing.ts",
       "type": "file",
       "layer": "app",
-      "purpose": "Timing values JavaScript needs that are not motion: tooltip open delay and toast lifetime (motion tokens live in tokens.ts)."
+      "purpose": "Timing values JavaScript needs that are not motion: tooltip open delay and toast lifetime (motion tokens live in tokens.ts); COPIED_MS (1.5 s)."
     },
     {
       "id": "src/motion/tokens.ts",
@@ -1669,7 +1741,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view with its notices; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view with its notices; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom; the excavation finish (C10.2): the import view's last frame as an inert cover over the Explorer and the first rows settling, once per import; the set of endpoints whose reconstruction played, keyed by session (C10.3)."
     },
     {
       "id": "src/ui/README.md",
@@ -1714,10 +1786,16 @@
       "purpose": "Body text into display lines (A15): a linear JSON lexer and stack checker that re-indents token by token, copying numbers, strings and literals exactly as written; null for malformed JSON; plain text lines; withheld placeholders as their own tokens; control and bidi characters made visible."
     },
     {
+      "id": "src/ui/detail/DetailHeader.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "DetailHeader travel tests with the fake Web Animations API: the copy travels 260 ms on transform and opacity only, the title stays in the DOM; no origin, no motion; reduced motion one 120 ms fade."
+    },
+    {
       "id": "src/ui/detail/DetailHeader.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Endpoint header: method and serif template with its grammar (parameters by template level, possibly dynamic literals dotted), the path chain (hidden below 1280), the evidence line with counts and dynamic segments, and readouts: requests, status distribution, median HAR time only when times were captured."
+      "purpose": "Endpoint header: method and serif template with its grammar (parameters by template level, possibly dynamic literals dotted), the path chain (hidden below 1280), the evidence line with counts and dynamic segments, and readouts: requests, status distribution, median HAR time only when times were captured; the selection travel (C10.4b): a mono copy of the row travels to the title, which fades in from 40%; reduced motion fades the title."
     },
     {
       "id": "src/ui/detail/DetailView.test.tsx",
@@ -1729,7 +1807,7 @@
       "id": "src/ui/detail/DetailView.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters, Headers, Request, Response and Schema built (the tab is controlled so See the bodies can switch to Request or Response) and Evidence marked not in this build."
+      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters, Headers, Request, Response and Schema built (the tab is controlled so See the bodies can switch to Request or Response) and Evidence marked not in this build; passes the reconstruction's played set and key to the Overview (C10.3)."
     },
     {
       "id": "src/ui/detail/HeadersTab.tsx",
@@ -1747,7 +1825,7 @@
       "id": "src/ui/detail/OverviewTab.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Overview tab: claims with evidence chips and k-of-n support (template rules in words, possibly dynamic segments with their reason, responses, captured bodies, traffic class with its rule's words, authorization counts), original paths with counts and find numbers, and the grouping note."
+      "purpose": "Overview tab: claims with evidence chips and k-of-n support (template rules in words, possibly dynamic segments with their reason, responses, captured bodies, traffic class with its rule's words, authorization counts), original paths with counts and find numbers, and the grouping note; the template reconstruction block above the claims (C10.3)."
     },
     {
       "id": "src/ui/detail/ParametersTab.tsx",
@@ -1756,10 +1834,22 @@
       "purpose": "Parameters tab: the A8 Authorization note with k of n, one sortable table of path, query and application header parameters, and a counted fold for headers set by the browser (A21)."
     },
     {
+      "id": "src/ui/detail/Reconstruction.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Reconstruction tests with the fake Web Animations API: real paths stacked by find number, plays once per endpoint, transform and opacity keyframes only within 700 ms, no play without a parameter or with one alignable path, any key skips without being swallowed, reduced motion fades once."
+    },
+    {
+      "id": "src/ui/detail/Reconstruction.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The template reconstruction (C10.3, ADR-0034): the template with its parameters in the frame of the template claim's level and the count with level and k of n; on an endpoint's first opening in a session, up to three real paths stack over it, slide together, crossfade into the parameter names and the frame is uncovered in two strokes (about 620 ms, WAAPI through play, timer-ended, any key or click skips); reduced motion fades the resting block in once."
+    },
+    {
       "id": "src/ui/detail/SortableTable.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Sortable data table: native table semantics, sort buttons in column headers with aria-sort, stable sorts from the engine's order, optional grouped bodies with spanning heading rows, row accessible names."
+      "purpose": "Sortable data table: native table semantics, sort buttons in column headers with aria-sort, stable sorts from the engine's order, optional grouped bodies with spanning heading rows, row accessible names; one chevron that turns with the direction (C10.4d)."
     },
     {
       "id": "src/ui/detail/ValuesCell.tsx",
@@ -1771,7 +1861,7 @@
       "id": "src/ui/detail/detail.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Detail styles: header and serif title, chain with grammar-framed parameters (hidden in the compact layout), evidence line, raised readouts, claims and original paths, no-selection context and section drawing; tokens only, no motion."
+      "purpose": "Detail styles: header and serif title, chain with grammar-framed parameters (hidden in the compact layout), evidence line, raised readouts, claims and original paths, no-selection context and section drawing; tokens only, no motion; the reconstruction block (subgrid lines, frame covers, reserved height)."
     },
     {
       "id": "src/ui/detail/overviewText.ts",
@@ -1786,10 +1876,22 @@
       "purpose": "Shared table columns for parameters and headers: location, name, type through its evidence level, presence pie with k of n, values, first find number, level in short words; with their sort comparators."
     },
     {
+      "id": "src/ui/detail/reconstructionPlan.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Pure plan for the reconstruction (C10.3): the template cells, up to three original paths whose segments line up with the template sorted by lowest find number, the claim's level and support, and the sequence's start times derived from the motion tokens."
+    },
+    {
+      "id": "src/ui/detail/selectionTravel.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Selection travel hand-off (C10.4b, ADR-0035): markTravel records the clicked or Entered row's drawn position; takeTravel returns it for that endpoint within one travel's time (not cleared on reading, so a StrictMode re-run finds it)."
+    },
+    {
       "id": "src/ui/detail/tables.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Data table styles: hairline rows, caption headers, sort buttons, tabular numbers, group heading rows, values with truncation and the in-place toggle, the fold button, side-by-side header tables; tokens only."
+      "purpose": "Data table styles: hairline rows, caption headers, sort buttons, tabular numbers, group heading rows, values with truncation and the in-place toggle, the fold button, side-by-side header tables; tokens only; the sort chevron turn on --dur-slide under the pointer gate."
     },
     {
       "id": "src/ui/detail/tables.test.tsx",
@@ -1843,13 +1945,55 @@
       "id": "src/ui/import/ImportView.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The import in progress (S02): the file name, one row per phase from the store's phase log (solid fill and percentage for a real count, running without a fill when there is none, waiting, done with its time), Cancel import, and the diagnostics-so-far count."
+      "purpose": "The import in progress (S02) as excavation strata (C10.2): the file name, one row per phase from the store's phase log, each a cover with the live count (solid fill and percentage for a real count, running without a fill, waiting) that lifts when the worker reports the phase done and uncovers the phase's record (done with its time); Cancel import and the diagnostics-so-far count."
+    },
+    {
+      "id": "src/ui/import/demo/HarDemo.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the empty-state demo: only the still under reduced motion, unmounted when hidden, Pause holds the loop."
+    },
+    {
+      "id": "src/ui/import/demo/HarDemo.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Empty-state demo wrapper: still frame at once, lazy live loop only when motion is allowed, visible and on screen."
+    },
+    {
+      "id": "src/ui/import/demo/HarDemoLive.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Lazy chunk that runs the empty-state demo loop over the scene; Pause holds it."
+    },
+    {
+      "id": "src/ui/import/demo/HarScene.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "One frame of the empty-state demo: generic browser, Network panel HAR menu, download, drop area; cursor placed on measured targets."
+    },
+    {
+      "id": "src/ui/import/demo/demo.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Styles of the empty-state demo scene: Stratum tokens, transform and opacity transitions only."
+    },
+    {
+      "id": "src/ui/import/demo/timeline.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The empty-state demo steps, its still frame and a pausable loop timer."
+    },
+    {
+      "id": "src/ui/import/excavation.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The excavation finish (C10.2, storyboard 1): useExcavationFinish starts on the real importing-to-ready change, keeps the last phase log for the cover, ends on a timer (FINISH_MS 850, reduced 120) or any key or click; no cover when no phase reached the screen."
     },
     {
       "id": "src/ui/import/import.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Styles for the empty screen, drop area and drop-over, how-to frame and steps, phase rows and the diagnostics-so-far panel; tokens only, two fluid columns, no motion."
+      "purpose": "Styles for the empty screen, drop area and drop-over, how-to frame and steps, phase strata (record under a cover that lifts on done), the diagnostics-so-far panel and the excavation cover's lift; tokens only, transform and opacity only."
     },
     {
       "id": "src/ui/importText.test.ts",
@@ -1894,6 +2038,18 @@
       "purpose": "Chips: method label, status class chip and digits, evidence chip framed by its level, traffic-class chip (always dashed, an inference). Exports traffic-class words (trafficLabel)."
     },
     {
+      "id": "src/ui/primitives/CopyButton.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "CopyButton tests: confirmation only after the write, for 1.5 s, restarted by a second copy."
+    },
+    {
+      "id": "src/ui/primitives/CopyButton.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Copy with confirmation (C10.4d): a small button whose copy icon crossfades to a check and reads Copied for COPIED_MS after the clipboard accepted the text; a second copy restarts the time."
+    },
+    {
       "id": "src/ui/primitives/Evidence.tsx",
       "type": "file",
       "layer": "ui",
@@ -1903,7 +2059,7 @@
       "id": "src/ui/primitives/Fields.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour; the search field passes a ref to its input; tab counts use thousands separators."
+      "purpose": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour; the search field passes a ref to its input; tab counts use thousands separators; the tab underline is a Base UI Tabs.Indicator (1 px scaled to the tab) that slides only after the tab changed (C10.4b)."
     },
     {
       "id": "src/ui/primitives/FindNumber.tsx",
@@ -1945,7 +2101,7 @@
       "id": "src/ui/primitives/controls.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force; current tab and pressed toggle keep their colours in forced colours."
+      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force; current tab and pressed toggle keep their colours in forced colours; C10.4a motion under :root[data-input=pointer]: press travel, switch thumb slide, ink-layer fills, check mark fade; loading fades on its event; the copy icon crossfade."
     },
     {
       "id": "src/ui/primitives/controls.test.tsx",
@@ -1975,7 +2131,7 @@
       "id": "src/ui/primitives/overlays.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper."
+      "purpose": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper; C10.4c motion on Base UI's starting and ending styles: tooltip fade and scale from the trigger (instant when data-instant), popover and dialog rise under the pointer gate, scrim fade, toasts stacked by Base UI offsets on transform."
     },
     {
       "id": "src/ui/primitives/overlays.test.tsx",
@@ -1999,13 +2155,25 @@
       "id": "src/ui/reveal/RevealValue.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Reveal original value on one withheld value: a pointer hold of the policy's time with a filling ring, Enter or Space opening a confirm step with the warning, fetching and failed states, the value in component state only with hides in N s, Keep shown and Hide; hidden on timeout, blur, hidden page, endpoint or session change and unmount."
+      "purpose": "Reveal original value on one withheld value: a pointer hold of the policy's time with a filling ring, Enter or Space opening a confirm step with the warning, fetching and failed states, the value in component state only with hides in N s, Keep shown and Hide; hidden on timeout, blur, hidden page, endpoint or session change and unmount; the hatch wipe over the value when it arrives (C10.4d)."
+    },
+    {
+      "id": "src/ui/reveal/RevealWipe.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Hatch wipe tests: transform and opacity only, --dur-wipe, removed after; reduced motion a 120 ms fade."
+    },
+    {
+      "id": "src/ui/reveal/RevealWipe.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The reveal's hatch wipe (C10.4d): the Withheld primitive as a cover slides off the arrived value inside a clip (--dur-wipe), removed on a timer; reduced motion fades it; hiding is never animated."
     },
     {
       "id": "src/ui/reveal/reveal.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Reveal styles: the bar as a button, the hold ring of two rotating half-rings over the hatch swatch (transform and opacity only), the action name on hover or focus, the revealed value in an ink frame with its timer and actions."
+      "purpose": "Reveal styles: the bar as a button, the hold ring of two rotating half-rings over the hatch swatch (transform and opacity only), the action name on hover or focus, the revealed value in an ink frame with its timer and actions; the wipe's clip and cover."
     },
     {
       "id": "src/ui/reveal/revealer.test.ts",
@@ -2029,7 +2197,7 @@
       "id": "src/ui/schema/SchemaTab.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Schema tab: body-group picker, Tree or JSON Schema toggle with Copy, an ARIA tree (activedescendant, arrows, Left and Right, Home, End, Enter) whose rows draw connector and type by level, presence pies, notes in words and withheld key counts; sample-limit and view-limit notes; the no-schema state with its reason and See the bodies."
+      "purpose": "Schema tab: body-group picker, Tree or JSON Schema toggle with Copy, an ARIA tree (activedescendant, arrows, Left and Right, Home, End, Enter) whose rows draw connector and type by level, presence pies, notes in words and withheld key counts; sample-limit and view-limit notes; the no-schema state with its reason and See the bodies; copies through CopyButton."
     },
     {
       "id": "src/ui/schema/schema.css",
@@ -2053,7 +2221,7 @@
       "id": "src/ui/shell/Shell.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Window shell layout: title bar, optional sidebar with a keyboard- and pointer-resizable edge (separator, 280-480 px), the detail area (main) and the Key strip; no shadows."
+      "purpose": "Window shell layout: title bar, optional sidebar with a keyboard- and pointer-resizable edge (separator, 280-480 px), the detail area (main) and the Key strip; no shadows; an optional cover laid over the body (sidebar and detail) for the excavation finish (C10.2)."
     },
     {
       "id": "src/ui/shell/TitleBar.tsx",
@@ -2071,7 +2239,7 @@
       "id": "src/ui/shell/shell.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Shell styles: grid regions with hairline rules, sidebar width from the compact token or the user's resize, resize edge, Key strip with status, title bar."
+      "purpose": "Shell styles: grid regions with hairline rules, sidebar width from the compact token or the user's resize, resize edge, Key strip with status, title bar; every region on explicit grid lines so the excavation cover can lie over the body."
     },
     {
       "id": "src/ui/shell/shell.test.tsx",
@@ -2095,7 +2263,7 @@
       "id": "src/ui/sidebar/EndpointList.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The virtualized endpoint listbox (ADR-0031): origin group headers when there are several origins, aria-activedescendant cursor kept mounted, aria-setsize/posinset from the real total, arrows, Page keys, Home, End, Enter and Space, click to select, row height from the --size-row token."
+      "purpose": "The virtualized endpoint listbox (ADR-0031): origin group headers when there are several origins, aria-activedescendant cursor kept mounted, aria-setsize/posinset from the real total, arrows, Page keys, Home, End, Enter and Space, click to select, row height from the --size-row token; the first rows settle once after an import when asked (C10.2); a click or Enter records the row's position for the selection travel (C10.4b); plays the sort reorder after a pointer-chosen sort; origin headers carry data-origin."
     },
     {
       "id": "src/ui/sidebar/EndpointRow.tsx",
@@ -2113,7 +2281,7 @@
       "id": "src/ui/sidebar/Sidebar.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count, the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes."
+      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count, the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes; passes the post-import settle to the list (C10.2); captures row positions before a pointer-chosen sort (C10.4d)."
     },
     {
       "id": "src/ui/sidebar/TemplatePath.tsx",
@@ -2122,10 +2290,22 @@
       "purpose": "Splits a template on slashes into literal and {param} segments (captured braces arrive percent-encoded) and draws parameters through the Evidence component in the template level; possibly dynamic literal segments drawn Uncertain."
     },
     {
+      "id": "src/ui/sidebar/reorder.test.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Reorder tests with the fake Web Animations API: rows and headers drawn in both orders slide on transform 200 ms; more than 40 movers and reduced motion reorder at once."
+    },
+    {
+      "id": "src/ui/sidebar/reorder.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Sidebar sort reorder (C10.4d, ADR-0035): captureOrder measures drawn rows and origin headers by key with getBoundingClientRect; playReorder FLIPs those drawn in both orders through flipRows (40 or fewer, reduced motion instant)."
+    },
+    {
       "id": "src/ui/sidebar/sidebar.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Sidebar styles: filter rows with captions, native select and toggle controls, count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers, no-matches block and the traffic footer; tokens only."
+      "purpose": "Sidebar styles: filter rows with captions, native select and toggle controls, count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers, no-matches block and the traffic footer; tokens only; toggle fill as an opacity layer under the pointer gate (C10.4d)."
     },
     {
       "id": "src/ui/states/DiagnosticsPanel.tsx",
@@ -2284,10 +2464,22 @@
       "purpose": "Motion rule checks: CSS motion tokens equal src/motion/tokens.ts, reduced-motion values identical for OS and preview and keep the hold, stylesheets animate transform/opacity only with no ease-in, hover motion gated to fine pointers, only src/motion calls element.animate."
     },
     {
+      "id": "tests/config/polish.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Layout invariants from critique round 2 (C10.7) a screenshot alone would not hold, such as the shared evidence column of the Overview claims."
+    },
+    {
       "id": "tests/config/read.ts",
       "type": "file",
       "layer": "tests",
       "purpose": "Config-test helpers: read repo files from the repository root and parse a Tauri CSP (string or directive map) into directive to sources."
+    },
+    {
+      "id": "tests/config/readmeDemo.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Checks the README demo tool stays out of src/ and the production bundle, and the APNG writer chunk order and delays."
     },
     {
       "id": "tests/config/storage.test.ts",
@@ -2516,7 +2708,7 @@
       "id": "tests/support/viewModels.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Test support for UI tests: builds value-free view models with the engine's real constructors (diagnostic groups with find numbers; SafeText through safeToken), so UI tests never cast a brand or import engine values themselves; emptyDetail builds a minimal EndpointDetail for UI tests."
+      "purpose": "Test support for UI tests: builds value-free view models with the engine's real constructors (diagnostic groups with find numbers; SafeText through safeToken), so UI tests never cast a brand or import engine values themselves; emptyDetail builds a minimal EndpointDetail for UI tests; findNumber builds an entry id from a 1-based find number."
     },
     {
       "id": "tests/tools/analyze.test.ts",
@@ -2571,6 +2763,18 @@
       "type": "file",
       "layer": "tools",
       "purpose": "npm run analyze CLI: runs the engine analyze (openCapture plus endpoint grouping) in plain Node on a HAR file and prints the session summary or read error and endpoint rows as key-sorted JSON or a --summary table; --explain prints the rules and find numbers behind matching candidates; value-free; imports only the engine and node built-ins. --out <folder> writes the default export bundle (never overwriting) and prints value-free report counts."
+    },
+    {
+      "id": "tools/demo/apng.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Dependency-free APNG writer: reuses same-sized PNG frames (IDAT/fdAT) under acTL and fcTL chunks."
+    },
+    {
+      "id": "tools/demo/readme.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "npm run demo:readme: films the real app (production build, real worker, synthetic shop capture) and writes the README still and APNG to docs/media."
     },
     {
       "id": "tools/desktop/launch.ts",
@@ -2678,7 +2882,7 @@
       "id": "tools/shots/shots.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click a sequence (endpoint, tab) with a wait after each before its shot."
+      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click a sequence (endpoint, tab) with a wait after each before its shot; waits for the excavation cover to go so shots show the resting screen; and for running animations to finish."
     },
     {
       "id": "tsconfig.json",
@@ -4861,6 +5065,11 @@
       "kind": "import"
     },
     {
+      "from": "src/lab/main.tsx",
+      "to": "src/motion/input.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/main.tsx",
       "to": "pkg:@base-ui/react",
       "kind": "import"
@@ -4878,6 +5087,11 @@
     {
       "from": "src/main.tsx",
       "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "src/motion/input.ts",
       "kind": "import"
     },
     {
@@ -4933,6 +5147,11 @@
     {
       "from": "src/motion/motion.test.tsx",
       "to": "src/motion/flip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/input.ts",
       "kind": "import"
     },
     {
@@ -5162,12 +5381,22 @@
     },
     {
       "from": "src/ui/App.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
       "to": "src/platform/browser.ts",
       "kind": "import"
     },
     {
       "from": "src/ui/App.test.tsx",
       "to": "src/ui/App.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
+      "to": "src/ui/import/excavation.ts",
       "kind": "import"
     },
     {
@@ -5188,6 +5417,11 @@
     {
       "from": "src/ui/App.tsx",
       "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/motion/reducedMotion.ts",
       "kind": "import"
     },
     {
@@ -5228,6 +5462,11 @@
     {
       "from": "src/ui/App.tsx",
       "to": "src/ui/import/ImportView.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/import/excavation.ts",
       "kind": "import"
     },
     {
@@ -5416,13 +5655,73 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/detail/DetailHeader.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.test.tsx",
+      "to": "src/ui/detail/DetailHeader.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.test.tsx",
+      "to": "src/ui/detail/selectionTravel.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/detail/DetailHeader.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
     },
     {
       "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
       "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailHeader.tsx",
+      "to": "src/ui/detail/selectionTravel.ts",
       "kind": "import"
     },
     {
@@ -5587,7 +5886,17 @@
     },
     {
       "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/detail/Reconstruction.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
       "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/detail/reconstructionPlan.ts",
       "kind": "import"
     },
     {
@@ -5603,6 +5912,11 @@
     {
       "from": "src/ui/detail/OverviewTab.tsx",
       "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
       "kind": "import"
     },
     {
@@ -5633,6 +5947,81 @@
     {
       "from": "src/ui/detail/ParametersTab.tsx",
       "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "src/ui/detail/OverviewTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "src/ui/detail/reconstructionPlan.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/ui/detail/reconstructionPlan.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
       "kind": "import"
     },
     {
@@ -5703,6 +6092,21 @@
     {
       "from": "src/ui/detail/paramColumns.tsx",
       "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/reconstructionPlan.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/reconstructionPlan.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/selectionTravel.ts",
+      "to": "src/motion/tokens.ts",
       "kind": "import"
     },
     {
@@ -5816,6 +6220,11 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/export/ExportDialog.test.tsx",
       "to": "pkg:@testing-library/react",
       "kind": "import"
@@ -5922,6 +6331,11 @@
     },
     {
       "from": "src/ui/import/EmptyScreen.tsx",
+      "to": "src/ui/import/demo/HarDemo.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/EmptyScreen.tsx",
       "to": "src/ui/importText.ts",
       "kind": "import"
     },
@@ -5967,12 +6381,117 @@
     },
     {
       "from": "src/ui/import/ImportView.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/ImportView.tsx",
       "to": "src/ui/primitives/Progress.tsx",
       "kind": "import"
     },
     {
       "from": "src/ui/import/ImportView.tsx",
       "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "src/ui/import/EmptyScreen.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "src/ui/import/demo/timeline.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "src/ui/import/demo/HarDemoLive.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "src/ui/import/demo/HarScene.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "src/ui/import/demo/timeline.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemoLive.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemoLive.tsx",
+      "to": "src/ui/import/demo/HarScene.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemoLive.tsx",
+      "to": "src/ui/import/demo/timeline.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarScene.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarScene.tsx",
+      "to": "src/ui/import/demo/timeline.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/import/demo/HarScene.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/timeline.ts",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/excavation.ts",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/excavation.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/excavation.ts",
+      "to": "src/state/store.ts",
       "kind": "type-import"
     },
     {
@@ -6071,6 +6590,46 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/primitives/CopyButton.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.test.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.test.tsx",
+      "to": "src/ui/primitives/CopyButton.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/primitives/Evidence.tsx",
       "to": "pkg:react",
       "kind": "type-import"
@@ -6088,6 +6647,11 @@
     {
       "from": "src/ui/primitives/Fields.tsx",
       "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Fields.tsx",
+      "to": "src/motion/tokens.ts",
       "kind": "import"
     },
     {
@@ -6196,6 +6760,11 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/sidebar/TemplatePath.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/primitives/overlays.test.tsx",
       "to": "pkg:@testing-library/react",
       "kind": "import"
@@ -6267,12 +6836,67 @@
     },
     {
       "from": "src/ui/reveal/RevealValue.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.tsx",
       "to": "src/ui/primitives/Evidence.tsx",
       "kind": "import"
     },
     {
       "from": "src/ui/reveal/RevealValue.tsx",
       "to": "src/ui/reveal/RevealContext.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.tsx",
+      "to": "src/ui/reveal/RevealWipe.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "src/ui/reveal/RevealWipe.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
       "kind": "import"
     },
     {
@@ -6378,6 +7002,11 @@
     {
       "from": "src/ui/schema/SchemaTab.tsx",
       "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/primitives/CopyButton.tsx",
       "kind": "import"
     },
     {
@@ -6562,6 +7191,11 @@
     },
     {
       "from": "src/ui/sidebar/EndpointList.test.tsx",
+      "to": "src/ui/detail/selectionTravel.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.test.tsx",
       "to": "src/ui/sidebar/EndpointList.tsx",
       "kind": "import"
     },
@@ -6592,7 +7226,27 @@
     },
     {
       "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/motion/flip.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/ui/detail/selectionTravel.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
       "to": "src/ui/sidebar/EndpointRow.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/ui/sidebar/reorder.ts",
       "kind": "import"
     },
     {
@@ -6662,6 +7316,16 @@
     },
     {
       "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/motion/flip.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/motion/input.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
       "to": "src/state/selectors.ts",
       "kind": "import"
     },
@@ -6686,6 +7350,11 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/ui/sidebar/reorder.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/sidebar/TemplatePath.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
@@ -6693,6 +7362,31 @@
     {
       "from": "src/ui/sidebar/TemplatePath.tsx",
       "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.test.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.test.ts",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.test.ts",
+      "to": "src/ui/sidebar/reorder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.ts",
+      "to": "src/motion/flip.ts",
       "kind": "import"
     },
     {
@@ -7236,6 +7930,16 @@
       "kind": "import"
     },
     {
+      "from": "tests/config/polish.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/polish.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/config/read.ts",
       "to": "node:fs",
       "kind": "import"
@@ -7248,6 +7952,26 @@
     {
       "from": "tests/config/read.ts",
       "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/readmeDemo.test.ts",
+      "to": "node:zlib",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/readmeDemo.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/readmeDemo.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/readmeDemo.test.ts",
+      "to": "tools/demo/apng.ts",
       "kind": "import"
     },
     {
@@ -7797,6 +8521,11 @@
     },
     {
       "from": "tests/support/viewModels.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "tests/support/viewModels.ts",
       "to": "src/engine/view/safe.ts",
       "kind": "import"
     },
@@ -7988,6 +8717,41 @@
     {
       "from": "tools/cli/analyze.ts",
       "to": "src/engine/schema/schemaReport.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/apng.ts",
+      "to": "node:zlib",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "pkg:playwright-core",
+      "kind": "type-import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "tools/browser/harness.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "tools/demo/apng.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
     },
     {

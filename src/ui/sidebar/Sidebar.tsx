@@ -19,6 +19,9 @@ import { Button, Kbd } from "../primitives/Button";
 import { trafficLabel } from "../primitives/Chips";
 import { SearchField } from "../primitives/Fields";
 import { EndpointList } from "./EndpointList";
+import { captureOrder } from "./reorder";
+import { lastInput } from "../../motion/input";
+import type { Point } from "../../motion/flip";
 
 interface Props {
   /** Every row of the capture (for facets and counts). */
@@ -31,6 +34,8 @@ interface Props {
   onSelect: (endpointId: string) => void;
   onFilter: (patch: Partial<Filters>) => void;
   onSort: (sort: SortOrder) => void;
+  /** The first rows settle after an import (C10.2). */
+  settle?: boolean;
 }
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -52,6 +57,8 @@ export function Sidebar(props: Props) {
   const { allRows, rows, filters, sort, onFilter } = props;
   const root = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  /** Row positions captured before a pointer-chosen sort (C10.4d). */
+  const reorderFrom = useRef<Map<string, Point> | null>(null);
   const classes = useMemo(() => classCounts(allRows, filters.traffic), [allRows, filters.traffic]);
   const inScope = classes.reduce((n, c) => (c.shown ? n + c.count : n), 0);
   // Methods and origins are offered for the rows in the shown traffic classes only, so no
@@ -170,7 +177,15 @@ export function Sidebar(props: Props) {
             name="sort"
             aria-label="Sort"
             value={sort}
-            onChange={(e) => props.onSort(e.currentTarget.value as SortOrder)}
+            onChange={(e) => {
+              // A sort chosen with the pointer reorders with motion; from the keyboard at once.
+              const list = e.currentTarget
+                .closest(".sidebar")
+                ?.querySelector<HTMLElement>(".endpoint-list");
+              if (lastInput() === "pointer" && list !== null && list !== undefined)
+                reorderFrom.current = captureOrder(list);
+              props.onSort(e.currentTarget.value as SortOrder);
+            }}
           >
             {(Object.keys(SORT_LABEL) as SortOrder[]).map((s) => (
               <option key={s} value={s}>
@@ -196,7 +211,13 @@ export function Sidebar(props: Props) {
           onClearFilters={clearFilters}
         />
       ) : (
-        <EndpointList rows={rows} selectedId={props.selectedId} onSelect={props.onSelect} />
+        <EndpointList
+          rows={rows}
+          selectedId={props.selectedId}
+          onSelect={props.onSelect}
+          settle={props.settle ?? false}
+          reorderFrom={reorderFrom}
+        />
       )}
       <div className="sidebar-traffic">
         <span className="sidebar-caption" aria-hidden="true">

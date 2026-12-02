@@ -129,6 +129,22 @@
   display: block;
   width: 100%;
 }
+/* Upright, for a column of marks (the sidebar's EV): after a row of digits a horizontal rule
+   read as a typed "--", "—" or an n/a dash; no typed character looks like this (ADR-0037). */
+.g-rule-v {
+  width: var(--line-width);
+  height: var(--size-rule-v);
+}
+.g-rule-v.g-inferred {
+  background-image: var(--pattern-dash-y);
+  background-size: var(--line-width) var(--dash-period);
+  background-repeat: repeat-y;
+}
+.g-rule-v.g-uncertain {
+  background-image: var(--pattern-dot-y);
+  background-size: var(--line-width) var(--dot-period);
+  background-repeat: repeat-y;
+}
 
 /* Forced colours (Windows high contrast) remove background images, which would erase every
    mark. The grammar is meaning, not decoration, so it keeps its own ink here. */

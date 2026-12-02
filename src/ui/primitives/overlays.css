@@ -1,5 +1,6 @@
 /* Overlays and feedback (C8.3c, handoff C02). Raised surfaces are a 1 px ink frame plus 8 px
-   corner marks in ink 2: never a shadow or blur. Tokens only. Motion arrives in C8.4. */
+   corner marks in ink 2: never a shadow or blur. The marks sit inside the frame with a gap
+   (ADR-0037): drawn on it, the lighter ink only thinned the corner. Tokens only. */
 
 .visually-hidden {
   position: absolute;
@@ -25,26 +26,26 @@
   pointer-events: none;
 }
 .corner-tl {
-  top: calc(var(--bw-hair) * -1);
-  left: calc(var(--bw-hair) * -1);
+  top: var(--corner-inset);
+  left: var(--corner-inset);
   border-top-width: var(--bw-hair);
   border-left-width: var(--bw-hair);
 }
 .corner-tr {
-  top: calc(var(--bw-hair) * -1);
-  right: calc(var(--bw-hair) * -1);
+  top: var(--corner-inset);
+  right: var(--corner-inset);
   border-top-width: var(--bw-hair);
   border-right-width: var(--bw-hair);
 }
 .corner-bl {
-  bottom: calc(var(--bw-hair) * -1);
-  left: calc(var(--bw-hair) * -1);
+  bottom: var(--corner-inset);
+  left: var(--corner-inset);
   border-bottom-width: var(--bw-hair);
   border-left-width: var(--bw-hair);
 }
 .corner-br {
-  bottom: calc(var(--bw-hair) * -1);
-  right: calc(var(--bw-hair) * -1);
+  bottom: var(--corner-inset);
+  right: var(--corner-inset);
   border-bottom-width: var(--bw-hair);
   border-right-width: var(--bw-hair);
 }
@@ -87,11 +88,15 @@
 .dialog-wide {
   width: min(var(--size-dialog-wide), calc(100vw - var(--sp-9)));
 }
+/* Hung from a fixed top, not centred (C10.6d): content that grows inside (the example-values
+   warning, the report after an export) extends downward instead of moving the dialog, and the
+   control under the pointer, by half its height. */
 .dialog[role="dialog"] {
   position: fixed;
-  top: 50%;
+  top: var(--dialog-top);
   left: 50%;
-  transform: translate(-50%, -50%);
+  max-height: calc(100vh - var(--dialog-top) - var(--sp-7));
+  transform: translateX(-50%);
 }
 .dialog-head {
   display: flex;
@@ -129,9 +134,16 @@
   position: fixed;
   left: var(--sp-6);
   bottom: calc(var(--size-key) + var(--sp-6));
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
+}
+/* Stacked bottom-up by Base UI's measured offsets (C10.4c): the newest at the bottom; when one
+   leaves, the others slide into place on transform instead of jumping. */
+.toast-viewport > .toast {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  --toast-y: calc(var(--toast-offset-y) * -1 - var(--toast-index) * var(--sp-4));
+  transform: translateY(var(--toast-y));
+  white-space: nowrap;
 }
 .toast {
   display: inline-flex;
@@ -186,4 +198,82 @@
 }
 .banner[data-kind="error"] .banner-glyph {
   color: var(--s5);
+}
+
+/* ---------- Motion (C10.4c, MOTION.md storyboard 5) ---------- */
+/* Base UI marks the first and last frame (data-starting-style, data-ending-style) and cancels
+   midway when an overlay reverses. Distances are --rise, --toast-rise and --scale-enter, which
+   reduced motion sets to 0 and 1, so only opacity remains. */
+.tip {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--dur-tooltip-in) var(--ease-out),
+    transform var(--dur-tooltip-in) var(--ease-out);
+}
+.tip[data-starting-style],
+.tip[data-ending-style] {
+  opacity: 0;
+  transform: scale(var(--scale-enter));
+}
+.tip[data-ending-style] {
+  transition-duration: var(--dur-tooltip-out);
+}
+/* Opened by focus, or next to a tooltip already open: at once. */
+.tip[data-instant] {
+  transition: none;
+}
+
+/* The Key popover grows from its trigger (Base UI's --transform-origin), as the tooltip does: a
+   rise would move it away from the button it hangs from (C10.6f). The Key popover and the
+   Export dialog also open from Ctrl L and Ctrl E: those are instant. */
+.pop {
+  transform-origin: var(--transform-origin);
+}
+:root[data-input="pointer"] .pop {
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+}
+.pop[data-starting-style],
+.pop[data-ending-style] {
+  opacity: 0;
+  transform: scale(var(--scale-enter));
+}
+:root[data-input="pointer"] .pop[data-ending-style] {
+  transition-duration: var(--dur-exit);
+}
+
+:root[data-input="pointer"] .dialog[role="dialog"],
+:root[data-input="pointer"] .scrim {
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+}
+.dialog[role="dialog"][data-starting-style],
+.dialog[role="dialog"][data-ending-style] {
+  opacity: 0;
+  transform: translate(-50%, var(--rise));
+}
+.scrim[data-starting-style],
+.scrim[data-ending-style] {
+  opacity: 0;
+}
+:root[data-input="pointer"] .dialog[role="dialog"][data-ending-style],
+:root[data-input="pointer"] .scrim[data-ending-style] {
+  transition-duration: var(--dur-exit);
+}
+
+/* A toast follows an event (an export ended), not a keystroke: never gated. */
+.toast-viewport > .toast {
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+}
+.toast[data-starting-style],
+.toast[data-ending-style] {
+  opacity: 0;
+  transform: translateY(calc(var(--toast-y) + var(--toast-rise)));
+}
+.toast[data-ending-style] {
+  transition-duration: var(--dur-exit);
 }

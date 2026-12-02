@@ -4,6 +4,7 @@ import { safeText } from "../../../tests/support/viewModels.ts";
 import type { EndpointRow } from "../../engine/view/types";
 import { EndpointList } from "./EndpointList";
 import { templateSegments } from "./TemplatePath";
+import { takeTravel } from "../detail/selectionTravel";
 
 afterEach(cleanup);
 
@@ -117,7 +118,9 @@ describe("EndpointList (SPEC F3 rows, handoff sidebar)", () => {
   it("shows the template's evidence glyph with its level in words, for every row", () => {
     const { list } = setup([row("a", { templateLevel: "Observed once" })]);
     const ev = within(list).getByRole("option").querySelector(".endpoint-ev");
-    expect(ev?.querySelector(".g-rule")).not.toBeNull();
+    // A horizontal rule after the digits read as a typed "--", "—" or an n/a dash (G6 sign-off):
+    // the column draws the mark upright, where no typed character looks like it (ADR-0037).
+    expect(ev?.querySelector(".g-rule.g-rule-v")).not.toBeNull();
     expect(ev?.textContent).toBe("Observed once");
   });
 
@@ -192,5 +195,21 @@ describe("EndpointList (SPEC F3 rows, handoff sidebar)", () => {
   it("shows no origin header for a single origin", () => {
     const { list } = setup([row("a"), row("b")]);
     expect(list.querySelector(".endpoint-origin")).toBeNull();
+  });
+});
+
+describe("selection travel origin (C10.4b, ADR-0035)", () => {
+  it("a click or Enter records where the row was; arrows and Space record nothing", () => {
+    const { list, onSelect } = setup(many(5));
+    fireEvent.keyDown(list, { key: "ArrowDown" });
+    expect(takeTravel("r1")).toBeNull();
+    fireEvent.keyDown(list, { key: " " });
+    expect(onSelect).toHaveBeenLastCalledWith("r1");
+    expect(takeTravel("r1")).toBeNull();
+    fireEvent.keyDown(list, { key: "Enter" });
+    expect(takeTravel("r1")).not.toBeNull();
+    expect(takeTravel("r0")).toBeNull();
+    fireEvent.click(within(list).getAllByRole("option")[3] as HTMLElement);
+    expect(takeTravel("r3")).not.toBeNull();
   });
 });

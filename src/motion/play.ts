@@ -25,6 +25,8 @@ export interface PlayOptions {
 
 /** Our own WAAPI animations; CSS transitions and CSS animations are left alone. */
 function scripted(el: Element): Animation[] {
+  // An environment without Web Animations (jsdom) has nothing running to interrupt.
+  if (typeof el.getAnimations !== "function") return [];
   return el.getAnimations().filter((a) => !("transitionProperty" in a) && !("animationName" in a));
 }
 
@@ -66,7 +68,8 @@ export function play(el: HTMLElement, frames: Frame[], opts: PlayOptions): Anima
     easing = EASE.out;
   }
   const from = interrupt(el);
-  if (keyframes === null) return null;
+  // Without Web Animations (jsdom) nothing plays: the DOM already shows the end state.
+  if (keyframes === null || typeof el.animate !== "function") return null;
   if (from !== null) {
     const first = keyframes[0] ?? {};
     keyframes = [

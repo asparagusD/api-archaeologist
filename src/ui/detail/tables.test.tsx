@@ -171,6 +171,15 @@ describe("Parameters tab (SPEC F4, handoff S03b)", () => {
     sortBy("First");
     expect(names(table)[0]).toBe("id");
   });
+
+  it("names each column on its header and cells, so a compact layout can drop one (M01)", () => {
+    render(<ParametersTab detail={detail()} largest={6431} />);
+    const table = screen.getByRole("table", { name: "Parameters" });
+    const first = within(table).getByRole("columnheader", { name: /First/ });
+    expect(first.getAttribute("data-col")).toBe("first");
+    const debug = within(table).getByRole("row", { name: /debug/ });
+    expect(debug.querySelectorAll('td[data-col="first"]')).toHaveLength(1);
+  });
 });
 
 describe("Headers tab (handoff S03c)", () => {
@@ -178,7 +187,7 @@ describe("Headers tab (handoff S03c)", () => {
     render(<HeadersTab detail={detail()} largest={6431} />);
     const request = screen.getByRole("table", { name: "Request headers" });
     expect(names(request)).toEqual(["X-Client-Version", "Accept-Language", "Authorization"]);
-    expect(within(request).getByText(/^Set by the browser/)).toBeDefined();
+    expect(within(request).getByText("Set by the browser (inferred)")).toBeDefined();
     const response = screen.getByRole("table", { name: "Response headers" });
     expect(names(response)).toEqual(["ETag", "Set-Cookie"]);
     const cookie = within(response).getByRole("row", { name: /Set-Cookie/ });

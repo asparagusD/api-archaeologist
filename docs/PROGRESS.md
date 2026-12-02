@@ -594,14 +594,175 @@ actual 3.7 h (2026-12-02, 19:09 after the C8 time record to 22:51 after the merg
 Time: planned — / actual —
 Gate: G6
 
-- [ ] C10.1 motion plan
-- [ ] C10.2 excavation
-- [ ] C10.3 reconstruction
-- [ ] C10.4 micro-interactions
-- [ ] C10.5 Stageshow demos
-- [ ] C10.6 motion review
-- [ ] C10.7 critique 2 + polish
-- [ ] C10.G gate G6
+- [x] C10.1 motion plan
+  - docs/design/MOTION_PLAN.md and ADR-0033: find-animation-opportunities sweep reconciled with
+    the storyboards. Refused against the handoff: selection travel, sidebar and table sort FLIPs.
+    Added: switch thumb; a root pointer/keyboard gate for input-driven transitions. G6 wording
+    now allows the 120 ms reduced-motion crossfades.
+- [x] C10.2 excavation
+  - Phase rows are strata: the cover with the live count lifts when the worker reports the
+    phase done (CSS transition on real state) and uncovers the phase's record; the fill moves
+    per event. Finish: the last frame of the import view lies over the whole body and lifts while
+    the first 8 rows settle; 850 ms on a timer, any key or click ends it, clicks pass through; a
+    new import, a cancel or a closed session ends it at once. Reduced motion: 120 ms crossfades,
+    the fill jumps, rows at once. Tokens added: `--dur-fill`, `--lift`.
+  - Not built: the storyboard's "counter ≤ 4 per s" (counts change once per frame, as the store
+    batches them); left for the C10.6 review. "Analysing" stays "Grouping", the worker's phase.
+- [x] C10.3 reconstruction
+  - Plays in the Overview on an endpoint's first opening in a session (ADR-0034 supersedes
+    ADR-0033's switch; no switch built): up to three Safe paths that line up with the template,
+    lowest find number first, slide together, crossfade into the parameter names, and the frame
+    of the template claim's level is uncovered in two strokes; 620 ms, WAAPI through play, any key
+    or click skips without swallowing it. Reduced motion: the resting block fades in once.
+    `--dur-outline` is now 150 ms (one stroke). Resting block: template with its frame, the count
+    with level and k of n; the original paths list is unchanged.
+  - Erratum (C10.2): its motion trace ran under reduced motion (the chrome-devtools browser
+    reports it); re-traced with motion on, BENCHMARKS corrected.
+- [x] C10.4 micro-interactions
+  - C10.4a: input gate (data-input pointer|keyboard); press travel, switch thumb slide, ink-layer
+    fills, check mark fade, loading fade; disabled checked checkbox keeps a faint fill.
+  - C10.4b: tab underline as Base UI's indicator (slides only after a pointer tab change); the
+    selection travel on click or Enter (ADR-0035 supersedes ADR-0033 on it and on the list sort).
+  - C10.4c: tooltip, popover, dialog, scrim and toast on Base UI's starting and ending styles;
+    toasts stacked by Base UI offsets on transform.
+  - C10.4d: copy confirmation (icon crossfade, "Copied" 1.5 s after the real write), filter
+    toggle fill, the sidebar sort FLIP (pointer, 40 or fewer), the table chevron turn, the
+    reveal hatch wipe. Not animated on purpose: the re-hatch (the value leaves the DOM at once).
+  - Not used: `/impeccable animate` or `delight`: MOTION_PLAN gives no moment in this group a
+    delight budget.
+- [x] C10.5 Stageshow demos
+  - C10.5a: the empty screen's slot plays a hand-built loop (about 10 s; ADR-0036 supersedes
+    ADR-0033's once-only demo): DevTools Network, the HAR menu, the download, a drag onto the drop
+    area. Pause holds it; hidden or off screen unmounts it; reduced motion renders only the still;
+    the loop driver is a lazy chunk. Step 3's copy now uses the real menu wording (Chromium
+    "Export HAR (sanitized)…", Firefox "Save All as HAR"). Kit not vendored (second opinion).
+  - C10.5b: `npm run demo:readme` films the real app (production build, real worker, a synthetic
+    shop.example.test capture built in the tool): drop-over, endpoints, the {id} reconstruction,
+    the Cookie withheld in Request, the Export dialog. Writes docs/media/demo.png and a 13-frame
+    APNG (12.9 s, 0.86 MB, dependency-free writer). Lives in tools/; a test and a graph rule keep
+    it out of src/; the production build has no trace of it.
+- [x] C10.6 motion review
+  - Done: improve-animations audit (static: no finding beyond settled decisions); reduced-motion
+    walk of every screen (instrumented: every transition, keyframe and WAAPI call, with the
+    element's real movement); 2,000-endpoint traces (BENCHMARKS, Motion review); 15
+    interruptions with a per-frame jump sampler. Fixed: C10.6a demo still glided, C10.6b travel
+    restarted mid-flight, C10.6c old tab panel (and a revealed value) drawn a frame after the
+    tab change, C10.6d centred dialog jumped when its content grew.
+  - review-animations (run by the owner): two findings, fixed: C10.6f the Key popover rose away
+    from its trigger (now scales from Base UI's --transform-origin); C10.6g the strata lifts
+    started on ease-in-out (now ease-out). Re-review: Approve. Kept by decision: the selection
+    travel on every click (ADR-0035), the 1 px press travel (handoff), the reveal ring under
+    reduced motion (a timer, MOTION.md).
+- [x] C10.7 critique 2 + polish
+  - docs/design/CRITIQUE-2.md: primitives measured at 4x (all match the handoff); Impeccable
+    critique as two isolated assessments (28/40), detector `[]`, taste anti-patterns clean;
+    an independent second opinion. Fixed (C10.7a-k): chip column, 1/1 pie, claim counts,
+    status strip, spec ids in copy, the path chain, export wording and origin counts,
+    withheld path values hatched, the open Key's fill, one-line names. Deferred with reasons:
+    the §5.3 secrets opt-in (product gap), corner-mark visibility and the palette (handoff),
+    and the minors listed. Commit faa2de0 carries the wrong message (C10.7e's); it is C10.7f.
+  - Final screenshots: docs/screenshots/ (six files, the Explorer, Export, Key, 1024, grammar 4x).
+- [x] C10.G gate G6
+  - C10.Ga: the gate's token search found durations in src/ui (the demo's frame holds, the
+    reveal's "fetching" delay and countdown tick) and three `border-radius: 50%` circles. Moved to
+    src/motion/timing.ts and `--r-round`; tokens.test.ts now fails on either. Kept outside: the
+    download revoke delay in src/platform/browser.ts (browser plumbing, not design).
+
+G6: FAIL (2026-12-03) the independent sign-off answered "distinctive: yes, finished: no" with
+concrete visible defects (below). Checks run on `52542d4`:
+
+| Check | Result | Evidence |
+|---|---|---|
+| Line grammar | Pass | `lint:grammar` (C8.3a check): "grammar check OK"; no dashed, dotted or hatched mark outside the five grammar files |
+| Tokens | Pass after C10.Ga | search of src/ for colour literals, durations and radii outside src/styles and src/motion: only colour-maths helpers in src/lab/color.ts and the platform revoke delay; tokens.test.ts enforces it |
+| States | Pass with a gap | `npm run shots`, lab-controls in both themes: buttons (4 kinds), search, checkbox, switch, segmented show default, hover, active, focus, disabled, loading ("instant: no loading" where none). Gap: tabs show five, no loading cell or note |
+| Handoff deviations | Pass | CRITIQUE-2.md: every open item (12–26) has a written reason |
+| Motion | Pass | review-animations re-review: Approve (C10.6); reduced-motion walk clean (C10.6); BENCHMARKS "Motion review": no frame over 50 ms caused by animation, 0 ms forced layout during motion |
+| Contrast | Pass | tests/config/tokens.test.ts: every PAIRS entry meets WCAG AA in light and dark (in `npm run verify`, 1483 tests) |
+| Impeccable detector | Pass | `impeccable detect --json src/ui src/lab src/styles`: `[]` |
+| Independent sign-off | **Fail** | second-opinion subagent, brief + docs/screenshots/: "Distinctive: yes, Finished: no" |
+
+Sign-off defects, confirmed on the fresh 1024×640 shot where marked (✓):
+
+1. ✓ Parameters at 1024: the table runs to the window edge past the readouts and tab rule
+   (~999 px); EVIDENCE "Uncertain" sits flush with no gutter.
+2. ✓ Endpoint title breaks inside a path segment at its hyphen ("/ctrl-" / "segment").
+3. Overview: "k of n" counts ragged (about x 1170 and 1216 at 1280) because the level boxes
+   differ in width.
+4. Export dialog: one kind of opt-in drawn as a switch above a checkbox; the switch state is
+   hard to read (CRITIQUE-2 #25 kept it, after S04a).
+5. Sidebar EV column and summary line: inferred and observed read as typed "--" and "—"
+   (CRITIQUE-2 #15, deferred).
+6. "Responses 200 3" lacks the "×" the status readout uses.
+7. ✓ 1/1 presence pie at 1024 reads as a sunburst.
+8. ✓ Key strip status truncated at 1024 ("Opened: 6 en…").
+9. Corner registration marks not visible at 1280 (CRITIQUE-2 #13, deferred).
+10. ~50 px dead gap under "From 3 original paths"; the template's count sits above the box
+    baseline.
+11. Unconfirmed: sidebar CLASSES digits may carry a green tint in dark.
+
+Also seen in the gate: the lab search field clips its placeholder ("Filter endpoin").
+
+Next: C10.8 fixes 1–4, 6–8, 10, 11 and the tabs' loading cell; it decides 5 and 9 with an ADR
+against the handoff; then G6 runs again.
+
+MCP check at the close: C10 used context7 (Base UI 1.9.0, C10.1), playwright (C10.2-C10.7
+interactions, reduced motion, measurements), chrome-devtools (traces, C10.2-C10.6), web-fetch
+(C10.5 menu wording). Gaps run at the close: no C10 commit had a desktop check, and C10.8's UI
+commits used the playwright-core harness instead of the playwright MCP.
+- playwright (browser build, 1024x640): Ctrl O, Ctrl K, Tab to the list, Enter, Alt 2 reach
+  Parameters by keyboard; the table exposes six named columns (no FIRST); every control is
+  named; Export's two opt-ins are named checkboxes. Only console error: Vite's hot-reload
+  socket on the non-default port 5199 (CSP connect-src; dev server only).
+- webview-cdp (tauri:dev:cdp): Windows reduced motion on, so the demo showed only its still
+  (as specified); import and open by script; EV mark 1x18 px upright, corner marks 2 px in,
+  Overview counts end at x 1256; no console message; only ipc.localhost requests.
+- windows-mcp: frame buttons and list options named in the UI Automation tree; window
+  screenshot (app window only) in design/shots/desktop/c10-close-window.png.
+
+Close self-review (design-review; a fresh code reviewer over `main...HEAD -- src`): no blocking
+finding. Fixed: under reduced motion the title fade ran only on every second pick (the fade
+never cleared its origin). For C11: an observed path segment that is literally `REDACTED-<n>`
+or `[REDACTED]` is drawn hatched (`PathText`); the finish ends early on any status change;
+`recon-title` is a fixed id (one Reconstruction at a time today).
+
+### C10.8 gate G6 fixes
+
+- [x] C10.8 sign-off defects from the first G6 run
+  - C10.8a: Parameters and Headers drop the FIRST column below 1280 (M01; CRITIQUE-2 #18):
+    the table measured 722 px in a 695 px column at 1024, now 695. The endpoint title breaks
+    between "/segment" units, never at a hyphen inside one.
+  - C10.8b (ADR-0037, second opinion: agree with changes): no pie when n = 1, only the count
+    (1/2 to 1/5 checked at 1x: wedges still read as pies); the sidebar EV column draws an
+    upright 18 px mark (a horizontal rule read as "--", "—" or n/a); corner marks 2 px inside
+    the frame (on it, ink 2 only lightened the corner); the import box uses `Corners`; the Key's
+    one-sample example and copy follow.
+  - C10.8c: Overview counts in a column of their own (all at x 1216 at 1280); "Responses
+    200 ×3" as the readout writes it; the template note no longer reserves a second row (the
+    ~50 px gap) and centres on its chip; below 1280 the Key strip drops its Ctrl L hint (the
+    status line fits: 182 px, whole); "Include observed values" is a checkbox like the option
+    below it; lab: tabs list all six states, the search sample is not clipped. Not a defect: the
+    sidebar's green CLASSES digits are the 2xx status colour (`--s2`), which the brief allows.
+
+G6: PASS (2026-12-03), re-run after C10.8, checks on `5d56067`:
+
+| Check | Result | Evidence |
+|---|---|---|
+| Line grammar | Pass | `lint:grammar` "grammar check OK" (the upright EV mark lives in grammar.css) |
+| Tokens | Pass | search of src/ outside src/styles and src/motion: no colour literal (only colour-maths helpers in src/lab/color.ts), every radius a token, one duration (the platform download revoke delay, allowed with its reason); tokens.test.ts enforces it |
+| States | Pass | `npm run shots` (138 files), lab-controls light and dark: every primitive shows default, hover, active, focus, disabled and loading, or says why it has none ("instant: no loading", tabs included) |
+| Handoff deviations | Pass | CRITIQUE-2.md: every open row has a written reason; its G6 addendum lists what C10.8 changed; ADR-0037 records the three redrawn marks |
+| Motion | Pass | review-animations re-review: Approve (C10.6); reduced-motion walk clean (C10.6); BENCHMARKS "Motion review": no frame over 50 ms caused by animation. C10.8 changed no motion |
+| Contrast | Pass | tokens.test.ts AA pairs in both themes, in `npm run verify` (1491 tests) |
+| Impeccable detector | Pass | `impeccable detect --json src/ui src/lab src/styles`: `[]` |
+| Independent sign-off | Pass | fresh second-opinion, brief + docs/screenshots/: "Distinctive: yes, Finished: yes". Its one blocking item (Original paths find numbers past the column) was measured inside it (text and rule both end at x 1256 of 1280, 4x crop); shown the crop, it withdrew it |
+
+Minor items from the sign-off, for the C11 polish backlog: the chain's ORIGIN box truncates
+the host at 1280 ("paths.examp…"); evidence chips draw a short rule before the word, read as
+typed dashes; two Overview "GET /users/{id}" rows from different origins look identical; the
+dark Overview bars are the brightest mass on screen; withheld chips sit low on the serif title's
+baseline. Kept: "REDACTED-1" (a numbered withheld path segment) beside "[REDACTED]" (a withheld
+value) is the engine's placeholder scheme (ADR-0009); "1/1" without a pie is ADR-0037.
 
 ## C11 release
 

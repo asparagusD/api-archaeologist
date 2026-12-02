@@ -36,7 +36,7 @@ export function EndpointRow({ row }: { row: Row }) {
       <span className="endpoint-count">{count(row.requestCount)}</span>
       <StatusDigits statuses={row.statuses} />
       <span className="endpoint-ev">
-        <EvidenceRule level={row.templateLevel} length="sm" />
+        <EvidenceRule level={row.templateLevel} length="v" />
         <span className="visually-hidden">{row.templateLevel}</span>
       </span>
     </>

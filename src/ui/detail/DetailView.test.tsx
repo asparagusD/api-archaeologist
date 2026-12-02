@@ -129,7 +129,9 @@ describe("Overview (explained inference)", () => {
     show(users());
     const text = overview().textContent ?? "";
     expect(text).toMatch(/\{id\} replaces one segment that varied across 4,212 original paths/);
-    expect(text).toMatch(/integers of five or more digits \(N2\)/);
+    expect(text).toMatch(/integers of five or more digits/);
+    // Spec rule ids are for the builder, not the user (C10.7e).
+    expect(text).not.toMatch(/\((N\d|A\d+)\)/);
     expect(text).toMatch(/5,000 of 5,000/);
   });
 
@@ -150,10 +152,20 @@ describe("Overview (explained inference)", () => {
     expect(text).toMatch(/Request body captured in 0 of 5,000 requests/);
     expect(text).toMatch(/response body in 4,871 of 5,000/);
     expect(text).toMatch(/Traffic class api: Browser resource type xhr or fetch/);
-    expect(text).toMatch(/Responses 200 4,871 · 404 129/);
+    expect(text).toMatch(/Responses 200 ×4,871 · 404 ×129/);
     expect(text).toMatch(
       /Authorization header observed on 5,000 of 5,000 requests; value withheld/,
     );
+  });
+
+  it("shows every claim's evidence level with its count, observed ones included (C10.7c)", () => {
+    show(users());
+    const rows = [...overview().querySelectorAll(".claim")];
+    expect(rows.length).toBeGreaterThan(3);
+    for (const r of rows)
+      expect(r.querySelector(".claim-support")?.textContent).toMatch(/^[\d,]+ of [\d,]+$/);
+    const status = rows.find((r) => r.textContent?.startsWith("Responses"));
+    expect(status?.querySelector(".claim-support")?.textContent).toBe("5,000 of 5,000");
   });
 
   it("marks a literal segment that may be dynamic as uncertain, with the reason", () => {

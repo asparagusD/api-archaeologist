@@ -12,10 +12,15 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type RefObject,
 } from "react";
 import type { EndpointRow as Row } from "../../engine/view/types";
+import { SETTLE_ROWS } from "../../motion/tokens";
+import { markTravel } from "../detail/selectionTravel";
+import type { Point } from "../../motion/flip";
+import { playReorder } from "./reorder";
 import { EndpointRow, rowLabel } from "./EndpointRow";
 
 /** Mirrors --size-row; used only where no stylesheet is loaded (unit tests). */
@@ -60,6 +65,10 @@ interface Props {
   rows: readonly Row[];
   selectedId: string | null;
   onSelect: (endpointId: string) => void;
+  /** The first rows settle after an import (C10.2, storyboard 1); CSS plays it once. */
+  settle?: boolean;
+  /** Where the drawn rows were before a pointer-chosen sort (C10.4d); taken once. */
+  reorderFrom?: RefObject<Map<string, Point> | null>;
 }
 
 export function EndpointList(props: Props) {
@@ -81,6 +90,8 @@ function VirtualList({
   onSelect,
   scroller,
   rowHeight,
+  settle = false,
+  reorderFrom,
 }: Props & { scroller: RefObject<HTMLDivElement | null>; rowHeight: number }) {
   const listId = useId();
   const { items, optionAt, optionOf } = useMemo(() => layoutOf(rows), [rows]);
@@ -106,6 +117,15 @@ function VirtualList({
     rangeExtractor,
   });
 
+  // A pointer-chosen sort: the rows drawn in both orders slide to their new places.
+  useLayoutEffect(() => {
+    const before = reorderFrom?.current ?? null;
+    const el = scroller.current;
+    if (before === null || reorderFrom === undefined || el === null) return;
+    reorderFrom.current = null;
+    playReorder(el, before);
+  }, [rows, reorderFrom, scroller]);
+
   const optionId = (pos: number) => `${listId}-o${String(pos)}`;
   const rowAt = (index: number): Row | undefined => {
     const item = items[optionAt[index] ?? -1];
@@ -123,9 +143,13 @@ function VirtualList({
     const item = optionAt[next];
     if (item !== undefined) virtualizer.scrollToIndex(item, { align: "auto" });
   };
-  const select = (index: number) => {
+  const select = (index: number, travel = false) => {
     const row = rowAt(index);
-    if (row !== undefined) onSelect(row.id);
+    if (row === undefined) return;
+    // Enter travels the row into the header (ADR-0035); Space and arrows never do.
+    const option = travel ? document.getElementById(optionId(index + 1)) : null;
+    if (option !== null) markTravel(row.id, option.querySelector(".endpoint-path") ?? option);
+    onSelect(row.id);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -137,7 +161,7 @@ function VirtualList({
       PageUp: () => moveTo(current - page),
       Home: () => moveTo(0),
       End: () => moveTo(count - 1),
-      Enter: () => select(current),
+      Enter: () => select(current, true),
       " ": () => select(current),
     };
     const run = keys[e.key];
@@ -156,6 +180,7 @@ function VirtualList({
       aria-label="Endpoints"
       tabIndex={0}
       aria-activedescendant={activePos === null ? undefined : optionId(activePos)}
+      data-settle={settle || undefined}
       onKeyDown={onKeyDown}
       onFocus={() => {
         if (activeIndex === undefined && count > 0) moveTo(current);
@@ -165,13 +190,21 @@ function VirtualList({
         {virtualizer.getVirtualItems().map((v) => {
           const item = items[v.index];
           if (item === undefined) return null;
-          const style = { top: v.start, height: v.size };
+          // The first rows settle one after another; the index sets each one's delay.
+          const settleAt = settle && v.index < SETTLE_ROWS ? v.index : null;
+          const style = {
+            top: v.start,
+            height: v.size,
+            ...(settleAt === null ? {} : { "--settle-i": settleAt }),
+          } as CSSProperties;
           if (item.kind === "header")
             return (
               <div
                 key={`h:${item.origin}`}
                 className="endpoint-origin"
+                data-origin={item.origin}
                 style={style}
+                data-settle-row={settleAt === null ? undefined : true}
                 aria-hidden="true"
               >
                 <span className="endpoint-origin-name">{item.origin}</span>
@@ -188,14 +221,19 @@ function VirtualList({
               className="endpoint-option"
               role="option"
               style={style}
+              data-settle-row={settleAt === null ? undefined : true}
               data-id={row.id}
               data-active={pos === activePos || undefined}
               aria-selected={row.id === selectedId}
               aria-setsize={count}
               aria-posinset={pos}
               aria-label={rowLabel(row)}
-              onClick={() => {
+              onClick={(e) => {
                 setActiveId(row.id);
+                markTravel(
+                  row.id,
+                  e.currentTarget.querySelector(".endpoint-path") ?? e.currentTarget,
+                );
                 onSelect(row.id);
               }}
             >

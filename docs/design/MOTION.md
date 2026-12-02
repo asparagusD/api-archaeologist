@@ -5,6 +5,8 @@ CD1.3 (decision: [ADR-0024](../adr/ADR-0024-stratum-motion-rules.md)).
 - **Storyboards:** canvas [Stratum Details and Motion](https://claude.ai/artifact/6eLzQQxDRsjuQxRNGZd6Ph) (private), artboards `D02-motion` in light and dark.
 - **Captures:** `design/handoff/cd1-3/D02-motion*.png`.
 - This file is the text a builder needs.
+- What C10 builds, and where it departs from these storyboards (selection travel and sort FLIPs
+  refused, switch thumb added): [MOTION_PLAN.md](MOTION_PLAN.md), ADR-0033.
 
 ## Tokens
 
@@ -20,7 +22,8 @@ Emil Kowalski tables'. There are no spring tokens: no storyboard has a drag, ges
 | `--ease-time` | `linear` | only where time is shown (hold ring) | kept |
 | `--dur-press` | 140 ms | press, chip fill, copy check, in and out | kept (opacity only) |
 | `--dur-tooltip-in` / `-out` | 125 / 80 ms | tooltip | kept (opacity only) |
-| `--dur-enter` / `--dur-exit` | 180 / 120 ms | popover, dialog, toast, progress fill | kept (opacity only) |
+| `--dur-enter` / `--dur-exit` | 180 / 120 ms | popover, dialog, toast | kept (opacity only) |
+| `--dur-fill` | 180 ms | progress fill per worker event (C10.2) | 0: the fill jumps |
 | `--dur-slide` | 180 ms | tab underline | 0: it jumps |
 | `--dur-reorder` | 200 ms | sort FLIP, 40 rows or fewer | 0: instant reorder |
 | `--dur-drain` | 200 ms | hold released early | kept |
@@ -28,11 +31,12 @@ Emil Kowalski tables'. There are no spring tokens: no storyboard has a drag, ges
 | `--dur-settle` | 240 ms | one row settling after import | 0: Explorer appears at once |
 | `--dur-travel` | 260 ms | selection, row to header | 120 ms crossfade, no travel |
 | `--dur-lift` | 400 ms | one import stratum lifting | 120 ms crossfade |
-| `--dur-outline` | 560 ms | reconstruction frame | 0: frame already drawn |
+| `--dur-outline` | 150 ms | one stroke of the reconstruction frame (two strokes; ADR-0034) | not used: the block fades in |
 | `--dur-hold` | 600 ms | press-and-hold reveal | kept: it is a timer |
 | `--dur-crossfade` | 120 ms | every reduced replacement | — |
 | `--stagger-row` | 30 ms | between settling rows | — |
 | `--rise`, `--toast-rise` | 4 px, 8 px | entering content rises | 0 |
+| `--lift` | −100 % | an import stratum lifts by its own height (C10.2) | 0 %: crossfade only |
 | `--press-travel` | 1 px | button press | 0: colour only |
 | `--scale-enter` | 0.97 | tooltip, never from 0 | 1 |
 
@@ -82,6 +86,8 @@ preview toggle.
 - **Counters:** they change their text on events only.
 - **Progress:** a solid ink fill that `scaleX`es to the reported fraction, 180 ms ease-out per event.
 - **Finish:** after analysis ends, the last layer lifts (0–400 ms). The first 8 list rows then settle (400–720 ms) with opacity and a 4 px rise, 240 ms ease-out each, 30 ms apart. The whole finish takes 1,200 ms at most.
+- **Easing (C10.6g, review-animations):** the lifts and the finish cover use `--ease-out`, not ease-in-out: a lift is an exit answering the worker's event, so it starts moving at once.
+- **As built (C10.2):** each phase row is a stratum whose cover (live count, fill) lifts on `data-state="done"` and uncovers the phase's record; covers never queue. The last layer is the import view as last shown, laid over the whole body (sidebar and detail) so nothing reflows; clicks pass through it. The finish is 850 ms on a timer and ends on any key or click; with no phase ever on screen there is no cover, only the rows settle. Labels stay the worker's phases (Grouping, not Analysing).
 
 ### 2. Reconstruction (template)
 
@@ -93,6 +99,7 @@ preview toggle.
   3. 500–1,060 ms: a dashed 1 px frame grows around `{id}`, edge by edge (`scaleX`, then `scaleY`; 560 ms ease-in-out). The 4/3 pattern is uncovered, never stretched.
   4. 1,060–1,200 ms: "3 original paths" fades in.
 - **End state:** it matches the header path chain.
+- **As built (C10.3, ADR-0034, supersedes the trigger above):** it plays in the Overview the first time an endpoint whose template has a parameter is opened in a session (click, Enter or Space; arrow keys only move the cursor). Up to three Safe paths whose segments line up with the template, lowest find number first, stand stacked and slide together (260 ms); the rows that land hand their equal segments over (120 ms); the varying segments crossfade into the parameter names (180 ms from 140 ms); the frame, drawn at the template claim's level, is uncovered in two strokes from its top-left corner (150 ms each, from 320 ms); the count with its level and k of n fades in (140 ms, ending at 620 ms). No Evidence switch is built. Reduced motion: the resting block fades in once in 120 ms.
 
 ### 3. Reveal (SPEC 5.3, A13)
 
@@ -104,6 +111,7 @@ preview toggle.
   - It is shown as text ("hides in 8 s"), updated once a second.
   - It pauses while the value is hovered or focused, and "Keep shown" holds the value until the user leaves the endpoint (WCAG 2.2.1, 2.2.2).
 - **Re-hatch:** when the timer ends or the user leaves the endpoint, the cover slides back (160 ms ease-out) and the value is dropped from component state.
+- **As built (C10.4d):** the wipe plays when the value arrives, for the pointer hold and for Enter and confirm alike. The re-hatch is not animated: on Hide, the timer, or leaving, the value leaves the DOM at once, so a secret is never kept on screen for an animation (privacy over the storyboard).
 - **Changing endpoint mid-hold** cancels at once; nothing is requested.
 - **Keyboard and screen readers:** Enter on the focused value opens a one-line confirm, then the same wipe, with no hold.
 
@@ -113,18 +121,54 @@ preview toggle.
 - **Travel:** the row's method and path move to the header slot (FLIP, 260 ms ease-in-out). The mono text crossfades to the serif title between 40% and 60% of the travel (120 ms).
 - **Rest of the header:** readouts and tabs fade in with a 4 px rise (180 ms ease-out, from 200 ms).
 - **Keyboard:** arrow-key selection swaps the detail instantly.
+- **As built (C10.4b, ADR-0035):** a click or Enter in the list (never arrows, Space, search or the section drawing) plays it: a mono copy of the row travels to the title (translate only, 260 ms ease-in-out) and hands over to the serif title from 40% (120 ms each way). The header's readouts and tabs do not rise: a first opening's reconstruction is the only other motion. The title stays in the DOM.
 
 ### 5. Micro-interactions
 
 | Interaction | What moves | Timing | Reduced motion |
 |---|---|---|---|
 | Button press | `translateY(1px)`, border to ink | 140 ms ease-out, in and out | colour only |
-| Tab change | the accent underline slides (`translateX` + `scaleX`); the panel swaps at once | 180 ms ease-out | the underline jumps |
+| Switch thumb (C10.4a) | the thumb slides (`translateX`); the track's ink fill fades as a layer | 180 ms (`--dur-slide`) ease-out; fill 140 ms | the thumb jumps; the fill fades |
+| Checkbox, segmented (C10.4a) | the ink fill is a layer whose opacity fades; the check mark fades in | 140 ms ease-out | the same (opacity only) |
+| Button loading (C10.4a) | the label dims and the reserved slot's block fades in; the width never changes | 140 ms ease-out, on the event | the same |
+| Tab change | the accent underline (Base UI `Tabs.Indicator`, 1 px scaled to the tab) slides on `translateX` + `scaleX`; the panel swaps at once; only after the user changed the tab with the pointer (C10.4b) | 180 ms ease-out | the underline jumps |
 | Tooltip | opacity, scale 0.97→1 from the trigger edge | 400 ms delay, then 125 ms; neighbours instant; exit 80 ms | opacity only |
 | Toast | opacity and an 8 px rise, bottom left; pauses on hover, focus and while hidden | 180 ms in, 4 s, 120 ms out | opacity only |
+| Toast stack (C10.4c) | toasts are stacked by Base UI's `--toast-offset-y` and `--toast-index` on `transform`, so when one leaves the others slide into place | 180 ms ease-out | opacity only (the stack moves at once) |
+| Popover, dialog, scrim (C10.4c) | opacity and a 4 px rise for the dialog (hung from a fixed top since C10.6d); the Key popover grows from its trigger on `--scale-enter` with Base UI's `--transform-origin` (C10.6f); the Key popover and the Export dialog animate only for pointer input, so Ctrl L, Ctrl E and Escape are instant | 180 ms in, 120 ms out, ease-out | opacity only |
 | Copy confirmation | the copy icon crossfades to a check; "Copied" shows for 1.5 s | 140 ms each way | an instant swap |
-| Filter toggle | the chip fill changes; the list re-filters at once | chip 140 ms, list 0 ms | the same |
-| Sort | rows move to their new places (FLIP); the sort arrow turns | 200 ms ease-in-out, only if 40 or fewer visible rows move | an instant reorder |
+| Filter toggle | the chip fill (an opacity layer) changes; the list re-filters at once; pointer only (C10.4d) | chip 140 ms, list 0 ms | the same |
+| Sort | sidebar list: rows and origin headers drawn in both orders move to their new places (FLIP, rects measured), pointer only (C10.4d, ADR-0035); tables: the rows reorder at once and one chevron turns (`--dur-slide`) | 200 ms ease-in-out, only if 40 or fewer drawn rows move | an instant reorder; the arrow flips |
+
+### 6. Empty-state demo: saving a HAR (C10.5a, ADR-0036)
+
+- **Where:** the framed slot beside the three written steps on the empty screen. The steps carry
+  the meaning; the demo is decorative (`aria-hidden`), with a Pause button beside the heading.
+- **Scene:** a generic browser (URL `example.test`, synthetic) with DevTools docked right on the
+  Network panel; our drop area straddles the browser's left edge over page filler. Real words:
+  Network, two request names, the menu's "Import HAR…" and "Export HAR…", the file
+  `example.test.har`, "Drop a .har file here". The menu is generic: Chrome and Edge label it
+  "Export HAR (sanitized)…", Firefox "Save All as HAR" (checked 2026-12-03 in the Chromium
+  DevTools source and Firefox's netmonitor strings).
+- **Loop, about 10 s** (holds are `DEMO_STEPS` in `src/ui/import/demo/timeline.ts`):
+  1. rest 0.8 s; the cursor travels to the export button (`--dur-demo-travel`, ease-in-out);
+  2. press (`--dur-press`); the menu enters (`--dur-enter`); the cursor moves to "Export HAR…",
+     which highlights at once (colours never tween);
+  3. click: the menu leaves (`--dur-exit`), the browser's download list enters with the file;
+  4. the cursor takes the file and carries it onto the drop area (`--dur-demo-carry`,
+     ease-in-out); the drop area lights as the app's drop-over does (accent edge and wash, no
+     tween);
+  5. drop: the carried file fades into the drop area, which shows the name and a solid fill
+     (`--dur-demo-fill`, ease-out); the payoff holds 2 s;
+  6. reset with a seen cause: the opened file leaves the drop area (`--dur-exit`) and the cursor
+     travels back to rest.
+- **Stops:** the live demo is mounted only while the window is visible and the slot is on
+  screen; leaving unmounts it (the still stays), returning starts the loop from step 1. Pause
+  holds the current frame; Play resumes from it.
+- **Poster and still:** the menu open with "Export HAR…" highlighted under the cursor. It is the
+  reduced-motion frame, the frame while the live code loads, and the frame when hidden.
+- **Transform and opacity only;** the live code is a lazy chunk, so the import path never
+  waits on it.
 
 ## Not animated
 
@@ -144,7 +188,8 @@ One CSS rule at the end of `tokens.css` zeroes the distances and the pure-moveme
 | Animation | What happens instead |
 |---|---|
 | Excavation | a 120 ms crossfade between layers; the Explorer appears at once |
-| Reconstruction | a 120 ms crossfade, with the frame already drawn |
+| Reconstruction | the resting block fades in once in 120 ms, frame already drawn, nothing moves |
+| Empty-state demo | the still frame only; the live code is never loaded |
 | Reveal | the ring still fills (it is a timer, not movement); the cover crossfades out in 120 ms |
 | Selection | a 120 ms crossfade, with no travel |
 | Micro-interactions | see the table above |

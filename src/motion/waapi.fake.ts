@@ -1,4 +1,4 @@
-// Test-only (imported by motion.test.tsx alone): a minimal Web Animations API for jsdom, which
+// Test-only (imported by tests only, never by the app): a minimal Web Animations API for jsdom, which
 // has none. Records each element.animate call and lets a test finish or cancel it.
 import type { Frame } from "./play";
 

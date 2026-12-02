@@ -3,6 +3,7 @@
 // from Base UI (ADR-0028); every visual is ours, from tokens. The checkbox, switch, segmented
 // control and tabs change local state instantly, so they have no loading state; the search field
 // has one, for searches the worker answers (ARCHITECTURE: search beyond the row cap).
+import { DURATION } from "../../motion/tokens";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
@@ -178,10 +179,19 @@ export function Tabs({
 }) {
   const [own, setOwn] = useState(defaultValue ?? items[0]?.value ?? "");
   const current = value ?? own;
+  /** True for one slide after the user changed the tab (C10.4b): only that moves the
+   *  underline; a layout change (new counts on another endpoint) moves it at once. */
+  const [slide, setSlide] = useState(false);
   const select = (v: string) => {
+    if (v !== current) setSlide(true);
     setOwn(v);
     onValueChange?.(v);
   };
+  useEffect(() => {
+    if (!slide) return;
+    const timer = setTimeout(() => setSlide(false), DURATION.slide);
+    return () => clearTimeout(timer);
+  }, [slide, current]);
   const [forcedValue, forcedState] = force?.split(":") ?? [];
   useEffect(() => {
     if (!shortcuts) return;
@@ -200,7 +210,7 @@ export function Tabs({
 
   return (
     <BaseTabs.Root className="tabs-root" value={current} onValueChange={(v) => select(String(v))}>
-      <BaseTabs.List className="tabs" aria-label={label}>
+      <BaseTabs.List className="tabs" aria-label={label} data-slide={slide || undefined}>
         {items.map((t, i) => (
           <BaseTabs.Tab
             key={t.value}
@@ -217,10 +227,25 @@ export function Tabs({
             )}
           </BaseTabs.Tab>
         ))}
+        {/* The accent underline: 1 px wide, scaled to the active tab, so position and width
+            move together on transform alone (Base UI reports both). */}
+        <BaseTabs.Indicator
+          className="tabs-indicator"
+          style={(s) =>
+            s.activeTabPosition === null || s.activeTabSize === null
+              ? { opacity: 0 }
+              : {
+                  transform: `translateX(${String(s.activeTabPosition.left)}px) scaleX(${String(s.activeTabSize.width)})`,
+                }
+          }
+        />
       </BaseTabs.List>
+      {/* Content only for the selected tab: Base UI keeps a closing panel mounted until its exit
+          completes (a frame or more), which drew the old panel, a revealed value included,
+          under the new one (C10.6). Panels never animate, so nothing waits on that exit. */}
       {items.map((t) => (
         <BaseTabs.Panel key={t.value} value={t.value} className="tab-panel">
-          {t.panel}
+          {t.value === current ? t.panel : null}
         </BaseTabs.Panel>
       ))}
     </BaseTabs.Root>

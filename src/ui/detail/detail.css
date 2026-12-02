@@ -36,14 +36,22 @@
   line-height: var(--lh-display);
   overflow-wrap: anywhere;
 }
+/* Each "/segment" is one unit: the title breaks between segments, never at a hyphen inside one
+   ("/ctrl-" / "segment" read as two paths). A segment longer than the line still breaks. */
+.detail-template .endpoint-path > span {
+  display: inline-block;
+  max-width: 100%;
+}
 
 /* The chain: origin, segments, method; parameter boxes in the template's line style. */
+/* One row, joined by grammar links (handoff S03a, C10.7f): boxes shrink and truncate their
+   value rather than wrap into a second row. */
 .chain {
   display: flex;
   flex: 0 1 auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
-  row-gap: var(--sp-4);
+  align-items: stretch;
   max-width: 50%;
   margin: 0;
   padding: 0;
@@ -51,19 +59,22 @@
 }
 .chain-box {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   flex-direction: column;
-  min-width: 0;
+  min-width: var(--size-chain-box); /* never narrower than its caption */
   max-width: var(--size-value);
   padding: var(--sp-2) var(--sp-4);
   background: var(--surface);
   border: var(--bw-hair) solid var(--ink);
 }
-.chain > li + li {
-  margin-left: var(--sp-5);
+.chain-link {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
 }
 .chain-gap {
   align-self: center;
+  padding: 0 var(--sp-3);
   font-family: var(--font-data);
   color: var(--ink-2);
 }
@@ -156,9 +167,10 @@
   align-items: center;
   gap: var(--sp-5);
 }
+/* A fixed strip, as on S03a (C10.7d): stretched to the cell it became a solid slab heavier
+   than the title, and with one class a "finished" bar. The class counts follow it. */
 .readout-status-line .status-bar {
-  flex: 1 1 auto;
-  min-width: var(--size-col-method);
+  flex: 0 0 var(--size-status-dist);
 }
 .readout-note {
   font-family: var(--font-ui);
@@ -180,23 +192,32 @@
   text-transform: uppercase;
   color: var(--ink-2);
 }
+/* One evidence column for every claim (handoff S03a): the rows share it through subgrid, so
+   the chips start on one line whatever their length (C10.7a). */
 .claims {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--sp-6);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .claim {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--sp-6);
   padding: var(--sp-4) 0;
   border-bottom: var(--bw-hair) solid var(--rule);
 }
+/* Chip and count are columns of their own, so counts line up whatever the chip's width. */
 .claim-ev {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-4);
+  display: contents;
+}
+.claim-ev > .chip {
+  justify-self: start;
+}
+.claim-ev > .claim-support {
   justify-self: end;
 }
 .claim-support {
@@ -238,6 +259,100 @@
 }
 .overview-note {
   margin-top: var(--sp-6);
+}
+
+/* ---------- Selection travel (C10.4b, storyboard 4) ---------- */
+/* A copy of the row's method and path, in the row's mono, laid at the title's corner and
+   translated from the row; it never scales (text never distorts). */
+.travel-clone {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------- Template reconstruction (C10.3, storyboard 2) ---------- */
+/* The stage keeps one line for the template; the note below reserves two more, so the stacked
+   paths (translated down by their own height) never overlap the claims and nothing reflows.
+   Lines share column widths (subgrid), so equal segments sit at the same x. */
+.recon-stage {
+  display: grid;
+  grid-template-columns: repeat(var(--recon-cols), max-content);
+  grid-template-rows: var(--size-row);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.recon-line {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-items: center;
+  margin: 0;
+}
+.recon-cell {
+  white-space: pre;
+}
+.recon-frame {
+  position: relative;
+  padding: 0 var(--sp-1);
+}
+/* While it plays, the template's literals hide under the first path (same text, same place). */
+.recon[data-playing] .recon-template .recon-lit {
+  opacity: 0;
+}
+.recon-edges {
+  position: absolute;
+  inset: calc(var(--line-width) * -1);
+  pointer-events: none;
+}
+.recon-edges > span {
+  position: absolute;
+  overflow: hidden;
+}
+.recon-edges > span > i {
+  position: absolute;
+  inset: 0;
+  background: var(--ground);
+}
+.recon-edge-top,
+.recon-edge-bottom {
+  left: 0;
+  right: 0;
+  height: var(--line-width);
+}
+.recon-edge-top {
+  top: 0;
+}
+.recon-edge-bottom {
+  bottom: 0;
+}
+.recon-edge-left,
+.recon-edge-right {
+  top: 0;
+  bottom: 0;
+  width: var(--line-width);
+}
+.recon-edge-left {
+  left: 0;
+}
+.recon-edge-right {
+  right: 0;
+}
+/* The bottom stroke runs right to left (it ends at the bottom-left corner after the left one
+   ran down): its cover starts at the right edge's side. */
+.recon-edge-bottom > i {
+  transform-origin: 100% 50%;
+}
+.recon-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin: 0;
+  color: var(--ink-2);
 }
 
 /* ---------- No endpoint selected (S03-none) ---------- */
