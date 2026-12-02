@@ -11,7 +11,7 @@ import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { TOAST_MS, TOOLTIP_DELAY_MS } from "../../motion/timing";
 import { Button } from "./Button";
-import { EvidenceRule } from "./Evidence";
+import { grammarClass } from "./Evidence";
 import { Icon } from "./Icon";
 
 /** The registration marks that replace shadows on raised surfaces. */
@@ -297,8 +297,12 @@ const KIND_WORD: Record<BannerKind, string> = {
 /** A ruled note, never an alert box. Errors are announced (role alert); others are status. */
 export function Banner({ kind, children }: { kind: BannerKind; children: ReactNode }) {
   return (
-    <div className="banner" data-kind={kind} role={kind === "error" ? "alert" : "status"}>
-      {kind === "uncertain" && <EvidenceRule level="Uncertain" length="full" />}
+    <div
+      // Uncertain is framed on all four sides in dots (C02, CRITIQUE-0), drawn by the grammar.
+      className={kind === "uncertain" ? `banner ${grammarClass("Uncertain", "frame")}` : "banner"}
+      data-kind={kind}
+      role={kind === "error" ? "alert" : "status"}
+    >
       <span className="banner-glyph" aria-hidden="true">
         {GLYPH[kind]}
       </span>

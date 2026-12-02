@@ -167,12 +167,7 @@
   border-top-color: var(--s5);
 }
 .banner[data-kind="uncertain"] {
-  border-top-color: transparent;
-}
-.banner[data-kind="uncertain"] > .g-rule {
-  position: absolute;
-  top: calc(var(--bw-hair) * -1);
-  left: 0;
+  padding: var(--sp-4) var(--sp-5);
 }
 .banner-glyph {
   min-width: var(--size-check);
