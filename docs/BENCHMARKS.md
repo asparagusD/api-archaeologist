@@ -147,7 +147,13 @@ Fixture: 2,000 endpoints made by a scratch script with the fixture builder (5 or
 
 | Animation | Longest main-thread task (ms) | Tasks over 50 ms | Composite failures | Dropped frames | Date | Commit |
 |---|---|---|---|---|---|---|
-| Excavation: strata lifts, fill, finish cover, row settle | 42.6 | 0 | 0 of 6 animations | 0 | 2026-12-02 | C10.2 |
+| Excavation: strata lifts, fill, finish cover, row settle (motion on: all six kinds seen) | 29.1 | 0 | 0 of 9 animations | 0 | 2026-12-03 | C10.3 (on 88aef2d) |
+| Reconstruction: three first openings in the Overview, 2,000 endpoints with `{id}` (6,000 entries) | 17.1 | 0 | 0 of 25 animations | 0 | 2026-12-03 | C10.3 |
+
+Erratum (C10.2 row, replaced above): the chrome-devtools browser reports
+`prefers-reduced-motion: reduce` unless emulated, so the C10.2 trace (42.6 ms, 6 animations)
+recorded the reduced crossfades, not the lifts. Every motion trace now emulates
+`no-preference` first, and lists the animation kinds seen during the trace.
 
 ## Export time
 

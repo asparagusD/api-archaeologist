@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { group, safeText } from "../../tests/support/viewModels.ts";
+import { installWaapi } from "../motion/waapi.fake";
 import type { EndpointRow, SessionView } from "../engine/view/types";
 import { browserPlatform } from "../platform/browser";
 import type { EngineClient, ImportOutcome } from "../worker/client";
@@ -60,6 +61,23 @@ function setup() {
     });
   return { drop, settle, report, calls, dispose };
 }
+
+/** A plain row for list tests: GET /<id> on one origin. */
+const rowFor = (id: string): EndpointRow => ({
+  id,
+  method: safeText("GET"),
+  template: safeText(`/${id}/{id}`),
+  origin: safeText("https://api.example.test"),
+  requestCount: 2,
+  statuses: [200],
+  normalized: true,
+  templateLevel: "Inferred from multiple samples",
+  trafficClass: "api",
+  hidden: false,
+  searchText: [],
+  searchTruncated: false,
+  dynamicSegments: [],
+});
 
 const ready = (summary: Partial<SessionView> = {}): ImportOutcome => ({
   kind: "ready",
@@ -424,6 +442,31 @@ describe("endpoint list (C9.3)", () => {
     expect(screen.getByText("2 endpoints")).toBeDefined();
     fireEvent.click(options[1] as HTMLElement);
     expect(within(list).getAllByRole("option")[1]?.getAttribute("aria-selected")).toBe("true");
+  });
+});
+
+describe("reconstruction trigger (C10.3)", () => {
+  it("arrow keys only move the list cursor: nothing is opened, nothing animates", async () => {
+    const waapi = installWaapi();
+    try {
+      listRows = [rowFor("a"), rowFor("b")];
+      const { drop, settle } = setup();
+      drop();
+      await settle(ready({ endpoints: 2 }));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      const list = screen.getByRole("listbox", { name: "Endpoints" });
+      list.focus();
+      fireEvent.keyDown(list, { key: "ArrowDown" });
+      fireEvent.keyDown(list, { key: "ArrowDown" });
+      fireEvent.keyDown(list, { key: "ArrowUp" });
+      expect(within(list).queryAllByRole("option", { selected: true })).toHaveLength(0);
+      expect(screen.queryByRole("heading", { name: "Choose an endpoint" })).not.toBeNull();
+      expect(waapi.all).toHaveLength(0);
+    } finally {
+      waapi.restore();
+    }
   });
 });
 

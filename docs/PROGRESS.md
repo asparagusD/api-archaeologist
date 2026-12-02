@@ -608,7 +608,16 @@ Gate: G6
     the fill jumps, rows at once. Tokens added: `--dur-fill`, `--lift`.
   - Not built: the storyboard's "counter ≤ 4 per s" (counts change once per frame, as the store
     batches them); left for the C10.6 review. "Analysing" stays "Grouping", the worker's phase.
-- [ ] C10.3 reconstruction
+- [x] C10.3 reconstruction
+  - Plays in the Overview on an endpoint's first opening in a session (ADR-0034 supersedes
+    ADR-0033's switch; no switch built): up to three Safe paths that line up with the template,
+    lowest find number first, slide together, crossfade into the parameter names, and the frame
+    of the template claim's level is uncovered in two strokes; 620 ms, WAAPI through play, any key
+    or click skips without swallowing it. Reduced motion: the resting block fades in once.
+    `--dur-outline` is now 150 ms (one stroke). Resting block: template with its frame, the count
+    with level and k of n; the original paths list is unchanged.
+  - Erratum (C10.2): its motion trace ran under reduced motion (the chrome-devtools browser
+    reports it); re-traced with motion on, BENCHMARKS corrected.
 - [ ] C10.4 micro-interactions
 - [ ] C10.5 Stageshow demos
 - [ ] C10.6 motion review

@@ -102,6 +102,9 @@ function App({ client, platform, limits, reveal }: AppProps) {
   const chrome = useWindowChrome(platform.window);
   const exportButton = useRef<HTMLButtonElement>(null);
   const keyButton = useRef<HTMLButtonElement>(null);
+  /** Endpoints whose reconstruction played (C10.3): keys carry the session, so a new import
+   *  starts afresh without clearing anything. */
+  const [reconstructed] = useState(() => new Set<string>());
   const [exporting, setExporting] = useState(false);
   // A new import or a closed session closes the export dialog: it belongs to one capture.
   const [exportSession, setExportSession] = useState(session.session);
@@ -332,6 +335,8 @@ function App({ client, platform, limits, reveal }: AppProps) {
                 strataOf={(offset) => session.strata.get(store.strataKey(selectedRow.id, offset))}
                 loadStrata={(offset) => store.loadStrata(selectedRow.id, offset)}
                 jumpTo={(find) => store.jumpToEntry(selectedRow.id, find)}
+                played={reconstructed}
+                playKey={`${String(session.session)}:${selectedRow.id}`}
               />
             </RevealContext.Provider>
           ) : (

@@ -192,7 +192,7 @@
   --dur-settle: 240ms; /* one list row settling after import */
   --dur-travel: 260ms; /* selection: row to header (shared element) */
   --dur-lift: 400ms; /* one import stratum lifting away */
-  --dur-outline: 560ms; /* reconstruction frame growing edge by edge */
+  --dur-outline: 150ms; /* one stroke of the reconstruction frame; the frame is two strokes */
   --dur-hold: 600ms; /* press-and-hold reveal */
   --dur-crossfade: 120ms; /* every reduced-motion replacement */
   --stagger-row: 30ms;

@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2904,
+  "fileCount": 2919,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -267,7 +267,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C10 motion screenshots and frame-by-frame captures (before and after each animation), captured with Playwright MCP from synthetic captures only.",
-      "fileCount": 16
+      "fileCount": 27
     },
     {
       "id": "design/shots/c8/**",
@@ -522,6 +522,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "ADR-0033: the C10 motion plan: storyboards built minus selection travel and sort FLIPs, switch thumb added, demo plays once, import lifts never queue, and a root pointer/keyboard attribute gating input-driven transitions."
+    },
+    {
+      "id": "docs/adr/ADR-0034-reconstruction-on-first-open.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0034: the reconstruction plays in the Overview on an endpoint's first opening in a session (click, Enter, Space; never arrow keys), 620 ms from the tokens, frame at the template claim's level; supersedes ADR-0033's switch trigger."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -1688,7 +1694,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view with its notices; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom; the excavation finish (C10.2): the import view's last frame as an inert cover over the Explorer and the first rows settling, once per import."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view with its notices; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom; the excavation finish (C10.2): the import view's last frame as an inert cover over the Explorer and the first rows settling, once per import; the set of endpoints whose reconstruction played, keyed by session (C10.3)."
     },
     {
       "id": "src/ui/README.md",
@@ -1748,7 +1754,7 @@
       "id": "src/ui/detail/DetailView.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters, Headers, Request, Response and Schema built (the tab is controlled so See the bodies can switch to Request or Response) and Evidence marked not in this build."
+      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters, Headers, Request, Response and Schema built (the tab is controlled so See the bodies can switch to Request or Response) and Evidence marked not in this build; passes the reconstruction's played set and key to the Overview (C10.3)."
     },
     {
       "id": "src/ui/detail/HeadersTab.tsx",
@@ -1766,13 +1772,25 @@
       "id": "src/ui/detail/OverviewTab.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Overview tab: claims with evidence chips and k-of-n support (template rules in words, possibly dynamic segments with their reason, responses, captured bodies, traffic class with its rule's words, authorization counts), original paths with counts and find numbers, and the grouping note."
+      "purpose": "Overview tab: claims with evidence chips and k-of-n support (template rules in words, possibly dynamic segments with their reason, responses, captured bodies, traffic class with its rule's words, authorization counts), original paths with counts and find numbers, and the grouping note; the template reconstruction block above the claims (C10.3)."
     },
     {
       "id": "src/ui/detail/ParametersTab.tsx",
       "type": "file",
       "layer": "ui",
       "purpose": "Parameters tab: the A8 Authorization note with k of n, one sortable table of path, query and application header parameters, and a counted fold for headers set by the browser (A21)."
+    },
+    {
+      "id": "src/ui/detail/Reconstruction.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Reconstruction tests with the fake Web Animations API: real paths stacked by find number, plays once per endpoint, transform and opacity keyframes only within 700 ms, no play without a parameter or with one alignable path, any key skips without being swallowed, reduced motion fades once."
+    },
+    {
+      "id": "src/ui/detail/Reconstruction.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The template reconstruction (C10.3, ADR-0034): the template with its parameters in the frame of the template claim's level and the count with level and k of n; on an endpoint's first opening in a session, up to three real paths stack over it, slide together, crossfade into the parameter names and the frame is uncovered in two strokes (about 620 ms, WAAPI through play, timer-ended, any key or click skips); reduced motion fades the resting block in once."
     },
     {
       "id": "src/ui/detail/SortableTable.tsx",
@@ -1790,7 +1808,7 @@
       "id": "src/ui/detail/detail.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Detail styles: header and serif title, chain with grammar-framed parameters (hidden in the compact layout), evidence line, raised readouts, claims and original paths, no-selection context and section drawing; tokens only, no motion."
+      "purpose": "Detail styles: header and serif title, chain with grammar-framed parameters (hidden in the compact layout), evidence line, raised readouts, claims and original paths, no-selection context and section drawing; tokens only, no motion; the reconstruction block (subgrid lines, frame covers, reserved height)."
     },
     {
       "id": "src/ui/detail/overviewText.ts",
@@ -1803,6 +1821,12 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Shared table columns for parameters and headers: location, name, type through its evidence level, presence pie with k of n, values, first find number, level in short words; with their sort comparators."
+    },
+    {
+      "id": "src/ui/detail/reconstructionPlan.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Pure plan for the reconstruction (C10.3): the template cells, up to three original paths whose segments line up with the template sorted by lowest find number, the claim's level and support, and the sequence's start times derived from the motion tokens."
     },
     {
       "id": "src/ui/detail/tables.css",
@@ -2541,7 +2565,7 @@
       "id": "tests/support/viewModels.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Test support for UI tests: builds value-free view models with the engine's real constructors (diagnostic groups with find numbers; SafeText through safeToken), so UI tests never cast a brand or import engine values themselves; emptyDetail builds a minimal EndpointDetail for UI tests."
+      "purpose": "Test support for UI tests: builds value-free view models with the engine's real constructors (diagnostic groups with find numbers; SafeText through safeToken), so UI tests never cast a brand or import engine values themselves; emptyDetail builds a minimal EndpointDetail for UI tests; findNumber builds an entry id from a 1-based find number."
     },
     {
       "id": "tests/tools/analyze.test.ts",
@@ -2703,7 +2727,7 @@
       "id": "tools/shots/shots.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click a sequence (endpoint, tab) with a wait after each before its shot; waits for the excavation cover to go so shots show the resting screen."
+      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click a sequence (endpoint, tab) with a wait after each before its shot; waits for the excavation cover to go so shots show the resting screen; and for running animations to finish."
     },
     {
       "id": "tsconfig.json",
@@ -5187,6 +5211,11 @@
     },
     {
       "from": "src/ui/App.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
       "to": "src/platform/browser.ts",
       "kind": "import"
     },
@@ -5627,7 +5656,17 @@
     },
     {
       "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/detail/Reconstruction.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
       "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/OverviewTab.tsx",
+      "to": "src/ui/detail/reconstructionPlan.ts",
       "kind": "import"
     },
     {
@@ -5673,6 +5712,81 @@
     {
       "from": "src/ui/detail/ParametersTab.tsx",
       "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "src/ui/detail/OverviewTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "src/ui/detail/reconstructionPlan.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/ui/detail/reconstructionPlan.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/Reconstruction.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
       "kind": "import"
     },
     {
@@ -5743,6 +5857,16 @@
     {
       "from": "src/ui/detail/paramColumns.tsx",
       "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/reconstructionPlan.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/detail/reconstructionPlan.ts",
+      "to": "src/motion/tokens.ts",
       "kind": "import"
     },
     {
@@ -7854,6 +7978,11 @@
       "from": "tests/support/viewModels.ts",
       "to": "src/engine/model/ids.ts",
       "kind": "import"
+    },
+    {
+      "from": "tests/support/viewModels.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
     },
     {
       "from": "tests/support/viewModels.ts",

@@ -1,5 +1,7 @@
 # ADR-0033: The C10 motion plan: what moves, what never does, and a pointer-only gate
 
+Superseded in part by ADR-0034 (the reconstruction's trigger and length).
+
 ## Context
 
 Only the reveal ring moves today (MOTION.md, ADR-0029). Conflicts: selection travel runs on the

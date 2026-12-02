@@ -29,6 +29,9 @@ interface Props {
   strataOf?: (offset: number) => StrataState | undefined;
   loadStrata?: (offset: number) => void;
   jumpTo?: (find: number) => Promise<number | null>;
+  /** Endpoints whose reconstruction already played this session, and this one's key (C10.3). */
+  played?: Set<string>;
+  playKey?: string;
 }
 
 const none = () => undefined;
@@ -46,6 +49,8 @@ export function DetailView({
   strataOf = none,
   loadStrata = none,
   jumpTo = nowhere,
+  played,
+  playKey,
 }: Props) {
   const [tab, setTab] = useState("overview");
   const detail = state.kind === "ready" ? state.detail : null;
@@ -74,7 +79,17 @@ export function DetailView({
     const headers =
       d.parameters.filter((p) => p.location === "header").length + d.responseHeaders.length;
     const items: TabItem[] = [
-      { value: "overview", label: "Overview", panel: <OverviewTab detail={d} largest={largest} /> },
+      {
+        value: "overview",
+        label: "Overview",
+        panel: (
+          <OverviewTab
+            detail={d}
+            largest={largest}
+            {...(played === undefined || playKey === undefined ? {} : { played, playKey })}
+          />
+        ),
+      },
       {
         value: "parameters",
         label: "Parameters",

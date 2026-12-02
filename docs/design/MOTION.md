@@ -31,7 +31,7 @@ Emil Kowalski tables'. There are no spring tokens: no storyboard has a drag, ges
 | `--dur-settle` | 240 ms | one row settling after import | 0: Explorer appears at once |
 | `--dur-travel` | 260 ms | selection, row to header | 120 ms crossfade, no travel |
 | `--dur-lift` | 400 ms | one import stratum lifting | 120 ms crossfade |
-| `--dur-outline` | 560 ms | reconstruction frame | 0: frame already drawn |
+| `--dur-outline` | 150 ms | one stroke of the reconstruction frame (two strokes; ADR-0034) | not used: the block fades in |
 | `--dur-hold` | 600 ms | press-and-hold reveal | kept: it is a timer |
 | `--dur-crossfade` | 120 ms | every reduced replacement | — |
 | `--stagger-row` | 30 ms | between settling rows | — |
@@ -98,6 +98,7 @@ preview toggle.
   3. 500–1,060 ms: a dashed 1 px frame grows around `{id}`, edge by edge (`scaleX`, then `scaleY`; 560 ms ease-in-out). The 4/3 pattern is uncovered, never stretched.
   4. 1,060–1,200 ms: "3 original paths" fades in.
 - **End state:** it matches the header path chain.
+- **As built (C10.3, ADR-0034, supersedes the trigger above):** it plays in the Overview the first time an endpoint whose template has a parameter is opened in a session (click, Enter or Space; arrow keys only move the cursor). Up to three Safe paths whose segments line up with the template, lowest find number first, stand stacked and slide together (260 ms); the rows that land hand their equal segments over (120 ms); the varying segments crossfade into the parameter names (180 ms from 140 ms); the frame, drawn at the template claim's level, is uncovered in two strokes from its top-left corner (150 ms each, from 320 ms); the count with its level and k of n fades in (140 ms, ending at 620 ms). No Evidence switch is built. Reduced motion: the resting block fades in once in 120 ms.
 
 ### 3. Reveal (SPEC 5.3, A13)
 
@@ -149,7 +150,7 @@ One CSS rule at the end of `tokens.css` zeroes the distances and the pure-moveme
 | Animation | What happens instead |
 |---|---|
 | Excavation | a 120 ms crossfade between layers; the Explorer appears at once |
-| Reconstruction | a 120 ms crossfade, with the frame already drawn |
+| Reconstruction | the resting block fades in once in 120 ms, frame already drawn, nothing moves |
 | Reveal | the ring still fills (it is a timer, not movement); the cover crossfades out in 120 ms |
 | Selection | a 120 ms crossfade, with no travel |
 | Micro-interactions | see the table above |

@@ -8,6 +8,8 @@ import type { ClaimView, EndpointDetail, EvidenceLevel } from "../../engine/view
 import { Button } from "../primitives/Button";
 import { EvidenceChip, trafficLabel } from "../primitives/Chips";
 import { FindNumber } from "../primitives/FindNumber";
+import { Reconstruction } from "./Reconstruction";
+import { reconstructionOf } from "./reconstructionPlan";
 import {
   authLine,
   bodiesLine,
@@ -115,9 +117,29 @@ function OriginalPaths({ d, largest }: { d: EndpointDetail; largest: number }) {
   );
 }
 
-export function OverviewTab({ detail, largest }: { detail: EndpointDetail; largest: number }) {
+interface OverviewProps {
+  detail: EndpointDetail;
+  largest: number;
+  /** Endpoints the reconstruction already played for this session, and this one's key
+   *  (C10.3). Without them the template block shows at rest. */
+  played?: Set<string>;
+  playKey?: string;
+}
+
+const NEVER = new Set<string>(["*"]);
+
+export function OverviewTab({ detail, largest, played, playKey }: OverviewProps) {
+  const plan = reconstructionOf(detail);
   return (
     <div className="overview">
+      {plan === null ? null : (
+        <Reconstruction
+          key={playKey ?? "*"}
+          plan={plan}
+          played={played ?? NEVER}
+          playKey={playKey ?? "*"}
+        />
+      )}
       <h3 className="section-caption">What the capture shows</h3>
       <ul className="claims">
         {claims(detail).map((c) => (

@@ -240,6 +240,88 @@
   margin-top: var(--sp-6);
 }
 
+/* ---------- Template reconstruction (C10.3, storyboard 2) ---------- */
+/* The stage keeps one line for the template; the note below reserves two more, so the stacked
+   paths (translated down by their own height) never overlap the claims and nothing reflows.
+   Lines share column widths (subgrid), so equal segments sit at the same x. */
+.recon-stage {
+  display: grid;
+  grid-template-columns: repeat(var(--recon-cols), max-content);
+  grid-template-rows: var(--size-row);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.recon-line {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-items: center;
+  margin: 0;
+}
+.recon-cell {
+  white-space: pre;
+}
+.recon-frame {
+  position: relative;
+  padding: 0 var(--sp-1);
+}
+/* While it plays, the template's literals hide under the first path (same text, same place). */
+.recon[data-playing] .recon-template .recon-lit {
+  opacity: 0;
+}
+.recon-edges {
+  position: absolute;
+  inset: calc(var(--line-width) * -1);
+  pointer-events: none;
+}
+.recon-edges > span {
+  position: absolute;
+  overflow: hidden;
+}
+.recon-edges > span > i {
+  position: absolute;
+  inset: 0;
+  background: var(--ground);
+}
+.recon-edge-top,
+.recon-edge-bottom {
+  left: 0;
+  right: 0;
+  height: var(--line-width);
+}
+.recon-edge-top {
+  top: 0;
+}
+.recon-edge-bottom {
+  bottom: 0;
+}
+.recon-edge-left,
+.recon-edge-right {
+  top: 0;
+  bottom: 0;
+  width: var(--line-width);
+}
+.recon-edge-left {
+  left: 0;
+}
+.recon-edge-right {
+  right: 0;
+}
+/* The bottom stroke runs right to left (it ends at the bottom-left corner after the left one
+   ran down): its cover starts at the right edge's side. */
+.recon-edge-bottom > i {
+  transform-origin: 100% 50%;
+}
+.recon-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  min-block-size: calc(var(--size-row) * 2);
+  margin: 0;
+  color: var(--ink-2);
+}
+
 /* ---------- No endpoint selected (S03-none) ---------- */
 .no-selection-title {
   margin: var(--sp-5) 0 var(--sp-4);

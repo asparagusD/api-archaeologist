@@ -28,7 +28,7 @@ export const DURATION = {
   settle: 240,
   travel: 260,
   lift: 400,
-  outline: 560,
+  outline: 150,
   hold: 600,
   crossfade: 120,
 } as const;

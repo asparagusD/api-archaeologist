@@ -8,6 +8,7 @@ import type {
   EndpointRow,
   SafeText,
 } from "../../src/engine/view/types.ts";
+import type { EntryId } from "../../src/engine/model/ids.ts";
 import { safeToken, ViewContext } from "../../src/engine/view/safe.ts";
 
 type GroupInput = Omit<DiagnosticGroup, "count" | "entryIds"> & {
@@ -18,6 +19,11 @@ type GroupInput = Omit<DiagnosticGroup, "count" | "entryIds"> & {
 
 export function group({ count = 1, entryIds = [], ...rest }: GroupInput): DiagnosticGroup {
   return { ...rest, count, entryIds: entryIds.map((n) => entryIdFromPosition(n - 1)) };
+}
+
+/** An entry id from a find number (1-based, as the UI shows it). */
+export function findNumber(n: number): EntryId {
+  return entryIdFromPosition(n - 1);
 }
 
 /** Display text made by the real Safe constructor (shape test and escaping), never a cast. */

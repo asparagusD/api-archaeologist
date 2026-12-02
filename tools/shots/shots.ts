@@ -44,6 +44,10 @@ async function settle(page: Page): Promise<void> {
   await page.evaluate("document.fonts.ready.then(() => true)");
   // The excavation finish (C10.2) ends on its own timer; shots show the resting screen.
   await page.locator(".excavation-cover").waitFor({ state: "detached" });
+  // And every running animation (the reconstruction's reduced fade, C10.3) has ended.
+  await page.evaluate(
+    "Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))).then(() => true)",
+  );
 }
 
 async function main(): Promise<void> {
