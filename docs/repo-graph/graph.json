@@ -2401,7 +2401,7 @@
       "id": "src/worker/sessions.test.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Session isolation tests with an in-process worker running the real session: a second import's session view equals a fresh analysis and the first worker is terminated; the first session's late replies are dropped."
+      "purpose": "Session isolation tests with an in-process worker running the real session: a second import's session view equals a fresh analysis and the first worker is terminated; the first session's late replies are dropped; no canary of a first secrets-everywhere session reaches any reply of the second, including reveals asked with its field references (T10)."
     },
     {
       "id": "tests/canary/exports.test.ts",
@@ -7762,6 +7762,11 @@
     },
     {
       "from": "src/worker/sessions.test.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
       "to": "src/worker/client.ts",
       "kind": "import"
     },
@@ -7783,6 +7788,11 @@
     {
       "from": "src/worker/sessions.test.ts",
       "to": "tests/fixtures/minimal.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/sessions.test.ts",
+      "to": "tests/fixtures/secrets-everywhere.ts",
       "kind": "import"
     },
     {

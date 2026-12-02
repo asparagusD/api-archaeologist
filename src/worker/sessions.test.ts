@@ -10,6 +10,8 @@ import { createWorkerSession } from "./handler";
 import type { WorkerRequest } from "./protocol";
 import { malformedEntries } from "../../tests/fixtures/malformed-entries.ts";
 import { minimal } from "../../tests/fixtures/minimal.ts";
+import { secretsEverywhereFixture } from "../../tests/fixtures/secrets-everywhere.ts";
+import type { FieldRef } from "../engine/view/types";
 
 /** Runs the worker session in this thread; replies still arrive after terminate(), as in-flight messages would. */
 class InProcessWorker implements WorkerLike {
@@ -73,5 +75,40 @@ describe("two sessions in a row", () => {
     await workers[0]?.session.idle();
     expect(workers[0]?.late).toBeGreaterThan(0);
     expect(workers[0]?.terminated).toBe(true);
+  });
+
+  it("carry no canary of the first capture into any reply of the second (THREAT_MODEL T10)", async () => {
+    const a = secretsEverywhereFixture();
+    const { client, workers } = setup();
+    const opened = await client.importFile(fileOf(a.text));
+    if (opened.kind !== "ready") throw new Error("fixture must open");
+    // Use the first session: every entry's evidence and one reveal per withheld field.
+    const fields: { entryId: number; field: FieldRef }[] = [];
+    for (let entryId = 1; entryId <= opened.summary.entries; entryId++) {
+      const reply = await client.evidence(entryId);
+      if (reply.type !== "evidence") continue;
+      const { request, response } = reply.evidence;
+      const all = [...request.headers, ...request.query, ...request.cookies];
+      for (const f of [...all, ...(response?.headers ?? [])])
+        if (f.redacted && f.field !== undefined) fields.push({ entryId, field: f.field });
+    }
+    expect(fields.length).toBeGreaterThan(0);
+    for (const r of fields) expect((await client.reveal(r.entryId, r.field)).type).toBe("revealed");
+
+    const replies: unknown[] = [await client.importFile(fileOf(minimal()))];
+    const rows = await client.list();
+    replies.push(rows);
+    if (rows.type === "rows")
+      for (const row of rows.rows)
+        replies.push(await client.detail(row.id), await client.schemas(row.id));
+    for (let entryId = 1; entryId <= opened.summary.entries; entryId++)
+      replies.push(await client.evidence(entryId));
+    // The first capture's field references, asked of the second session.
+    for (const r of fields) replies.push(await client.reveal(r.entryId, r.field));
+
+    const text = JSON.stringify(replies).toLowerCase();
+    const leaked = a.canaries.filter((c) => text.includes(c.value.toLowerCase())).map((c) => c.id);
+    expect(leaked).toEqual([]);
+    expect(workers.map((w) => w.terminated)).toEqual([true, false]);
   });
 });
