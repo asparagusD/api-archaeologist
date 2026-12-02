@@ -22,5 +22,10 @@ description: "Use for every UI subchunk in the api-archaeologist repo."
 8. **Sizes and themes**: check at 1024x640 and a large window, in both themes.
 9. **Screenshots**: `npm run shots` once it exists; until then playwright (browser build)
    and the desktop check (mcp-usage skill). Save them under `design/shots/`.
-10. **Findings by severity before committing**: blocker, major, minor, polish. Fix every
+10. **Detector** (ADR-0025): once the UI edit is done, run
+    `.claude/skills/impeccable/scripts/impeccable detect --json src/ui src/styles src/lab`
+    (folders that exist only; never `.`, `tests/`, fixtures or goldens). Triage each finding
+    into step 11. An exception goes only through `impeccable hooks ignore-value` with a named
+    reason. Never run `impeccable hooks on`, `update` or `doctor`.
+11. **Findings by severity before committing**: blocker, major, minor, polish. Fix every
     blocker and major in this subchunk; list the rest in the commit's Notes.

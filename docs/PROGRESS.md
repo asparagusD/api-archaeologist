@@ -446,9 +446,11 @@ schema `{}` "inferred from 0 of 0 samples"; now no schema and "no body could be 
 
 ## C8 design system
 
-Time: planned — / actual —
+Time: planned 7 h / actual —
 
-- [ ] C8.1 references + context
+- [x] C8.1 references + context
+  - Impeccable `init` ran without an interview (CLAUDE.md: never stop to ask); inferred facts
+    are marked in `PRODUCT.md`. Design hooks stay off (ADR-0025).
 - [ ] C8.2 tokens + fonts
 - [ ] C8.3 line grammar + primitives
 - [ ] C8.4 motion language

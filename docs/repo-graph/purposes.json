@@ -53,7 +53,7 @@
   "docs/design/MOTION.md": "Stratum motion spec: rules, five storyboards with timings and easings, what is not animated, reduced-motion versions.",
   "docs/design/REFERENCES.md": "Researched design references (dev tools, archaeological and cartographic drawing, object and motion craft): link, principle taken, what is not copied; ends with ten traced design principles.",
   "docs/design/SKILL_NOTES.md": "Design and motion skill notes: inventory with versions and licences, exact commands and settings, cautions, and extra-skill decisions.",
-  "docs/design/disabled-hooks/design-taste-frontend.stop-hook.yaml": "Verbatim copy of the taste skill's Stop hook removed in C0.2, kept so C8.1 can decide whether to restore it.",
+  "docs/design/disabled-hooks/design-taste-frontend.stop-hook.yaml": "Verbatim copy of the taste skill Stop hook removed in C0.2; C8.1 decided it stays removed (ADR-0025).",
   "docs/repo-graph/REPO_MAP.md": "Generated repository map: directory tree, Mermaid layer flowchart and inventory table (Path, Layer, Purpose, Imports, Imported by).",
   "docs/repo-graph/graph.json": "Generated repository graph: nodes with layer and purpose, typed edges, Worker constructors and worker message names.",
   "docs/repo-graph/purposes.json": "Hand-written one-line purpose for every file; keys ending in /** cover a vendored or asset folder.",
@@ -265,5 +265,10 @@
   "tools/golden/update.ts": "npm run golden:update: rewrites tests/golden/out/<fixture>/ from the engine, printing a readable diff for every changed, added or removed file; run by hand only.",
   "tests/golden/exports.test.ts": "Golden export tests: each golden fixture's default bundle equals tests/golden/out/<fixture>/ byte for byte with no missing or extra file, failing with a readable diff; lineDiff behaviour.",
   "tests/golden/out/**": "Golden export files (OpenAPI JSON, OpenAPI YAML, Markdown per origin) for the golden fixtures; written only by npm run golden:update and reviewed in the commit.",
-  "tests/contract/traceability.test.ts": "Traceability test over every fixture, with and without hidden classes: every operation, status, parameter, observed header, body and schema node carries evidence whose find numbers name entries showing that item, within the cap; exported operations equal the candidates that should be exported."
+  "tests/contract/traceability.test.ts": "Traceability test over every fixture, with and without hidden classes: every operation, status, parameter, observed header, body and schema node carries evidence whose find numbers name entries showing that item, within the cap; exported operations equal the candidates that should be exported.",
+  "PRODUCT.md": "Impeccable product context (C8.1): platform, users, purpose, positioning, constraints, brand commitments, evidence on hand, principles; inferred lines marked; SPEC wins.",
+  "DESIGN.md": "Impeccable design context (C8.1): Stratum tokens as DESIGN.md frontmatter mirroring the handoff, North Star, colour, type, layout, depth, shape, component rules, dos and donts, taste-skill settings.",
+  "docs/design/BRIEF.md": "The design brief saved verbatim in C8.1, with a Handoff section saying the Claude Design handoff takes precedence and where it narrows the brief.",
+  ".impeccable/config.json": "Impeccable project config: the design-detector hook is turned off (ADR-0025).",
+  "docs/adr/ADR-0025-design-hooks-stay-off.md": "Decision: Impeccable design hook and the taste skill Stop hook stay off; the detector runs by hand once per UI subchunk on our own UI source."
 }
