@@ -451,9 +451,10 @@ Time: planned 7 h / actual —
 - [x] C8.1 references + context
   - Impeccable `init` ran without an interview (CLAUDE.md: never stop to ask); inferred facts
     are marked in `PRODUCT.md`. Design hooks stay off (ADR-0025).
-- [ ] C8.2 tokens + fonts
-  - C8.2a done: Tailwind v4 mapped to OKLCH tokens, contrast and token tests, lab token page
-    (ADR-0026). C8.2b: fonts, notices, theme switch before paint.
+- [x] C8.2 tokens + fonts
+  - C8.2a: Tailwind v4 mapped to OKLCH tokens, contrast and token tests, lab token page
+    (ADR-0026). C8.2b: bundled fonts and THIRD_PARTY_NOTICES.md, theme preference applied
+    before first paint, localStorage limited to that one value (ADR-0027).
 - [ ] C8.3 line grammar + primitives
 - [ ] C8.4 motion language
 - [ ] C8.5 shell + title bar

@@ -173,6 +173,12 @@ primary action. It never appears on progress, loading or a revealed value.
 **Body Font:** IBM Plex Sans, 400, 500, 600 (Segoe UI fallback)
 **Data Font:** JetBrains Mono, 400, 500, 700 (Consolas fallback)
 
+**Bundled** (C8.2b): unmodified upstream woff2, local URLs only, all SIL OFL 1.1. IBM Plex
+Sans 1.1.0 (Reserved Font Name "Plex"), JetBrains Mono 2.304 (none; italics for slanted
+methods), Source Serif 4 4.005 variable (Reserved Font Name "Source"). Licence texts ship in
+`public/licenses/`; details in `THIRD_PARTY_NOTICES.md`. Figures are tabular in data (JetBrains
+Mono is monospaced; Plex uses `tabular-nums`).
+
 **Character:** Plex for the interface; JetBrains Mono for data because its № and dotted zero
 stay clear at 12 px (DIRECTION.md); the serif only names the capture, the endpoint and the Key.
 

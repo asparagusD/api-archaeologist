@@ -3,6 +3,7 @@
    Tailwind's default theme is removed; utilities exist only for Stratum tokens. */
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./fonts.css";
 
 /* Themes come only from tokens (light-dark()); the dark: variant would miss "system + OS dark". */
 @custom-variant dark (&:not(*));

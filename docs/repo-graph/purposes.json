@@ -284,5 +284,15 @@
   "tests/config/tokens.test.ts": "Token tests: every colour is the handoff hex in OKLCH (both themes), every used pair meets WCAG AA, plain tokens equal the handoff, grammar patterns use the dash/dot/hatch tokens, no literal values in other CSS.",
   "tests/config/lab.test.ts": "Checks the lab stays out of production: no extra Vite build input, not referenced by index.html, not imported outside src/lab.",
   "docs/adr/ADR-0026-tokens-tailwind-and-themes.md": "Decision: tokens as CSS variables with light-dark() OKLCH colours, Tailwind v4 defaults removed and mapped to tokens, stylesheet linked not imported, theme set before paint by an external script.",
-  "design/shots/c8/**": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes."
+  "design/shots/c8/**": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
+  "src/styles/fonts.css": "@font-face declarations for the bundled IBM Plex Sans, JetBrains Mono (with italics for slanted methods) and Source Serif 4 variable, local relative URLs only.",
+  "src/styles/fonts/**": "Unmodified upstream woff2 font files (IBM Plex Sans 1.1.0, JetBrains Mono 2.304, Source Serif 4 4.005), hashes pinned in tests/config/fonts.test.ts.",
+  "public/licenses/**": "OFL 1.1 licence texts of the bundled fonts, copied into the build so they ship with the app.",
+  "public/theme-init.js": "Classic script loaded in <head>: applies a stored light or dark theme before first paint; system sets nothing (ADR-0026, ADR-0027).",
+  "src/ui/theme.ts": "Theme preference: readTheme and applyTheme for system, light or dark; the one stored value, guarded by try/catch (ADR-0027).",
+  "src/ui/theme.test.ts": "Tests the theme preference and theme-init.js: default system, store and apply, ignore unknown values, survive throwing storage, same key.",
+  "tests/config/fonts.test.ts": "Checks the bundled fonts are the pinned upstream files, declared with local URLs, loaded by the entry stylesheet, licensed in public/licenses and recorded in THIRD_PARTY_NOTICES.md.",
+  "tests/config/storage.test.ts": "Checks the theme preference is the only stored value: no storage API elsewhere, one typed write with one key, theme-init.js reads only that key, and the lint exception lifts localStorage alone.",
+  "THIRD_PARTY_NOTICES.md": "Third-party software and fonts shipped in the app: font versions, sources, Reserved Font Names and licence files, and bundled npm packages with licences.",
+  "docs/adr/ADR-0027-theme-preference-is-the-one-stored-value.md": "Decision: localStorage only for the theme preference (one key, light or dark) in the theme files, with tests pinning it; amends THREAT_MODEL T10."
 }

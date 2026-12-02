@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { contrastRatio, oklchToHex, parseOklch } from "./color";
 import { PAIRS } from "./pairs";
+import { applyTheme, readTheme, type ThemePreference } from "../ui/theme";
 
 const COLOURS = [
   "ground",
@@ -46,7 +47,6 @@ const LINES = [
   ["inferred", "line-dash", "dashed: inferred by the tool"],
   ["uncertain", "line-dot", "dotted: uncertain"],
 ] as const;
-type Theme = "system" | "light" | "dark";
 
 /** Hex of a colour token as the browser resolves it right now. */
 function resolved(name: string): { text: string; hex: string; alpha: number } {
@@ -60,12 +60,10 @@ function resolved(name: string): { text: string; hex: string; alpha: number } {
 }
 
 export function TokensLab() {
-  const [theme, setTheme] = useState<Theme>("system");
-  // Set the attribute before re-rendering, so the values below are read in the new theme.
-  const choose = (t: Theme) => {
-    const el = document.documentElement;
-    if (t === "system") el.removeAttribute("data-theme");
-    else el.setAttribute("data-theme", t);
+  const [theme, setTheme] = useState<ThemePreference>(readTheme);
+  // Apply before re-rendering, so the values below are read in the new theme.
+  const choose = (t: ThemePreference) => {
+    applyTheme(t);
     setTheme(t);
   };
 
