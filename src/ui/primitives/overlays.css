@@ -222,7 +222,12 @@
   transition: none;
 }
 
-/* The Key popover and the Export dialog also open from Ctrl L and Ctrl E: those are instant. */
+/* The Key popover grows from its trigger (Base UI's --transform-origin), as the tooltip does: a
+   rise would move it away from the button it hangs from (C10.6f). The Key popover and the
+   Export dialog also open from Ctrl L and Ctrl E: those are instant. */
+.pop {
+  transform-origin: var(--transform-origin);
+}
 :root[data-input="pointer"] .pop {
   transition:
     opacity var(--dur-enter) var(--ease-out),
@@ -231,7 +236,7 @@
 .pop[data-starting-style],
 .pop[data-ending-style] {
   opacity: 0;
-  transform: translateY(var(--rise));
+  transform: scale(var(--scale-enter));
 }
 :root[data-input="pointer"] .pop[data-ending-style] {
   transition-duration: var(--dur-exit);

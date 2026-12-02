@@ -150,6 +150,15 @@ describe("micro-interactions (C10.4)", () => {
     expect(css).toMatch(/var\(--scale-enter\)/);
   });
 
+  it("the Key popover scales from its trigger, never rising away from it (C10.6f)", () => {
+    const css = readText("src/ui/primitives/overlays.css");
+    expect(css).toMatch(/\.pop \{\s*transform-origin: var\(--transform-origin\);/);
+    const from = /\.pop\[data-starting-style\],\s*\.pop\[data-ending-style\] \{([^}]*)\}/.exec(
+      css,
+    )?.[1];
+    expect(from).toMatch(/transform: scale\(var\(--scale-enter\)\);/);
+  });
+
   it("dialogs hang from a fixed top, so content growing inside never moves them (C10.6d)", () => {
     const css = readText("src/ui/primitives/overlays.css");
     const rest = /\.dialog\[role="dialog"\] \{([^}]*)\}/.exec(css)?.[1] ?? "";

@@ -134,7 +134,7 @@ preview toggle.
 | Tooltip | opacity, scale 0.97→1 from the trigger edge | 400 ms delay, then 125 ms; neighbours instant; exit 80 ms | opacity only |
 | Toast | opacity and an 8 px rise, bottom left; pauses on hover, focus and while hidden | 180 ms in, 4 s, 120 ms out | opacity only |
 | Toast stack (C10.4c) | toasts are stacked by Base UI's `--toast-offset-y` and `--toast-index` on `transform`, so when one leaves the others slide into place | 180 ms ease-out | opacity only (the stack moves at once) |
-| Popover, dialog, scrim (C10.4c) | opacity and a 4 px rise (the dialog keeps its centring translate); the Key popover and the Export dialog animate only for pointer input, so Ctrl L, Ctrl E and Escape are instant | 180 ms in, 120 ms out, ease-out | opacity only |
+| Popover, dialog, scrim (C10.4c) | opacity and a 4 px rise for the dialog (hung from a fixed top since C10.6d); the Key popover grows from its trigger on `--scale-enter` with Base UI's `--transform-origin` (C10.6f); the Key popover and the Export dialog animate only for pointer input, so Ctrl L, Ctrl E and Escape are instant | 180 ms in, 120 ms out, ease-out | opacity only |
 | Copy confirmation | the copy icon crossfades to a check; "Copied" shows for 1.5 s | 140 ms each way | an instant swap |
 | Filter toggle | the chip fill (an opacity layer) changes; the list re-filters at once; pointer only (C10.4d) | chip 140 ms, list 0 ms | the same |
 | Sort | sidebar list: rows and origin headers drawn in both orders move to their new places (FLIP, rects measured), pointer only (C10.4d, ADR-0035); tables: the rows reorder at once and one chevron turns (`--dur-slide`) | 200 ms ease-in-out, only if 40 or fewer drawn rows move | an instant reorder; the arrow flips |
