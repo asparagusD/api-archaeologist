@@ -228,10 +228,10 @@ describe("no endpoint selected (handoff S03-none)", () => {
     );
     const section = screen.getByRole("list", { name: "Section of the capture" });
     const layers = within(section).getAllByRole("button");
-    expect(layers.map((b) => b.getAttribute("aria-label"))).toEqual([
-      "GET /users, 120 requests",
-      "GET /users/{id}, 5,000 requests",
-    ]);
+    expect(layers).toHaveLength(2);
+    // Named from content (WCAG 2.5.3), so the visible words are the start of each name.
+    within(section).getByRole("button", { name: "GET /users, 120 requests" });
+    within(section).getByRole("button", { name: "GET /users/{id}, 5,000 requests" });
     fireEvent.click(layers[1] as HTMLElement);
     expect(onSelect).toHaveBeenCalledWith("b");
   });

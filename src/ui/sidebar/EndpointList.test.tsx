@@ -83,10 +83,11 @@ describe("EndpointList (SPEC F3 rows, handoff sidebar)", () => {
         statuses: [200, 404, 500],
       }),
     ]);
-    const option = within(list).getByRole("option");
-    expect(option.getAttribute("aria-label")).toBe(
-      "GET /users/{id}, https://api.example.test, 5,000 requests, status classes 2xx, 4xx, 5xx, path Inferred from multiple samples",
-    );
+    // Named from its content (WCAG 2.5.3): the visible method and count are in the name.
+    const option = within(list).getByRole("option", {
+      name: "GET /users/{id}, 5,000 requests, status classes 2xx, 4xx, 5xx, path Inferred from multiple samples, https://api.example.test",
+    });
+    expect(option.getAttribute("aria-label")).toBeNull();
     expect(option.getAttribute("aria-setsize")).toBe("1");
     expect(option.getAttribute("aria-posinset")).toBe("1");
     expect(option.textContent).toContain("5,000");
@@ -115,13 +116,21 @@ describe("EndpointList (SPEC F3 rows, handoff sidebar)", () => {
     expect(a?.querySelector(".endpoint-path")?.textContent).toBe("/users/{id}");
   });
 
+  it("says in words which drawn segments may be dynamic (the dotted line never stands alone)", () => {
+    const { list } = setup([
+      row("a", { template: safeText("/files/abc123"), dynamicSegments: [1] }),
+    ]);
+    within(list).getByRole("option", { name: /, 1 segment may be dynamic,/ });
+  });
+
   it("shows the template's evidence glyph with its level in words, for every row", () => {
     const { list } = setup([row("a", { templateLevel: "Observed once" })]);
-    const ev = within(list).getByRole("option").querySelector(".endpoint-ev");
+    const option = within(list).getByRole("option", { name: /, path Observed once,/ });
+    const ev = option.querySelector(".endpoint-ev");
     // A horizontal rule after the digits read as a typed "--", "—" or an n/a dash (G6 sign-off):
     // the column draws the mark upright, where no typed character looks like it (ADR-0037).
     expect(ev?.querySelector(".g-rule.g-rule-v")).not.toBeNull();
-    expect(ev?.textContent).toBe("Observed once");
+    expect(ev?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("moves the active row with arrows, Home and End, and selects with Enter", () => {

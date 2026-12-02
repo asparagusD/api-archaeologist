@@ -41,31 +41,30 @@ interface Props {
   loadEvidence: (entryId: number) => void;
 }
 
-function rowLabel(r: StratumView, largest: number): string {
-  return [
-    `№ ${padFind(r.entryId, largest)}`,
-    r.clock ?? "time not recorded",
-    r.status === undefined ? "no status" : `status ${String(r.status)}`,
-    r.durationMs === undefined ? "no HAR time" : ms(r.durationMs),
-    r.path,
-  ].join(", ");
-}
+/** A visually hidden comma between the row's cells, so the name read from the row's content
+ *  (C11.1, WCAG 2.5.3) has one part per cell. Positioned absolutely: it takes no grid cell. */
+const Sep = () => <span className="visually-hidden">,</span>;
 
 function Stratum({ r, largest }: { r: StratumView; largest: number }) {
   const cls = r.status === undefined ? null : statusClassOf(r.status);
   return (
     <>
       <FindNumber value={r.entryId} largest={largest} />
+      <Sep />{" "}
       <span className="stratum-time" title={r.date}>
         {r.clock ?? "time not recorded"}
       </span>
+      <Sep />{" "}
       <span className="stratum-status">
         {cls === null ? null : <span className="swatch" data-class={cls} aria-hidden="true" />}
+        {r.status === undefined ? null : <span className="visually-hidden">status </span>}
         {r.status === undefined ? "no status" : String(r.status)}
       </span>
+      <Sep />{" "}
       <span className="stratum-ms">
         {r.durationMs === undefined ? "no time" : ms(r.durationMs)}
       </span>
+      <Sep />{" "}
       <span className="stratum-url" title={r.path}>
         <PathText text={r.path} />
       </span>
@@ -263,7 +262,6 @@ export function EvidenceTab(props: Props) {
                       aria-selected={v.index === selected}
                       aria-setsize={total}
                       aria-posinset={v.index + 1}
-                      aria-label={r === undefined ? "Reading…" : rowLabel(r, largest)}
                       onClick={() => moveTo(v.index)}
                     >
                       {r === undefined ? (
@@ -344,7 +342,7 @@ export function EvidenceTab(props: Props) {
                     <button
                       type="button"
                       className="diag-find"
-                      aria-label={`Show entry ${String(d.entryId)}`}
+                      aria-label={`№ ${padFind(d.entryId, largest)}, show this entry`}
                       onClick={() => void goTo(d.entryId as number)}
                     >
                       № {padFind(d.entryId, largest)}
