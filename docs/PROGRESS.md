@@ -469,6 +469,8 @@ Time: planned 7 h / actual —
     usePresence, flip/flipRows, skippable, useReducedMotion; lab Motion page. No spring tokens:
     no storyboard uses one. One commit as the subchunk prompt asked (over the ~200-line guide).
 - [ ] C8.5 shell + title bar
+  - C8.5a: shell (title bar, resizable sidebar, detail, Key strip with status line), app inside
+    it, lab #shell with sample view-models; checked with Playwright at 1024x640 and 2560x1440.
 - [ ] C8.6 design-language skill + screenshots
 - [ ] C8.7 critique 1
 

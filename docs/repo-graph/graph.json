@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2778,
+  "fileCount": 2787,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -261,7 +261,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
-      "fileCount": 14
+      "fileCount": 17
     },
     {
       "id": "design/shots/desktop/**",
@@ -1300,7 +1300,7 @@
       "id": "src/lab/Lab.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "Lab shell: hash navigation between lab pages and the system/light/dark theme switch."
+      "purpose": "Lab shell: hash navigation between lab pages and the system/light/dark theme switch; #shell shows the window shell full-window."
     },
     {
       "id": "src/lab/MotionLab.tsx",
@@ -1319,6 +1319,12 @@
       "type": "file",
       "layer": "app",
       "purpose": "Folder purpose: the development-only Stratum lab, never a build input and never imported by the app."
+    },
+    {
+      "id": "src/lab/ShellLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page: the whole window shell filled with static sample view-models on example.test (sidebar rows, detail header, readouts with corner marks, numbered tabs); lab only, never in the app."
     },
     {
       "id": "src/lab/ThemePanes.tsx",
@@ -1499,7 +1505,7 @@
       "id": "src/styles/tokens.css",
       "type": "file",
       "layer": "app",
-      "purpose": "Stratum tokens, the only place raw values live: OKLCH colours as light-dark() pairs from the handoff, type, space, radius, borders, sizes, and the four line-grammar patterns (ADR-0026)."
+      "purpose": "Stratum tokens, the only place raw values live: OKLCH colours as light-dark() pairs from the handoff, type, space, radius, borders, sizes, line-grammar patterns, motion, the compact-layout breakpoint and the reduced-motion rule (ADR-0026, ADR-0029)."
     },
     {
       "id": "src/ui/App.test.tsx",
@@ -1511,7 +1517,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Plain import screen: file input and drop area (window-level drops blocked), a live status line, real import progress, then the session summary or the error for the latest import only; each import replaces everything shown before."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the plain import page (file input, drop area with window-level drops blocked, progress, summary or error for the latest import only) and the status line."
     },
     {
       "id": "src/ui/ExportScreen.test.tsx",
@@ -1559,7 +1565,7 @@
       "id": "src/ui/primitives/Evidence.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Line-grammar wrappers: lineStyleFor maps an evidence level to solid, dashed or dotted; Evidence, EvidenceRule and Withheld (hatch plus [REDACTED], no children)."
+      "purpose": "Line-grammar wrappers: lineStyleFor maps an evidence level to solid, dashed or dotted; Evidence, EvidenceRule, Withheld (hatch plus [REDACTED], no children) and WithheldRule (the Key's hatch sample)."
     },
     {
       "id": "src/ui/primitives/Fields.tsx",
@@ -1577,7 +1583,7 @@
       "id": "src/ui/primitives/Icon.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export)."
+      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export, theme, minimize, maximize, restore)."
     },
     {
       "id": "src/ui/primitives/Overlays.tsx",
@@ -1607,7 +1613,7 @@
       "id": "src/ui/primitives/controls.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Control styles from the handoff: buttons, kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force."
+      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force."
     },
     {
       "id": "src/ui/primitives/controls.test.tsx",
@@ -1625,7 +1631,7 @@
       "id": "src/ui/primitives/grammar.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "The only stylesheet that draws the line grammar: underline, frame and rule in observed (solid), inferred (dashed 4/3), uncertain (dotted 1/2), and the withheld hatch bar with [REDACTED]."
+      "purpose": "The only stylesheet that draws the line grammar: underline, frame and rule in observed (solid), inferred (dashed 4/3), uncertain (dotted 1/2), the withheld hatch bar with [REDACTED] and its Key sample."
     },
     {
       "id": "src/ui/primitives/grammar.test.tsx",
@@ -1644,6 +1650,36 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Tests the dialog (named, focus inside, Escape closes, focus returns), popover (named, Escape), toast (announced, gone after 4 s) and banners (role and kind in words, dotted edge only for uncertain)."
+    },
+    {
+      "id": "src/ui/shell/KeyStrip.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Bottom strip: the Key (four line styles, presence pie, find number, each with its word; Ctrl L hides it) and the polite status line, which stays when the Key is hidden."
+    },
+    {
+      "id": "src/ui/shell/Shell.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Window shell layout: title bar, optional sidebar with a keyboard- and pointer-resizable edge (separator, 280-480 px), the detail area (main) and the Key strip; no shadows."
+    },
+    {
+      "id": "src/ui/shell/TitleBar.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Title bar: app mark, capture name as the page heading (app name before a capture), entry count, Import, Export (disabled with nothing to export), theme cycle, Key toggle; slots for custom window buttons and the drag handler."
+    },
+    {
+      "id": "src/ui/shell/shell.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Shell styles: grid regions with hairline rules, sidebar width from the compact token or the user's resize, resize edge, Key strip with status, title bar."
+    },
+    {
+      "id": "src/ui/shell/shell.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the sidebar clamp and keyboard resize, the shell without a sidebar, the Key hiding while the status stays, and the title bar heading, entry count, Export state, theme cycle and Key toggle."
     },
     {
       "id": "src/ui/theme.test.ts",
@@ -3995,6 +4031,11 @@
     },
     {
       "from": "src/lab/Lab.tsx",
+      "to": "src/lab/ShellLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
       "to": "src/lab/TokensLab.tsx",
       "kind": "import"
     },
@@ -4069,6 +4110,46 @@
       "kind": "import"
     },
     {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/shell/Shell.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/shell/TitleBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/theme.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/lab/ThemePanes.tsx",
       "to": "pkg:react",
       "kind": "type-import"
@@ -4120,6 +4201,11 @@
     },
     {
       "from": "src/main.tsx",
+      "to": "pkg:@base-ui/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
       "to": "pkg:react",
       "kind": "import"
     },
@@ -4136,6 +4222,11 @@
     {
       "from": "src/main.tsx",
       "to": "src/ui/App.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
       "kind": "import"
     },
     {
@@ -4361,6 +4452,21 @@
     {
       "from": "src/ui/App.tsx",
       "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/shell/Shell.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/shell/TitleBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/theme.ts",
       "kind": "import"
     },
     {
@@ -4646,6 +4752,81 @@
     {
       "from": "src/ui/primitives/overlays.test.tsx",
       "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/KeyStrip.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/KeyStrip.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/KeyStrip.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/Shell.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/Shell.tsx",
+      "to": "src/ui/shell/KeyStrip.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/theme.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/shell.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/shell.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/shell.test.tsx",
+      "to": "src/ui/shell/Shell.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/shell.test.tsx",
+      "to": "src/ui/shell/TitleBar.tsx",
       "kind": "import"
     },
     {

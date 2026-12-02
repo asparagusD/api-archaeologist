@@ -112,6 +112,9 @@
   --size-key: 32px;
   --size-sidebar: 320px;
   --size-sidebar-compact: 280px; /* assumption (handoff Gaps): below 1280 wide */
+  --size-sidebar-max: 480px; /* handoff Gaps: resize limit; the minimum is the compact width */
+  --sidebar-default: var(--size-sidebar); /* compact below 1280 wide (rule at the end) */
+  --size-window-button: 46px; /* custom title bar: 46 x 36 window buttons (S07) */
   --size-button: 28px;
   --size-button-sm: 24px;
   --size-chip: 20px;
@@ -202,6 +205,14 @@
     var(--ink) 0 var(--line-width),
     transparent var(--line-width) var(--hatch-period)
   );
+}
+
+/* Compact layout (handoff M01, M02): below 1280 wide the sidebar starts at 280. Media queries
+   cannot read a variable, so the breakpoint lives here with the other raw values. */
+@media (max-width: 1279.98px) {
+  :root {
+    --sidebar-default: var(--size-sidebar-compact);
+  }
 }
 
 /* Reduced motion (the one CSS rule; src/motion/reducedMotion.ts is the one hook). Movement

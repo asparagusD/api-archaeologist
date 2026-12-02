@@ -43,6 +43,17 @@
   outline: var(--bw-focus) solid var(--accent);
   outline-offset: var(--focus-offset);
 }
+/* Open toggle (handoff C01, the Key): pressed = ink fill. */
+.btn-secondary[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ground);
+}
+.btn-secondary[aria-pressed="true"] .kbd {
+  border-color: var(--ground);
+  background: transparent;
+  color: var(--ground);
+}
 .btn:disabled {
   background: var(--surface);
   border-color: var(--rule);

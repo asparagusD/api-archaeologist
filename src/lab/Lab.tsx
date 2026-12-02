@@ -7,6 +7,7 @@ import { ControlsLab } from "./ControlsLab";
 import { GrammarLab } from "./GrammarLab";
 import { MotionLab } from "./MotionLab";
 import { OverlaysLab } from "./OverlaysLab";
+import { ShellLab } from "./ShellLab";
 import { TokensLab } from "./TokensLab";
 
 const PAGES = [
@@ -19,7 +20,7 @@ const PAGES = [
 
 function currentPage(): string {
   const id = window.location.hash.replace(/^#/, "");
-  return PAGES.some((p) => p.id === id) ? id : "tokens";
+  return id === "shell" || PAGES.some((p) => p.id === id) ? id : "tokens";
 }
 
 export function Lab() {
@@ -36,6 +37,17 @@ export function Lab() {
   };
   const active = PAGES.find((p) => p.id === page) ?? PAGES[0];
 
+  // The shell page is the whole window, without the lab's own header (lab.html#shell).
+  if (page === "shell") {
+    return (
+      <CSPProvider disableStyleElements>
+        <TooltipGroup>
+          <ShellLab />
+        </TooltipGroup>
+      </CSPProvider>
+    );
+  }
+
   // Base UI must never inject <style> tags: style-src 'self' would block them (ADR-0028).
   return (
     <CSPProvider disableStyleElements>
@@ -50,6 +62,7 @@ export function Lab() {
                     {p.title}
                   </a>
                 ))}
+                <a href="#shell">Shell</a>
               </nav>
               <fieldset className="lab-theme">
                 <legend>Theme</legend>

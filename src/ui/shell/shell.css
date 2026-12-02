@@ -1,0 +1,177 @@
+/* The window shell (C8.5, handoff S03, M01): hairline rules between regions, no shadows.
+   Title bar, Key strip and status line span the width; the sidebar and its resize edge sit to
+   the left of the detail area. Tokens only. */
+.shell {
+  display: grid;
+  grid-template-rows: var(--size-titlebar) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  min-height: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.shell[data-sidebar] {
+  grid-template-columns: var(--sidebar-w, var(--sidebar-default)) var(--bw-hair) minmax(0, 1fr);
+}
+.shell > :first-child,
+.shell-key {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Sidebar and its resize edge ---------- */
+.shell-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+.shell-resize {
+  position: relative;
+  background: var(--rule);
+  cursor: col-resize;
+  touch-action: none;
+}
+/* A wider hit area than the 1 px rule it draws. */
+.shell-resize::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--sp-2) * -1);
+}
+.shell-resize:hover,
+.shell-resize:focus-visible {
+  background: var(--ink);
+}
+.shell-resize:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: 0;
+}
+
+/* ---------- Detail area ---------- */
+.shell-detail {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ---------- Key strip and status line ---------- */
+.shell-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-7);
+  min-height: var(--size-key);
+  padding: 0 var(--sp-5);
+  border-top: var(--bw-hair) solid var(--ink-border);
+  background: var(--ground);
+  font-size: var(--fs-caption);
+}
+.shell-key-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-regular);
+}
+.shell-key-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shell-key-items li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  white-space: nowrap;
+}
+/* The status line and the hint stay together at the right; at 1024 wide they wrap under the
+   Key as one row, so neither the legend nor the status is cut. */
+.shell-key-end {
+  display: flex;
+  flex: 1 0 auto;
+  justify-content: flex-end;
+  gap: var(--sp-7);
+  min-height: var(--size-key);
+  align-items: center;
+}
+.shell-status {
+  margin: 0;
+  color: var(--ink-2);
+}
+.shell-key-hint {
+  color: var(--ink-2);
+  font-family: var(--font-data);
+  white-space: nowrap;
+}
+
+/* ---------- The plain import page inside the shell (until C9) ---------- */
+.app-page {
+  max-width: calc(var(--size-sidebar) * 3);
+  padding: var(--sp-7);
+}
+
+/* ---------- Title bar (36 px, handoff S07) ---------- */
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  min-width: 0;
+  padding-left: var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--ink-border);
+  background: var(--ground);
+  white-space: nowrap;
+  user-select: none;
+}
+.titlebar:not([data-custom]) {
+  padding-right: var(--sp-5);
+}
+.titlebar-app {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.app-mark {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--line-width);
+  stroke-linecap: square;
+}
+.titlebar-appname {
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+}
+.titlebar-sep,
+.titlebar-none,
+.titlebar-count {
+  color: var(--ink-2);
+}
+.titlebar-capture {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-display);
+  font-size: var(--fs-display-s);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-tight);
+}
+.titlebar-count {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+}
+.titlebar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-left: auto;
+}

@@ -109,6 +109,15 @@
 .g-withheld > .g-withheld-text {
   padding: 0 var(--sp-3);
 }
+/* The Key's legend sample: the same framed hatch, beside the word "Withheld". */
+.g-withheld-rule {
+  display: inline-block;
+  width: var(--size-rule-md);
+  height: var(--size-hatch-swatch-h);
+  border: var(--line-width) solid var(--ink);
+  background-image: var(--pattern-hatch);
+  vertical-align: middle;
+}
 
 .g-rule-sm {
   width: var(--size-rule-sm);

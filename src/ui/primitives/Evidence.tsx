@@ -66,3 +66,8 @@ export function Withheld({ size = "inline" }: { size?: "inline" | "code" }) {
     </span>
   );
 }
+
+/** The withheld hatch as a legend sample (the Key): always beside the word "Withheld". */
+export function WithheldRule() {
+  return <span className="g-withheld-rule" aria-hidden="true" />;
+}

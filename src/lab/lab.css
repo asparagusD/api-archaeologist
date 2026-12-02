@@ -343,3 +343,78 @@
   text-transform: none;
   color: var(--ink);
 }
+
+/* Shell page (C8.5): sample sidebar rows and detail, lab only. */
+.lab-shell-filter .field {
+  width: 100%;
+  min-width: 0;
+}
+.lab-shell-filter {
+  padding: var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.lab-shell-caption {
+  margin: 0;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--ink-border);
+  color: var(--ink-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+}
+.lab-shell-rows {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.lab-shell-rows button {
+  display: grid;
+  grid-template-columns: var(--sp-9) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  height: var(--size-row);
+  padding: 0 var(--sp-5);
+  border: 0;
+  border-bottom: var(--bw-hair) solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  text-align: left;
+}
+.lab-shell-rows button[aria-current] {
+  padding-left: calc(var(--sp-5) - var(--bw-focus));
+  border-left: var(--bw-focus) solid var(--accent);
+  background: var(--accent-wash);
+}
+.lab-shell-rows button:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+.lab-shell-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-shell-detail {
+  padding: var(--sp-7);
+}
+.lab-shell-title {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-regular);
+}
+.lab-shell-readouts {
+  display: flex;
+  gap: var(--sp-8);
+  margin: var(--sp-6) 0;
+  padding: var(--sp-5) var(--sp-6);
+}
+.lab-shell-panel {
+  color: var(--ink-2);
+}
