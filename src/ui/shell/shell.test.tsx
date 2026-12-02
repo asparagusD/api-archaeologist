@@ -49,6 +49,9 @@ describe("Shell", () => {
       </Shell>,
     );
     expect(screen.getByRole("heading", { name: "Key" })).toBeDefined();
+    // The Key's pie is a drawing: no invented count, visible or announced.
+    expect(screen.getByRole("contentinfo").textContent).not.toMatch(/\d+\/\d+/);
+    expect(screen.queryByRole("img", { name: /present in/ })).toBeNull();
     rerender(
       <Shell titleBar={<header />} keyShown={false} status="Opened">
         detail

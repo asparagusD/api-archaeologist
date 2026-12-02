@@ -3,7 +3,7 @@
 // Key; the status line stays, so announcements are never hidden with it.
 import type { ReactNode } from "react";
 import { EvidenceRule, WithheldRule } from "../primitives/Evidence";
-import { PresencePie } from "../primitives/PresencePie";
+import { PresenceKeySample } from "../primitives/PresencePie";
 
 /** The strip's id, which the title bar's Key button controls. */
 export const KEY_STRIP_ID = "key-strip";
@@ -28,7 +28,7 @@ export function KeyStrip({ shown, status }: { shown: boolean; status?: ReactNode
               <EvidenceRule level="Uncertain" /> Uncertain
             </li>
             <li>
-              <PresencePie k={3} n={4} /> Present in k/n samples
+              <PresenceKeySample /> Present in k/n samples
             </li>
             <li>
               <span className="find">№</span> Find number: entry position

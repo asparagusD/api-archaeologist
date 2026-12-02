@@ -37,41 +37,55 @@ interface Props {
   noun?: string;
 }
 
+function PieMark({ size, fraction, once }: { size: PieSize; fraction: number; once: boolean }) {
+  const px = PX[size];
+  const c = px / 2;
+  return (
+    <svg
+      className="pie-mark"
+      data-size={size}
+      viewBox={`0 0 ${px} ${px}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {fraction === 1 ? (
+        <circle cx={c} cy={c} r={c - 1} className="pie-wedge" />
+      ) : fraction > 0 ? (
+        <path d={wedgePath(px, fraction)} className="pie-wedge" />
+      ) : null}
+      <circle
+        cx={c}
+        cy={c}
+        r={c - 1}
+        className="pie-ring"
+        strokeDasharray={once ? "1 2" : undefined}
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 export function PresencePie({ k, n, size = "md", noun = "samples" }: Props) {
   const text = `${format.format(k)}/${format.format(n)}`;
   if (!Number.isInteger(k) || !Number.isInteger(n) || n < 1 || k < 0 || k > n) {
     return <span className="pie-count">{text}</span>;
   }
-  const px = PX[size];
-  const c = px / 2;
-  const fraction = pieFraction(k, n);
-  const once = k === 1;
   return (
     <span className="pie" role="img" aria-label={`present in ${text.replace("/", " of ")} ${noun}`}>
-      <svg
-        className="pie-mark"
-        data-size={size}
-        viewBox={`0 0 ${px} ${px}`}
-        aria-hidden="true"
-        focusable="false"
-      >
-        {fraction === 1 ? (
-          <circle cx={c} cy={c} r={c - 1} className="pie-wedge" />
-        ) : fraction > 0 ? (
-          <path d={wedgePath(px, fraction)} className="pie-wedge" />
-        ) : null}
-        <circle
-          cx={c}
-          cy={c}
-          r={c - 1}
-          className="pie-ring"
-          strokeDasharray={once ? "1 2" : undefined}
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      <PieMark size={size} fraction={pieFraction(k, n)} once={k === 1} />
       <span className="pie-count" aria-hidden="true">
         {text}
       </span>
+    </span>
+  );
+}
+
+/** The Key's sample pie (16 px, handoff D01): a drawing beside the words "Present in k/n
+ *  samples", so it carries no number of its own; a made-up count could be read as data. */
+export function PresenceKeySample() {
+  return (
+    <span className="pie" aria-hidden="true">
+      <PieMark size="lg" fraction={0.75} once={false} />
     </span>
   );
 }
