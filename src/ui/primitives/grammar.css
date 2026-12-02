@@ -1,0 +1,143 @@
+/* The line grammar (C8.3a): the only stylesheet that draws dashed, dotted or hatched marks
+   (tools/grammar/check.mjs). Solid = observed, dashed = inferred, hatched = withheld,
+   dotted = uncertain. Patterns come from tokens.css, start at the element's left/top edge and
+   are drawn as gradients, never CSS dashed/dotted (Chromium draws those 2:1 and 1:1).
+   Classes are applied only through Evidence.tsx, Chips.tsx and PresencePie.tsx, which map an
+   evidence level to a style: no component picks a line by taste. */
+
+/* ---------- Underline (inline text) ---------- */
+.g-underline {
+  padding-bottom: var(--line-width);
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+}
+.g-underline.g-observed {
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-size: 100% var(--line-width);
+}
+.g-underline.g-inferred {
+  background-image: var(--pattern-dash-x);
+  background-size: var(--dash-period) var(--line-width);
+}
+.g-underline.g-uncertain {
+  background-image: var(--pattern-dot-x);
+  background-size: var(--dot-period) var(--line-width);
+}
+
+/* ---------- Frame (boxes, chips, chain segments) ---------- */
+.g-frame {
+  border: var(--line-width) solid transparent;
+  background-origin: border-box;
+  background-clip: border-box;
+}
+.g-frame.g-observed {
+  border-color: var(--ink);
+}
+.g-frame.g-inferred {
+  background-image:
+    var(--pattern-dash-x), var(--pattern-dash-x), var(--pattern-dash-y), var(--pattern-dash-y);
+  background-size:
+    var(--dash-period) var(--line-width),
+    var(--dash-period) var(--line-width),
+    var(--line-width) var(--dash-period),
+    var(--line-width) var(--dash-period);
+  background-position:
+    0 0,
+    0 100%,
+    0 0,
+    100% 0;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+}
+.g-frame.g-uncertain {
+  background-image:
+    var(--pattern-dot-x), var(--pattern-dot-x), var(--pattern-dot-y), var(--pattern-dot-y);
+  background-size:
+    var(--dot-period) var(--line-width),
+    var(--dot-period) var(--line-width),
+    var(--line-width) var(--dot-period),
+    var(--line-width) var(--dot-period);
+  background-position:
+    0 0,
+    0 100%,
+    0 0,
+    100% 0;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+}
+
+/* ---------- Rule (a connector or sample line) ---------- */
+.g-rule {
+  display: inline-block;
+  height: var(--line-width);
+  vertical-align: middle;
+  background-repeat: repeat-x;
+}
+.g-rule.g-observed {
+  background-color: var(--ink);
+}
+.g-rule.g-inferred {
+  background-image: var(--pattern-dash-x);
+  background-size: var(--dash-period) var(--line-width);
+}
+.g-rule.g-uncertain {
+  background-image: var(--pattern-dot-x);
+  background-size: var(--dot-period) var(--line-width);
+}
+
+/* ---------- Withheld: a framed hatch area, always with [REDACTED] ---------- */
+.g-withheld {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-chip);
+  padding: 0 var(--sp-1);
+  border: var(--line-width) solid var(--ink);
+  background-color: var(--surface);
+  color: var(--ink);
+  vertical-align: middle;
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  line-height: 1;
+  white-space: nowrap;
+}
+.g-withheld[data-size="code"] {
+  height: var(--size-redaction-code);
+}
+.g-withheld > .g-hatch {
+  width: var(--size-hatch-swatch);
+  height: var(--size-hatch-swatch-h);
+  background-image: var(--pattern-hatch);
+}
+.g-withheld > .g-withheld-text {
+  padding: 0 var(--sp-3);
+}
+/* The Key's legend sample: the same framed hatch, beside the word "Withheld". */
+.g-withheld-rule {
+  display: inline-block;
+  width: var(--size-rule-md);
+  height: var(--size-hatch-swatch-h);
+  border: var(--line-width) solid var(--ink);
+  background-image: var(--pattern-hatch);
+  vertical-align: middle;
+}
+
+.g-rule-sm {
+  width: var(--size-rule-sm);
+}
+.g-rule-md {
+  width: var(--size-rule-md);
+}
+.g-rule-full {
+  display: block;
+  width: 100%;
+}
+
+/* Forced colours (Windows high contrast) remove background images, which would erase every
+   mark. The grammar is meaning, not decoration, so it keeps its own ink here. */
+@media (forced-colors: active) {
+  .g-underline,
+  .g-frame,
+  .g-rule,
+  .g-withheld > .g-hatch,
+  .g-withheld-rule {
+    forced-color-adjust: none;
+  }
+}

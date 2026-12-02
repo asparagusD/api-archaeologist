@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2687,
+  "fileCount": 2811,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -71,10 +71,16 @@
       "purpose": "Project skill: decide architectural choices yourself: options, fact checks, a second opinion, a fixed priority order, and an ADR under docs/adr/."
     },
     {
+      "id": ".claude/skills/design-language/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project skill for any UI, styling, copy or motion work: the Stratum rules in short (line grammar and the only components that draw it, tokens only, three type roles, shape and density, the exact button edge, motion, the never-list, copy rules) with links to the full documents."
+    },
+    {
       "id": ".claude/skills/design-review/SKILL.md",
       "type": "file",
       "layer": "agent",
-      "purpose": "Project skill: per-UI-subchunk review: design skills, line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, findings by severity."
+      "purpose": "Project skill: per-UI-subchunk review: design skills (design-language first), line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, findings by severity."
     },
     {
       "id": ".claude/skills/design-taste-frontend/**",
@@ -175,6 +181,12 @@
       "purpose": "Git ignore rules: Node, Rust/Tauri and Vite outputs, .env files, real HAR captures outside tests/fixtures, generated benchmark fixtures in .cache/, Claude local settings, Playwright MCP output, OS and editor files."
     },
     {
+      "id": ".impeccable/config.json",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Impeccable project config: the design-detector hook is turned off (ADR-0025)."
+    },
+    {
       "id": ".mcp.json",
       "type": "file",
       "layer": "config",
@@ -197,6 +209,24 @@
       "type": "file",
       "layer": "config",
       "purpose": "Project instructions loaded every session: sources of truth, roles, safe-to-cut list, commands, the eight hard constraints, working method, commit and git workflow, shared concepts, skills and MCP routing."
+    },
+    {
+      "id": "DESIGN.md",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Impeccable design context (C8.1, refreshed from the code in C8.6): Stratum tokens as DESIGN.md frontmatter mirroring the handoff, North Star, colour, type, shell layout, depth, shape, component rules (button edge, Key strip, window buttons), motion tokens, dos and donts, taste-skill settings."
+    },
+    {
+      "id": "PRODUCT.md",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Impeccable product context (C8.1): platform, users, purpose, positioning, constraints, brand commitments, evidence on hand, principles; inferred lines marked; SPEC wins."
+    },
+    {
+      "id": "THIRD_PARTY_NOTICES.md",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Third-party software and fonts shipped in the app: font versions, sources, Reserved Font Names and licence files, and bundled npm packages with licences."
     },
     {
       "id": "design/HANDOFF_SUMMARY.md",
@@ -233,11 +263,18 @@
       "fileCount": 15
     },
     {
+      "id": "design/shots/c8/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
+      "fileCount": 19
+    },
+    {
       "id": "design/shots/desktop/**",
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 12
+      "fileCount": 19
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -274,6 +311,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Spec amendments A1-A22: what SPEC says, the proposal, why, and the C1.4 decision (accepted or changed) with its ADR."
+    },
+    {
+      "id": "docs/TEST_REPORT.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Checks that could not be run, each with the reason, what a failure would change and when it is retried (mcp-usage skill)."
     },
     {
       "id": "docs/adr/ADR-0001-engine-in-a-web-worker.md",
@@ -420,6 +463,42 @@
       "purpose": "Decision: motion on transform and opacity only, bound to real events or data; reconstruction only in Evidence; reveal auto-hide from policy, pausable, extendable, shown as text."
     },
     {
+      "id": "docs/adr/ADR-0025-design-hooks-stay-off.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: Impeccable design hook and the taste skill Stop hook stay off; the detector runs by hand once per UI subchunk on our own UI source."
+    },
+    {
+      "id": "docs/adr/ADR-0026-tokens-tailwind-and-themes.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: tokens as CSS variables with light-dark() OKLCH colours, Tailwind v4 defaults removed and mapped to tokens, stylesheet linked not imported, theme set before paint by an external script."
+    },
+    {
+      "id": "docs/adr/ADR-0027-theme-preference-is-the-one-stored-value.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: localStorage only for the theme preference (one key, light or dark) in the theme files, with tests pinning it; amends THREAT_MODEL T10."
+    },
+    {
+      "id": "docs/adr/ADR-0028-headless-primitives-base-ui.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: Base UI for headless primitives, per-component imports inside src/ui/primitives, style elements disabled under the strict CSP."
+    },
+    {
+      "id": "docs/adr/ADR-0029-motion-css-and-waapi.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: motion on CSS transitions and the Web Animations API with no library; interruption from the current value, skip by finish(), timers (never finished) drive state; no spring tokens."
+    },
+    {
+      "id": "docs/adr/ADR-0030-custom-title-bar.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: the custom title bar ships (decorations false is the one switch), window calls only through the platform port, eight explicit permissions; the C8.5 desktop check results and known limits."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -450,10 +529,22 @@
       "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
     },
     {
+      "id": "docs/design/BRIEF.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "The design brief saved verbatim in C8.1, with a Handoff section saying the Claude Design handoff takes precedence and where it narrows the brief."
+    },
+    {
       "id": "docs/design/CRITIQUE-0.md",
       "type": "file",
       "layer": "docs",
       "purpose": "First design critique (CD1.4): squint test, line-grammar audit, sameness, contrast at 1024, states matrix, the second opinion and what was fixed."
+    },
+    {
+      "id": "docs/design/CRITIQUE-1.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Design critique round 1 (C8.7): method (shots, live measurements, detector, taste check, second opinion), every finding by severity with its measurement and outcome (fixed with commit, deferred or rejected with reason)."
     },
     {
       "id": "docs/design/DIRECTION.md",
@@ -489,7 +580,7 @@
       "id": "docs/design/disabled-hooks/design-taste-frontend.stop-hook.yaml",
       "type": "file",
       "layer": "docs",
-      "purpose": "Verbatim copy of the taste skill's Stop hook removed in C0.2, kept so C8.1 can decide whether to restore it."
+      "purpose": "Verbatim copy of the taste skill Stop hook removed in C0.2; C8.1 decided it stays removed (ADR-0025)."
     },
     {
       "id": "docs/repo-graph/REPO_MAP.md",
@@ -510,6 +601,13 @@
       "purpose": "Hand-written one-line purpose for every file; keys ending in /** cover a vendored or asset folder."
     },
     {
+      "id": "docs/screenshots/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "The committed subset of npm run shots (shell in both themes, the imported app at 1024, two 4x details), rewritten by every run and reviewed in diffs.",
+      "fileCount": 5
+    },
+    {
       "id": "eslint.config.js",
       "type": "file",
       "layer": "config",
@@ -522,7 +620,18 @@
       "purpose": "Vite HTML entry: the page title and the root element, loading src/main.tsx as a module."
     },
     {
+      "id": "lab.html",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Development-only HTML page for the Stratum lab, served by the Vite dev server at /lab.html; not built."
+    },
+    {
       "id": "node:child_process",
+      "type": "builtin",
+      "layer": "external"
+    },
+    {
+      "id": "node:crypto",
       "type": "builtin",
       "layer": "external"
     },
@@ -574,12 +683,62 @@
       "layer": "platform"
     },
     {
+      "id": "perm:core:event:allow-listen",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:event:allow-unlisten",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-close",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-is-decorated",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-is-maximized",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-minimize",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-start-dragging",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-toggle-maximize",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "pkg:@base-ui/react",
+      "type": "package",
+      "layer": "external"
+    },
+    {
       "id": "pkg:@eslint/js",
       "type": "package",
       "layer": "external"
     },
     {
       "id": "pkg:@seriousme/openapi-schema-validator",
+      "type": "package",
+      "layer": "external"
+    },
+    {
+      "id": "pkg:@tailwindcss/vite",
       "type": "package",
       "layer": "external"
     },
@@ -624,6 +783,11 @@
       "layer": "external"
     },
     {
+      "id": "pkg:playwright-core",
+      "type": "package",
+      "layer": "external"
+    },
+    {
       "id": "pkg:react",
       "type": "package",
       "layer": "external"
@@ -639,6 +803,11 @@
       "layer": "external"
     },
     {
+      "id": "pkg:vite",
+      "type": "package",
+      "layer": "external"
+    },
+    {
       "id": "pkg:vitest",
       "type": "package",
       "layer": "external"
@@ -647,6 +816,19 @@
       "id": "pkg:yaml",
       "type": "package",
       "layer": "external"
+    },
+    {
+      "id": "public/licenses/**",
+      "type": "group",
+      "layer": "config",
+      "purpose": "OFL 1.1 licence texts of the bundled fonts, copied into the build so they ship with the app.",
+      "fileCount": 3
+    },
+    {
+      "id": "public/theme-init.js",
+      "type": "file",
+      "layer": "config",
+      "purpose": "Classic script loaded in <head>: applies a stored light or dark theme before first paint; system sets nothing (ADR-0026, ADR-0027)."
     },
     {
       "id": "skills-lock.json",
@@ -676,7 +858,7 @@
       "id": "src-tauri/capabilities/main.json",
       "type": "file",
       "layer": "platform",
-      "purpose": "Main window capability: only allow-save-export; no dialog or fs plugin permission reaches the webview (ADR-0002, T14)."
+      "purpose": "Main window capability: allow-save-export plus the eight window calls the custom title bar makes (drag, minimize, toggle maximize, close, is-decorated, is-maximized, event listen/unlisten); no default set, no dialog or fs plugin permission (ADR-0002, ADR-0030, T14)."
     },
     {
       "id": "src-tauri/icons/**",
@@ -707,7 +889,7 @@
       "id": "src-tauri/tauri.conf.json",
       "type": "file",
       "layer": "platform",
-      "purpose": "Tauri config: product, identifier, Vite wiring, main window (1280x800, min 1024x640, drag-drop off), no global Tauri object, release CSP and devCsp, frozen prototype, asset protocol off, capabilities listed explicitly."
+      "purpose": "Tauri config: product, identifier, Vite wiring, main window (1280x800, min 1024x640, drag-drop off, decorations off: the custom title bar, ADR-0030), no global Tauri object, release CSP and devCsp, frozen prototype, asset protocol off, capabilities listed explicitly."
     },
     {
       "id": "src/engine/README.md",
@@ -1184,16 +1366,154 @@
       "purpose": "Display escaping shared by the Safe constructors, the CLI report and exports: control, DEL, C1, zero-width, bidirectional and U+2028/U+2029 line separator characters become \\u{..}."
     },
     {
+      "id": "src/lab/ControlsLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page for buttons, fields and selection controls: every variant in every forced state in both themes, plus live controls for the keyboard."
+    },
+    {
+      "id": "src/lab/GrammarLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page for the line grammar and data marks: every variant of every component in both themes, synthetic data."
+    },
+    {
+      "id": "src/lab/Lab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab shell: hash navigation between lab pages and the system/light/dark theme switch; #shell shows the window shell full-window."
+    },
+    {
+      "id": "src/lab/MotionLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page for motion: every duration token with its curve played on a square by toggling a real state, presence, shared-element FLIP (keyboard moves at once), skippable stagger and a reduced-motion preview toggle."
+    },
+    {
+      "id": "src/lab/OverlaysLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page for overlays and feedback: every surface static in both themes, plus a live tooltip group, popover, dialog and toast."
+    },
+    {
+      "id": "src/lab/README.md",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Folder purpose: the development-only Stratum lab, never a build input and never imported by the app."
+    },
+    {
+      "id": "src/lab/ShellLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page: the whole window shell filled with static sample view-models on example.test (sidebar rows, detail header, readouts with corner marks, numbered tabs); lab only, never in the app."
+    },
+    {
+      "id": "src/lab/ThemePanes.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Renders lab samples twice, in a light and a dark pane side by side, using color-scheme per pane."
+    },
+    {
+      "id": "src/lab/TokensLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab token page: colour chips with computed OKLCH, hex and contrast, live WCAG table of used pairs, type scale, space and radius, line grammar drawn by the primitives at 1x and 2x."
+    },
+    {
+      "id": "src/lab/color.test.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Unit tests for the colour maths: known conversions, hex round trips, alpha parsing, WCAG contrast extremes."
+    },
+    {
+      "id": "src/lab/color.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Colour maths for the lab and token tests: OKLCH parse/format, OKLCH <-> sRGB hex, WCAG relative luminance and contrast ratio."
+    },
+    {
+      "id": "src/lab/lab.css",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page layout, written in tokens only."
+    },
+    {
+      "id": "src/lab/main.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Development-only entry of the Stratum lab (lab.html), rendering the lab shell; not a build input."
+    },
+    {
+      "id": "src/lab/pairs.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "The foreground/background token pairs Stratum uses with their WCAG minimum (4.5 text, 3 non-text); shared by the contrast test and the lab."
+    },
+    {
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "App entry: creates the engine client and selects the platform adapter once, then mounts App under StrictMode."
+      "purpose": "App entry: selects the platform adapter once, creates the engine client and mounts App under StrictMode inside CSPProvider (no style elements), the tooltip group and the Toaster fed the window focus signal."
     },
     {
       "id": "src/motion/README.md",
       "type": "file",
       "layer": "app",
       "purpose": "Layer rule: motion primitives for the line grammar that honour reduced motion and are never decorative."
+    },
+    {
+      "id": "src/motion/flip.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "FLIP helpers: measure, flip for the shared-element move (translate only, pointer only, crossfade under reduced motion) and flipRows for sort (instant above 40 moving rows or under reduced motion)."
+    },
+    {
+      "id": "src/motion/motion.test.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Tests the motion helpers: tokens used by name, no keyboard animation, reduced-motion crossfade or nothing, hold timer kept, interruption from the current value, presence exit and reopen, FLIP deltas, the 40-row limit, the skip rule and the hook."
+    },
+    {
+      "id": "src/motion/play.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "play: the one way script animates; transform and opacity frames only, named tokens, no animation for keyboard input, reduced motion as a 120 ms crossfade or nothing, interrupts from the current computed value."
+    },
+    {
+      "id": "src/motion/presence.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "usePresence: keeps an element mounted until its exit animation ends, reopening mid-exit interrupts it; RISE is the storyboard default (opacity and 4 px rise, 180 ms in, 120 ms out)."
+    },
+    {
+      "id": "src/motion/reducedMotion.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "The one reduced-motion switch for script: prefersReducedMotion() and the useReducedMotion hook (OS setting or the lab's data-motion preview), plus the lab preview toggle."
+    },
+    {
+      "id": "src/motion/skip.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "skippable: a sequence longer than 400 ms finishes at once on any key or pointer down; listeners removed when it ends."
+    },
+    {
+      "id": "src/motion/timing.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Timing values JavaScript needs that are not motion: tooltip open delay and toast lifetime (motion tokens live in tokens.ts)."
+    },
+    {
+      "id": "src/motion/tokens.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Motion tokens for JavaScript, named by purpose: curves, durations, distances, row stagger, the 40-row reorder limit, the 400 ms skip threshold and the micro/signature budgets; mirrors tokens.css."
+    },
+    {
+      "id": "src/motion/waapi.fake.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Test-only fake Web Animations API for jsdom: records element.animate calls and lets a test finish or cancel them."
     },
     {
       "id": "src/platform/README.md",
@@ -1205,13 +1525,13 @@
       "id": "src/platform/browser.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Browser adapter (A10): saving is one download per file through a Blob URL on a temporary link with the app-chosen name, revoked a moment later; outcome downloaded."
+      "purpose": "Browser adapter (A10): saving is one download per file through a Blob URL on a temporary link with the app-chosen name, revoked a moment later; outcome downloaded. No window (plain bar)."
     },
     {
       "id": "src/platform/index.test.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Platform tests: adapter selection, browser downloads (one link per file, names, Blob text and type, delayed revoke, failure), Tauri save_export calls per file in order with only name and text, cancel and unknown reply handling."
+      "purpose": "Platform tests: adapter selection, browser downloads (one link per file, names, Blob text and type, delayed revoke, failure), Tauri save_export calls per file in order with only name and text, cancel and unknown reply handling; window: browser has none, frame from decorations, calls passed through, focus as a boolean, unsubscribe before listening starts."
     },
     {
       "id": "src/platform/index.ts",
@@ -1223,13 +1543,13 @@
       "id": "src/platform/port.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "The platform port: isDesktop and saveTextFiles(files) with per-file, value-free outcomes (saved, downloaded, cancelled, failed); no path ever comes back (ADR-0002)."
+      "purpose": "The platform port: isDesktop, saveTextFiles(files) with per-file, value-free outcomes (saved, downloaded, cancelled, failed; no path ever comes back, ADR-0002) and window: HostWindow or null for the custom title bar (ADR-0030)."
     },
     {
       "id": "src/platform/tauri.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Tauri adapter, the only @tauri-apps importer: runningInTauri, and saving through the Rust save_export command once per file (native dialog each time); unknown replies and errors become failed."
+      "purpose": "Tauri adapter, the only @tauri-apps importer: runningInTauri, saving through the Rust save_export command once per file (native dialog each time; unknown replies and errors become failed), and hostWindow over the current window (frame from isDecorated, window calls, resize and focus subscriptions)."
     },
     {
       "id": "src/state/README.md",
@@ -1244,6 +1564,31 @@
       "purpose": "Layer rule: design tokens and CSS only, with fonts and assets bundled locally."
     },
     {
+      "id": "src/styles/fonts.css",
+      "type": "file",
+      "layer": "app",
+      "purpose": "@font-face declarations for the bundled IBM Plex Sans, JetBrains Mono (with italics for slanted methods) and Source Serif 4 variable, local relative URLs only."
+    },
+    {
+      "id": "src/styles/fonts/**",
+      "type": "group",
+      "layer": "app",
+      "purpose": "Unmodified upstream woff2 font files (IBM Plex Sans 1.1.0, JetBrains Mono 2.304, Source Serif 4 4.005), hashes pinned in tests/config/fonts.test.ts.",
+      "fileCount": 9
+    },
+    {
+      "id": "src/styles/index.css",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Entry stylesheet linked from index.html and lab.html: Tailwind v4 with its default theme removed and mapped only to Stratum tokens, dark: variant disabled, base layer (ground, ink, selection, caret, solid focus ring)."
+    },
+    {
+      "id": "src/styles/tokens.css",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Stratum tokens, the only place raw values live: OKLCH colours as light-dark() pairs from the handoff, type, space, radius, borders, sizes, line-grammar patterns, motion, the compact-layout breakpoint and the reduced-motion rule (ADR-0026, ADR-0029)."
+    },
+    {
       "id": "src/ui/App.test.tsx",
       "type": "file",
       "layer": "ui",
@@ -1253,7 +1598,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Plain import screen: file input and drop area (window-level drops blocked), a live status line, real import progress, then the session summary or the error for the latest import only; each import replaces everything shown before."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the plain import page (file input, drop area with window-level drops blocked, progress, summary or error for the latest import only) and the status line; window buttons and drag from the platform port when the frame is custom."
     },
     {
       "id": "src/ui/ExportScreen.test.tsx",
@@ -1284,6 +1629,162 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Words for the import screen: a label for every diagnostic code (exhaustive by type), phase text, decimal size formatting, group lines with find numbers, the soft-limit warning, and reason plus advice for each read error kind and failure."
+    },
+    {
+      "id": "src/ui/primitives/Button.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Button (primary, secondary, ghost, icon, small) with the handoff edges, reserved loading slot showing real progress only, and Kbd."
+    },
+    {
+      "id": "src/ui/primitives/Chips.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Chips: method label, status class chip and digits, evidence chip framed by its level, traffic-class chip (always dashed, an inference)."
+    },
+    {
+      "id": "src/ui/primitives/Evidence.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Line-grammar wrappers: lineStyleFor maps an evidence level to solid, dashed or dotted; Evidence, EvidenceRule, Withheld (hatch plus [REDACTED], no children) and WithheldRule (the Key's hatch sample)."
+    },
+    {
+      "id": "src/ui/primitives/Fields.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour."
+    },
+    {
+      "id": "src/ui/primitives/FindNumber.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Find number: № plus digits padded to the capture largest (at least 4), tabular, optional range and tag frame."
+    },
+    {
+      "id": "src/ui/primitives/Icon.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export, theme, minimize, maximize, restore)."
+    },
+    {
+      "id": "src/ui/primitives/Overlays.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Overlays and feedback on Base UI: tooltip group and slip, popover and dialog with corner marks, toast region (held while the desktop window is unfocused) and slip, ruled banners (info, warn, error, uncertain with a dotted edge)."
+    },
+    {
+      "id": "src/ui/primitives/PresencePie.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Presence pie: k of n as a small pie (full only at k = n, at most 94% otherwise, dotted ring when seen once) with the count and an accessible name; count only when there is no whole."
+    },
+    {
+      "id": "src/ui/primitives/Progress.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Determinate progress: solid ink fill in a bordered block, role progressbar, real counts only."
+    },
+    {
+      "id": "src/ui/primitives/StatusBar.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Status distribution: a continuous bar split by status class in exact proportion, with the counts spelled out as its accessible name."
+    },
+    {
+      "id": "src/ui/primitives/controls.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force; current tab and pressed toggle keep their colours in forced colours."
+    },
+    {
+      "id": "src/ui/primitives/controls.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests roles, names and keyboard behaviour of the controls: loading keeps the slot, disabled does not fire, mixed checkbox, switch, radio group, tabs with Alt+number."
+    },
+    {
+      "id": "src/ui/primitives/data.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Data-mark styles: chips, method labels by weight and slant, status swatches and digits, presence pie, find number, status distribution bar, progress."
+    },
+    {
+      "id": "src/ui/primitives/grammar.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The only stylesheet that draws the line grammar: underline, frame and rule in observed (solid), inferred (dashed 4/3), uncertain (dotted 1/2), the withheld hatch bar with [REDACTED] and its Key sample; kept in forced colours."
+    },
+    {
+      "id": "src/ui/primitives/grammar.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests that each evidence level maps to its line style, withheld is always [REDACTED], and pie, find number, chips, status bar and progress follow the handoff rules."
+    },
+    {
+      "id": "src/ui/primitives/overlays.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper."
+    },
+    {
+      "id": "src/ui/primitives/overlays.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the dialog (named, focus inside, Escape closes, focus returns), popover (named, Escape), toast (announced, gone after 4 s) and banners (role and kind in words, dotted edge only for uncertain)."
+    },
+    {
+      "id": "src/ui/shell/KeyStrip.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Bottom strip: the Key (four line styles, presence pie, find number, each with its word; Ctrl L hides it) and the polite status line, which stays when the Key is hidden."
+    },
+    {
+      "id": "src/ui/shell/Shell.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Window shell layout: title bar, optional sidebar with a keyboard- and pointer-resizable edge (separator, 280-480 px), the detail area (main) and the Key strip; no shadows."
+    },
+    {
+      "id": "src/ui/shell/TitleBar.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Title bar: app mark, capture name as the page heading (app name before a capture), entry count, Import, Export (disabled with nothing to export), theme cycle, Key toggle; slots for custom window buttons and the drag handler."
+    },
+    {
+      "id": "src/ui/shell/WindowChrome.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "useWindowChrome: when the host window has no native decorations, named minimize, maximize/restore and close buttons and a drag handler for empty parts of the bar (double-click maximizes); nothing from Tauri."
+    },
+    {
+      "id": "src/ui/shell/shell.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Shell styles: grid regions with hairline rules, sidebar width from the compact token or the user's resize, resize edge, Key strip with status, title bar."
+    },
+    {
+      "id": "src/ui/shell/shell.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the sidebar clamp and keyboard resize, the shell without a sidebar, the Key hiding while the status stays, and the title bar heading, entry count, Export state, theme cycle and Key toggle."
+    },
+    {
+      "id": "src/ui/shell/windowChrome.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the custom frame: named window buttons calling the port, Restore after maximize, drag and double-click only from empty bar, no buttons under a native frame or in the browser; toasts held while the window is unfocused."
+    },
+    {
+      "id": "src/ui/theme.test.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the theme preference and theme-init.js: default system, store and apply, ignore unknown values, survive throwing storage, same key."
+    },
+    {
+      "id": "src/ui/theme.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Theme preference: readTheme and applyTheme for system, light or dark; the one stored value, guarded by try/catch (ADR-0027)."
     },
     {
       "id": "src/vite-env.d.ts",
@@ -1355,7 +1856,7 @@
       "id": "tests/config/capabilities.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests: the capability files and their permissions equal an explicit allow-list, with no remote access."
+      "purpose": "Config tests: the capability files and their permissions equal an explicit allow-list, no default permission set, exactly the six window calls of the title bar, no remote access, and no event emitted from Rust (event listening is not scoped, ADR-0030)."
     },
     {
       "id": "tests/config/dependencies.test.ts",
@@ -1364,10 +1865,40 @@
       "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins; no Tauri plugin on the Rust or npm side; npm runtime dependencies equal an allow-list with exact versions and licences, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
     },
     {
+      "id": "tests/config/fonts.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Checks the bundled fonts are the pinned upstream files, declared with local URLs, loaded by the entry stylesheet, licensed in public/licenses and recorded in THIRD_PARTY_NOTICES.md."
+    },
+    {
+      "id": "tests/config/grammar.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Tests the grammar check: the repo passes, each violation kind is flagged, comments and copy are ignored, allowed files pass, the CLI fails on a temporary violation."
+    },
+    {
+      "id": "tests/config/headless.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Checks Base UI is pinned, imported only by the primitives (never the barrel, Select or ScrollArea), and wrapped in CSPProvider disableStyleElements at every entry rendering primitives."
+    },
+    {
+      "id": "tests/config/lab.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Checks the lab stays out of production: no extra Vite build input, not referenced by index.html, not imported outside src/lab."
+    },
+    {
       "id": "tests/config/mcp.test.ts",
       "type": "file",
       "layer": "tests",
       "purpose": ".mcp.json tests: it registers exactly the servers documented in docs/MCP.md and holds no header, credential-like name or value, or URL credential."
+    },
+    {
+      "id": "tests/config/motion.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Motion rule checks: CSS motion tokens equal src/motion/tokens.ts, reduced-motion values identical for OS and preview and keep the hold, stylesheets animate transform/opacity only with no ease-in, hover motion gated to fine pointers, only src/motion calls element.animate."
     },
     {
       "id": "tests/config/read.ts",
@@ -1376,10 +1907,22 @@
       "purpose": "Config-test helpers: read repo files from the repository root and parse a Tauri CSP (string or directive map) into directive to sources."
     },
     {
+      "id": "tests/config/storage.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Checks the theme preference is the only stored value: no storage API elsewhere, one typed write with one key, theme-init.js reads only that key, and the lint exception lifts localStorage alone."
+    },
+    {
       "id": "tests/config/tauri-conf.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins."
+      "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins; main window decorations off (ADR-0030)."
+    },
+    {
+      "id": "tests/config/tokens.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Token tests: every colour is the handoff hex in OKLCH (both themes), every used pair meets WCAG AA, plain tokens equal the handoff, grammar patterns use the dash/dot/hatch tokens, no literal values in other CSS."
     },
     {
       "id": "tests/contract/exports.test.ts",
@@ -1623,10 +2166,22 @@
       "purpose": "Tests for tools/run-steps.mjs with a fake spawn: order, no shell, fail-fast with the step named, signal and spawn errors, missing npm_execpath."
     },
     {
+      "id": "tests/tools/shots.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Harness tests: the manifest covers every routed lab page, both themes and sizes, details at 4x, a small committed subset, synthetic input only; Edge on loopback with no HMR; playwright-core pinned as a dev dependency; harness output git-ignored."
+    },
+    {
       "id": "tools/bench/parseMemory.ts",
       "type": "file",
       "layer": "tools",
       "purpose": "Import benchmark harness: starts the release exe with a WebView2 debug port, sets the file input over CDP, waits for the final status, records when each import phase line first appears and the total time, and samples WebView2 renderer private bytes from the OS; prints numbers and app status only."
+    },
+    {
+      "id": "tools/browser/harness.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Shared by shots and e2e: starts the Vite dev server on a free loopback port without HMR and launches the installed Microsoft Edge through playwright-core (channel msedge)."
     },
     {
       "id": "tools/cli/analyze.ts",
@@ -1639,6 +2194,12 @@
       "type": "file",
       "layer": "tools",
       "purpose": "Desktop launcher for checks: starts tauri dev or the release exe with the WebView2 DevTools port set for that one child process (ADR-0011)."
+    },
+    {
+      "id": "tools/e2e/smoke.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "npm run e2e: browser smoke test in Edge: import spec-examples, choose every origin, see 8 endpoints, export OpenAPI JSON, one download per origin; fails on page errors or requests off the dev server."
     },
     {
       "id": "tools/fixtures/harBuilder.ts",
@@ -1683,6 +2244,12 @@
       "purpose": "npm run golden:update: rewrites tests/golden/out/<fixture>/ from the engine, printing a readable diff for every changed, added or removed file; run by hand only."
     },
     {
+      "id": "tools/grammar/check.mjs",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Line-grammar check run with lint: rejects dashed/dotted borders, the dash/dot/hatch patterns, dash arrays and grammar classes outside the grammar primitives."
+    },
+    {
       "id": "tools/repo_graph/build.mjs",
       "type": "file",
       "layer": "tools",
@@ -1717,6 +2284,18 @@
       "type": "file",
       "layer": "tools",
       "purpose": "Step runner for npm scripts: runs npm run <step> in order as node + npm-cli.js without a shell, fails fast and names the failing step (ADR-0010)."
+    },
+    {
+      "id": "tools/shots/manifest.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "What npm run shots captures: lab pages and app screens, both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
+    },
+    {
+      "id": "tools/shots/shots.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors."
     },
     {
       "id": "tsconfig.json",
@@ -1766,6 +2345,46 @@
     {
       "from": "src-tauri/capabilities/main.json",
       "to": "perm:allow-save-export",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:event:allow-listen",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:event:allow-unlisten",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-close",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-is-decorated",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-is-maximized",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-minimize",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-start-dragging",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-toggle-maximize",
       "kind": "permission"
     },
     {
@@ -3475,8 +4094,278 @@
     },
     {
       "from": "src/engine/view/types.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/types.ts",
       "to": "src/engine/view/safe.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/lab/ControlsLab.tsx",
+      "to": "src/lab/ThemePanes.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ControlsLab.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ControlsLab.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ControlsLab.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/lab/ThemePanes.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/Progress.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/GrammarLab.tsx",
+      "to": "src/ui/primitives/StatusBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "pkg:@base-ui/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/ControlsLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/GrammarLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/MotionLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/OverlaysLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/ShellLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/TokensLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/ui/theme.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/flip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/presence.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/skip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/MotionLab.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/OverlaysLab.tsx",
+      "to": "src/lab/ThemePanes.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/OverlaysLab.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/OverlaysLab.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/OverlaysLab.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/shell/Shell.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/shell/TitleBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ShellLab.tsx",
+      "to": "src/ui/theme.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ThemePanes.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/lab/TokensLab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/lab/TokensLab.tsx",
+      "to": "src/lab/color.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/TokensLab.tsx",
+      "to": "src/lab/pairs.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/TokensLab.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/color.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/color.test.ts",
+      "to": "src/lab/color.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/main.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/main.tsx",
+      "to": "pkg:react-dom",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/main.tsx",
+      "to": "src/lab/Lab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
+      "to": "pkg:@base-ui/react",
+      "kind": "import"
     },
     {
       "from": "src/main.tsx",
@@ -3500,8 +4389,118 @@
     },
     {
       "from": "src/main.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/main.tsx",
       "to": "src/worker/client.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/motion/flip.ts",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/flip.ts",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/flip.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/flip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/presence.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/skip.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/motion.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/play.ts",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/play.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/presence.ts",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/presence.ts",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/presence.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/motion/reducedMotion.ts",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/skip.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/motion/waapi.fake.ts",
+      "to": "src/motion/play.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/platform/browser.ts",
@@ -3620,6 +4619,26 @@
     },
     {
       "from": "src/ui/App.tsx",
+      "to": "src/ui/shell/Shell.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/shell/TitleBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/shell/WindowChrome.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/theme.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
       "to": "src/worker/client.ts",
       "kind": "type-import"
     },
@@ -3732,6 +4751,326 @@
       "from": "src/ui/importText.ts",
       "to": "src/worker/protocol.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Button.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Button.tsx",
+      "to": "src/ui/primitives/Progress.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Chips.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Chips.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Evidence.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Evidence.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Fields.tsx",
+      "to": "pkg:@base-ui/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Fields.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Fields.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "pkg:@base-ui/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/StatusBar.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/controls.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/controls.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/controls.test.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/controls.test.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/Progress.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/grammar.test.tsx",
+      "to": "src/ui/primitives/StatusBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/KeyStrip.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/KeyStrip.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/KeyStrip.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/Shell.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/Shell.tsx",
+      "to": "src/ui/shell/KeyStrip.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/shell/KeyStrip.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/TitleBar.tsx",
+      "to": "src/ui/theme.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/WindowChrome.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/WindowChrome.tsx",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/WindowChrome.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/shell.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/shell.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/shell.test.tsx",
+      "to": "src/ui/shell/Shell.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/shell.test.tsx",
+      "to": "src/ui/shell/TitleBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/ui/shell/TitleBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/ui/shell/WindowChrome.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/theme.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/theme.test.ts",
+      "to": "public/theme-init.js",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/theme.test.ts",
+      "to": "src/ui/theme.ts",
+      "kind": "import"
     },
     {
       "from": "src/worker/client.test.ts",
@@ -4019,12 +5358,107 @@
       "kind": "import"
     },
     {
+      "from": "tests/config/fonts.test.ts",
+      "to": "node:crypto",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/fonts.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/fonts.test.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/fonts.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/fonts.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "node:os",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/grammar.test.ts",
+      "to": "tools/grammar/check.mjs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/headless.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/headless.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/lab.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/lab.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/config/mcp.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
     },
     {
       "from": "tests/config/mcp.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/motion.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/motion.test.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/motion.test.ts",
       "to": "tests/config/read.ts",
       "kind": "import"
     },
@@ -4044,12 +5478,47 @@
       "kind": "import"
     },
     {
+      "from": "tests/config/storage.test.ts",
+      "to": "pkg:eslint",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/storage.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/storage.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/config/tauri-conf.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
     },
     {
       "from": "tests/config/tauri-conf.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tokens.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tokens.test.ts",
+      "to": "src/lab/color.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tokens.test.ts",
+      "to": "src/lab/pairs.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/tokens.test.ts",
       "to": "tests/config/read.ts",
       "kind": "import"
     },
@@ -4649,6 +6118,21 @@
       "kind": "import"
     },
     {
+      "from": "tests/tools/shots.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/shots.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/shots.test.ts",
+      "to": "tools/shots/manifest.ts",
+      "kind": "import"
+    },
+    {
       "from": "tools/bench/parseMemory.ts",
       "to": "node:child_process",
       "kind": "import"
@@ -4661,6 +6145,21 @@
     {
       "from": "tools/bench/parseMemory.ts",
       "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tools/browser/harness.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/browser/harness.ts",
+      "to": "pkg:playwright-core",
+      "kind": "import"
+    },
+    {
+      "from": "tools/browser/harness.ts",
+      "to": "pkg:vite",
       "kind": "import"
     },
     {
@@ -4736,6 +6235,21 @@
     {
       "from": "tools/desktop/launch.ts",
       "to": "tools/run-steps.mjs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/e2e/smoke.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/e2e/smoke.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/e2e/smoke.ts",
+      "to": "tools/browser/harness.ts",
       "kind": "import"
     },
     {
@@ -4819,6 +6333,21 @@
       "kind": "import"
     },
     {
+      "from": "tools/grammar/check.mjs",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/grammar/check.mjs",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tools/grammar/check.mjs",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
       "from": "tools/repo_graph/build.mjs",
       "to": "node:fs",
       "kind": "import"
@@ -4891,6 +6420,41 @@
     {
       "from": "tools/run-steps.mjs",
       "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/shots/shots.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/shots/shots.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tools/shots/shots.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/shots/shots.ts",
+      "to": "pkg:playwright-core",
+      "kind": "type-import"
+    },
+    {
+      "from": "tools/shots/shots.ts",
+      "to": "tools/browser/harness.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/shots/shots.ts",
+      "to": "tools/shots/manifest.ts",
+      "kind": "import"
+    },
+    {
+      "from": "vite.config.ts",
+      "to": "pkg:@tailwindcss/vite",
       "kind": "import"
     },
     {

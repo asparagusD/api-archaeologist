@@ -42,8 +42,8 @@ Never cut an invariant, a gate, the canary harness or reduced motion.
 | `npm run dev` | Browser build (Vite) | from the scaffold chunk |
 | `npm run tauri dev` | Desktop build | from the scaffold chunk |
 | `npm run analyze -- <file.har>` | Run the engine on a capture from the CLI | from the engine chunks |
-| `npm run shots` | Scripted screenshots | from the UI chunks |
-| `npm run e2e` | End-to-end tests | from the UI chunks |
+| `npm run shots` | Every lab page and screen, both themes, 1280x800 and 1024x640, details at 4x (Edge) | now |
+| `npm run e2e` | Browser smoke test in Edge: import, endpoint count, export | now |
 | `npm run bench` | Import benchmarks on `large-synthetic` sizes | from C3 |
 | `npm run golden:update` | Rewrite export goldens (diff reviewed in the commit) | from C7 |
 
@@ -150,10 +150,11 @@ Notes:
 | Architectural choice (hard to reverse, cross-module, security/privacy, policy threshold, runtime dependency) | decision-record → `docs/adr/`, reviewed by the `second-opinion` subagent |
 | Code in `src/engine`, export code, UI showing analysis results | evidence-integrity |
 | Code that reads, stores, displays or exports HAR content | untrusted-input |
-| Every UI subchunk | design-review (loads impeccable, design-taste-frontend, emil-design-eng) |
+| Any UI, styling, copy or motion work | design-language (Stratum rules; links the full documents) |
+| Every UI subchunk | design-review (loads design-language, impeccable, design-taste-frontend, emil-design-eng) |
 | UI design and critique | impeccable; web-design-guidelines for a11y and keyboard review |
 | Motion | animate, review-animations (by name), emil-design-eng, find-animation-opportunities |
-| Design-specific workflow skills | added in C8 |
+| Screenshots after every UI change | `npm run shots`, then look at them (design-review) |
 
 Notes on vendored design skills are in `docs/design/SKILL_NOTES.md`; design-taste-frontend and
 stageshow target marketing pages, not the product UI.

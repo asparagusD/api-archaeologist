@@ -54,3 +54,15 @@ $RECYCLE.BIN/
 
 # Design study screenshots (CD1.0): third-party pages, never committed or shipped
 design/references/
+
+# Impeccable local state (ADR-0025): hook consent, caches, review and critique output
+.impeccable/config.local.json
+.impeccable/*cache*
+.impeccable/review/
+.impeccable/critique/*
+!.impeccable/critique/ignore.md
+.impeccable/questions/
+.impeccable/mocks/
+
+# npm run shots output; the reviewed subset is committed in docs/screenshots/
+design/shots/harness/

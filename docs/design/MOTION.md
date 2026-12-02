@@ -6,17 +6,73 @@ CD1.3 (decision: [ADR-0024](../adr/ADR-0024-stratum-motion-rules.md)).
 - **Captures:** `design/handoff/cd1-3/D02-motion*.png`.
 - This file is the text a builder needs.
 
+## Tokens
+
+Defined in `src/styles/tokens.css` and mirrored in `src/motion/tokens.ts`
+(`tests/config/motion.test.ts` keeps them equal). Durations are the storyboards'; curves are the
+Emil Kowalski tables'. There are no spring tokens: no storyboard has a drag, gesture or spring
+(ADR-0029).
+
+| Token | Value | Purpose | Reduced motion |
+|---|---|---|---|
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | entering, responding | used by the crossfade |
+| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | travel on screen | not used |
+| `--ease-time` | `linear` | only where time is shown (hold ring) | kept |
+| `--dur-press` | 140 ms | press, chip fill, copy check, in and out | kept (opacity only) |
+| `--dur-tooltip-in` / `-out` | 125 / 80 ms | tooltip | kept (opacity only) |
+| `--dur-enter` / `--dur-exit` | 180 / 120 ms | popover, dialog, toast, progress fill | kept (opacity only) |
+| `--dur-slide` | 180 ms | tab underline | 0: it jumps |
+| `--dur-reorder` | 200 ms | sort FLIP, 40 rows or fewer | 0: instant reorder |
+| `--dur-drain` | 200 ms | hold released early | kept |
+| `--dur-wipe` / `--dur-rehatch` | 200 / 160 ms | reveal cover off / back | 120 ms crossfade |
+| `--dur-settle` | 240 ms | one row settling after import | 0: Explorer appears at once |
+| `--dur-travel` | 260 ms | selection, row to header | 120 ms crossfade, no travel |
+| `--dur-lift` | 400 ms | one import stratum lifting | 120 ms crossfade |
+| `--dur-outline` | 560 ms | reconstruction frame | 0: frame already drawn |
+| `--dur-hold` | 600 ms | press-and-hold reveal | kept: it is a timer |
+| `--dur-crossfade` | 120 ms | every reduced replacement | — |
+| `--stagger-row` | 30 ms | between settling rows | — |
+| `--rise`, `--toast-rise` | 4 px, 8 px | entering content rises | 0 |
+| `--press-travel` | 1 px | button press | 0: colour only |
+| `--scale-enter` | 0.97 | tooltip, never from 0 | 1 |
+
+Budgets: a micro-interaction stays at or under about 200 ms; one signature animation under
+about 700 ms. Longer storyboards (excavation finish, reconstruction) are sequences of
+animations inside those budgets, and are skippable.
+
 ## Rules
 
-- **Properties:** animate `transform` and `opacity` only. A wipe is a cover translated inside an `overflow: hidden` box. The hold ring is two half-rings that rotate. An outline grows edge by edge with `scaleX` and `scaleY`.
-- **Real events:** every animation is bound to a real event or real data. Import layers move only when the worker reports a phase. Nothing loops to fill time: no shimmer, no spinner, no pulsing.
+- **Properties:** animate `transform` and `opacity` only. A wipe is a cover translated inside an `overflow: hidden` box. The hold ring is two half-rings that rotate. An outline grows edge by edge with `scaleX` and `scaleY`. A colour change (press border to ink, chip fill) fades an ink layer's opacity; colours themselves never tween.
+- **Real events:** every animation is bound to a real event or real data, and ends in the state the DOM already shows (the last frame is the resting style). Import layers move only when the worker reports a phase. Nothing loops to fill time: no shimmer, no spinner, no pulsing.
+- **Timers, not animations, drive state:** no request or state change waits on an animation's `finished`. The reveal request starts from its own cancellable 600 ms timer that pointer up and an endpoint change clear; the ring only shows that timer.
+- **Not for the keyboard or high-frequency actions:** arrow keys, shortcuts, typing and anything done many times a minute change state at once (`play(..., { input: "keyboard" })` plays nothing). See "Not animated".
+- **Hover** motion only inside `@media (hover: hover) and (pointer: fine)`.
+- **Interruptible:** a new animation on an element cancels the old one and starts from its current computed value; CSS state changes use transitions, never keyframes.
 - **Easing:**
   - ease-out `cubic-bezier(0.23, 1, 0.32, 1)` for anything entering or responding;
   - ease-in-out `cubic-bezier(0.77, 0, 0.175, 1)` for travel;
-  - linear only where time itself is shown (the hold ring).
-- **Durations:** micro 140 ms, short 180 ms in and 120 ms out, signature 400–560 ms, hold 600 ms.
+  - linear only where time itself is shown (the hold ring);
+  - never ease-in.
 - **Numbers** are text: they change, they never tween.
-- **Skipping:** a sequence longer than 400 ms can be skipped with Esc, a click or any key, which jumps to the end state.
+- **Skipping:** a sequence longer than 400 ms can be skipped with Esc, a click or any key, which jumps to the end state (`skippable`).
+- **Checked by** `tests/config/motion.test.ts` (tokens, properties, curves, hover gating, only `src/motion` calls `element.animate`).
+
+## Tooling (ADR-0029)
+
+No animation library. CSS transitions for state the markup holds (press, tab underline, Base UI
+`data-starting-style` / `data-ending-style`); the Web Animations API through `src/motion`:
+
+- `play(el, frames, options)`: the one way script animates; tokens by name, keyboard and reduced
+  motion handled, interrupts from the current value.
+- `usePresence(open, ref, spec)`: keeps an element mounted until its exit ends (`RISE` is the
+  storyboard default: opacity and a 4 px rise, 180 ms in, 120 ms out).
+- `measure` + `flip(el, first)`: shared element, translate only (text never scales);
+  `flipRows` for sort, instant above 40 rows.
+- `skippable(animations)`: the skip rule.
+- `useReducedMotion()` / `prefersReducedMotion()`: the one switch.
+
+The lab's Motion page (`/lab.html#motion`) plays every token on a square, with a reduced-motion
+preview toggle.
 
 ## Storyboards
 
@@ -82,6 +138,8 @@ CD1.3 (decision: [ADR-0024](../adr/ADR-0024-stratum-motion-rules.md)).
 - anything done hundreds of times a day.
 
 ## Reduced motion (`prefers-reduced-motion: reduce`)
+
+One CSS rule at the end of `tokens.css` zeroes the distances and the pure-movement durations; one hook, `useReducedMotion`, tells script. `data-motion="reduce"` on the root previews it (lab only).
 
 | Animation | What happens instead |
 |---|---|

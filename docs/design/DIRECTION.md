@@ -4,6 +4,9 @@ Chosen in CD1.1 (decision: [ADR-0022](../adr/ADR-0022-stratum-design-direction.m
 Canvas: <https://claude.ai/artifact/7pjFwNKnYFAboELRi7pUTR> (private). Captures:
 `design/handoff/cd1-1-*.png`; prototypes: `design/prototypes/*.html`.
 
+Superseded in details by `design/HANDOFF_SUMMARY.md` (noted in C8.1): corner marks are ink 2,
+not the rule colour, and the Key strip hides with Ctrl L, not K. Build from the handoff.
+
 ## The three directions
 
 | | A · Survey sheet | B · Night trench | C · Section |

@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import tauriConf from "./src-tauri/tauri.conf.json" with { type: "json" };
 
 type CspMap = Record<string, string>;
@@ -13,7 +14,9 @@ function cspHeader(csp: CspMap): string {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  // Tailwind compiles src/styles/index.css, which index.html links as a stylesheet: CSS imported
+  // from JS would arrive as runtime <style> tags, which style-src 'self' blocks (ADR-0026).
+  plugins: [react(), tailwindcss()],
   // Keep Rust compiler errors visible in `tauri dev`.
   clearScreen: false,
   server: {
@@ -47,6 +50,7 @@ export default defineConfig({
             "src/engine/**/*.test.ts",
             "src/worker/**/*.test.ts",
             "src/platform/**/*.test.ts",
+            "src/lab/**/*.test.ts",
           ],
         },
       },
@@ -54,7 +58,11 @@ export default defineConfig({
         test: {
           name: "dom",
           environment: "jsdom",
-          include: ["src/ui/**/*.test.{ts,tsx}", "src/state/**/*.test.{ts,tsx}"],
+          include: [
+            "src/ui/**/*.test.{ts,tsx}",
+            "src/state/**/*.test.{ts,tsx}",
+            "src/motion/**/*.test.{ts,tsx}",
+          ],
         },
       },
     ],

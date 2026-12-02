@@ -7,7 +7,7 @@ import { type CspValue, parseCsp, readJson } from "./read";
 interface TauriConf {
   app: {
     withGlobalTauri?: boolean;
-    windows: { label?: string; dragDropEnabled?: boolean }[];
+    windows: { label?: string; dragDropEnabled?: boolean; decorations?: boolean }[];
     security: {
       csp?: CspValue;
       devCsp?: CspValue;
@@ -117,5 +117,13 @@ describe("security switches", () => {
 
   it("configures no plugin", () => {
     expect(Object.keys(conf.plugins ?? {})).toEqual([]);
+  });
+});
+
+describe("window frame (ADR-0030)", () => {
+  it("the main window draws its own title bar; decorations: true switches back to native", () => {
+    // The UI asks the window (isDecorated) and follows, so this one switch is the whole change.
+    const main = conf.app.windows.find((w) => w.label === "main");
+    expect(main?.decorations).toBe(false);
   });
 });

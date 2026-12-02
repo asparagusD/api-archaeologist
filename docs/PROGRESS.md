@@ -446,15 +446,47 @@ schema `{}` "inferred from 0 of 0 samples"; now no schema and "no body could be 
 
 ## C8 design system
 
-Time: planned — / actual —
+Time: planned 7 h / actual —
 
-- [ ] C8.1 references + context
-- [ ] C8.2 tokens + fonts
-- [ ] C8.3 line grammar + primitives
-- [ ] C8.4 motion language
-- [ ] C8.5 shell + title bar
-- [ ] C8.6 design-language skill + screenshots
-- [ ] C8.7 critique 1
+- [x] C8.1 references + context
+  - Impeccable `init` ran without an interview (CLAUDE.md: never stop to ask); inferred facts
+    are marked in `PRODUCT.md`. Design hooks stay off (ADR-0025).
+- [x] C8.2 tokens + fonts
+  - C8.2a: Tailwind v4 mapped to OKLCH tokens, contrast and token tests, lab token page
+    (ADR-0026). C8.2b: bundled fonts and THIRD_PARTY_NOTICES.md, theme preference applied
+    before first paint, localStorage limited to that one value (ADR-0027).
+- [x] C8.3 line grammar + primitives
+  - C8.3a: grammar wrappers (level-driven), withheld, pie, find number, chips, status bar,
+    progress; grammar check in lint. C8.3b: buttons, search, checkbox, switch, segmented,
+    tabs on Base UI (ADR-0028). C8.3c: tooltip, popover, dialog, toast, banner.
+  - For C8.5 (found in the C8.3c desktop check): in a minimised Tauri window WebView2 still
+    reports the page visible and focused (DevTools attached), so Base UI never pauses a toast
+    and it leaves after 4 s unseen. C8.5 adds a window-focus signal from the platform port
+    (Tauri focus events) that pauses the Toaster.
+- [x] C8.4 motion language
+  - Motion tokens by purpose in tokens.css and src/motion/tokens.ts, one reduced-motion rule,
+    MOTION.md rules and tooling, CSS motion checks; no library (ADR-0029). Helpers: play,
+    usePresence, flip/flipRows, skippable, useReducedMotion; lab Motion page. No spring tokens:
+    no storyboard uses one. One commit as the subchunk prompt asked (over the ~200-line guide).
+- [x] C8.5 shell + title bar
+  - C8.5a: shell (title bar, resizable sidebar, detail, Key strip with status line), app inside
+    it, lab #shell with sample view-models; checked with Playwright at 1024x640 and 2560x1440.
+  - C8.5b: custom title bar (ADR-0030, supersedes ADR-0008's frame default): decorations off as
+    the one switch, window buttons and drag through the platform port, eight explicit
+    permissions; toasts hold while the desktop window is unfocused (the C8.3c finding). The
+    windows-mcp desktop check passed on Windows 11; no fallback to the native frame was needed.
+    Windows 10, Narrator and 150 % scaling are not verified (docs/TEST_REPORT.md). Forced
+    colours had erased the line grammar, the current tab and the pressed toggle: fixed.
+- [x] C8.6 design-language skill + screenshots
+  - C8.6a: design-language skill (75-line body), DESIGN.md refreshed from the code, loaded by
+    CLAUDE.md and design-review.
+  - C8.6b: playwright-core 1.65.1 driving the installed Edge; `npm run shots` (50 files in
+    about 15 s, 5 committed in docs/screenshots/) and `npm run e2e` (spec-examples: 8
+    endpoints, 4 OpenAPI JSON downloads, no off-host request).
+- [x] C8.7 critique 1
+  - 20 findings in docs/design/CRITIQUE-1.md: 7 design fixes (C8.7a-g, one commit each) and one
+    tooling fix (the harness's own Vite cache); the rest deferred to C9.3/C9.4 or rejected
+    after measuring.
 
 ## C9 explorer
 
@@ -518,7 +550,7 @@ opinion each). Amendment decisions are in `docs/SPEC_AMENDMENTS.md`.
 | D5 | Path normalization | SPEC N1–N3 plus N4 (ULID, 24+ hex) with sibling evidence (changed) | ADR-0005 |
 | D6 | Schema inference | Counting summary; `oneOf` per F6, no type arrays; required needs 2 bodies (changed) | ADR-0006 |
 | D7 | Redaction and export defaults | Boundary redaction; word-match names, all cookies; structure-only exports per origin (changed) | ADR-0007 |
-| D8 | UI state and window chrome | Hand-written store, latest-request-wins; native frame unless C8.5 check passes (changed) | ADR-0008 |
+| D8 | UI state and window chrome | Hand-written store, latest-request-wins; native frame unless C8.5 check passes (changed); the check passed, custom bar ships | ADR-0008, ADR-0030 |
 | D20 | YAML library | `yaml` 2.9.1 at run time, YAML 1.1-compatible quoting | ADR-0020 |
 | D21 | OpenAPI validator | `@seriousme/openapi-schema-validator` 2.12.0, tests only, own graph rule | ADR-0021 |
 

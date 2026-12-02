@@ -4,6 +4,10 @@
 // the C8 design system; nothing from the capture is rendered, only counts, codes and HAR field
 // names the worker sends, as text.
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { Shell } from "./shell/Shell";
+import { TitleBar } from "./shell/TitleBar";
+import { useWindowChrome } from "./shell/WindowChrome";
+import { applyTheme, readTheme, type ThemePreference } from "./theme";
 import type { PlatformPort } from "../platform/port";
 import type { EngineClient, ImportOutcome } from "../worker/client";
 import type { Progress } from "../worker/protocol";
@@ -44,6 +48,43 @@ function App({ client, platform }: AppProps) {
   const [imports, setImports] = useState(0);
   /** Increments per import, so progress from a replaced import is ignored. */
   const generation = useRef(0);
+  /** The opened file's own name (chosen by the user, not read from the capture). */
+  const [captureName, setCaptureName] = useState<string | null>(null);
+  const [theme, setTheme] = useState<ThemePreference>(readTheme);
+  const [keyShown, setKeyShown] = useState(true);
+  const picker = useRef<HTMLInputElement>(null);
+  const chrome = useWindowChrome(platform.window);
+  const exportRegion = useRef<HTMLDivElement>(null);
+  const ready =
+    status.kind === "done" && status.outcome.kind === "ready" ? status.outcome.summary : null;
+  const canExport = ready !== null && ready.endpoints > 0;
+  const startImport = () => picker.current?.click();
+  /** Until the export dialog (C9.8), Export moves focus to the export section's heading. */
+  const goToExport = () => {
+    const heading = exportRegion.current?.querySelector<HTMLElement>("h2");
+    if (heading === null || heading === undefined) return;
+    heading.tabIndex = -1;
+    heading.focus();
+  };
+  const chooseTheme = (t: ThemePreference) => {
+    applyTheme(t);
+    setTheme(t);
+  };
+
+  // Shortcuts named in the title bar (handoff S03): Ctrl O, Ctrl E, Ctrl L.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      const key = e.key.toLowerCase();
+      if (key === "o") startImport();
+      else if (key === "e" && canExport) goToExport();
+      else if (key === "l") setKeyShown((v) => !v);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   // ADR-0002: a drop outside the drop area must not navigate the page away.
   useEffect(() => {
@@ -58,12 +99,14 @@ function App({ client, platform }: AppProps) {
 
   const open = async (file: File) => {
     const mine = ++generation.current;
+    setCaptureName(null);
     setStatus({ kind: "importing", progress: null });
     const outcome = await client.importFile(file, (progress) => {
       if (generation.current === mine) setStatus({ kind: "importing", progress });
     });
     if (outcome.kind !== "superseded" && generation.current === mine) {
       setImports((n) => n + 1);
+      if (outcome.kind === "ready") setCaptureName(file.name);
       setStatus({ kind: "done", outcome });
     }
   };
@@ -83,37 +126,56 @@ function App({ client, platform }: AppProps) {
   };
 
   return (
-    <main>
-      <h1>API Archaeologist</h1>
-      <p>Running in the {platform.isDesktop ? "desktop app" : "browser"}.</p>
-      <p>
-        <label htmlFor={inputId}>Open a HAR file</label>{" "}
-        <input id={inputId} type="file" accept=".har,application/json" onChange={onPick} />
-      </p>
-      <section aria-label="Drop area" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-        <p>Or drop one HAR file here.</p>
-      </section>
-      <p role="status" aria-live="polite">
-        {statusLine(status)}
-      </p>
-      {status.kind === "importing" ? <ImportProgress progress={status.progress} /> : null}
-      {status.kind === "done" && status.outcome.kind === "ready" ? (
-        <ImportSummary summary={status.outcome.summary} />
-      ) : null}
-      {status.kind === "done" &&
-      status.outcome.kind === "ready" &&
-      status.outcome.summary.endpoints > 0 ? (
-        <ExportScreen
-          key={imports}
-          client={client}
-          platform={platform}
-          origins={status.outcome.summary.origins}
+    <Shell
+      keyShown={keyShown}
+      status={statusLine(status)}
+      titleBar={
+        <TitleBar
+          captureName={captureName}
+          entries={ready?.entries ?? null}
+          onImport={startImport}
+          onExport={canExport ? goToExport : undefined}
+          theme={theme}
+          onTheme={chooseTheme}
+          keyShown={keyShown}
+          onToggleKey={() => setKeyShown((v) => !v)}
+          windowButtons={chrome.buttons}
+          onBarMouseDown={chrome.onBarMouseDown}
         />
-      ) : null}
-      {status.kind === "done" && status.outcome.kind !== "ready" ? (
-        <ImportError outcome={status.outcome} />
-      ) : null}
-    </main>
+      }
+    >
+      <div className="app-page">
+        <p>Running in the {platform.isDesktop ? "desktop app" : "browser"}.</p>
+        <p>
+          <label htmlFor={inputId}>Open a HAR file</label>{" "}
+          <input
+            ref={picker}
+            id={inputId}
+            type="file"
+            accept=".har,application/json"
+            onChange={onPick}
+          />
+        </p>
+        <section aria-label="Drop area" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+          <p>Or drop one HAR file here.</p>
+        </section>
+        {status.kind === "importing" ? <ImportProgress progress={status.progress} /> : null}
+        {ready !== null ? <ImportSummary summary={ready} /> : null}
+        {canExport ? (
+          <div ref={exportRegion}>
+            <ExportScreen
+              key={imports}
+              client={client}
+              platform={platform}
+              origins={ready.origins}
+            />
+          </div>
+        ) : null}
+        {status.kind === "done" && status.outcome.kind !== "ready" ? (
+          <ImportError outcome={status.outcome} />
+        ) : null}
+      </div>
+    </Shell>
   );
 }
 

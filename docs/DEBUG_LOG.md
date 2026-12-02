@@ -290,3 +290,24 @@ Template:
 - Fix: trim by walking in from both ends; the test now runs in milliseconds. A search of src/ for
   other unanchored run-at-end regexes found none. Commit: the fix(export) commit at the C7 close.
 - Recognize it next time: `X+$` without `^` on input whose length the capture controls.
+## 2026-12-02 · C8 close · Storage lint-exception test red on CI only, since C8.2b
+- Reproduce: CI (windows-latest, Node 22) `npm run verify` on every C8 push from c2344a6:
+  `tests/config/storage.test.ts`: "src/ui/theme.ts still rejects network, eval and
+  sessionStorage" (expected 0 to be ≥ 3) and "any other src file still rejects localStorage"
+  (expected [] to include no-restricted-globals). Locally (Node 24) and in a clean clone after
+  `npm ci`: green. Not noticed until the PR, because CI was not checked between pushes.
+- Layer: test tooling (ESLint's Node API inside Vitest); the app and `eslint .` are unaffected.
+- Hypotheses: (1) the TS files are ignored on CI: refuted (instrumented b3f280e: `isPathIgnored`
+  false, all three no-restricted rules resolved). (2) `warnIgnored: false` drops the results:
+  refuted (44c6f83: a second identical plain call returned every expected rule). (3) The first
+  typed `lintText` of a .ts file on a fresh ESLint instance returns no messages on CI: confirmed
+  by the same run; the same messages also showed `no-unsafe-call` "type could not be resolved".
+- Root cause: still unknown below that line (a cold typed-lint program on Node 22 is the lead;
+  Node 22 is not installed here to step through it). The test depended on it; the lint step
+  itself lints files from disk with `lintFiles` and stays green.
+- Fix: the TS cases assert ESLint's resolved rule options (`calculateConfigForFile`): theme.ts
+  bans fetch, eval, sessionStorage and caches but not localStorage; App.tsx bans localStorage.
+  public/theme-init.js keeps the behavioural lint, which passes on CI. Instrumentation removed.
+  Commit: the fix(config) commit at the C8 close.
+- Recognize it next time: an ESLint `lintText` check on a typed .ts file that passes locally
+  and returns nothing on CI; check rule configuration instead, and look at CI after each push.

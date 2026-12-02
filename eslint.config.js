@@ -58,6 +58,15 @@ const restrictedProperties = [
   })),
 ];
 
+/**
+ * The same rule lists minus localStorage, for the theme-preference files only (ADR-0027).
+ * @template {{ name?: string, property?: string }} T
+ * @param {T[]} rules
+ * @returns {T[]}
+ */
+const withoutLocalStorage = (rules) =>
+  rules.filter((r) => r.name !== "localStorage" && r.property !== "localStorage");
+
 const restrictedSyntax = [
   { selector: "NewExpression[callee.name='Function']", message: CODE },
   { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: MARKUP },
@@ -135,5 +144,15 @@ export default defineConfig(
   {
     files: ["tests/**/*.ts", "vite.config.ts"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // The theme preference is the one stored value: one key, "light" | "dark", never capture
+    // data (ADR-0027). sessionStorage, indexedDB and caches stay banned here too.
+    files: ["src/ui/theme.ts", "src/ui/theme.test.ts", "public/theme-init.js"],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      "no-restricted-globals": ["error", ...withoutLocalStorage(restrictedGlobals)],
+      "no-restricted-properties": ["error", ...withoutLocalStorage(restrictedProperties)],
+    },
   },
 );

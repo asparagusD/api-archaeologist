@@ -1,5 +1,11 @@
 # Test strategy
 
+**Adopted in C8.6b:** `playwright-core` 1.65.1 (Apache-2.0, published 2026-11-13, about 14 MB
+unpacked, no dependencies), a dev dependency only. It drives the Microsoft Edge installed on
+the machine (`channel: "msedge"`, the WebView2 engine) and downloads no browser. `npm run e2e`
+(`tools/e2e/smoke.ts`) is the first browser e2e: import, endpoint count, export; the fuller
+`tests/e2e` journeys below grow from it in C9 and C10. `npm run shots` is the screenshot record.
+
 What each test layer proves, the fixtures they share, which file covers every SPEC §9 test, the
 exact pass conditions of gates G1–G7, and how performance is measured. ADR, A and T numbers refer
 to `docs/adr/`, `docs/SPEC_AMENDMENTS.md` and `THREAT_MODEL.md`. Tools named here (Vitest,

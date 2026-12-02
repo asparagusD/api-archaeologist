@@ -1,0 +1,186 @@
+/* Overlays and feedback (C8.3c, handoff C02). Raised surfaces are a 1 px ink frame plus 8 px
+   corner marks in ink 2: never a shadow or blur. Tokens only. Motion arrives in C8.4. */
+
+.visually-hidden {
+  position: absolute;
+  width: var(--line-width);
+  height: var(--line-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Raised surface and corner marks ---------- */
+.raised {
+  position: relative;
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--bw-hair) solid var(--ink);
+}
+.corner {
+  position: absolute;
+  width: var(--size-corner-mark);
+  height: var(--size-corner-mark);
+  border: 0 solid var(--ink-2);
+  pointer-events: none;
+}
+.corner-tl {
+  top: calc(var(--bw-hair) * -1);
+  left: calc(var(--bw-hair) * -1);
+  border-top-width: var(--bw-hair);
+  border-left-width: var(--bw-hair);
+}
+.corner-tr {
+  top: calc(var(--bw-hair) * -1);
+  right: calc(var(--bw-hair) * -1);
+  border-top-width: var(--bw-hair);
+  border-right-width: var(--bw-hair);
+}
+.corner-bl {
+  bottom: calc(var(--bw-hair) * -1);
+  left: calc(var(--bw-hair) * -1);
+  border-bottom-width: var(--bw-hair);
+  border-left-width: var(--bw-hair);
+}
+.corner-br {
+  bottom: calc(var(--bw-hair) * -1);
+  right: calc(var(--bw-hair) * -1);
+  border-bottom-width: var(--bw-hair);
+  border-right-width: var(--bw-hair);
+}
+.surface-title {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+}
+
+/* ---------- Tooltip: an ink slip ---------- */
+.tip {
+  display: inline-block;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: var(--fs-data);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+
+/* ---------- Popover ---------- */
+.pop {
+  max-width: var(--size-popover);
+  padding: var(--sp-5) var(--sp-6);
+}
+
+/* ---------- Dialog ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(var(--size-dialog), calc(100vw - var(--sp-9)));
+  max-height: calc(100vh - var(--sp-9));
+}
+.dialog[role="dialog"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.dialog-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  padding: var(--sp-6) var(--sp-7) var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.dialog-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+}
+.dialog-body {
+  padding: var(--sp-6) var(--sp-7);
+  overflow: auto;
+}
+.dialog-desc {
+  margin: 0 0 var(--sp-5);
+  color: var(--ink-2);
+}
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-7);
+  border-top: var(--bw-hair) solid var(--rule);
+}
+
+/* ---------- Toast: a printed slip, bottom left ---------- */
+/* No outline override: Base UI focuses this region from its landmark shortcut (F6), and the
+   global :focus-visible ring must show where focus went. */
+.toast-viewport {
+  position: fixed;
+  left: var(--sp-6);
+  bottom: calc(var(--size-key) + var(--sp-6));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.toast {
+  display: inline-flex;
+  border: var(--bw-hair) solid var(--ink);
+  border-radius: var(--r-data);
+  background: var(--surface);
+  color: var(--ink);
+}
+.toast-content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5);
+}
+.toast-title {
+  font-weight: var(--fw-medium);
+}
+.toast-desc {
+  color: var(--ink-2);
+}
+.toast-desc:empty,
+.toast-title:empty {
+  display: none;
+}
+
+/* ---------- Banner: a ruled note, not an alert box ---------- */
+.banner {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-1);
+  border-top: var(--bw-hair) solid var(--rule);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.banner[data-kind="error"] {
+  border-top-color: var(--s5);
+}
+.banner[data-kind="uncertain"] {
+  padding: var(--sp-4) var(--sp-5);
+}
+.banner-glyph {
+  min-width: var(--size-check);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+  color: var(--ink-2);
+}
+.banner[data-kind="warn"] .banner-glyph {
+  color: var(--s4);
+}
+.banner[data-kind="error"] .banner-glyph {
+  color: var(--s5);
+}

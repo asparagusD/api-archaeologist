@@ -44,3 +44,11 @@ export function parseCsp(csp: CspValue): Map<string, string[]> {
 export function cspToHeader(csp: Map<string, string[]>): string {
   return [...csp].map(([name, sources]) => [name, ...sources].join(" ")).join("; ");
 }
+
+/** Every file under a repo directory, recursively, as repo-relative paths with `/`. */
+export function listFiles(rel: string): string[] {
+  return readdirSync(path.join(repoRoot, rel), { recursive: true, withFileTypes: true })
+    .filter((d) => d.isFile())
+    .map((d) => path.relative(repoRoot, path.join(d.parentPath, d.name)).split(path.sep).join("/"))
+    .sort();
+}

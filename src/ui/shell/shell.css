@@ -1,0 +1,214 @@
+/* The window shell (C8.5, handoff S03, M01): hairline rules between regions, no shadows.
+   Title bar, Key strip and status line span the width; the sidebar and its resize edge sit to
+   the left of the detail area. Tokens only. */
+.shell {
+  display: grid;
+  grid-template-rows: var(--size-titlebar) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  min-height: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.shell[data-sidebar] {
+  grid-template-columns: var(--sidebar-w, var(--sidebar-default)) var(--bw-hair) minmax(0, 1fr);
+}
+.shell > :first-child,
+.shell-key {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Sidebar and its resize edge ---------- */
+.shell-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+.shell-resize {
+  position: relative;
+  background: var(--rule);
+  cursor: col-resize;
+  touch-action: none;
+}
+/* A wider hit area than the 1 px rule it draws. */
+.shell-resize::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--sp-2) * -1);
+}
+.shell-resize:hover,
+.shell-resize:focus-visible {
+  background: var(--ink);
+}
+.shell-resize:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: 0;
+}
+
+/* ---------- Detail area ---------- */
+.shell-detail {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ---------- Key strip and status line ---------- */
+/* One row, 32 px including its rule (handoff C03, M01), at every width: the Key never wraps;
+   the status line gives way first and ends in an ellipsis (screen readers still get it all). */
+.shell-key {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-7);
+  height: var(--size-key);
+  padding: 0 var(--sp-5);
+  border-top: var(--bw-hair) solid var(--ink-border);
+  background: var(--ground);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+.shell-key-title {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-regular);
+}
+.shell-key-items {
+  display: flex;
+  flex: none;
+  gap: var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shell-key-items li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.shell-key-end {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sp-7);
+  min-width: 0;
+}
+.shell-status {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+}
+.shell-key-hint {
+  flex: none;
+  color: var(--ink-2);
+  font-family: var(--font-data);
+}
+
+/* ---------- The plain import page inside the shell (until C9) ---------- */
+.app-page {
+  max-width: calc(var(--size-sidebar) * 3);
+  padding: var(--sp-7);
+}
+
+/* ---------- Title bar (36 px, handoff S07) ---------- */
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  min-width: 0;
+  padding-left: var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--ink-border);
+  background: var(--ground);
+  white-space: nowrap;
+  user-select: none;
+}
+.titlebar:not([data-custom]) {
+  padding-right: var(--sp-5);
+}
+.titlebar-app {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.app-mark {
+  flex: none;
+  width: var(--size-mark);
+  height: var(--size-mark);
+  fill: var(--ink);
+}
+.titlebar-appname {
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+}
+.titlebar-sep,
+.titlebar-none,
+.titlebar-count {
+  color: var(--ink-2);
+}
+.titlebar-capture {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-display);
+  font-size: var(--fs-display-s);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-tight);
+}
+.titlebar-count {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+}
+.titlebar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-left: auto;
+}
+
+/* ---------- Custom frame: window buttons (46 x 36, handoff S07) ---------- */
+.winbtns {
+  display: inline-flex;
+  align-self: stretch;
+  margin-left: var(--sp-4);
+}
+.winbtn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-window-button);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.winbtn:hover {
+  background: var(--sunken);
+}
+.winbtn-close:hover {
+  background: var(--chrome-close-hover);
+  color: var(--chrome-close-ink);
+}
+.winbtn:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+
+/* Forced colours: hover backgrounds are removed, so a hovered window button gets an outline. */
+@media (forced-colors: active) {
+  .winbtn:hover {
+    outline: var(--bw-hair) solid Highlight;
+    outline-offset: var(--focus-inset);
+  }
+}

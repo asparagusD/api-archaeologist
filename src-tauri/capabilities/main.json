@@ -1,7 +1,17 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Main window: only the save_export command (ADR-0002); no dialog or file-system plugin command is granted to the webview.",
+  "description": "Main window: the save_export command (ADR-0002) and the custom title bar's window calls (ADR-0030): drag, minimize, maximize/restore, close, frame and maximized state, resize and focus events. No dialog or file-system plugin command reaches the webview.",
   "windows": ["main"],
-  "permissions": ["allow-save-export"]
+  "permissions": [
+    "allow-save-export",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-is-decorated",
+    "core:window:allow-is-maximized",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
 }

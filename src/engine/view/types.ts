@@ -8,6 +8,7 @@ import type { EntryId } from "../model/ids.ts";
 import type { BodyState, SafeText } from "./safe.ts";
 
 export type { EvidenceLevel } from "../model/claim.ts";
+export type { TrafficClass } from "../policy.ts";
 export type { EntryId, EndpointId } from "../model/ids.ts";
 export type { BodyState, RevealedValue, SafeText } from "./safe.ts";
 export type { DiagnosticGroup, SessionSummary } from "../har/evidenceStore.ts";

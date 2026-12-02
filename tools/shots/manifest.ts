@@ -1,0 +1,95 @@
+// What `npm run shots` captures (C8.6b): every lab page and every app screen, in both themes, at
+// the two handoff sizes; the "Details" views at 4x zoom; and the small set copied into
+// docs/screenshots/ for review in diffs. Pure data, so tests can check it without a browser.
+
+export const THEMES = ["light", "dark"] as const;
+export type Theme = (typeof THEMES)[number];
+
+export const SIZES = [
+  { name: "1280x800", width: 1280, height: 800 },
+  { name: "1024x640", width: 1024, height: 640 },
+] as const;
+
+/** A file the screen opens before the shot: a committed fixture, or text made on the spot. */
+export type ImportFile = { fixture: string } | { name: string; text: string };
+
+export interface Screen {
+  id: string;
+  path: string;
+  /** Opened through the file input; the shot waits for `waitFor` to be visible. */
+  importFile?: ImportFile;
+  waitFor: string;
+}
+
+export const LAB_PAGES = ["tokens", "grammar", "controls", "overlays", "motion", "shell"] as const;
+
+export const SCREENS: readonly Screen[] = [
+  ...LAB_PAGES.map((p) => ({
+    id: `lab-${p}`,
+    path: `/lab.html#${p}`,
+    waitFor: p === "shell" ? ".shell" : ".lab main",
+  })),
+  { id: "app-empty", path: "/", waitFor: ".shell" },
+  {
+    id: "app-imported",
+    path: "/",
+    importFile: { fixture: "spec-examples" },
+    waitFor: "text=Every entry was read without a diagnostic.",
+  },
+  {
+    id: "app-not-a-har",
+    path: "/",
+    importFile: { name: "notes.json", text: "{}" },
+    waitFor: "text=This file could not be opened",
+  },
+];
+
+/** Close-ups at 4x device pixels: the marks and edges a 1x shot cannot show. */
+export interface Detail {
+  id: string;
+  path: string;
+  selector: string;
+  /** Which match, when the selector matches several. */
+  nth?: number;
+}
+
+export const DETAIL_SCALE = 4;
+/** CSS pixels around a detail: the 2 px focus ring sits 2 px outside, corner marks 1 px. */
+export const DETAIL_MARGIN = 8;
+
+export const DETAILS: readonly Detail[] = [
+  ...[0, 1, 2, 3].map((nth) => ({
+    id: `grammar-row-${nth + 1}`,
+    path: "/lab.html#grammar",
+    selector: ".lab-row",
+    nth,
+  })),
+  { id: "button-states", path: "/lab.html#controls", selector: ".lab-states", nth: 0 },
+  { id: "title-bar", path: "/lab.html#shell", selector: ".titlebar" },
+  { id: "key-strip", path: "/lab.html#shell", selector: ".shell-key" },
+];
+
+/** Output under design/shots/harness/ (git-ignored): `<theme>-<size>/<screen>.png` and
+ *  `details/<theme>-<detail>.png`. */
+export const screenFile = (theme: Theme, size: string, id: string) => `${theme}-${size}/${id}.png`;
+export const detailFile = (theme: Theme, id: string) => `details/${theme}-${id}.png`;
+
+/** The committed set in docs/screenshots/: small, reviewed in diffs, rewritten by every run. */
+export const COMMITTED: readonly string[] = [
+  screenFile("light", "1280x800", "lab-shell"),
+  screenFile("dark", "1280x800", "lab-shell"),
+  screenFile("light", "1024x640", "app-imported"),
+  detailFile("light", "grammar-row-1"),
+  detailFile("dark", "key-strip"),
+];
+
+/** Every file one run writes (screens and details), for the tests and the run summary. */
+export function plannedFiles(): string[] {
+  const files: string[] = [];
+  for (const theme of THEMES) {
+    for (const size of SIZES)
+      for (const s of SCREENS) files.push(screenFile(theme, size.name, s.id));
+    for (const d of DETAILS) files.push(detailFile(theme, d.id));
+  }
+  return files;
+}

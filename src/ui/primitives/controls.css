@@ -1,0 +1,411 @@
+/* Controls (C8.3b, handoff C01 and D01): every state is reachable by the real pseudo-class and
+   by data-force="hover|active|focus" (lab screenshots). Disabled is lower contrast only, never
+   hatched; focus is the solid accent ring, never dashed, never animated. Tokens only. */
+
+/* ---------- Button ---------- */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  height: var(--size-button);
+  padding: 0 var(--sp-5);
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: default;
+  box-shadow: inset 0 var(--line-width) 0 var(--highlight-top);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.btn:hover:not(:disabled),
+.btn[data-force="hover"] {
+  background: var(--sunken);
+  border-color: var(--ink);
+}
+.btn:active:not(:disabled),
+.btn[data-force="active"] {
+  transform: translateY(var(--line-width));
+  background: var(--sunken);
+  border-color: var(--ink);
+}
+.btn[data-force="focus"],
+.check-box[data-force="focus"],
+.switch-track[data-force="focus"],
+.seg-item[data-force="focus"] {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+/* Open toggle (handoff C01, the Key): pressed = ink fill. */
+.btn-secondary[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ground);
+}
+.btn-secondary[aria-pressed="true"] .kbd {
+  border-color: var(--ground);
+  background: transparent;
+  color: var(--ground);
+}
+.btn:disabled {
+  background: var(--surface);
+  border-color: var(--rule);
+  color: var(--ink-3);
+  box-shadow: none;
+  transform: none;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: inset 0 var(--line-width) 0 var(--highlight-top-primary);
+}
+.btn-primary:hover:not(:disabled),
+.btn-primary[data-force="hover"] {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn-primary:active:not(:disabled),
+.btn-primary[data-force="active"] {
+  background: var(--accent-hover);
+  border-color: var(--ink);
+}
+.btn-primary:disabled {
+  background: var(--sunken);
+  border-color: var(--rule);
+  color: var(--ink-3);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.btn-ghost:hover:not(:disabled),
+.btn-ghost[data-force="hover"] {
+  background: var(--sunken);
+  border-color: transparent;
+}
+.btn-ghost:active:not(:disabled),
+.btn-ghost[data-force="active"] {
+  border-color: var(--ink-border);
+}
+.btn-ghost:disabled {
+  background: transparent;
+  border-color: transparent;
+}
+.btn-sm {
+  height: var(--size-button-sm);
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-data);
+}
+.btn-icon {
+  width: var(--size-button);
+  padding: 0;
+}
+.btn-icon.btn-sm {
+  width: var(--size-button-sm);
+}
+.icon {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line-width);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.icon-fill {
+  fill: currentColor;
+  stroke: none;
+}
+/* Loading: the label stays; the reserved slot shows the block. */
+.btn-load {
+  display: inline-flex;
+  visibility: hidden;
+}
+.btn-load[data-on] {
+  visibility: visible;
+}
+/* A label and its keyboard hint sit 8 px apart (handoff S07), whatever the markup spacing. */
+.btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.btn[data-loading] .btn-label {
+  opacity: var(--opacity-loading);
+}
+.btn-primary .progress {
+  border-color: currentColor;
+  background: transparent;
+}
+.btn-primary .progress-fill {
+  background: currentColor;
+}
+
+/* ---------- Kbd ---------- */
+.kbd {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--bw-hair) solid var(--rule);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  line-height: 1;
+}
+.btn-primary .kbd {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* ---------- Search field ---------- */
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--size-button);
+  min-width: var(--size-sidebar-compact);
+  padding: 0 var(--sp-4);
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+.field:hover,
+.field[data-force="hover"] {
+  border-color: var(--ink);
+}
+.field:focus-within,
+.field[data-force="focus"] {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+  border-color: var(--ink);
+}
+.field[data-disabled] {
+  border-color: var(--rule);
+  color: var(--ink-3);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.field input::placeholder {
+  color: var(--ink-2);
+}
+.field[data-disabled] input::placeholder {
+  color: var(--ink-3);
+}
+.field input::-webkit-search-cancel-button {
+  display: none;
+}
+.field-icon {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line-width);
+  stroke-linecap: square;
+}
+
+/* ---------- Checkbox ---------- */
+.check,
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.check[data-disabled],
+.switch[data-disabled] {
+  color: var(--ink-3);
+}
+.check-box {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-check);
+  height: var(--size-check);
+  padding: 0;
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+.check-box:hover:not([data-disabled]),
+.check-box[data-force="hover"] {
+  border-color: var(--ink);
+  background: var(--sunken);
+}
+.check-box[data-checked],
+.check-box[data-indeterminate] {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.check-box[data-disabled] {
+  border-color: var(--rule);
+  background: var(--surface);
+}
+.check-mark {
+  display: block;
+}
+.check-mark[data-checked] {
+  width: var(--sp-4);
+  height: var(--sp-2);
+  border-left: var(--bw-mark) solid var(--surface);
+  border-bottom: var(--bw-mark) solid var(--surface);
+  transform: translateY(calc(var(--line-width) * -1)) rotate(-45deg);
+}
+.check-mark[data-indeterminate] {
+  width: var(--sp-4);
+  border-top: var(--bw-mark) solid var(--surface);
+}
+
+/* ---------- Switch ---------- */
+.switch-track {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-w);
+  height: var(--size-switch-h);
+  padding: 0;
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+.switch-track:hover:not([data-disabled]),
+.switch-track[data-force="hover"] {
+  border-color: var(--ink);
+}
+.switch-track[data-checked] {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.switch-track[data-disabled] {
+  border-color: var(--rule);
+}
+.switch-thumb {
+  position: absolute;
+  top: var(--sp-1);
+  left: var(--sp-1);
+  width: var(--size-switch-thumb);
+  height: var(--size-switch-thumb);
+  border-radius: var(--line-width);
+  background: var(--ink-2);
+}
+.switch-thumb[data-checked] {
+  background: var(--surface);
+  transform: translateX(var(--size-switch-travel));
+}
+.switch-thumb[data-disabled] {
+  background: var(--rule);
+}
+
+/* ---------- Segmented control ---------- */
+.seg {
+  display: inline-flex;
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+.seg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--size-seg);
+  padding: 0 var(--sp-5);
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: var(--fw-medium);
+}
+.seg-item + .seg-item {
+  border-left: var(--bw-hair) solid var(--rule);
+}
+.seg-item:hover:not([data-disabled]),
+.seg-item[data-force="hover"] {
+  background: var(--sunken);
+  color: var(--ink);
+}
+.seg-item[data-checked] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.seg-item[data-disabled] {
+  color: var(--ink-3);
+}
+.seg[data-disabled] {
+  border-color: var(--rule);
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: var(--sp-7);
+  border-bottom: var(--bw-hair) solid var(--ink);
+}
+.tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-bottom: calc(var(--line-width) * -1);
+  padding: var(--sp-4) 0;
+  border: 0;
+  border-bottom: var(--bw-focus) solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+}
+.tab:hover:not([data-disabled]),
+.tab[data-force="hover"] {
+  color: var(--ink);
+}
+.tab[data-active] {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+  border-bottom-color: var(--accent);
+}
+.tab[data-disabled] {
+  color: var(--ink-3);
+}
+.tab:focus-visible,
+.tab[data-force="focus"] {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset-tab);
+}
+.tab-n,
+.tab-count {
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  color: var(--ink-2);
+}
+.tab[data-active] .tab-n {
+  color: var(--accent);
+}
+.tab-panel {
+  padding-top: var(--sp-5);
+}
+
+/* Forced colours: the current tab (accent underline) and a pressed toggle (ink fill) keep their
+   own colours, which already meet contrast; system colours would erase both states. */
+@media (forced-colors: active) {
+  .tab,
+  .btn-secondary[aria-pressed="true"] {
+    forced-color-adjust: none;
+  }
+}
