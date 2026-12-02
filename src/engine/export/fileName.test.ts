@@ -61,6 +61,16 @@ describe("exportFileName (THREAT_MODEL T8)", () => {
     expect(isPortable(name)).toBe(true);
   });
 
+  it("stays linear on hostile hosts (untrusted-input rule 5, C7 close)", () => {
+    // A quadratic trim took 14 s for 160,000 dashes; linear work takes milliseconds.
+    const host = `https://a${"-".repeat(400_000)}.${".-".repeat(200_000)}b`;
+    const start = performance.now();
+    const name = exportFileName(host, "markdown", new Set());
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(name.length).toBeLessThanOrEqual(policy.export.maxFileNameChars);
+    expect(isPortable(name)).toBe(true);
+  });
+
   it("resolves collisions with a counter, in call order", () => {
     const taken = new Set<string>();
     const names = ["https://a.test", "https://A.TEST", "https://a.test/"].map((o) =>

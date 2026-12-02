@@ -19,7 +19,19 @@ const DEVICE = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/;
 /** Room kept for a collision counter such as "-99". */
 const COUNTER_ROOM = 4;
 
-const trimEdges = (s: string) => s.replace(/^[-.]+|[-.]+$/g, "");
+/**
+ * Leading and trailing `-` and `.` removed by walking in from both ends: linear in the length.
+ * (A regex alternative with an unanchored `[-.]+$` rescans long runs from every start: 14 s for
+ * 160,000 dashes; DEBUG_LOG C7 close.)
+ */
+function trimEdges(s: string): string {
+  const edge = (c: string | undefined) => c === "-" || c === ".";
+  let start = 0;
+  let end = s.length;
+  while (start < end && edge(s[start])) start++;
+  while (end > start && edge(s[end - 1])) end--;
+  return s.slice(start, end);
+}
 
 function slug(origin: string): string {
   const lower = origin.toLowerCase();

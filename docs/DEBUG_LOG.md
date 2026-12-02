@@ -277,3 +277,16 @@ Template:
   Markdown says no body could be parsed; the worker validator accepts the new note. Partial
   parses still infer from the parsed bodies. Commit: the fix(schema) commit in C7.G.
 - Recognize it next time: a claim with zero samples is not Uncertain, it is absent.
+## 2026-12-02 · C7 close · File-name trim was quadratic on long dash runs
+- Reproduce: the C7 self-review timed `"a" + "-".repeat(n) + "b"` through the trim regex
+  `/^[-.]+|[-.]+$/g`: 10,000 → 57 ms, 40,000 → 908 ms, 160,000 → 14.3 s. A new test with a
+  1.2-million-character hostile host hung `npx vitest run src/engine/export/fileName.test.ts`
+  until the 120 s timeout killed it.
+- Layer: engine (`src/engine/export/fileName.ts`), reached from any export of such a host.
+- Hypotheses: (1) the unanchored `[-.]+$` alternative restarts at every position of a long run
+  and rescans it to the end: confirmed by the timings growing four times faster than n. Not
+  needed: (2) the run-collapsing replace (one pass per run), (3) the device-name test (anchored).
+- Root cause: a backtracking regex on unbounded capture-derived text (untrusted-input rule 5).
+- Fix: trim by walking in from both ends; the test now runs in milliseconds. A search of src/ for
+  other unanchored run-at-end regexes found none. Commit: the fix(export) commit at the C7 close.
+- Recognize it next time: `X+$` without `^` on input whose length the capture controls.
