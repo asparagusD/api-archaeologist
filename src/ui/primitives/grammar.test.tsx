@@ -103,6 +103,16 @@ describe("presence pie", () => {
     expect(ring?.getAttribute("stroke-dasharray")).toBe("1 2");
   });
 
+  it("one sample of one: the fill sits inside the dotted ring, so the ring still shows", () => {
+    // A full disc of radius c - 1 painted over the dotted ring read as "always" (C10.7b).
+    render(<PresencePie k={1} n={1} size="sm" />);
+    const svg = screen.getByRole("img").querySelector("svg");
+    expect(svg?.querySelector(".pie-ring")?.getAttribute("stroke-dasharray")).toBe("1 2");
+    const fill = svg?.querySelector("circle.pie-wedge");
+    // 12 px pie: ring at r 5 with a 1 px stroke (4.5 to 5.5); the fill stops 1 px inside it.
+    expect(Number(fill?.getAttribute("r"))).toBeLessThanOrEqual(3.5);
+  });
+
   it("with no real whole shows only the count, no pie", () => {
     const { container } = render(<PresencePie k={3} n={0} />);
     expect(container.querySelector("svg")).toBeNull();

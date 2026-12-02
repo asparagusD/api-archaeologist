@@ -2,7 +2,8 @@
 // small pie beside the "k/n" count. Full only when k = n (otherwise at most 94%, so "almost
 // always" never looks like "always"); a dotted ring when seen in exactly one sample (uncertain).
 // Drawn only where n is a real whole; with no whole (n < 1) only the count is shown.
-// radius = size/2 - 1, a 1 px non-scaling ring, the wedge clockwise from 12 o'clock.
+// radius = size/2 - 1, a 1 px non-scaling ring, the wedge clockwise from 12 o'clock; for one
+// sample the fill stays inside the dotted ring.
 
 const FULL_CAP = 0.94;
 const format = new Intl.NumberFormat("en");
@@ -17,9 +18,13 @@ export function pieFraction(k: number, n: number): number {
   return Math.min(k / n, FULL_CAP);
 }
 
-function wedgePath(size: number, fraction: number): string {
+/** The fill's radius: the ring's, or 2.5 px inside it for one sample, so the dotted ring
+ *  (1 px stroke) keeps a 1 px gap and stays readable (C10.7b). */
+const fillRadius = (c: number, once: boolean) => (once ? c - 2.5 : c - 1);
+
+function wedgePath(size: number, fraction: number, once: boolean): string {
   const c = size / 2;
-  const r = c - 1;
+  const r = fillRadius(c, once);
   const angle = fraction * 2 * Math.PI;
   const x = c + r * Math.sin(angle);
   const y = c - r * Math.cos(angle);
@@ -49,9 +54,9 @@ function PieMark({ size, fraction, once }: { size: PieSize; fraction: number; on
       focusable="false"
     >
       {fraction === 1 ? (
-        <circle cx={c} cy={c} r={c - 1} className="pie-wedge" />
+        <circle cx={c} cy={c} r={fillRadius(c, once)} className="pie-wedge" />
       ) : fraction > 0 ? (
-        <path d={wedgePath(px, fraction)} className="pie-wedge" />
+        <path d={wedgePath(px, fraction, once)} className="pie-wedge" />
       ) : null}
       <circle
         cx={c}
