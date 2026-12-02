@@ -20,8 +20,10 @@ description: "Use for every UI subchunk in the api-archaeologist repo."
 7. **Reduced motion**: every animation has a `prefers-reduced-motion` variant that keeps
    meaning without spatial movement.
 8. **Sizes and themes**: check at 1024x640 and a large window, in both themes.
-9. **Screenshots**: `npm run shots` once it exists; until then playwright (browser build)
-   and the desktop check (mcp-usage skill). Save them under `design/shots/`.
+9. **Screenshots**: run `npm run shots` after every UI change and look at the shots yourself
+   (`design/shots/harness/`, git-ignored; the small committed set is `docs/screenshots/`).
+   The playwright MCP server stays for exploring; the desktop check (mcp-usage skill) for the
+   window. Keep one-off shots under `design/shots/`.
 10. **Detector** (ADR-0025): once the UI edit is done, run
     `.claude/skills/impeccable/scripts/impeccable detect --json src/ui src/styles src/lab`
     (folders that exist only; never `.`, `tests/`, fixtures or goldens). Triage each finding

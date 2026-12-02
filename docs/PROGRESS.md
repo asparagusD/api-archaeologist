@@ -477,9 +477,12 @@ Time: planned 7 h / actual —
     windows-mcp desktop check passed on Windows 11; no fallback to the native frame was needed.
     Windows 10, Narrator and 150 % scaling are not verified (docs/TEST_REPORT.md). Forced
     colours had erased the line grammar, the current tab and the pressed toggle: fixed.
-- [ ] C8.6 design-language skill + screenshots
+- [x] C8.6 design-language skill + screenshots
   - C8.6a: design-language skill (75-line body), DESIGN.md refreshed from the code, loaded by
     CLAUDE.md and design-review.
+  - C8.6b: playwright-core 1.65.1 driving the installed Edge; `npm run shots` (50 files in
+    about 15 s, 5 committed in docs/screenshots/) and `npm run e2e` (spec-examples: 8
+    endpoints, 4 OpenAPI JSON downloads, no off-host request).
 - [ ] C8.7 critique 1
 
 ## C9 explorer

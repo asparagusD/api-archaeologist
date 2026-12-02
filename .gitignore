@@ -63,3 +63,6 @@ design/references/
 !.impeccable/critique/ignore.md
 .impeccable/questions/
 .impeccable/mocks/
+
+# npm run shots output; the reviewed subset is committed in docs/screenshots/
+design/shots/harness/
