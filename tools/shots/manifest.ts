@@ -122,6 +122,16 @@ export const SCREENS: readonly Screen[] = [
     ],
   },
   {
+    id: "app-export",
+    path: "/",
+    importFile: { fixture: "spec-examples" },
+    waitFor: ".endpoint-option",
+    then: [
+      { click: ".titlebar-actions .btn-primary", waitFor: ".export-choices" },
+      { click: ".export-group .check >> nth=0", waitFor: ".export-report" },
+    ],
+  },
+  {
     id: "app-schema-none",
     path: "/",
     importFile: { fixture: "secrets-everywhere" },

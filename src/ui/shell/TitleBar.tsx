@@ -2,7 +2,7 @@
 // Export (the one primary), theme and the Key toggle. The browser build and the native frame
 // get this plain bar; with the custom frame (ADR-0030) the caller adds window buttons and the
 // drag handler, so this file knows nothing about the host.
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 import { count } from "../importText";
 import { Button, Kbd } from "../primitives/Button";
 import { Icon } from "../primitives/Icon";
@@ -23,6 +23,8 @@ export interface TitleBarProps {
   onImport: () => void;
   /** Undefined while there is nothing to export: the button is then disabled. */
   onExport?: (() => void) | undefined;
+  /** The Export button, so the export dialog can return focus to it (C9.8). */
+  exportRef?: RefObject<HTMLButtonElement | null>;
   theme: ThemePreference;
   onTheme: (next: ThemePreference) => void;
   keyShown: boolean;
@@ -33,7 +35,7 @@ export interface TitleBarProps {
   onBarMouseDown?: ((e: MouseEvent<HTMLElement>) => void) | undefined;
 }
 
-export function TitleBar(p: TitleBarProps) {
+export function TitleBar({ exportRef, ...p }: TitleBarProps) {
   return (
     <header
       className="titlebar"
@@ -70,7 +72,12 @@ export function TitleBar(p: TitleBarProps) {
         <Button onClick={p.onImport}>
           Import <Kbd>Ctrl O</Kbd>
         </Button>
-        <Button variant="primary" onClick={p.onExport} disabled={p.onExport === undefined}>
+        <Button
+          {...(exportRef === undefined ? {} : { ref: exportRef })}
+          variant="primary"
+          onClick={p.onExport}
+          disabled={p.onExport === undefined}
+        >
           Export <Kbd>Ctrl E</Kbd>
         </Button>
         <Tooltip label={`Theme: ${p.theme}`}>

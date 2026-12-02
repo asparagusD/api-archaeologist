@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2866,
+  "fileCount": 2868,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -503,6 +503,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: long lists use @tanstack/react-virtual 3.14.26 with virtual-core 3.19.11 pinned (the brief asks for a library; a hand-written fixed-row virtualizer is the fallback); listbox keeps focus with aria-activedescendant, active row always mounted, rows placed with top; open items for Evidence paging and long code lines."
+    },
+    {
+      "id": "docs/adr/ADR-0032-export-destination-and-overwrite.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "ADR-0032: the export dialog keeps one native Save dialog per file (ADR-0002), which asks before replacing; a cancel stops the rest; the handoff's folder field and Open folder are dropped."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -1572,13 +1578,13 @@
       "id": "src/platform/port.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "The platform port: isDesktop, saveTextFiles(files) with per-file, value-free outcomes (saved, downloaded, cancelled, failed; no path ever comes back, ADR-0002) and window: HostWindow or null for the custom title bar (ADR-0030)."
+      "purpose": "The platform port: isDesktop, saveTextFiles(files) with per-file, value-free outcomes (saved, downloaded, cancelled, failed, not-started; no path ever comes back, ADR-0002, ADR-0032) and window: HostWindow or null for the custom title bar (ADR-0030)."
     },
     {
       "id": "src/platform/tauri.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Tauri adapter, the only @tauri-apps importer: runningInTauri, saving through the Rust save_export command once per file (native dialog each time; unknown replies and errors become failed), and hostWindow over the current window (frame from isDecorated, window calls, resize and focus subscriptions)."
+      "purpose": "Tauri adapter, the only @tauri-apps importer: runningInTauri, saving through the Rust save_export command once per file (native dialog each time; a cancel stops the rest as not-started, ADR-0032; unknown replies and errors become failed), and hostWindow over the current window (frame from isDecorated, window calls, resize and focus subscriptions)."
     },
     {
       "id": "src/state/README.md",
@@ -1657,19 +1663,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view above the summary and export, driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
-    },
-    {
-      "id": "src/ui/ExportScreen.test.tsx",
-      "type": "file",
-      "layer": "ui",
-      "purpose": "Export screen tests: origin choice required with several origins, single origin preselected, report preview lines, options change the request and stale replies never show, files written through the platform with per-file outcomes, observed values reset after export, labelled native controls."
-    },
-    {
-      "id": "src/ui/ExportScreen.tsx",
-      "type": "file",
-      "layer": "ui",
-      "purpose": "Plain export screen (C7.4): origin choice (none preselected when several, SPEC F8), formats, observed-values option with a warning that resets after each export (A7) and hidden classes; the value-free report preview for exactly those choices (latest reply wins); Export writes through the platform port and lists each file's outcome."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view above the summary; the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
     },
     {
       "id": "src/ui/ImportResult.tsx",
@@ -1820,6 +1814,24 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Evidence tab styles: strata frame and rows, footer with Jump to, the entry below, paths and diagnostics beside, one column below 1280 wide."
+    },
+    {
+      "id": "src/ui/export/ExportDialog.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Export dialog tests: safe defaults, no origin chosen while several, the example-values warning and report request, the report following every option, the destination text, writing and resetting the option, failure with Try again for the rest, a declined replace, the browser build, Escape and focus return."
+    },
+    {
+      "id": "src/ui/export/ExportDialog.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Export dialog: origins (none chosen while several), formats, Include real example values off on every opening and after every export with its warning, hidden traffic, the engine's report for those choices (endpoints, values withheld by location, left out and why, samples used), the destination in words, Write; then each file's outcome with Try again for the rest."
+    },
+    {
+      "id": "src/ui/export/export.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Export dialog styles: two-column choices and report, ruled options, destination, file outcomes."
     },
     {
       "id": "src/ui/import/EmptyScreen.tsx",
@@ -5142,11 +5154,6 @@
     },
     {
       "from": "src/ui/App.tsx",
-      "to": "src/ui/ExportScreen.tsx",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/App.tsx",
       "to": "src/ui/ImportResult.tsx",
       "kind": "import"
     },
@@ -5158,6 +5165,11 @@
     {
       "from": "src/ui/App.tsx",
       "to": "src/ui/detail/NoSelection.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/export/ExportDialog.tsx",
       "kind": "import"
     },
     {
@@ -5213,71 +5225,6 @@
     {
       "from": "src/ui/App.tsx",
       "to": "src/worker/client.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ExportScreen.test.tsx",
-      "to": "pkg:@testing-library/react",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/ExportScreen.test.tsx",
-      "to": "pkg:vitest",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/ExportScreen.test.tsx",
-      "to": "src/engine/view/types.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ExportScreen.test.tsx",
-      "to": "src/platform/port.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ExportScreen.test.tsx",
-      "to": "src/ui/ExportScreen.tsx",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/ExportScreen.test.tsx",
-      "to": "src/worker/client.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ExportScreen.test.tsx",
-      "to": "src/worker/protocol.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ExportScreen.test.tsx",
-      "to": "tests/support/viewModels.ts",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/ExportScreen.tsx",
-      "to": "pkg:react",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/ExportScreen.tsx",
-      "to": "src/engine/view/types.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ExportScreen.tsx",
-      "to": "src/platform/port.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ExportScreen.tsx",
-      "to": "src/worker/client.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/ExportScreen.tsx",
-      "to": "src/worker/protocol.ts",
       "kind": "type-import"
     },
     {
@@ -5814,6 +5761,101 @@
       "from": "src/ui/evidence/EvidenceTab.tsx",
       "to": "src/ui/primitives/FindNumber.tsx",
       "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "src/ui/export/ExportDialog.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/export/ExportDialog.tsx",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/ui/import/EmptyScreen.tsx",

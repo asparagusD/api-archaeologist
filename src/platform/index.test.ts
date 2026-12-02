@@ -128,14 +128,26 @@ describe("Tauri adapter: save_export per file (ADR-0002)", () => {
     expect(result.files.map((f) => f.outcome)).toEqual(["saved", "saved"]);
   });
 
-  it("keeps going after a cancelled dialog and maps unknown replies and errors to failed", async () => {
-    const replies: unknown[] = ["cancelled", "C:\\Users\\x\\a.md"];
+  it("maps unknown replies and errors to failed, and keeps going after a failure", async () => {
+    const replies: unknown[] = ["C:\\Users\\x\\a.md"];
     const call: Invoke = () =>
       replies.length > 0
         ? Promise.resolve(replies.shift())
         : Promise.reject(new Error("write-error"));
     const result = await saveThroughDialog([...FILES, FILES[0] as (typeof FILES)[number]], call);
-    expect(result.files.map((f) => f.outcome)).toEqual(["cancelled", "failed", "failed"]);
+    expect(result.files.map((f) => f.outcome)).toEqual(["failed", "failed", "failed"]);
+  });
+
+  it("a cancelled dialog stops the export: later files are not started (C9.8, ADR-0032)", async () => {
+    const calls: string[] = [];
+    const replies = ["saved", "cancelled"];
+    const call: Invoke = (_c, args) => {
+      calls.push(String(args["name"]));
+      return Promise.resolve(replies.shift());
+    };
+    const result = await saveThroughDialog([...FILES, FILES[0] as (typeof FILES)[number]], call);
+    expect(result.files.map((f) => f.outcome)).toEqual(["saved", "cancelled", "not-started"]);
+    expect(calls).toHaveLength(2);
   });
 });
 

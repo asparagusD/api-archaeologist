@@ -559,7 +559,14 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     hidden page, endpoint, session or tab change. The status line counts this session's
     reveals. The cover wipe is C10.4; body values (JSON, form) carry no field reference and
     stay bars without a reveal (owner C9.9 with the worker's field list).
-- [ ] C9.8 export dialog
+- [x] C9.8 export dialog
+  - The designed dialog replaces the plain C7.4 screen: Ctrl E and Export open it, Escape and
+    Cancel close it, focus returns to Export. Origins (none chosen while several), formats,
+    "Include real example values" off on every opening and after every export with a plain
+    warning, hidden traffic, the engine's report for those choices, the destination in words,
+    then each file's outcome with Try again for the rest. ADR-0032 keeps one native Save dialog
+    per file (it asks before replacing); a cancel now stops the export. Dropped from S04a/S04b:
+    the folder field and Open folder (no opener).
 - [ ] C9.9 states
 
 ## C10 motion and craft

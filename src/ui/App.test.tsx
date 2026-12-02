@@ -417,16 +417,28 @@ describe("endpoint list (C9.3)", () => {
   });
 });
 
-describe("export (C7.4)", () => {
-  it("offers the export screen after an import with endpoints, and not before", async () => {
+describe("export (C9.8)", () => {
+  it("opens the export dialog from Ctrl+E only after an import with endpoints; Escape closes it", async () => {
     const { drop, settle } = setup();
-    expect(screen.queryByRole("heading", { name: "Export" })).toBeNull();
+    fireEvent.keyDown(window, { key: "e", ctrlKey: true });
+    expect(screen.queryByRole("dialog", { name: "Export" })).toBeNull();
     drop();
     await settle(ready({ endpoints: 0 }));
-    expect(screen.queryByRole("heading", { name: "Export" })).toBeNull();
+    fireEvent.keyDown(window, { key: "e", ctrlKey: true });
+    expect(screen.queryByRole("dialog", { name: "Export" })).toBeNull();
     drop();
     await settle(ready({ endpoints: 2, origins: [safeText("https://a.test:443")] }));
-    expect(screen.getByRole("heading", { name: "Export" })).toBeTruthy();
-    expect(screen.getByRole("checkbox", { name: "https://a.test:443" })).toBeTruthy();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "e", ctrlKey: true });
+      await Promise.resolve();
+    });
+    const dialog = screen.getByRole("dialog", { name: "Export" });
+    expect(within(dialog).getByRole("checkbox", { name: "https://a.test:443" })).toBeTruthy();
+    await act(async () => {
+      fireEvent.keyDown(dialog, { key: "Escape" });
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("dialog", { name: "Export" })).toBeNull();
+    expect(document.activeElement?.textContent).toMatch(/^Export/);
   });
 });

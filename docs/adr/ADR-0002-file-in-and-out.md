@@ -1,6 +1,6 @@
 # ADR-0002 How files get in and out
 
-Status: accepted, 2026-12-01 (C1.4). Decision D2.
+Status: accepted, 2026-12-01 (C1.4). Decision D2. Extended by ADR-0032 (export dialog).
 
 ## Context
 How does a HAR enter the app and an export leave it? Feature 1 wants a picker and drop;

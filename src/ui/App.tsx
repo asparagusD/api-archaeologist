@@ -1,6 +1,7 @@
 // The app inside the Stratum shell. Before a capture: the empty screen (drop area, privacy line,
 // how to save a HAR, and the error of a failed import). During an import: the real phases from
-// the worker, with Cancel. After it: the session summary and export, until the Explorer screens
+// the worker, with Cancel. After it: the Explorer, with the export dialog behind Export and
+// Ctrl E (C9.8); the session summary stays on the no-selection page until the Explorer screens
 // replace them (C9.3 onwards). Each import replaces everything shown before: the session store
 // (C9.1, ADR-0008) clears itself and drops replies from a replaced import. Nothing from the
 // capture is rendered, only counts, codes and HAR field names the worker sends, as text.
@@ -13,12 +14,12 @@ import type { PlatformPort } from "../platform/port";
 import { createSessionStore, type ImportState } from "../state/store";
 import { useSessionState } from "../state/useSessionState";
 import type { EngineClient } from "../worker/client";
-import { ExportScreen } from "./ExportScreen";
 import { ImportSummary } from "./ImportResult";
 import { EmptyScreen, type FileLimits } from "./import/EmptyScreen";
 import { ImportView } from "./import/ImportView";
 import { Sidebar } from "./sidebar/Sidebar";
 import { DetailView } from "./detail/DetailView";
+import { ExportDialog } from "./export/ExportDialog";
 import { NoSelection } from "./detail/NoSelection";
 import { CANCELLED_TEXT, openedText, PHASE_TEXT, revealedText } from "./importText";
 import { RevealContext, type RevealSettings } from "./reveal/RevealContext";
@@ -69,20 +70,22 @@ function App({ client, platform, limits, reveal }: AppProps) {
   const [keyShown, setKeyShown] = useState(true);
   const picker = useRef<HTMLInputElement>(null);
   const chrome = useWindowChrome(platform.window);
-  const exportRegion = useRef<HTMLDivElement>(null);
+  const exportButton = useRef<HTMLButtonElement>(null);
+  const [exporting, setExporting] = useState(false);
+  // A new import or a closed session closes the export dialog: it belongs to one capture.
+  const [exportSession, setExportSession] = useState(session.session);
+  if (exportSession !== session.session) {
+    setExportSession(session.session);
+    setExporting(false);
+  }
   const ready = status.kind === "ready" ? session.summary : null;
   /** The opened file's own name (chosen by the user, not read from the capture). */
   const captureName =
     status.kind === "ready" || status.kind === "importing" ? status.fileName : null;
   const canExport = ready !== null && ready.endpoints > 0;
   const startImport = () => picker.current?.click();
-  /** Until the export dialog (C9.8), Export moves focus to the export section's heading. */
-  const goToExport = () => {
-    const heading = exportRegion.current?.querySelector<HTMLElement>("h2");
-    if (heading === null || heading === undefined) return;
-    heading.tabIndex = -1;
-    heading.focus();
-  };
+  /** Ctrl E and the Export button open the export dialog (C9.8). */
+  const goToExport = () => setExporting(true);
   const chooseTheme = (t: ThemePreference) => {
     applyTheme(t);
     setTheme(t);
@@ -173,6 +176,7 @@ function App({ client, platform, limits, reveal }: AppProps) {
           entries={ready?.entries ?? null}
           onImport={startImport}
           onExport={canExport ? goToExport : undefined}
+          exportRef={exportButton}
           theme={theme}
           onTheme={chooseTheme}
           keyShown={keyShown}
@@ -238,20 +242,21 @@ function App({ client, platform, limits, reveal }: AppProps) {
               onSelect={(id) => store.select(id)}
             />
           ) : null}
-          {/* Until the diagnostics panel (C9.9) and the export dialog (C9.8). */}
+          {/* Until the diagnostics panel (C9.9). */}
           <ImportSummary summary={ready} />
-          {canExport ? (
-            <div ref={exportRegion}>
-              <ExportScreen
-                key={session.session}
-                client={client}
-                platform={platform}
-                origins={ready.origins}
-              />
-            </div>
-          ) : null}
         </div>
       )}
+      {canExport && ready !== null ? (
+        <ExportDialog
+          open={exporting}
+          onOpenChange={setExporting}
+          client={client}
+          platform={platform}
+          origins={ready.origins}
+          rows={allRows ?? []}
+          finalFocus={exportButton}
+        />
+      ) : null}
     </Shell>
   );
 }
