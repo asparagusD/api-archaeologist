@@ -493,6 +493,12 @@ Gate: G7
 - [ ] C11.4 graph + docs audit
 - [ ] C11.5 README
 - [ ] C11.6 installer
+- [ ] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
+  the whole history, not only HEAD, for secrets, local paths and personal data in files and
+  screenshots; known items from the C7 close audit: `design/shots/desktop/c7-4-overwrite-question.png`
+  (commit `099549e`; Windows user path, OneDrive entry, Documents listing) and the personal email
+  in 97 commits' author metadata. The owner decides whether to rewrite history (one rewrite for
+  both, the only exception to "never rewrite pushed history") and whether to make the repo public.
 - [ ] C11.G gate G7
 - [ ] C11.7 release
 
