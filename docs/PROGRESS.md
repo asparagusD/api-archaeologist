@@ -662,7 +662,7 @@ Gate: G6
     the §5.3 secrets opt-in (product gap), corner-mark visibility and the palette (handoff),
     and the minors listed. Commit faa2de0 carries the wrong message (C10.7e's); it is C10.7f.
   - Final screenshots: docs/screenshots/ (six files, the Explorer, Export, Key, 1024, grammar 4x).
-- [ ] C10.G gate G6
+- [x] C10.G gate G6
   - C10.Ga: the gate's token search found durations in src/ui (the demo's frame holds, the
     reveal's "fetching" delay and countdown tick) and three `border-radius: 50%` circles. Moved to
     src/motion/timing.ts and `--r-round`; tokens.test.ts now fails on either. Kept outside: the
@@ -708,7 +708,7 @@ against the handoff; then G6 runs again.
 
 ### C10.8 gate G6 fixes
 
-- [ ] C10.8 sign-off defects from the first G6 run
+- [x] C10.8 sign-off defects from the first G6 run
   - C10.8a: Parameters and Headers drop the FIRST column below 1280 (M01; CRITIQUE-2 #18):
     the table measured 722 px in a 695 px column at 1024, now 695. The endpoint title breaks
     between "/segment" units, never at a hyphen inside one.
@@ -723,6 +723,26 @@ against the handoff; then G6 runs again.
     status line fits: 182 px, whole); "Include observed values" is a checkbox like the option
     below it; lab: tabs list all six states, the search sample is not clipped. Not a defect: the
     sidebar's green CLASSES digits are the 2xx status colour (`--s2`), which the brief allows.
+
+G6: PASS (2026-12-03), re-run after C10.8, checks on `5d56067`:
+
+| Check | Result | Evidence |
+|---|---|---|
+| Line grammar | Pass | `lint:grammar` "grammar check OK" (the upright EV mark lives in grammar.css) |
+| Tokens | Pass | search of src/ outside src/styles and src/motion: no colour literal (only colour-maths helpers in src/lab/color.ts), every radius a token, one duration (the platform download revoke delay, allowed with its reason); tokens.test.ts enforces it |
+| States | Pass | `npm run shots` (138 files), lab-controls light and dark: every primitive shows default, hover, active, focus, disabled and loading, or says why it has none ("instant: no loading", tabs included) |
+| Handoff deviations | Pass | CRITIQUE-2.md: every open row has a written reason; its G6 addendum lists what C10.8 changed; ADR-0037 records the three redrawn marks |
+| Motion | Pass | review-animations re-review: Approve (C10.6); reduced-motion walk clean (C10.6); BENCHMARKS "Motion review": no frame over 50 ms caused by animation. C10.8 changed no motion |
+| Contrast | Pass | tokens.test.ts AA pairs in both themes, in `npm run verify` (1491 tests) |
+| Impeccable detector | Pass | `impeccable detect --json src/ui src/lab src/styles`: `[]` |
+| Independent sign-off | Pass | fresh second-opinion, brief + docs/screenshots/: "Distinctive: yes, Finished: yes". Its one blocking item (Original paths find numbers past the column) was measured inside it (text and rule both end at x 1256 of 1280, 4x crop); shown the crop, it withdrew it |
+
+Minor items from the sign-off, for the C11 polish backlog: the chain's ORIGIN box truncates
+the host at 1280 ("paths.examp…"); evidence chips draw a short rule before the word, read as
+typed dashes; two Overview "GET /users/{id}" rows from different origins look identical; the
+dark Overview bars are the brightest mass on screen; withheld chips sit low on the serif title's
+baseline. Kept: "REDACTED-1" (a numbered withheld path segment) beside "[REDACTED]" (a withheld
+value) is the engine's placeholder scheme (ADR-0009); "1/1" without a pie is ADR-0037.
 
 ## C11 release
 

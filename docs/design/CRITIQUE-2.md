@@ -98,3 +98,18 @@ palette, both of which override the handoff.
 
 `docs/screenshots/`: the Explorer light and dark (1280), the Export dialog (light, 1280), the
 open Key (dark, 1280), Parameters at 1024 (light), and the line grammar at 4×.
+
+## Addendum: gate G6 (C10.G, C10.8)
+
+The first G6 sign-off answered "finished: no". C10.8 fixed its defects and changed these rows:
+
+- #13 corner marks: now 2 px inside the frame, visible in both themes (ADR-0037).
+- #15 sidebar EV marks: now an upright 18 px mark in the 24 px column (ADR-0037).
+- #18 FIRST column at 1024: hidden below 1280, as M01 draws it (C10.8a).
+- #25 switch beside a checkbox: both Export opt-ins are checkboxes (C10.8c). Native selects
+  and the theme icon frame stay in the C11 backlog.
+- New: 1/1 presence pie drawn as the count alone (ADR-0037); title breaks between segments;
+  Overview counts in one column; the template note's gap; "Responses 200 ×3"; the Key strip
+  status at 1024.
+
+Every other open row keeps the reason given above.
