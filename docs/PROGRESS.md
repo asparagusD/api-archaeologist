@@ -493,9 +493,11 @@ failure red since C8.2b that went unnoticed until the PR (three CI rounds to iso
 
 ## C9 explorer
 
-Time: planned — / actual —
+Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
 
-- [ ] C9.1 store + client
+- [x] C9.1 store + client
+  - `src/state/`: hand-written store (ADR-0008 option B, no dependency), selectors, React hook;
+    App's import flow reads it. One commit over the ~200-line guide, as the subchunk brief asked.
 - [ ] C9.2 import experience
 - [ ] C9.3 sidebar
 - [ ] C9.4 overview

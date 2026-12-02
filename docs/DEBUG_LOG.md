@@ -311,3 +311,16 @@ Template:
   Commit: the fix(config) commit at the C8 close.
 - Recognize it next time: an ESLint `lintText` check on a typed .ts file that passes locally
   and returns nothing on CI; check rule configuration instead, and look at CI after each push.
+
+## 2026-12-02 · C9.1 · Storage scan matched the word "caches" in a test name
+- Reproduce: `npm run verify`, test step: `tests/config/storage.test.ts` "no file outside the
+  theme files mentions a storage API" failed on `src/state/store.test.ts`. Expected no match;
+  the regex `\b(localStorage|sessionStorage|indexedDB|caches)\b` matched.
+- Layer: test text, before any app code (the store uses no storage API).
+- Hypotheses: (1) the new test name "caches a detail…" contains the word `caches`: confirmed by
+  grep (only hit, line 215). No second hypothesis needed.
+- Root cause: ADR-0027's scan is a whole-word text match on purpose; English prose triggers it.
+- Fix: renamed the test ("keeps one detail per session and endpoint…"); the scan is unchanged.
+  Commit: the C9.1 commit.
+- Recognize it next time: avoid the words localStorage, sessionStorage, indexedDB and caches in
+  any src/ file, comments and test names included.

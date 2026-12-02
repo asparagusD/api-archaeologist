@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2811,
+  "fileCount": 2816,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1558,6 +1558,36 @@
       "purpose": "Layer rule: the UI store holds Safe view-models only and imports only engine types."
     },
     {
+      "id": "src/state/selectors.test.ts",
+      "type": "file",
+      "layer": "state",
+      "purpose": "Selector tests: default and ascending sort, hidden rows, search over template and originals, method and origin filters combined with search, stable ties, input untouched, a fast-check subset-and-order property, list counts."
+    },
+    {
+      "id": "src/state/selectors.ts",
+      "type": "file",
+      "layer": "state",
+      "purpose": "Pure endpoint-list selectors (SPEC F3): default filters and sort, case-insensitive search over template and original paths, method and origin filters, hidden rows (A3) on request, stable request-count sort, matching/total/hidden counts, a one-entry identity memo."
+    },
+    {
+      "id": "src/state/store.test.ts",
+      "type": "file",
+      "layer": "state",
+      "purpose": "Session store tests with a hand-settled client: summary then rows, progress once per frame, stable snapshots, old-session import, rows and detail replies ignored, a second import clears everything, invalid and failed imports, detail cache and wrong-endpoint replies, a revealed reply never stored, selection kept while visible, closeSession."
+    },
+    {
+      "id": "src/state/store.ts",
+      "type": "file",
+      "layer": "state",
+      "purpose": "UI session store (ADR-0008): hand-written external store of Safe view-models (import state, summary, endpoint rows, filters, sort, selection, detail cache keyed by session and endpoint); importFile, select, setFilter, setSort, closeSession; drops replies from older sessions and superseded detail requests, progress once per frame, no reveal action."
+    },
+    {
+      "id": "src/state/useSessionState.ts",
+      "type": "file",
+      "layer": "state",
+      "purpose": "React hook reading the session store through useSyncExternalStore with the store's subscribe and cached snapshot."
+    },
+    {
       "id": "src/styles/README.md",
       "type": "file",
       "layer": "app",
@@ -1592,13 +1622,13 @@
       "id": "src/ui/App.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "jsdom tests for the import screen with a hand-settled client: input and drop area, progress phases (determinate, indeterminate, k of n), summary counts and diagnostic lists with find numbers, no-entries state, soft-limit warning, every error kind with advice, a second import clearing the first, one-file rule."
+      "purpose": "jsdom tests for the import screen with a hand-settled client: input and drop area, progress phases one animation frame apart (determinate, indeterminate, k of n), summary counts and diagnostic lists with find numbers, no-entries state, soft-limit warning, every error kind with advice, a second import clearing the first, one-file rule."
     },
     {
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the plain import page (file input, drop area with window-level drops blocked, progress, summary or error for the latest import only) and the status line; window buttons and drag from the platform port when the frame is custom."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the plain import page (file input, drop area with window-level drops blocked, progress, summary or error) driven by the session store, and the status line; window buttons and drag from the platform port when the frame is custom."
     },
     {
       "id": "src/ui/ExportScreen.test.tsx",
@@ -4553,6 +4583,96 @@
       "kind": "type-import"
     },
     {
+      "from": "src/state/selectors.test.ts",
+      "to": "pkg:fast-check",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/selectors.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/selectors.test.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/state/selectors.test.ts",
+      "to": "src/state/selectors.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/selectors.test.ts",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/selectors.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/state/store.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/store.test.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/state/store.test.ts",
+      "to": "src/state/store.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/store.test.ts",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/state/store.test.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/state/store.test.ts",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/store.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/state/store.ts",
+      "to": "src/state/selectors.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/store.ts",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/state/store.ts",
+      "to": "src/worker/protocol.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/state/useSessionState.ts",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/state/useSessionState.ts",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
       "from": "src/ui/App.test.tsx",
       "to": "pkg:@testing-library/react",
       "kind": "import"
@@ -4604,6 +4724,16 @@
     },
     {
       "from": "src/ui/App.tsx",
+      "to": "src/state/store.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/state/useSessionState.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
       "to": "src/ui/ExportScreen.tsx",
       "kind": "import"
     },
@@ -4640,11 +4770,6 @@
     {
       "from": "src/ui/App.tsx",
       "to": "src/worker/client.ts",
-      "kind": "type-import"
-    },
-    {
-      "from": "src/ui/App.tsx",
-      "to": "src/worker/protocol.ts",
       "kind": "type-import"
     },
     {

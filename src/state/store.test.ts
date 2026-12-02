@@ -1,0 +1,296 @@
+import { describe, expect, it } from "vitest";
+import { safeText } from "../../tests/support/viewModels.ts";
+import type { EndpointDetail, EndpointRow, SessionView } from "../engine/view/types";
+import type { EngineClient, ImportOutcome, ViewReply } from "../worker/client";
+import type { Progress } from "../worker/protocol";
+import { createSessionStore, type SessionStore } from "./store";
+
+function row(id: string, over: Partial<Omit<EndpointRow, "id">> = {}): EndpointRow {
+  return {
+    id,
+    method: safeText("GET"),
+    template: safeText(`/${id}`),
+    origin: safeText("https://api.example.test"),
+    requestCount: 1,
+    statuses: [200],
+    normalized: false,
+    templateLevel: "Observed once",
+    trafficClass: "api",
+    hidden: false,
+    searchText: [],
+    searchTruncated: false,
+    ...over,
+  };
+}
+
+const summary = (over: Partial<SessionView> = {}): SessionView => ({
+  entries: 2,
+  kept: 2,
+  skipped: 0,
+  diagnostics: [],
+  endpoints: 2,
+  hidden: 0,
+  origins: [safeText("https://api.example.test")],
+  ...over,
+});
+
+const detailOf = (r: EndpointRow): EndpointDetail => ({
+  row: r,
+  originalUrls: [],
+  originalCount: 0,
+  parameters: [],
+  cookieNames: [],
+  auth: { authorizationSeen: 0, cookieSeen: 0, of: 1 },
+});
+
+/** A client the test settles by hand: each call is queued with its resolver. */
+function fakeClient() {
+  const imports: { resolve: (o: ImportOutcome) => void; progress: (p: Progress) => void }[] = [];
+  const lists: ((r: ViewReply) => void)[] = [];
+  const details: { id: string; resolve: (r: ViewReply) => void }[] = [];
+  let disposed = 0;
+  const client: EngineClient = {
+    importFile: (_file, onProgress) =>
+      new Promise((resolve) => imports.push({ resolve, progress: (p) => onProgress?.(p) })),
+    list: () => new Promise((resolve) => lists.push(resolve)),
+    detail: (id) => new Promise((resolve) => details.push({ id, resolve })),
+    schemas: () => Promise.resolve({ type: "no-session" }),
+    evidence: () => Promise.resolve({ type: "no-session" }),
+    reveal: () => Promise.resolve({ type: "no-session" }),
+    exportFiles: () => Promise.resolve({ type: "no-session" }),
+    dispose: () => {
+      disposed++;
+    },
+  };
+  return { client, imports, lists, details, disposed: () => disposed };
+}
+
+const env = { sessionId: 1, requestId: 1 };
+const tick = () => new Promise<void>((r) => setTimeout(r, 0));
+
+function setup() {
+  const fake = fakeClient();
+  const frames: (() => void)[] = [];
+  const store = createSessionStore(fake.client, { frame: (cb) => frames.push(cb) });
+  const flushFrames = () => frames.splice(0).forEach((cb) => cb());
+  return { ...fake, store, flushFrames };
+}
+
+/** Imports a file and answers the import and the row list. */
+async function open(
+  s: ReturnType<typeof setup>,
+  rows: readonly EndpointRow[],
+  name = "a.har",
+): Promise<void> {
+  const done = s.store.importFile(new File(["{}"], name));
+  s.imports.at(-1)?.resolve({ kind: "ready", summary: summary({ endpoints: rows.length }) });
+  await tick();
+  s.lists.at(-1)?.({ ...env, type: "rows", rows });
+  await done;
+}
+
+const ids = (store: SessionStore) => store.visibleRows().map((r) => r.id);
+
+describe("session store (ADR-0008)", () => {
+  it("starts empty and loads the summary, then the rows", async () => {
+    const s = setup();
+    expect(s.store.getState().import.kind).toBe("idle");
+    const done = s.store.importFile(new File(["{}"], "a.har"));
+    expect(s.store.getState().import).toEqual({
+      kind: "importing",
+      fileName: "a.har",
+      progress: null,
+    });
+    s.imports[0]?.resolve({ kind: "ready", summary: summary() });
+    await tick();
+    expect(s.store.getState().import).toEqual({ kind: "ready", fileName: "a.har" });
+    expect(s.store.getState().summary?.endpoints).toBe(2);
+    expect(s.store.getState().rows).toEqual({ kind: "loading" });
+    s.lists[0]?.({ ...env, type: "rows", rows: [row("a"), row("b")] });
+    await done;
+    expect(ids(s.store)).toEqual(["a", "b"]);
+  });
+
+  it("applies progress at most once per frame, the latest value", () => {
+    const s = setup();
+    void s.store.importFile(new File(["{}"], "a.har"));
+    s.imports[0]?.progress({ phase: "read", done: 1, total: 4 });
+    s.imports[0]?.progress({ phase: "read", done: 3, total: 4 });
+    expect(s.store.getState().import).toMatchObject({ progress: null });
+    s.flushFrames();
+    expect(s.store.getState().import).toMatchObject({ progress: { done: 3, total: 4 } });
+  });
+
+  it("keeps the snapshot identity until something changes", async () => {
+    const s = setup();
+    const first = s.store.getState();
+    expect(s.store.getState()).toBe(first);
+    let calls = 0;
+    const off = s.store.subscribe(() => calls++);
+    await open(s, [row("a")]);
+    expect(s.store.getState()).not.toBe(first);
+    expect(calls).toBeGreaterThan(0);
+    off();
+  });
+
+  it("ignores every reply from an older session", async () => {
+    const s = setup();
+    void s.store.importFile(new File(["{}"], "old.har"));
+    const oldImport = s.imports[0];
+    void s.store.importFile(new File(["{}"], "new.har"));
+    oldImport?.progress({ phase: "read", done: 9, total: 9 });
+    s.flushFrames();
+    oldImport?.resolve({ kind: "ready", summary: summary({ endpoints: 99 }) });
+    await tick();
+    expect(s.store.getState().import).toEqual({
+      kind: "importing",
+      fileName: "new.har",
+      progress: null,
+    });
+    expect(s.store.getState().summary).toBeNull();
+  });
+
+  it("ignores a row list and a detail that answer an older session", async () => {
+    const s = setup();
+    await open(s, [row("a")], "old.har");
+    s.store.select("a");
+    const oldDetail = s.details[0];
+    const next = s.store.importFile(new File(["{}"], "new.har"));
+    s.imports.at(-1)?.resolve({ kind: "ready", summary: summary() });
+    await tick();
+    const newList = s.lists.at(-1);
+    s.lists[0]?.({ ...env, type: "rows", rows: [row("stale")] });
+    oldDetail?.resolve({ ...env, type: "detail", detail: detailOf(row("a")) });
+    await tick();
+    expect(s.store.getState().rows).toEqual({ kind: "loading" });
+    expect(s.store.getState().details.size).toBe(0);
+    newList?.({ ...env, type: "rows", rows: [row("b")] });
+    await next;
+    expect(ids(s.store)).toEqual(["b"]);
+  });
+
+  it("leaves nothing from the first import after a second one", async () => {
+    const s = setup();
+    await open(s, [row("a"), row("b")], "first.har");
+    s.store.setFilter({ text: "a", methods: [safeText("GET")] });
+    s.store.setSort("requests-asc");
+    s.store.select("a");
+    s.details[0]?.resolve({ ...env, type: "detail", detail: detailOf(row("a")) });
+    await tick();
+    expect(s.store.getState().details.size).toBe(1);
+
+    const next = s.store.importFile(new File(["{}"], "second.har"));
+    const cleared = s.store.getState();
+    expect(cleared.summary).toBeNull();
+    expect(cleared.rows).toEqual({ kind: "none" });
+    expect(cleared.selectedId).toBeNull();
+    expect(cleared.details.size).toBe(0);
+    expect(cleared.filters).toEqual({ text: "", methods: [], origins: [], showHidden: false });
+    expect(cleared.sort).toBe("requests-desc");
+    s.imports.at(-1)?.resolve({ kind: "ready", summary: summary() });
+    await tick();
+    s.lists.at(-1)?.({ ...env, type: "rows", rows: [row("c")] });
+    await next;
+    expect(ids(s.store)).toEqual(["c"]);
+    expect(JSON.stringify([...s.store.getState().details])).not.toContain("first");
+  });
+
+  it("records an invalid file and a failed import without rows", async () => {
+    const s = setup();
+    const a = s.store.importFile(new File(["{}"], "bad.har"));
+    s.imports[0]?.resolve({
+      kind: "invalid",
+      error: "not-a-har",
+      diagnostic: { code: "missing-entries", severity: "fatal" },
+    });
+    await a;
+    expect(s.store.getState().import).toMatchObject({ kind: "invalid", error: "not-a-har" });
+    expect(s.lists).toHaveLength(0);
+    const b = s.store.importFile(new File(["{}"], "bad2.har"));
+    s.imports[1]?.resolve({ kind: "failed", code: "worker-error" });
+    await b;
+    expect(s.store.getState().import).toMatchObject({ kind: "failed", code: "worker-error" });
+  });
+
+  it("keeps one detail per session and endpoint, and requests it once", async () => {
+    const s = setup();
+    await open(s, [row("a"), row("b")]);
+    s.store.select("a");
+    expect(s.store.getState().details.get(s.store.detailKey("a"))).toEqual({ kind: "loading" });
+    s.details[0]?.resolve({ ...env, type: "detail", detail: detailOf(row("a")) });
+    await tick();
+    s.store.select("b");
+    s.store.select("a");
+    expect(s.details.map((d) => d.id)).toEqual(["a", "b"]);
+    expect(s.store.getState().details.get(s.store.detailKey("a"))).toMatchObject({
+      kind: "ready",
+    });
+  });
+
+  it("refuses a detail reply for another endpoint and a refused reply", async () => {
+    const s = setup();
+    await open(s, [row("a"), row("b")]);
+    s.store.select("a");
+    s.details[0]?.resolve({ ...env, type: "detail", detail: detailOf(row("b")) });
+    s.store.select("b");
+    s.details[1]?.resolve({ ...env, type: "refused", reason: "unknown-endpoint" });
+    await tick();
+    expect(s.store.getState().details.get(s.store.detailKey("a"))).toEqual({ kind: "failed" });
+    expect(s.store.getState().details.get(s.store.detailKey("b"))).toEqual({ kind: "failed" });
+  });
+
+  it("never stores a revealed value, even one sent in place of a detail", async () => {
+    const s = setup();
+    await open(s, [row("a")]);
+    expect("reveal" in s.store).toBe(false);
+    s.store.select("a");
+    s.details[0]?.resolve({
+      ...env,
+      type: "revealed",
+      entryId: 1,
+      field: { location: "request.header", index: 0 },
+      value: "CANARY-store-reveal" as never,
+      revealCount: 1,
+    });
+    await tick();
+    expect(JSON.stringify([...s.store.getState().details])).not.toContain("CANARY");
+    expect(s.store.getState().details.get(s.store.detailKey("a"))).toEqual({ kind: "failed" });
+  });
+
+  it("ignores a selection that is not a row", async () => {
+    const s = setup();
+    await open(s, [row("a")]);
+    s.store.select("zzz");
+    expect(s.store.getState().selectedId).toBeNull();
+    expect(s.details).toHaveLength(0);
+  });
+
+  it("keeps the selection through a filter change while the endpoint is visible", async () => {
+    const s = setup();
+    await open(s, [
+      row("users", { template: safeText("/users") }),
+      row("orders", { template: safeText("/orders") }),
+    ]);
+    s.store.select("users");
+    s.store.setFilter({ text: "user" });
+    expect(s.store.getState().selectedId).toBe("users");
+    s.store.setSort("requests-asc");
+    expect(s.store.getState().selectedId).toBe("users");
+    s.store.setFilter({ text: "orders" });
+    expect(s.store.getState().selectedId).toBeNull();
+  });
+
+  it("closes the session: disposes the worker and clears everything", async () => {
+    const s = setup();
+    await open(s, [row("a")]);
+    s.store.select("a");
+    s.store.closeSession();
+    expect(s.disposed()).toBe(1);
+    expect(s.store.getState().import.kind).toBe("idle");
+    expect(s.store.getState().rows).toEqual({ kind: "none" });
+    expect(s.store.getState().selectedId).toBeNull();
+    s.details[0]?.resolve({ ...env, type: "detail", detail: detailOf(row("a")) });
+    await tick();
+    expect(s.store.getState().details.size).toBe(0);
+  });
+});

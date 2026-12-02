@@ -39,7 +39,12 @@ function setup() {
       await Promise.resolve();
     });
   };
-  const report = (p: Progress) => act(() => calls.at(-1)?.progress(p));
+  /** Progress reaches the screen once per animation frame (ADR-0008), so wait one frame. */
+  const report = (p: Progress) =>
+    act(async () => {
+      calls.at(-1)?.progress(p);
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
+    });
   return { drop, settle, report };
 }
 
@@ -67,17 +72,17 @@ describe("import screen", () => {
     expect(status()).toBe("No file opened yet.");
   });
 
-  it("shows real phases: bytes read, parsing without a total, entries normalized k of n", () => {
+  it("shows real phases: bytes read, parsing without a total, entries normalized k of n", async () => {
     const { drop, report } = setup();
     drop();
-    report({ phase: "read", done: 0, total: 2_500_000 });
+    await report({ phase: "read", done: 0, total: 2_500_000 });
     expect(status()).toBe("Reading the file…");
     const bar = () => screen.getByRole("progressbar");
     expect([bar().getAttribute("value"), bar().getAttribute("max")]).toEqual(["0", "2500000"]);
-    report({ phase: "parse", done: 0, total: null });
+    await report({ phase: "parse", done: 0, total: null });
     expect(status()).toBe("Parsing the JSON…");
     expect(bar().hasAttribute("value")).toBe(false);
-    report({ phase: "normalize", done: 1_000, total: 4_000 });
+    await report({ phase: "normalize", done: 1_000, total: 4_000 });
     expect(status()).toBe("Reading entries…");
     expect(screen.getByText("1,000 of 4,000 entries")).toBeDefined();
   });
