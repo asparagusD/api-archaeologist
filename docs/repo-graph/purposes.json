@@ -47,6 +47,7 @@
   "docs/architecture/TEST_STRATEGY.md": "Test strategy: layers and what each proves, the code-built fixture catalogue, SPEC 9 test-to-file map, exact pass conditions of gates G1-G7, performance measurement.",
   "docs/architecture/G0_REVIEW.md": "Gate G0 record: pre-mortem P1-P7 with the design changes made, answers to the independent review, the consistency mismatches found and fixed, and the PASS verdict.",
   "docs/architecture/THREAT_MODEL.md": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary.",
+  "docs/design/CRITIQUE-0.md": "First design critique (CD1.4): squint test, line-grammar audit, sameness, contrast at 1024, states matrix, the second opinion and what was fixed.",
   "docs/design/DIRECTION.md": "The chosen Stratum design direction: the three CD1.1 directions, scores, choice of A, borrowings from B and C, decisions carried into CD1.2.",
   "docs/design/SYSTEM.md": "Stratum design system: tokens, exact line-grammar patterns, motion, component and screen index, clickable flow, spec-over-brief deviations, contrast and keyboard results.",
   "docs/design/MOTION.md": "Stratum motion spec: rules, five storyboards with timings and easings, what is not animated, reduced-motion versions.",

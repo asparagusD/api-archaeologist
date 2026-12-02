@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2580,
+  "fileCount": 2605,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -203,14 +203,14 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Design handoff assets from Claude Design (CD1): README with the canvas links, and playwright captures of the direction prototypes.",
-      "fileCount": 104
+      "fileCount": 118
     },
     {
       "id": "design/prototypes/**",
       "type": "group",
       "layer": "docs",
       "purpose": "Static HTML copies of the Claude Design canvas artboards (CD1.1 directions A, B, C), synthetic data, captured with playwright; not shipped.",
-      "fileCount": 77
+      "fileCount": 87
     },
     {
       "id": "design/shots/browser/**",
@@ -435,6 +435,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
+    },
+    {
+      "id": "docs/design/CRITIQUE-0.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "First design critique (CD1.4): squint test, line-grammar audit, sameness, contrast at 1024, states matrix, the second opinion and what was fixed."
     },
     {
       "id": "docs/design/DIRECTION.md",

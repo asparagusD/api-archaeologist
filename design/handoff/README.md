@@ -13,6 +13,8 @@ prototypes; the canvas is the editable source.
 | CD1.2 | Stratum system: tokens, components, every screen and state, both themes, minimum window (canvas, 8 pages, 66 artboards, flow pages clickable) | <https://claude.ai/artifact/JQyGyGhidKLkMkPhCG8S3U> |
 | CD1.3 | Details (craft at large scale, with measurements) and Motion (storyboards) | <https://claude.ai/artifact/6eLzQQxDRsjuQxRNGZd6Ph> |
 | CD1.3 | Captures, section crops and the 4x zoom inspection crops (`zoom-*.png`) | `cd1-3/`, source `design/prototypes/stratum/details.py` |
+| CD1.4 | Critique board: squint tests, both critiques, what was fixed | <https://claude.ai/artifact/4S16nMTn4zCroUVcPe3QsR> |
+| CD1.4 | Squint captures before and after (light, dark) | `cd1-4/` |
 | CD1.2 | Captures of every artboard (`<artboard>.png`, `<artboard>-dark.png`) and the keyboard-focus check | `cd1-2/`, source `design/prototypes/stratum/` (`python build.py` regenerates) |
 
 The canvases are private Claude artifacts: only their owner can open them until shared.

@@ -123,14 +123,13 @@ ICONS = {
     'filter': '<path d="M1.5 2.5 H12.5 L8.5 7.5 V11.5 L5.5 12.5 V7.5 Z"></path>',
     'import': '<path d="M6.5 1.5 V8.5 M4 6 L6.5 8.5 L9 6 M2.5 9.5 V12.5 H11.5 V9.5"></path>',
     'export': '<path d="M6.5 8.5 V1.5 M4 4 L6.5 1.5 L9 4 M2.5 9.5 V12.5 H11.5 V9.5"></path>',
-    'key': '<rect x="1.5" y="2.5" width="11" height="9"></rect><path d="M3.5 5.5 H10.5"></path><path d="M3.5 8.5 H10.5" stroke-dasharray="2 1.5"></path>',
+    'key': '<rect x="1.5" y="2.5" width="11" height="9"></rect><path d="M3.5 5.5 H10.5"></path><path d="M3.5 8.5 H10.5"></path>',
     'warning': '<path d="M6.5 1.5 L12 11.5 H1 Z"></path><rect x="6" y="5" width="1" height="3.5" fill="currentColor" stroke="none"></rect><rect x="6" y="9.5" width="1" height="1" fill="currentColor" stroke="none"></rect>',
     'info': '<circle cx="7" cy="7" r="5.5"></circle><rect x="6.5" y="6" width="1" height="4" fill="currentColor" stroke="none"></rect><rect x="6.5" y="4" width="1" height="1" fill="currentColor" stroke="none"></rect>',
     'mark': '',
 }
-MARK16 = ('<rect x="0.5" y="0.5" width="15" height="15"></rect><path d="M0.5 5.5 H15.5"></path>'
-          '<path d="M1.5 10.5 H14.5" stroke-dasharray="3 2"></path>'
-          '<path d="M3 14 L5.5 11.5 M7 14 L9.5 11.5 M11 14 L13.5 11.5" stroke-linecap="square"></path>')
+MARK16 = ('<rect x="0.5" y="0.5" width="15" height="15"></rect><path d="M0.5 6.5 H6.5 V9.5 H15.5"></path>'
+          '<path d="M1 15.5 V12.5 H9.5 V11 H15" fill="none"></path><path d="M1 15.5 H15 V11 H9.5 V12.5 H1 Z" fill="currentColor" stroke="none"></path>')
 
 
 def mark(size=16):
@@ -214,19 +213,19 @@ def keystrip():
     items = [(line('obs', 26), 'Observed'), (line('inf', 26), 'Inferred'), (hatch(26, 9), 'Withheld'),
              (line('unc', 26), 'Uncertain'), (pie(3, 4), 'Present in k/n samples'), ('<span class="data">№</span>', 'Find number: entry position')]
     its = ''.join(f'<span class="it">{g}<span>{t}</span></span>' for g, t in items)
-    return f'<footer class="keystrip" aria-label="Key"><span class="cap" style="color: var(--ink)">Key</span>{its}<span style="flex: 1"></span><span class="muted">Ctrl L hides</span></footer>'
+    return f'<footer class="keystrip" aria-label="Key"><span class="display" style="font-size: 15px">Key</span>{its}<span style="flex: 1"></span><span class="muted">Ctrl L hides</span></footer>'
 
 
 def sidebar(t, sel=1, query='', focus=False, rows=None, empty=None, width=None):
     rows = EPS if rows is None else rows
     w = f' style="width: {width}px"' if width else ''
     q = (f'<label class="field{" is-focus" if focus else ""}">{ico("search")}<input aria-label="Filter endpoints" placeholder="Filter endpoints" value="{query}"><span class="kbd">Ctrl K</span></label>')
-    meth = ''.join(f'<span class="chip{" on" if m != "PUT" else " is-disabled"}">{m}</span>' for m in ('GET', 'POST', 'PATCH', 'DELETE', 'PUT'))
+    meth = ''.join(f'<span class="chip toggle{" pressed" if m != "PUT" else ""}" role="button" aria-pressed="{"true" if m != "PUT" else "false"}">{m}</span>' for m in ('GET', 'POST', 'PATCH', 'DELETE', 'PUT'))
     head = (f'<div style="padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--ink)">{q}'
             f'<div style="display: flex; gap: 8px; align-items: center"><span class="cap" style="width: 48px">Origin</span><span class="field select data" style="flex: 1; height: 24px">api.example.test</span></div>'
-            f'<div style="display: flex; gap: 4px; align-items: center"><span class="cap" style="width: 52px">Method</span>{meth}</div></div>')
+            f'<div style="display: flex; gap: 4px; align-items: center" role="group" aria-label="Method filter">{"" if width else "<span class=" + chr(34) + "cap" + chr(34) + " style=" + chr(34) + "width: 52px" + chr(34) + ">Method</span>"}{meth}</div></div>')
     sub = (f'<div style="display: flex; justify-content: space-between; padding: 7px 16px 7px 14px; border-bottom: 1px solid var(--rule)">'
-           f'<span class="cap">{len(rows)} endpoints</span><span class="cap">req · status</span></div>')
+           f'<span class="cap">{len(rows)} endpoints</span><span class="cap">req · classes · ev</span></div>')
     body = ''
     for i, (m, p, n, c, ind) in enumerate(rows):
         cls = ' sel' if i == sel else ''
@@ -234,7 +233,7 @@ def sidebar(t, sel=1, query='', focus=False, rows=None, empty=None, width=None):
         bar = '<span class="stc" title="status classes seen">' + ''.join(f'<span class="t{i + 2}">{i + 2}</span>' for i, v in enumerate(c) if v) + '</span>'
         shown = p
         parts = p.split('/')[1:]
-        if len(p) > 20 and len(parts) > 2:
+        if len(p) > (13 if width else 14) and len(parts) > 2:
             shown = '/' + parts[0] + '/…/' + parts[-1]  # middle truncation keeps the first and last segments
         body += (f'<a class="lrow{cls}{" compact" if width else ""}" href="{href}"><span class="m m-{m.lower()}">{m}</span><span class="p" title="{p}">{path_html(shown)}</span>'
                  f'<span class="n">{n}</span>{bar}<span title="{IND_TEXT[ind]}">{line(ind)}</span></a>')
@@ -253,14 +252,16 @@ def chain():
             '<span class="link-inf" style="width: 18px"></span>'
             '<span class="b-inf" style="padding: 4px 9px; background-color: var(--surface)"><span class="cap" style="display: block; font-size: 11px">parameter</span><span class="data">{id}</span></span>'
             '<span class="link-obs" style="width: 18px"></span>'
-            '<span class="b-obs" style="padding: 4px 9px; background: var(--ink); color: var(--surface)"><span class="cap" style="display: block; font-size: 11px; color: inherit">method</span><span class="data" style="font-weight: 700">GET</span></span></div>')
+            '<span class="b-obs" style="padding: 4px 9px; background-color: var(--surface)"><span class="cap" style="display: block; font-size: 11px">method</span><span class="data">GET</span></span></div>')
 
 
 def detail_head(compact=False):
     title = ('<div style="display: flex; align-items: baseline; gap: 12px">'
              '<span class="m m-get" style="font-size: 13px; color: var(--ink)">GET</span>'
-             '<h1 class="display" style="margin: 0; font-size: 26px; line-height: 1.1"><span class="g-obs">/users/</span><span class="g-inf">{id}</span></h1>'
-             f'<span class="chip inf">{line("inf", 14)} Inferred from multiple samples</span><span style="margin-left: auto">{chain()}</span></div>')
+             '<h1 class="display" style="margin: 0; font-size: 30px; line-height: 1.1"><span class="g-obs">/users/</span><span class="g-inf">{id}</span></h1>'
+             f'<span style="margin-left: auto">{chain()}</span></div>'
+             f'<div class="evline">{line("inf", 22)}<b>Inferred from multiple samples</b><span>5,000 requests</span><span>4,212 original paths</span>'
+             '<span>{id} from 4,212 distinct segments</span></div>')
     readouts = (
         '<div class="reg" style="display: grid; grid-template-columns: 1fr 2.2fr 0.8fr; border: 1px solid var(--rule); background: var(--surface)">' + regmarks() +
         '<div style="padding: 8px 12px; border-right: 1px solid var(--rule)"><div class="cap">Requests</div><div class="data">5,000 <span class="fn">№ 0017–6398</span></div></div>'
@@ -274,11 +275,11 @@ def detail_head(compact=False):
 
 def tabs(t, cur):
     out = ''
-    for k, lbl, n in TABS:
+    for i, (k, lbl, n) in enumerate(TABS, 1):
         key = {'overview': 'S03a-overview', 'parameters': 'S03b-parameters', 'headers': 'S03c-headers', 'request': 'S03d-request',
                'response': 'S03f-response', 'schema': 'S03h-schema', 'evidence': 'S03i-evidence'}[k]
         nn = f'<span class="n">{n}</span>' if n else ''
-        out += f'<a class="tab{" on" if k == cur else ""}" href="{link(key, t)}"{" aria-current=\"page\"" if k == cur else ""}>{lbl}{nn}</a>'
+        out += f'<a class="tab{" on" if k == cur else ""}" href="{link(key, t)}" aria-keyshortcuts="Alt+{i}"{" aria-current=\"page\"" if k == cur else ""}><span class="tn">{i}</span>{lbl}{nn}</a>'
     return f'<nav class="tabs" aria-label="Endpoint detail">{out}</nav>'
 
 
@@ -320,7 +321,7 @@ def tab_parameters():
         ('header', 'If-None-Match', '<span class="g-inf">string</span>', presence(1204, 5000), '<span class="data">W/"a1f0…" <span class="muted">+1,203</span></span>', '0102', 'inf'),
         ('header', 'Accept-Language', '<span class="g-inf">string</span>', presence(4988, 5000), '<span class="data">en-GB · de-DE</span>', '0017', 'inf'),
     ]
-    out = ('<div class="banner" style="margin-bottom: 8px"><span class="glyph">' + hatch(14, 9) + '</span><span><span class="data">Authorization</span> header observed on 5,000 of 5,000 requests. '
+    out = ('<div class="note-row"><span class="glyph">' + hatch(14, 9) + '</span><span><span class="data">Authorization</span> header observed on 5,000 of 5,000 requests. '
            'Reported, not modelled as a parameter; its value and scheme stay withheld (see Headers).</span></div>')
     out += '<table class="tbl"><thead><tr><th>In</th><th>Name</th><th>Type</th><th>Presence</th><th>Values seen</th><th class="first">First</th><th class="ev">Evidence</th></tr></thead><tbody>'
     for loc, name, typ, pres, vals, fn, ind in rows:
@@ -480,20 +481,21 @@ def tab_evidence(t):
                  f'<span class="fn">№ {fn}</span><span class="data muted">{tm}</span><span class="data t{str(st)[0]}"><span class="sq c{str(st)[0]}"></span> {st}</span>'
                  f'<span class="data" style="text-align: right">{d}</span><span class="data" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{url}</span></div>')
     rows += ('<div class="muted" style="padding: 6px 10px; border-top: 1px solid var(--ink); font-size: 12px; display: flex; justify-content: space-between">'
-             '<span>Oldest at the bottom, newest on top, like a section drawing. 9 of 5,000 shown.</span><span class="fn">№ 0017 = first seen</span></div>')
+             '<span>Oldest at the bottom, newest on top. Rows 1–9 of 5,000; the list is virtual and scrolls through all of them.</span>'
+             '<span style="display: inline-flex; gap: 6px; align-items: center"><span>Jump to</span><span class="field data" style="height: 22px; width: 92px">№ </span></span></div>')
     diags = [('5121', 'Body 12.4 MB is over the 10 MB limit; not parsed, not displayed.'), ('2210', 'Response body not captured in the HAR (content.text missing).'),
              ('0391', 'Query parameter debug seen once; its type is Uncertain.')]
     dl = ''.join(f'<div style="display: grid; grid-template-columns: 70px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule)"><span class="fn">№ {fn}</span><span>{tx}</span></div>' for fn, tx in diags)
     paths = ''.join(f'<div class="data" style="padding: 3px 0">/users/{v}</div>' for v in ('1042', '2210', '77', '31337', '9001'))
     return ('<div style="display: grid; grid-template-columns: 1fr 300px; gap: 24px">'
-            '<div><div class="cap" style="padding-bottom: 6px">Captured requests in time order · origin https://api.example.test</div>'
+            '<div><div style="padding-bottom: 6px"><span class="cap">Captured requests in time order · origin</span> <span class="data">https://api.example.test</span></div>'
             f'<div style="border: 1px solid var(--ink)">{rows}</div></div>'
             f'<div><div class="cap" style="padding-bottom: 6px">Original paths · 4,212</div>{paths}<div class="muted" style="font-size: 12px; padding: 2px 0 12px">+4,207 more</div>'
             f'<div class="cap" style="padding-bottom: 4px">Diagnostics for this endpoint · 3</div>{dl}</div></div>')
 
 
 # ---------------------------------------------------------------- screens
-def screen_empty(t, key, error=None):
+def screen_empty(t, key, error=None, dragover=False):
     err = ''
     if error == 'invalid':
         err = ('<div class="banner error" role="alert" style="max-width: 640px"><span class="glyph">×</span><div><b>This file is not a HAR document.</b> '
@@ -502,14 +504,20 @@ def screen_empty(t, key, error=None):
     if error == 'large':
         err = ('<div class="banner error" role="alert" style="max-width: 640px"><span class="glyph">×</span><div><b>File refused: 612 MB is over the 500 MB limit.</b> '
                '<span class="data">checkout-full.har</span> was not opened, so nothing was read from it.<br>Record a shorter session, or filter the Network panel before saving.</div></div>')
-    drop = (f'<a href="{link("S02-import", t)}" class="reg" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start; justify-content: center; '
+    drop = (f'<a href="{link("S02-import", t)}" class="reg{" dragover" if dragover else ""}" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start; justify-content: center; '
             'height: 250px; padding: 32px; border: 1px solid var(--ink); background: var(--surface); text-decoration: none">' + regmarks() +
-            '<span class="display" style="font-size: 22px">Drop a .har file here</span>'
+            ('<span class="display" style="font-size: 22px">Release to import checkout-session.har</span>' if dragover else '<span class="display" style="font-size: 22px">Drop a .har file here</span>') +
             '<span class="muted">One capture at a time. Up to 500 MB; files over 100 MB ask before they are read.</span>'
             '<span style="display: flex; gap: 8px"><span class="btn btn-primary">Choose file… <span class="kbd">Ctrl O</span></span></span></a>')
     demo = ('<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">'
             '<div class="reg" style="aspect-ratio: 16 / 10; border: 1px solid var(--ink); background: var(--sunken); position: relative; display: grid; place-items: center">' + regmarks() +
-            '<span class="muted" style="font-size: 12px; text-align: center">Looping demo slot · 12 s<br>DevTools → Network → Save all as HAR</span>'
+            '<div style="position: absolute; inset: 16px 16px 52px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">'
+            '<div class="demo-step"><span class="data dim">1</span><span class="kbd" style="font-size: 14px; padding: 6px 10px; align-self: center; margin-top: 18px">F12</span><span class="demo-cap">open DevTools</span></div>'
+            '<div class="demo-step"><span class="data dim">2</span><span style="display: flex; flex-direction: column; gap: 4px; margin-top: 10px">'
+            + ''.join(f'<span style="height: 6px; width: {w}%; background: var(--ink-2)"></span>' for w in (90, 70, 84, 60, 76)) +
+            '</span><span class="demo-cap">reload; requests appear</span></div>'
+            '<div class="demo-step"><span class="data dim">3</span><span style="margin-top: 14px; border: 1px solid var(--ink); background: var(--surface); padding: 4px 6px; font-size: 11px">Save all as HAR</span><span class="demo-cap">save the log</span></div></div>'
+            '<span class="muted" style="position: absolute; left: 16px; bottom: 16px; font-size: 11px">Schematic loop, 12 s · drawn in the app\'s own style, not a screenshot</span>'
             '<span class="btn btn-sm btn-icon" style="position: absolute; right: 10px; bottom: 10px" role="button" aria-label="Pause demo">' + ico('pause') + '</span></div>'
             '<figcaption style="display: flex; flex-direction: column; gap: 4px">'
             '<b style="font-weight: 600">Save a HAR from your browser</b>'
@@ -527,7 +535,7 @@ def screen_empty(t, key, error=None):
     return body
 
 
-def screen_import(t, key):
+def screen_import(t, key, failed=False):
     phases = [('done', 'Reading', '64.2 MB read', 'in 0.8 s', 100), ('done', 'Parsing', '6,431 entries', 'in 1.9 s', 100),
               ('run', 'Normalizing', '1,240 of 3,400 distinct URLs', '36 %', 36), ('wait', 'Analysing', 'parameters, bodies, schemas', 'waiting', 0)]
     rows = ''
@@ -540,10 +548,13 @@ def screen_import(t, key):
                  f'<span>{mark}</span><b style="font-weight: 600">{name}</b><span style="display: flex; flex-direction: column; gap: 6px"><span class="data">{detail}</span>{bar}</span>'
                  f'<span class="data" style="text-align: right">{right}</span></div>')
     return (titlebar(t, key, capture=True, export_on=False) +
-            f'<a href="{link("S03-none", t)}" style="flex: 1; display: grid; grid-template-columns: 1fr 340px; gap: 48px; padding: 48px 64px; text-decoration: none; align-content: start">'
+            f'<a href="{link("S01-empty" if failed else "S03-none", t)}" style="flex: 1; display: grid; grid-template-columns: 1fr 340px; gap: 48px; padding: 48px 64px; text-decoration: none; align-content: start">'
             '<div><div class="cap">Importing</div><h1 class="display" style="margin: 4px 0 18px; font-size: 26px">checkout-session.har</h1>'
             f'<div role="progressbar" aria-valuenow="36" aria-valuemin="0" aria-valuemax="100" aria-label="Normalizing">{rows}</div>'
-            '<div style="display: flex; gap: 8px; margin-top: 18px"><span class="btn">Cancel import</span></div></div>'
+            + ('<div class="banner error" role="alert" style="margin-top: 18px"><span class="glyph">×</span><div><b>Import stopped while normalizing.</b> The analysis worker ran out of memory at '
+               'URL 1,240 of 3,400. Nothing was kept and the app is still responsive. Close other large captures or record a shorter session, then import again.</div></div>'
+               '<div style="display: flex; gap: 8px; margin-top: 12px"><span class="btn btn-primary">Choose another file</span><span class="btn">Show diagnostics</span></div></div>'
+               if failed else '<div style="display: flex; gap: 8px; margin-top: 18px"><span class="btn">Cancel import</span></div></div>') +
             '<aside class="reg" style="border: 1px solid var(--rule); background: var(--surface); padding: 16px; align-self: start">' + regmarks() +
             '<div class="cap">Diagnostics so far</div><div class="data" style="font-size: 28px; margin: 4px 0 10px">9</div>'
             '<div style="display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 12.5px">'
@@ -560,6 +571,13 @@ def screen_none(t, key, query='', variant=None):
             '<span class="btn btn-sm">Clear search <span class="kbd">Esc</span></span></div>'))
     elif variant == 'noendpoints':
         sb = sidebar(t, sel=-1, rows=[], empty='<div class="muted" style="padding: 20px 16px">No endpoints.</div>')
+    elif variant == 'origins':
+        other = [('GET', '/v2/catalog', '44', [44, 0, 0, 0], 'obs'), ('GET', '/v2/catalog/{id}', '19', [19, 0, 0, 0], 'inf')]
+        grp = lambda o, n: f'<div class="origin-head"><span class="data">{o}</span><span class="muted">{n}</span></div>'
+        sb = sidebar(t, sel=-1, rows=[], empty=grp('api.example.test', '12 endpoints') + sidebar(t, sel=-1).split('<div style="display: flex; flex-direction: column">', 1)[1].split('</div><div style="margin-top: auto', 1)[0]
+                     + grp('search.example.test', '2 endpoints') + sidebar(t, sel=-1, rows=other).split('<div style="display: flex; flex-direction: column">', 1)[1].split('</div><div style="margin-top: auto', 1)[0])
+        sb = sb.replace('<span class="field select data" style="flex: 1; height: 24px">api.example.test</span>', '<span class="field select data" style="flex: 1; height: 24px">All origins · 2</span>')
+        sb = sb.replace('<span class="cap">0 endpoints</span>', '<span class="cap">14 endpoints · 2 origins</span>')
     else:
         sb = sidebar(t, sel=-1)
     if variant == 'noendpoints':
@@ -577,11 +595,23 @@ def screen_none(t, key, query='', variant=None):
         detail = ('<div style="padding: 40px 48px">' + unsupported +
                   '<div class="empty"><h1 class="display" style="margin: 0; font-size: 24px">Choose an endpoint</h1>'
                   '<p class="muted" style="margin: 0">Pick one from the list, or press <span class="kbd">↓</span> to move into it. Its parameters, bodies, schema and evidence open here.</p></div>'
-                  '<div class="reg" style="margin-top: 28px; border: 1px solid var(--rule); background: var(--surface); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 760px">' + regmarks() +
-                  ''.join(f'<div style="padding: 10px 14px; {"border-right: 1px solid var(--rule)" if i < 3 else ""}"><div class="cap">{a}</div><div class="data" style="font-size: 18px">{b}</div><div class="muted" style="font-size: 12px">{c}</div></div>'
-                          for i, (a, b, c) in enumerate((('Endpoints', '12', '1 origin'), ('API requests', '6,242', 'of 6,431 entries'), ('Hidden', '183', '171 static · 12 preflight'), ('Diagnostics', '14', 'open panel')))) +
-                  '</div></div>')
+                  '<p class="context-line"><span class="data">12</span> endpoints on <span class="data">api.example.test</span> · <span class="data">6,242</span> API requests of <span class="data">6,431</span> entries · '
+                  '2 origins (static.example.test holds assets only) · <span class="data">183</span> hidden · <a href="#" class="data">14</a> diagnostics</p>'
+                  + capture_section(t) + '</div>')
     return explorer(t, key, None, '', sidebar_html=sb, detail=detail)
+
+
+def capture_section(t):
+    rows = ''
+    for m, p, n, c, ind in EPS:
+        v = int(n.replace(',', ''))
+        w = max(2, round(math.log10(v + 1) / math.log10(5001) * 100))
+        href = link('S03a-overview', t) if (m, p) == ('GET', '/users/{id}') else '#'
+        rows += (f'<a class="stratum" href="{href}"><span class="m m-{m.lower()}">{m}</span><span class="data" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{path_html(p)}</span>'
+                 f'<span class="band"><i style="width: {w}%"></i></span><span class="data" style="text-align: right">{n}</span></a>')
+    return ('<div style="margin-top: 28px; max-width: 760px"><div style="display: flex; justify-content: space-between; align-items: baseline">'
+            '<span class="cap">Section of the capture</span><span class="muted" style="font-size: 12px">one layer per endpoint · length = requests, log scale</span></div>'
+            f'<div style="border-top: 1px solid var(--ink); margin-top: 6px">{rows}</div></div>')
 
 
 def screen_tab(t, key, tab, content, compact=False, side_w=None):
@@ -595,18 +625,34 @@ def screen_diagnostics(t, key):
              ('warn', 'Unsupported', '5102', 'POST /graphql', 'GraphQL request; reported, not analysed.'),
              ('info', 'No response', '0003', 'GET /cart', 'Status 0: the browser recorded no response; kept, not analysed.'),
              ('info', 'Not JSON', '0144', 'POST /orders', 'Declared application/json, body is not valid JSON at line 1, column 18.')]
-    rows = ''.join(f'<tr><td><span class="chip{" unc" if k == "warn" else ""}">{lvl}</span></td><td><span class="fn">№ {fn}</span></td><td class="data">{ep.replace("{id}", "<span class=g-inf>{id}</span>")}</td><td>{tx}</td></tr>'
+    rows = ''.join(f'<tr><td><span class="chip">{"<b class=t4>!</b> " if k == "warn" else ""}{lvl}</span></td><td><span class="fn">№ {fn}</span></td><td class="data">{ep.replace("{id}", "<span class=g-inf>{id}</span>")}</td><td>{tx}</td></tr>'
                    for k, lvl, fn, ep, tx in diags)
     panel = ('<section aria-label="Diagnostics" style="height: 250px; border-top: 1px solid var(--ink); background: var(--surface); display: flex; flex-direction: column">'
              '<div style="display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--rule)"><b style="font-weight: 600">Diagnostics</b><span class="data muted">14</span>'
              '<span class="seg"><span class="on">All 14</span><span>No response 4</span><span>Limits 2</span><span>Not JSON 3</span><span>Not captured 3</span><span>Unsupported 2</span></span><span style="flex: 1"></span>'
              '<span class="btn btn-ghost btn-sm btn-icon" role="button" aria-label="Close diagnostics">' + ico('x') + '</span></div>'
-             f'<div style="overflow: hidden; padding: 0 12px"><table class="tbl"><thead><tr><th>Kind</th><th>Entry</th><th>Endpoint</th><th>What happened</th></tr></thead><tbody>{rows}</tbody></table></div></section>')
+             f'<div style="overflow: hidden; padding: 0 12px"><table class="tbl" style="table-layout: fixed"><colgroup><col style="width: 150px"><col style="width: 90px"><col style="width: 200px"><col></colgroup><thead><tr><th>Kind</th><th>Entry</th><th>Endpoint</th><th>What happened</th></tr></thead><tbody>{rows}</tbody></table></div></section>')
     body = explorer(t, key, 'overview', tab_overview(), keystrip_on=False)
     return body + panel + keystrip()
 
 
-def overlay_export(t, success=False):
+def overlay_export(t, success=False, state=None):
+    if state in ('writing', 'failed'):
+        files = [('checkout-session.openapi.json', 'written · 212 KB', 'done'), ('checkout-session.openapi.yaml', 'writing…' if state == 'writing' else 'not written', 'run' if state == 'writing' else 'fail'),
+                 ('checkout-session.md', 'waiting' if state == 'writing' else 'not written', 'wait')]
+        mark = {'done': ico('check'), 'run': '<span class="pole-mini"></span>', 'fail': '<b class="t5">×</b>', 'wait': '<span class="muted">–</span>'}
+        fl = ''.join(f'<div style="display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule)">{mark[k]}<span class="data">{n}</span><span class="muted" style="font-size: 12px">{s}</span></div>' for n, s, k in files)
+        if state == 'writing':
+            inner = ('<header><h2 class="h-title">Writing 3 files</h2><span class="muted">1 of 3 done</span></header>'
+                     f'<div style="padding: 14px 20px">{fl}</div><footer><span class="btn">Cancel</span><span class="btn btn-primary is-disabled" aria-busy="true"><span class="pole-mini"></span><span class="lbl">Writing…</span></span></footer>')
+        else:
+            inner = ('<header><h2 class="h-title">Export stopped</h2><span class="muted">1 of 3 files written</span></header>'
+                     f'<div style="padding: 14px 20px; display: flex; flex-direction: column; gap: 10px">{fl}'
+                     '<div class="banner error" role="alert"><span class="glyph">×</span><span><b>Could not write checkout-session.openapi.yaml:</b> access to the folder was denied. '
+                     'Nothing was overwritten; the JSON file stays.</span></div></div>'
+                     '<footer><span class="btn">Close</span><span class="btn">Choose folder…</span><span class="btn btn-primary">Retry 2 files</span></footer>')
+        return (f'<div class="scrim"></div><div role="dialog" aria-modal="true" aria-label="Export" class="dialog reg" style="position: absolute; left: 50%; top: 64px; transform: translateX(-50%); width: 560px">'
+                + regmarks() + inner + '</div>')
     if success:
         files = [('checkout-session.openapi.json', '212 KB'), ('checkout-session.openapi.yaml', '168 KB'), ('checkout-session.md', '96 KB')]
         fl = ''.join(f'<div style="display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule)">{ico("file")}<span class="data">{n}</span><span class="data muted">{s}</span></div>' for n, s in files)
@@ -677,7 +723,7 @@ def screen_key_page(t, key):
             f'<div><div class="cap">Presence</div><div style="display: flex; gap: 14px; align-items: center; margin-top: 6px">{pie(1, 4)}{pie(2, 4)}{pie(3, 4)}{pie(4, 4)}{pie(1, 100, True)}</div>'
             '<p class="muted" style="font-size: 12.5px; margin: 6px 0 0">Share of samples a property or parameter appeared in. A dotted ring means one sample.</p></div>'
             '<div><div class="cap">Find number</div><div style="margin-top: 6px"><span class="fn tag">№ 0142</span></div><p class="muted" style="font-size: 12.5px; margin: 6px 0 0">The entry\'s position in the HAR file, counted from 1. The same number appears in exports and diagnostics.</p></div>'
-            f'<div><div class="cap">Methods, without colour</div><div style="margin-top: 6px">{meth}</div><p class="muted" style="font-size: 12.5px; margin: 6px 0 0">Weight and slant tell them apart; tint is a second cue.</p></div>'
+            f'<div><div class="cap">Methods</div><div style="margin-top: 6px">{meth}</div><p class="muted" style="font-size: 12.5px; margin: 6px 0 0">The method is always its word. Weight marks writes (POST, PUT, PATCH, DELETE bold; GET, HEAD, OPTIONS regular), slant marks partial or meta methods (PATCH, HEAD, OPTIONS), DELETE is letter-spaced; tint is never needed.</p></div>'
             f'<div><div class="cap">Status classes</div><div style="margin-top: 6px; display: flex; gap: 6px">{st}</div></div>'
             f'<div><div class="cap">Traffic class (inferred label)</div><div style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap">{tc}</div></div>'
             '</aside></main>')
@@ -810,7 +856,7 @@ def sheet_data(t, key):
             f'<section style="grid-column: 1 / -1"><div class="cap" style="padding-bottom: 6px">Chips · traffic class (an inferred label: dashed)</div>{chips_t}</section>'
             f'<section><div class="cap" style="padding-bottom: 6px">List row</div><div style="display: flex; flex-direction: column; gap: 4px">{lrows}</div></section>'
             f'<section><div class="cap" style="padding-bottom: 6px">Table row</div>{trows}</section>'
-            f'<section><div class="cap" style="padding-bottom: 6px">Tree row</div>{tree}</section>'
+            f'<section style="grid-column: 1 / -1"><div class="cap" style="padding-bottom: 6px">Tree row</div>{tree}</section>'
             f'<section><div class="cap" style="padding-bottom: 6px">Code viewer</div>{code}</section>'
             '<section><div class="cap" style="padding-bottom: 6px">Progress · ranging-pole bands, determinate</div><span class="pole" style="width: 320px"><b style="width: 36%"></b></span>'
             '<div class="data muted" style="font-size: 11.5px; margin-top: 4px">1,240 of 3,400 · bands move only with real progress</div></section>'
@@ -830,6 +876,7 @@ def boards():
         B += [
             (Board('S01-empty', 'Screen 01 · Empty', theme=t, page=pg), lambda t, k: screen_empty(t, k)),
             (Board('S02-import', 'Screen 02 · Import in progress', theme=t, page=pg), lambda t, k: screen_import(t, k)),
+            (Board('S02b-import-failed', 'Screen 02b · Import · stopped (error)', theme=t, page='states-' + t), lambda t, k: screen_import(t, k, failed=True)),
             (Board('S03-none', 'Screen 03 · Explorer · no endpoint selected', theme=t, page=pg), lambda t, k: screen_none(t, k)),
             (Board('S03a-overview', 'Screen 03a · Explorer · Overview', theme=t, page=pg), lambda t, k: screen_tab(t, k, 'overview', tab_overview())),
             (Board('S03b-parameters', 'Screen 03b · Explorer · Parameters', theme=t, page=pg), lambda t, k: screen_tab(t, k, 'parameters', tab_parameters())),
@@ -843,8 +890,12 @@ def boards():
             (Board('S03i-evidence', 'Screen 03i · Explorer · Evidence', theme=t, page=pg), lambda t, k: screen_tab(t, k, 'evidence', tab_evidence(t))),
             (Board('S04a-export', 'Screen 04a · Export dialog', theme=t, page=pg), lambda t, k: screen_tab(t, k, 'overview', tab_overview()) + overlay_export(t)),
             (Board('S04b-export-done', 'Screen 04b · Export · files written', theme=t, page=pg), lambda t, k: screen_tab(t, k, 'overview', tab_overview()) + overlay_export(t, True)),
+            (Board('S04c-export-writing', 'Screen 04c · Export · writing (loading)', theme=t, page='states-' + t), lambda t, k: screen_tab(t, k, 'overview', tab_overview()) + overlay_export(t, state='writing')),
+            (Board('S04d-export-failed', 'Screen 04d · Export · write failed (error)', theme=t, page='states-' + t), lambda t, k: screen_tab(t, k, 'overview', tab_overview()) + overlay_export(t, state='failed')),
             (Board('S05a-key-popover', 'Screen 05a · Key · popover', theme=t, page=pg), lambda t, k: explorer(t, k, 'parameters', tab_parameters(), key_open=True, keystrip_on=False) + overlay_key(t)),
             (Board('S05b-key-page', 'Screen 05b · Key · reference page', theme=t, page=pg), lambda t, k: screen_key_page(t, k)),
+            (Board('S01b-drop-over', 'State 01b · File dragged over the drop zone', theme=t, page='states-' + t), lambda t, k: screen_empty(t, k, dragover=True)),
+            (Board('S06j-several-origins', 'State 06j · Several origins (all shown, grouped)', theme=t, page='states-' + t), lambda t, k: screen_none(t, k, variant='origins')),
             (Board('S06a-invalid-file', 'State 06a · Invalid file', theme=t, page='states-' + t), lambda t, k: screen_empty(t, k, 'invalid')),
             (Board('S06b-file-too-large', 'State 06b · File too large', theme=t, page='states-' + t), lambda t, k: screen_empty(t, k, 'large')),
             (Board('S06c-no-endpoints', 'State 06c · No endpoints discovered', theme=t, page='states-' + t), lambda t, k: screen_none(t, k, variant='noendpoints')),
@@ -858,7 +909,7 @@ def boards():
             (Board('T01-tokens', 'Tokens', h=1180, theme=t, page='system-' + t), lambda t, k: sheet_tokens(t, k)),
             (Board('C01-controls', 'Components · controls (all states)', h=700, theme=t, page='system-' + t), lambda t, k: sheet_controls(t, k)),
             (Board('C02-overlays', 'Components · overlays and feedback', h=780, theme=t, page='system-' + t), lambda t, k: sheet_overlays(t, k)),
-            (Board('C03-data', 'Components · data', h=1060, theme=t, page='system-' + t), lambda t, k: sheet_data(t, k)),
+            (Board('C03-data', 'Components · data', h=1180, theme=t, page='system-' + t), lambda t, k: sheet_data(t, k)),
             (Board('M01-min-parameters', 'Min window 1024x640 · Parameters', w=1024, h=640, theme=t, page='min-' + t), lambda t, k: screen_tab(t, k, 'parameters', tab_parameters(), compact=True, side_w=280)),
             (Board('M02-min-request', 'Min window 1024x640 · Request', w=1024, h=640, theme=t, page='min-' + t), lambda t, k: screen_tab(t, k, 'request', tab_request(t), compact=True, side_w=280)),
         ]

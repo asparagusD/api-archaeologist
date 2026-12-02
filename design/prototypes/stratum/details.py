@@ -175,10 +175,9 @@ def details():
                'Fills only for state dots and the theme half. No icon tiles, no emoji.</p>'
                f'<div style="display: flex; flex-wrap: wrap; gap: 12px 4px; color: var(--ink)">{icons1}</div>'
                f'<div style="display: flex; gap: 20px; color: var(--ink)">{icons4}</div>'
-               '<p class="note"><b style="color: var(--ink)">Section mark.</b> A square cut into three strata, drawn in the line grammar itself: an observed layer (solid rule), an inferred layer '
-               '(dashed rule) and a withheld layer (hatched). It is the app\'s idea in one glyph: not a trowel, a magnifying glass or a pair of braces. '
-               'At 16 px the hatch is three short strokes clear of the rules and the dashed rule starts and ends on a dash. The stroke is held at 1 px up to 32 px '
-               '(non-scaling) and is size/32 above.</p>'
+               '<p class="note"><b style="color: var(--ink)">Section mark.</b> A square section through stepped strata: a stratum boundary with a cut, and a filled base layer. '
+               'Solid lines only: the grammar is never used as ornament (CD1.4), and three level bars were dropped because they read as a menu icon. '
+               'Not a trowel, a magnifying glass or a pair of braces. The stroke is held at 1 px up to 32 px (non-scaling) and is size/32 above.</p>'
                f'<div style="display: flex; gap: 28px; align-items: flex-end">{marks}{labelled("16 px at 800 %", spec(8, 16, 16, B.mark(16), grid=True))}</div></section>')
 
     # F. Type

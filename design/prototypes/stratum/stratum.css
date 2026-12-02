@@ -16,7 +16,7 @@
   --accent-hover: #982E14;
   --accent-ink: #FFF8F2;
   --accent-wash: #F2E0D6; /* selected row */
-  --s2: #2A4B26; --s3: #3C5D78; --s4: #8E6210; --s5: #7A1F2B;
+  --s2: #2A4B26; --s3: #3C5D78; --s4: #7A540D; --s5: #7A1F2B;
   --warn-wash: #F4E8CC; --error-wash: #F2DCDC; --info-wash: #E2E6E6;
   --scrim: rgba(243, 240, 232, 0.78);
   --method-tint-post: #5E4716; --method-tint-del: #6E2A1A;
@@ -57,7 +57,7 @@
   --s2: #B5D19A; --s3: #8FB3CF; --s4: #D9A53F; --s5: #F8CDD2;
   --warn-wash: #33291A; --error-wash: #36201F; --info-wash: #222826;
   --scrim: rgba(28, 24, 20, 0.80);
-  --method-tint-post: #E7C98F; --method-tint-del: #E8A08B;
+  --method-tint-post: #E7C98F; --method-tint-del: #ECE5D8; /* dark DELETE stays ink: the salmon sat next to the accent */
 }
 .st *, .st *::before, .st *::after { box-sizing: border-box; }
 @media (prefers-reduced-motion: reduce) {
@@ -170,11 +170,11 @@
 .dialog > header { display: flex; align-items: baseline; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--rule); }
 .dialog > footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--rule); }
 .scrim { position: absolute; inset: 0; background: var(--scrim); }
-.toast { display: inline-flex; align-items: center; gap: 12px; background: var(--ink); color: var(--surface); padding: 8px 12px; border-radius: var(--r-control); }
-.toast .btn { height: 22px; background: transparent; color: var(--surface); border-color: var(--surface); }
-.banner { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border: 1px solid var(--ink-border); background: var(--info-wash); }
-.banner.warn { background: var(--warn-wash); border-color: var(--s4); }
-.banner.error { background: var(--error-wash); border-color: var(--s5); }
+.toast { display: inline-flex; align-items: center; gap: 12px; background: var(--surface); color: var(--ink); padding: 8px 12px; border: 1px solid var(--ink); border-radius: 0; } /* a printed slip, not a dark pill */
+.toast .btn { height: 22px; }
+.banner { display: flex; align-items: flex-start; gap: 10px; padding: 8px 2px; border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: transparent; } /* a ruled note, not an alert box */
+.banner.warn .glyph { color: var(--s4); }
+.banner.error .glyph { color: var(--s5); } .banner.error { border-top-color: var(--s5); }
 .banner .glyph { font: 600 12px/18px var(--font-data); min-width: 14px; }
 
 /* ---------- Chips ---------- */
@@ -205,7 +205,7 @@
 .pie { width: 14px; height: 14px; flex: none; }
 .dist { display: flex; height: 6px; border: 1px solid var(--ink); background: var(--surface); }
 .dist > i { display: block; height: 100%; }
-.dist.lg { height: 10px; }
+.dist.lg { height: 6px; } /* status must not outrank the endpoint */
 
 /* ---------- Rows ---------- */
 .lrow { display: grid; grid-template-columns: 50px minmax(0, 1fr) 42px 40px 18px; align-items: center; gap: 8px; height: var(--row-h); padding: 0 16px 0 14px; border-bottom: 1px solid var(--rule); border-left: 2px solid transparent; color: var(--ink); text-decoration: none; }
@@ -301,3 +301,40 @@ a.red, button.red { height: 24px; cursor: default; text-decoration: none; color:
 .lrow, .trow, .tbl tr { transition: none; } /* hovered hundreds of times a day: no animation */
 .ring { flex: none; }
 .st a { text-decoration: none; } /* underlines belong to the grammar; links are recognised by context and focus */
+
+/* ---------- Critique pass (CD1.4) ---------- */
+.evline { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--ink); }
+.evline b { font-weight: var(--fw-semibold); }
+.evline span { color: var(--ink-2); font-family: var(--font-data); font-size: 12px; }
+.chip.toggle { color: var(--ink-2); border-color: var(--ink-2); } /* unpressed is not disabled: 4.5:1 text, 3:1 edge */
+.chip.toggle.pressed { color: var(--ink); border-color: var(--ink); background: var(--surface); box-shadow: inset 0 -2px 0 var(--ink); } /* pressed: an ink baseline, no fill */
+.tab .tn { font: 400 11px/1 var(--font-data); color: var(--ink-2); margin-right: 2px; }
+.tab.on .tn { color: var(--accent); }
+.note-row { display: flex; align-items: center; gap: 10px; padding: 4px 0 10px; font-size: 12.5px; color: var(--ink-2); }
+.note-row .glyph { display: inline-flex; }
+.stratum { display: grid; grid-template-columns: 56px minmax(0, 220px) 1fr 52px; gap: 10px; align-items: center; height: 22px; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+.stratum .band { height: 10px; display: block; }
+.stratum .band > i { display: block; height: 100%; background: var(--ink-2); }
+.stratum:hover .band > i, .stratum:focus-visible .band > i { background: var(--ink); }
+.evline { white-space: nowrap; }
+.compact .evline span:nth-of-type(n+2) { display: none; } /* at 1024 keep the level and the request count */
+
+/* ---------- Second-opinion fixes (CD1.4) ---------- */
+.stc { gap: 4px; } /* the gap separates the class digits */
+.code .red, .code a.red { height: 18px; }
+.code .btn-sm { height: 18px; padding: 0 6px; font-size: 11.5px; }
+.tab:focus-visible, .tab.is-focus-ring { outline-offset: 4px; }
+.tbl tr.is-kbd td:first-child { box-shadow: none; }
+.tbl tr.is-kbd { outline: 2px solid var(--accent); outline-offset: -2px; } /* one focus treatment everywhere: the ring */
+.btn.is-open.is-disabled { background: var(--surface); color: var(--ink-3); border-color: var(--rule); }
+.context-line { margin: 22px 0 0; max-width: 760px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8px 0; }
+.context-line .data { color: var(--ink); }
+.demo-step { border: 1px solid var(--rule); background: var(--surface); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.demo-cap { margin-top: auto; font-size: 11px; color: var(--ink-2); }
+.dragover { outline: 2px solid var(--accent); outline-offset: 4px; background: var(--accent-wash) !important; }
+.origin-head { display: flex; justify-content: space-between; padding: 8px 16px 4px 14px; border-bottom: 1px solid var(--ink); font-size: 12px; }
+.lrow.compact { grid-template-columns: 40px minmax(0, 1fr) 34px 36px 16px; }
+.lrow { gap: 6px; }
+.lrow.compact { grid-template-columns: 40px minmax(0, 1fr) 38px 34px 16px; }
+.lrow.compact .stc { gap: 2px; }
+.lrow.compact > .p { font-size: 11.5px; }

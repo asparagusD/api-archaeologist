@@ -16,6 +16,14 @@
   "page": "flow-light"
  },
  {
+  "file": "S02b-import-failed.dc.html",
+  "title": "Screen 02b · Import · stopped (error)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
   "file": "S03-none.dc.html",
   "title": "Screen 03 · Explorer · no endpoint selected",
   "w": 1280,
@@ -120,6 +128,22 @@
   "page": "flow-light"
  },
  {
+  "file": "S04c-export-writing.dc.html",
+  "title": "Screen 04c · Export · writing (loading)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S04d-export-failed.dc.html",
+  "title": "Screen 04d · Export · write failed (error)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
   "file": "S05a-key-popover.dc.html",
   "title": "Screen 05a · Key · popover",
   "w": 1280,
@@ -134,6 +158,22 @@
   "h": 800,
   "theme": "light",
   "page": "flow-light"
+ },
+ {
+  "file": "S01b-drop-over.dc.html",
+  "title": "State 01b · File dragged over the drop zone",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06j-several-origins.dc.html",
+  "title": "State 06j · Several origins (all shown, grouped)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
  },
  {
   "file": "S06a-invalid-file.dc.html",
@@ -243,7 +283,7 @@
   "file": "C03-data.dc.html",
   "title": "Components · data",
   "w": 1280,
-  "h": 1060,
+  "h": 1180,
   "theme": "light",
   "page": "system-light"
  },
@@ -278,6 +318,14 @@
   "h": 800,
   "theme": "dark",
   "page": "flow-dark"
+ },
+ {
+  "file": "S02b-import-failed.dark.dc.html",
+  "title": "Screen 02b · Import · stopped (error)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
  },
  {
   "file": "S03-none.dark.dc.html",
@@ -384,6 +432,22 @@
   "page": "flow-dark"
  },
  {
+  "file": "S04c-export-writing.dark.dc.html",
+  "title": "Screen 04c · Export · writing (loading)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S04d-export-failed.dark.dc.html",
+  "title": "Screen 04d · Export · write failed (error)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
   "file": "S05a-key-popover.dark.dc.html",
   "title": "Screen 05a · Key · popover",
   "w": 1280,
@@ -398,6 +462,22 @@
   "h": 800,
   "theme": "dark",
   "page": "flow-dark"
+ },
+ {
+  "file": "S01b-drop-over.dark.dc.html",
+  "title": "State 01b · File dragged over the drop zone",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06j-several-origins.dark.dc.html",
+  "title": "State 06j · Several origins (all shown, grouped)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
  },
  {
   "file": "S06a-invalid-file.dark.dc.html",
@@ -507,7 +587,7 @@
   "file": "C03-data.dark.dc.html",
   "title": "Components · data",
   "w": 1280,
-  "h": 1060,
+  "h": 1180,
   "theme": "dark",
   "page": "system-dark"
  },

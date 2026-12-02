@@ -15,7 +15,7 @@ CD1.2. Direction A "Survey sheet" with the borrowings in [DIRECTION.md](DIRECTIO
 | Ink / ink-2 / ink-3 | `#1F1A15` / `#5A5046` / `#8F8474` | `#ECE5D8` / `#A89C8A` / `#6E6254` | ink-3 is for disabled text only |
 | Control border / rule | `#4A4138` / `#CFC7B8` | `#BDB1A0` / `#3A322A` | The rule colour never carries the grammar |
 | Accent (survey vermilion) | `#B4391B`, hover `#982E14`, wash `#F2E0D6` | `#E0704F`, hover `#EB8868`, wash `#3A241B` | Only for focus, selection and the one primary action |
-| Status 2xx / 3xx / 4xx / 5xx | `#2A4B26` / `#3C5D78` / `#8E6210` / `#7A1F2B` | `#B5D19A` / `#8FB3CF` / `#D9A53F` / `#F8CDD2` | Always shown with its number or class digit, never colour alone |
+| Status 2xx / 3xx / 4xx / 5xx | `#2A4B26` / `#3C5D78` / `#7A540D` / `#7A1F2B` | `#B5D19A` / `#8FB3CF` / `#D9A53F` / `#F8CDD2` | Always shown with its number or class digit, never colour alone |
 
 - **Type:**
   - IBM Plex Sans 13/1.4 for UI, with weights 400, 500 and 600.
@@ -153,13 +153,26 @@ The large-scale sheet is `D01-details` on [Stratum Details and Motion](https://c
 - Straight strokes sit on half-pixels so they land on one device pixel at 100%.
 - Fills appear only for state dots and the theme half.
 
-**Section mark:** a square cut into three strata, drawn in the grammar itself (a solid rule, a dashed rule that starts and ends on a dash, and three short hatch strokes clear of the rules). It is not a trowel, a magnifying glass or a pair of braces. The stroke is held at 1 px up to 32 px (non-scaling), and is size/32 above.
+**Section mark:** a square section through stepped strata: a stratum boundary with a cut, and a filled base layer. It uses solid lines only. The CD1.3 version used the grammar as ornament, and the CD1.4 critique also found that level bars read as a menu icon. It is not a trowel, a magnifying glass or a pair of braces. The stroke is held at 1 px up to 32 px (non-scaling), and is size/32 above.
 
 **Type:**
 - The mono method and the serif title share a baseline.
 - Icons sit 0.5 px low next to 13 px text.
 - All data figures are tabular.
 - Minimum sizes: 11 px anywhere (captions, keyboard hints, chain labels, chips); the find number is 11.5 px; table and code data is 12 px. The CD1.2 chain labels were 10 px and are fixed.
+
+## Critique pass (CD1.4)
+
+See [CRITIQUE-0.md](CRITIQUE-0.md). These changes affect the system:
+
+- **Hierarchy:** the endpoint title is 30 px, with an evidence line under it; the method box in the path chain is outlined; method filters are toggles (pressed = an ink baseline); the status bar is 6 px.
+- **Notes and banners:** ruled notes with hairlines above and below, no wash fill. The glyph carries the class colour.
+- **Tabs:** numbered 1–7 (Alt+number); the current tab's number and underline are vermilion.
+- **Toast:** a printed slip (surface ground, 1 px ink frame, square corners).
+- **No endpoint selected:** a context line and a section drawing of the capture (one layer per endpoint, length = requests on a log scale).
+- **New states:** `S01b` drop-over (accent ring), `S02b` import stopped, `S04c` export writing, `S04d` export failed, `S06j` several origins.
+- **Methods:** the method is always its word. Weight marks writes, slant marks PATCH, HEAD and OPTIONS, and DELETE is letter-spaced; tint is optional. Dark DELETE is ink.
+- **Status class digits** are separated by a gap. At 1024 wide, sidebar paths are 11.5 px.
 
 ## Fonts (to bundle in C8)
 
