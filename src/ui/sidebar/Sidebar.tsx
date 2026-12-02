@@ -196,7 +196,9 @@ export function Sidebar(props: Props) {
         </label>
       </div>
       <p className="sidebar-count">
-        <span>
+        {/* A status message (C11.1, WCAG 4.1.3): the count after each filter change is
+            announced politely, without moving focus out of the search field. */}
+        <span role="status">
           {rows.length === inScope
             ? `${count(inScope)} ${inScope === 1 ? "endpoint" : "endpoints"}`
             : `${count(rows.length)} of ${count(inScope)} endpoints`}

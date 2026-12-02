@@ -84,6 +84,8 @@ describe("Sidebar search, filters and sort (SPEC F3)", () => {
     fireEvent.change(search(), { target: { value: "post" } });
     expect(listed()).toEqual(["orders"]);
     expect(countLine()).toMatch(/^1 of 3 endpoints/);
+    // Announced as a status message (WCAG 4.1.3), so a screen reader hears the new count.
+    expect(screen.getByRole("status").textContent).toBe("1 of 3 endpoints");
     fireEvent.change(search(), { target: { value: "search.example" } });
     expect(listed()).toEqual(["search"]);
   });
