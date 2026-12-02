@@ -68,7 +68,7 @@
 .reveal-track {
   box-sizing: border-box;
   border: var(--line-width) solid var(--rule);
-  border-radius: 50%;
+  border-radius: var(--r-round);
 }
 .reveal-half[data-half="r"] {
   clip-path: inset(0 0 0 50%);
@@ -81,7 +81,7 @@
   inset: 0;
   box-sizing: border-box;
   border: var(--bw-focus) solid var(--ink);
-  border-radius: 50%;
+  border-radius: var(--r-round);
   transform: rotate(0deg);
   transition: transform var(--dur-drain) var(--ease-out);
 }

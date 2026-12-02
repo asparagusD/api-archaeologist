@@ -663,6 +663,10 @@ Gate: G6
     and the minors listed. Commit faa2de0 carries the wrong message (C10.7e's); it is C10.7f.
   - Final screenshots: docs/screenshots/ (six files, the Explorer, Export, Key, 1024, grammar 4x).
 - [ ] C10.G gate G6
+  - C10.Ga: the gate's token search found durations in src/ui (the demo's frame holds, the
+    reveal's "fetching" delay and countdown tick) and three `border-radius: 50%` circles. Moved to
+    src/motion/timing.ts and `--r-round`; tokens.test.ts now fails on either. Kept outside: the
+    download revoke delay in src/platform/browser.ts (browser plumbing, not design).
 
 ## C11 release
 

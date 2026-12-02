@@ -6464,6 +6464,11 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/import/demo/timeline.ts",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/import/excavation.ts",
       "to": "pkg:react",
       "kind": "import"
@@ -6817,6 +6822,11 @@
       "from": "src/ui/reveal/RevealValue.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
     },
     {
       "from": "src/ui/reveal/RevealValue.tsx",

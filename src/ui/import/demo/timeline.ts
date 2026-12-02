@@ -1,6 +1,7 @@
 // The empty-state demo's script (C10.5a, MOTION.md storyboard 6): each step is a whole frame of
 // the scene and how long it holds before the next. Transitions between frames are CSS on
 // transform and opacity with named tokens; this file only decides what shows and when.
+import { DEMO_HOLD_MS as H } from "../../../motion/timing";
 
 /** Where the cursor points. Each name is a `data-demo-target` in the scene. */
 export type DemoTarget = "rest" | "export" | "item" | "file" | "drop";
@@ -43,20 +44,20 @@ function build(): readonly { frame: DemoFrame; hold: number }[] {
     f = at(patch, f);
     steps.push({ frame: f, hold });
   };
-  step({}, 800);
-  step({ cursor: "export", hover: "export" }, 700);
-  step({ pressed: true }, 160);
-  step({ pressed: false, menu: true }, 500);
-  step({ cursor: "item", hover: "item" }, 700);
-  step({ pressed: true }, 160);
-  step({ pressed: false, menu: false, hover: null, download: true }, 800);
-  step({ cursor: "file" }, 700);
-  step({ pressed: true }, 200);
-  step({ carry: true, cursor: "drop" }, 1300);
-  step({ over: true }, 400);
-  step({ carry: false, pressed: false, over: false, download: false, dropped: true }, 600);
-  step({ cursor: "rest" }, 2600);
-  step({ dropped: false }, 700);
+  step({}, H.rest);
+  step({ cursor: "export", hover: "export" }, H.point);
+  step({ pressed: true }, H.click);
+  step({ pressed: false, menu: true }, H.menu);
+  step({ cursor: "item", hover: "item" }, H.point);
+  step({ pressed: true }, H.click);
+  step({ pressed: false, menu: false, hover: null, download: true }, H.saved);
+  step({ cursor: "file" }, H.point);
+  step({ pressed: true }, H.grab);
+  step({ carry: true, cursor: "drop" }, H.carry);
+  step({ over: true }, H.over);
+  step({ carry: false, pressed: false, over: false, download: false, dropped: true }, H.open);
+  step({ cursor: "rest" }, H.read);
+  step({ dropped: false }, H.reset);
   return steps;
 }
 

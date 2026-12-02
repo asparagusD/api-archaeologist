@@ -105,7 +105,7 @@
 .demo-record {
   width: var(--size-swatch);
   height: var(--size-swatch);
-  border-radius: 50%;
+  border-radius: var(--r-round);
   background: var(--s5);
 }
 .demo-filter {

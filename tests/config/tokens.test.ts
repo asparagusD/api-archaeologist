@@ -46,6 +46,7 @@ const PLAIN: Record<string, string> = {
   "sp-9": "48px",
   "r-control": "2px",
   "r-data": "0",
+  "r-round": "50%",
   "bw-hair": "1px",
   "bw-focus": "2px",
   "focus-offset": "2px",
@@ -152,10 +153,30 @@ describe("tokens only", () => {
     expect(css.map(([f]) => f)).toContain("src/styles/index.css");
   });
 
-  it.each(css)("%s has no colour literal, px, ms or dashed/dotted border", (_f, text) => {
+  it.each(css)("%s has no colour literal, px, ms, % radius or dashed/dotted border", (_f, text) => {
     const code = text.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(code).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch)\(/i);
     expect(code).not.toMatch(/\d(px|ms)\b|\d\s*s\b/);
+    expect(code).not.toMatch(/border-radius:\s*[\d.]+%/);
     expect(code).not.toMatch(/\b(dashed|dotted)\b/);
+  });
+
+  // Gate G6: durations and delays the UI waits for live in src/motion (timing.ts, tokens.ts);
+  // the engine's policy owns its own thresholds. The download revoke delay is browser plumbing.
+  const PLUMBING = ["src/platform/browser.ts"];
+  const scripts = listFiles("src").filter(
+    (f) =>
+      /\.(ts|tsx)$/.test(f) &&
+      !/\.(test|fake)\.tsx?$/.test(f) &&
+      !f.startsWith("src/motion/") &&
+      !f.startsWith("src/engine/") &&
+      !PLUMBING.includes(f),
+  );
+
+  it.each(scripts)("%s declares no duration or delay literal", (f) => {
+    const code = readText(f);
+    expect(code).not.toMatch(/_MS\s*=\s*\d/);
+    expect(code).not.toMatch(/setTimeout\([^;]*,\s*\d[\d_]*\s*\)/);
+    expect(code).not.toMatch(/\bstep\([^;]*,\s*\d{2,}\)/);
   });
 });

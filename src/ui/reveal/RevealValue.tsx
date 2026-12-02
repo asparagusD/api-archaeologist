@@ -11,10 +11,7 @@ import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "rea
 import type { FieldRef, RevealedValue } from "../../engine/view/types";
 import { Withheld } from "../primitives/Evidence";
 import { RevealContext } from "./RevealContext";
-
-/** MOTION.md storyboard 3: no reply after this long reads "fetching" (display only). */
-const FETCHING_AFTER_MS = 150;
-const SECOND_MS = 1_000;
+import { COUNTDOWN_TICK_MS, FETCHING_AFTER_MS } from "../../motion/timing";
 
 type State =
   | { kind: "idle" }
@@ -110,7 +107,7 @@ export function RevealValue({ entryId, field, size = "code" }: Props) {
         }
         return { ...s, left: s.left - 1 };
       });
-    }, SECOND_MS);
+    }, COUNTDOWN_TICK_MS);
     return () => clearInterval(id);
   }, [ticking]);
 

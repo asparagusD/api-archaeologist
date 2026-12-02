@@ -97,6 +97,8 @@
   /* ---------- Radius, borders, focus ---------- */
   --r-control: 2px;
   --r-data: 0;
+  /* Circles only: the demo's record dot and the reveal hold ring. */
+  --r-round: 50%;
   --bw-hair: 1px;
   --bw-focus: 2px;
   --focus-offset: 2px;
