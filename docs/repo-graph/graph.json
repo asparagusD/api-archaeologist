@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2946,
+  "fileCount": 2951,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -632,6 +632,18 @@
       "purpose": "Verbatim copy of the taste skill Stop hook removed in C0.2; C8.1 decided it stays removed (ADR-0025)."
     },
     {
+      "id": "docs/media/demo.apng.png",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "README animation (APNG): drop a capture, endpoints, the template reconstructed, a withheld cookie, export (npm run demo:readme)."
+    },
+    {
+      "id": "docs/media/demo.png",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "README still: the reconstructed /api/orders/{id} template in the real app (written by npm run demo:readme)."
+    },
+    {
       "id": "docs/repo-graph/REPO_MAP.md",
       "type": "file",
       "layer": "docs",
@@ -711,6 +723,11 @@
     },
     {
       "id": "node:url",
+      "type": "builtin",
+      "layer": "external"
+    },
+    {
+      "id": "node:zlib",
       "type": "builtin",
       "layer": "external"
     },
@@ -2441,6 +2458,12 @@
       "purpose": "Config-test helpers: read repo files from the repository root and parse a Tauri CSP (string or directive map) into directive to sources."
     },
     {
+      "id": "tests/config/readmeDemo.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Checks the README demo tool stays out of src/ and the production bundle, and the APNG writer chunk order and delays."
+    },
+    {
       "id": "tests/config/storage.test.ts",
       "type": "file",
       "layer": "tests",
@@ -2722,6 +2745,18 @@
       "type": "file",
       "layer": "tools",
       "purpose": "npm run analyze CLI: runs the engine analyze (openCapture plus endpoint grouping) in plain Node on a HAR file and prints the session summary or read error and endpoint rows as key-sorted JSON or a --summary table; --explain prints the rules and find numbers behind matching candidates; value-free; imports only the engine and node built-ins. --out <folder> writes the default export bundle (never overwriting) and prints value-free report counts."
+    },
+    {
+      "id": "tools/demo/apng.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Dependency-free APNG writer: reuses same-sized PNG frames (IDAT/fdAT) under acTL and fcTL chunks."
+    },
+    {
+      "id": "tools/demo/readme.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "npm run demo:readme: films the real app (production build, real worker, synthetic shop capture) and writes the README still and APNG to docs/media."
     },
     {
       "id": "tools/desktop/launch.ts",
@@ -7862,6 +7897,26 @@
       "kind": "import"
     },
     {
+      "from": "tests/config/readmeDemo.test.ts",
+      "to": "node:zlib",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/readmeDemo.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/readmeDemo.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/readmeDemo.test.ts",
+      "to": "tools/demo/apng.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/config/storage.test.ts",
       "to": "pkg:eslint",
       "kind": "import"
@@ -8604,6 +8659,41 @@
     {
       "from": "tools/cli/analyze.ts",
       "to": "src/engine/schema/schemaReport.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/apng.ts",
+      "to": "node:zlib",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "pkg:playwright-core",
+      "kind": "type-import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "tools/browser/harness.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "tools/demo/apng.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/demo/readme.ts",
+      "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
     },
     {

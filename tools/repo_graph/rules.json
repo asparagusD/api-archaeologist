@@ -61,6 +61,12 @@
       "from": ["src/**"],
       "except": ["src/**/*.test.ts", "src/**/*.test.tsx"],
       "to": ["tests/**"]
+    },
+    {
+      "id": "readme-demo-dev-only",
+      "description": "The README demo tool (tools/demo, ADR-0036) films the real app in development; nothing in src/ imports it, so the production bundle never holds it.",
+      "from": ["src/**"],
+      "to": ["tools/demo/**"]
     }
   ]
 }
