@@ -132,7 +132,7 @@ function setup(origins: SafeText[], outcomes: FileOutcome[][] = [], isDesktop = 
 }
 
 const box = (name: string | RegExp) => screen.getByRole<HTMLElement>("checkbox", { name });
-const examples = () => screen.getByRole<HTMLElement>("switch", { name: /real example values/i });
+const examples = () => screen.getByRole<HTMLElement>("switch", { name: "Include observed values" });
 const write = () => screen.getByRole<HTMLButtonElement>("button", { name: /^write \d+ files?$/i });
 
 describe("export dialog (C9.8)", () => {
@@ -167,7 +167,11 @@ describe("export dialog (C9.8)", () => {
   it("switching example values on shows the plain warning and asks for a new report", async () => {
     const s = setup([A]);
     await s.openDialog();
-    expect(screen.getByText(/5 parameters whose observed values are left out/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        '5 parameters whose observed values are left out: "Include observed values" is off',
+      ),
+    ).toBeTruthy();
     fireEvent.click(examples());
     await s.settle();
     const warning = screen.getByText(/names, emails or IDs/).closest(".banner") as HTMLElement;

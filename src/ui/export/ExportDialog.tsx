@@ -1,5 +1,5 @@
 // The export dialog (C9.8, SPEC F8, A7, ADR-0002, ADR-0032; handoff S04a, S04b, S04d). Choose:
-// origins (with several, none until the user picks), formats, "Include real example values"
+// origins (with several, none until the user picks), formats, "Include observed values"
 // (off on every opening and after every export, with a plain warning while on) and hidden traffic;
 // the engine's value-free report for exactly those choices; where files go; then Write. On the
 // desktop each file opens the native Save dialog, which asks before replacing a file, and a
@@ -69,7 +69,7 @@ const WRITTEN: readonly FileOutcome[] = ["saved", "downloaded"];
 
 function omittedLine(o: Report["omitted"][number]): string {
   return o.what === "observed-values"
-    ? `${plural(o.count, "parameter whose observed values are", "parameters whose observed values are")} left out (option off)`
+    ? `${plural(o.count, "parameter whose observed values are", "parameters whose observed values are")} left out: "Include observed values" is off`
     : `${plural(o.count, "entry", "entries")} ${OMITTED_TEXT[o.what]}`;
 }
 
@@ -90,7 +90,7 @@ function ReportView({ report, rows }: { report: Report; rows: readonly EndpointR
         <p>{plural(report.endpoints, "endpoint", "endpoints")}</p>
         <p className="section-caption">Values withheld</p>
         {byLocation.size === 0 ? (
-          <p>No value needed withholding in these files.</p>
+          <p>Nothing in these files needs withholding.</p>
         ) : (
           <>
             <ul className="export-list">
@@ -294,8 +294,8 @@ export function ExportDialog(props: ExportDialogProps) {
         ) : null}
         <p className="export-after">
           {written.values
-            ? `Real example values were included. "Include real example values" is off again.`
-            : "Real example values were not included."}
+            ? `Observed values were included. "Include observed values" is off again.`
+            : "Observed values were not included."}
           {written.bundle.report.redacted.length > 0
             ? " Withheld values were written as [REDACTED]."
             : null}
@@ -355,7 +355,7 @@ export function ExportDialog(props: ExportDialogProps) {
       </div>
       <div className="export-options">
         <Switch
-          label="Include real example values"
+          label="Include observed values"
           checked={values}
           onCheckedChange={(v) => setValues(v)}
         />

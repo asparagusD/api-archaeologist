@@ -1,6 +1,6 @@
 // Canary leak suite for exports (TEST_STRATEGY "Canary leak", T6, SPEC §9.4, gate G5): every file
 // of every export bundle of the secrets-everywhere fixture, and its report, carries no canary,
-// for every combination of options, real example values switched on included. A positive
+// for every combination of options, observed values switched on included. A positive
 // control proves the scan catches a leak in an export-sized text.
 import { describe, expect, it } from "vitest";
 import { analyze } from "../../src/engine/analyze.ts";
@@ -31,7 +31,7 @@ describe("canary harness on export bundles", () => {
     expect(scanOutputs(outputs, fixture).leaks).toEqual([]);
   });
 
-  it("shows the observed controls when real example values are on (over-redaction check)", () => {
+  it("shows the observed controls when observed values are on (over-redaction check)", () => {
     const bundle = exportBundle(input, {
       formats: ["markdown"],
       includeObservedValues: true,
