@@ -431,5 +431,12 @@
   "src/ui/evidence/evidence.css": "Evidence tab styles: strata frame and rows, footer with Jump to, the entry below, paths and diagnostics beside, one column below 1280 wide.",
   "src/ui/export/ExportDialog.tsx": "Export dialog: origins (none chosen while several), formats, Include real example values off on every opening and after every export with its warning, hidden traffic, the engine's report for those choices (endpoints, values withheld by location, left out and why, samples used), the destination in words, Write; then each file's outcome with Try again for the rest.",
   "src/ui/export/ExportDialog.test.tsx": "Export dialog tests: safe defaults, no origin chosen while several, the example-values warning and report request, the report following every option, the destination text, writing and resetting the option, failure with Try again for the rest, a declined replace, the browser build, Escape and focus return.",
-  "src/ui/export/export.css": "Export dialog styles: two-column choices and report, ruled options, destination, file outcomes."
+  "src/ui/export/export.css": "Export dialog styles: two-column choices and report, ruled options, destination, file outcomes.",
+  "docs/adr/ADR-0036-stageshow-demos.md": "Decision: hand-built looping empty-state demo on src/motion; the Stageshow kit only on a dev-only lab page for the README demo.",
+  "src/ui/import/demo/HarDemo.test.tsx": "Tests the empty-state demo: only the still under reduced motion, unmounted when hidden, Pause holds the loop.",
+  "src/ui/import/demo/HarDemo.tsx": "Empty-state demo wrapper: still frame at once, lazy live loop only when motion is allowed, visible and on screen.",
+  "src/ui/import/demo/HarDemoLive.tsx": "Lazy chunk that runs the empty-state demo loop over the scene; Pause holds it.",
+  "src/ui/import/demo/HarScene.tsx": "One frame of the empty-state demo: generic browser, Network panel HAR menu, download, drop area; cursor placed on measured targets.",
+  "src/ui/import/demo/demo.css": "Styles of the empty-state demo scene: Stratum tokens, transform and opacity transitions only.",
+  "src/ui/import/demo/timeline.ts": "The empty-state demo steps, its still frame and a pausable loop timer."
 }

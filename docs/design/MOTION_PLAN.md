@@ -56,7 +56,7 @@ Frequency is per working session (one capture explored for about an hour).
 | Toast | export finished | state indication | rare | yes | `--dur-enter`/`--dur-exit`, `--toast-rise` | dismiss during enter reverses | opacity only | C10.4b |
 | Sidebar sort † (ADR-0035) | the sort select changed with the pointer | spatial consistency | occasional | yes, rows and origin headers drawn in both orders, only when 40 or fewer move | `--dur-reorder`, `--ease-in-out`, `flipRows`, positions from `getBoundingClientRect` | a new sort starts from current positions | instant reorder | C10.4d |
 | Parameters and Headers sort † | pointer click on a column header | state indication: one chevron turns; the rows reorder at once | occasional | the arrow only | `--dur-slide` (reduced motion: it flips), `--ease-out`, `rotate` | transition retargets | the arrow flips at once | C10.4d |
-| Empty-state demo | empty screen shown | explanation: how to save a HAR | once per launch | yes, once, with pause and replay †; the handoff gap says it waits for a storyboard, so C10.5a writes that storyboard into MOTION.md before any code | `--ease-in-out` travel, `--dur-enter` fades; step holds become `--dur-demo-*` tokens in C10.5a | Pause holds; leaving the screen stops it | a still frame; the text steps carry it | C10.5a |
+| Empty-state demo † (ADR-0036) | empty screen shown | explanation: how to save a HAR | once per empty screen | yes, a loop of about 10 s with Pause (holds) and Play; storyboard 6 in MOTION.md | `--dur-demo-travel`, `--dur-demo-carry` (ease-in-out), `--dur-demo-fill`, `--dur-enter`, `--dur-exit`, `--dur-press`; holds in `DEMO_STEPS` | Pause holds; hidden or off screen unmounts it | the still frame; the text steps carry it | C10.5a |
 | README demo | — (outside the product) | explanation | — | yes (safe-to-cut 1) | the product's own, filmed | — | — | C10.5b |
 
 ## We will not animate
@@ -73,7 +73,7 @@ Frequency is per working session (one capture explored for about an hour).
 | Key strip hide, theme switch, sidebar resize, window buttons | Keyboard toggles, resizing and chrome colour. |
 | Numbers: counts, k of n, "hides in N s", status line, percentages | Numbers are text; they change, never tween. |
 | Export per-file outcomes, import failure and stopped screens, banners, diagnostics panel | Results and errors are read, not watched; they appear at once. |
-| Anything looping: shimmer, spinner, pulse, the 12 s schematic | Nothing moves without a real event. |
+| Anything looping: shimmer, spinner, pulse, the 12 s schematic (the empty-state demo excepted, ADR-0036) | Nothing moves without a real event. |
 
 ## Budgets and checks
 

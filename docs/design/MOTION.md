@@ -139,6 +139,36 @@ preview toggle.
 | Filter toggle | the chip fill (an opacity layer) changes; the list re-filters at once; pointer only (C10.4d) | chip 140 ms, list 0 ms | the same |
 | Sort | sidebar list: rows and origin headers drawn in both orders move to their new places (FLIP, rects measured), pointer only (C10.4d, ADR-0035); tables: the rows reorder at once and one chevron turns (`--dur-slide`) | 200 ms ease-in-out, only if 40 or fewer drawn rows move | an instant reorder; the arrow flips |
 
+### 6. Empty-state demo: saving a HAR (C10.5a, ADR-0036)
+
+- **Where:** the framed slot beside the three written steps on the empty screen. The steps carry
+  the meaning; the demo is decorative (`aria-hidden`), with a Pause button beside the heading.
+- **Scene:** a generic browser (URL `example.test`, synthetic) with DevTools docked right on the
+  Network panel; our drop area straddles the browser's left edge over page filler. Real words:
+  Network, two request names, the menu's "Import HAR…" and "Export HAR…", the file
+  `example.test.har`, "Drop a .har file here". The menu is generic: Chrome and Edge label it
+  "Export HAR (sanitized)…", Firefox "Save All as HAR" (checked 2026-12-03 in the Chromium
+  DevTools source and Firefox's netmonitor strings).
+- **Loop, about 10 s** (holds are `DEMO_STEPS` in `src/ui/import/demo/timeline.ts`):
+  1. rest 0.8 s; the cursor travels to the export button (`--dur-demo-travel`, ease-in-out);
+  2. press (`--dur-press`); the menu enters (`--dur-enter`); the cursor moves to "Export HAR…",
+     which highlights at once (colours never tween);
+  3. click: the menu leaves (`--dur-exit`), the browser's download list enters with the file;
+  4. the cursor takes the file and carries it onto the drop area (`--dur-demo-carry`,
+     ease-in-out); the drop area lights as the app's drop-over does (accent edge and wash, no
+     tween);
+  5. drop: the carried file fades into the drop area, which shows the name and a solid fill
+     (`--dur-demo-fill`, ease-out); the payoff holds 2 s;
+  6. reset with a seen cause: the opened file leaves the drop area (`--dur-exit`) and the cursor
+     travels back to rest.
+- **Stops:** the live demo is mounted only while the window is visible and the slot is on
+  screen; leaving unmounts it (the still stays), returning starts the loop from step 1. Pause
+  holds the current frame; Play resumes from it.
+- **Poster and still:** the menu open with "Export HAR…" highlighted under the cursor. It is the
+  reduced-motion frame, the frame while the live code loads, and the frame when hidden.
+- **Transform and opacity only;** the live code is a lazy chunk, so the import path never
+  waits on it.
+
 ## Not animated
 
 - arrow, Home, End and Page keys in lists, tables and trees;
@@ -158,6 +188,7 @@ One CSS rule at the end of `tokens.css` zeroes the distances and the pure-moveme
 |---|---|
 | Excavation | a 120 ms crossfade between layers; the Explorer appears at once |
 | Reconstruction | the resting block fades in once in 120 ms, frame already drawn, nothing moves |
+| Empty-state demo | the still frame only; the live code is never loaded |
 | Reveal | the ring still fills (it is a timer, not movement); the cover crossfades out in 120 ms |
 | Selection | a 120 ms crossfade, with no travel |
 | Micro-interactions | see the table above |

@@ -105,7 +105,7 @@ export function aboveSupportedText(g: DiagnosticGroup): string {
 }
 
 const REEXPORT =
-  "Re-export the HAR from the browser's network panel (Save all as HAR) and open it again.";
+  "Re-export the HAR from the browser's network panel (Export HAR, or Save All as HAR in Firefox) and open it again.";
 const RETRY = "Try opening the file again.";
 
 export interface ErrorText {

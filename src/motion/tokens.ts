@@ -31,6 +31,9 @@ export const DURATION = {
   outline: 150,
   hold: 600,
   crossfade: 120,
+  "demo-travel": 600,
+  "demo-carry": 1200,
+  "demo-fill": 1200,
 } as const;
 
 export type DurationName = keyof typeof DURATION;

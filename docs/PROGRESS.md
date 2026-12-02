@@ -631,6 +631,11 @@ Gate: G6
   - Not used: `/impeccable animate` or `delight`: MOTION_PLAN gives no moment in this group a
     delight budget.
 - [ ] C10.5 Stageshow demos
+  - C10.5a: the empty screen's slot plays a hand-built loop (about 10 s; ADR-0036 supersedes
+    ADR-0033's once-only demo): DevTools Network, the HAR menu, the download, a drag onto the drop
+    area. Pause holds it; hidden or off screen unmounts it; reduced motion renders only the still;
+    the loop driver is a lazy chunk. Step 3's copy now uses the real menu wording (Chromium
+    "Export HAR (sanitized)…", Firefox "Save All as HAR"). Kit not vendored (second opinion).
 - [ ] C10.6 motion review
 - [ ] C10.7 critique 2 + polish
 - [ ] C10.G gate G6

@@ -149,10 +149,13 @@
   --size-import-run: 764px; /* the phase list */
   --size-import-so-far: 340px; /* diagnostics so far */
   --size-dropzone: 248px; /* drop area height */
-  --size-howto-panel: 248px; /* one panel of the how-to drawing */
+  /* Empty-state demo (C10.5a, MOTION.md storyboard 6): the scene's height and its cursor. */
+  --size-demo: 288px;
+  --size-demo-cursor: 16px;
+  --size-demo-drop: 96px; /* the drop area drawn in the demo */
   --size-phase-label: 132px;
   --size-phase-meta: 96px;
-  --size-howto-bar: 6px; /* the request rows drawn in step 2 (solid fill, not a grammar line) */
+  --size-howto-bar: 6px; /* placeholder words drawn in the demo (solid fill, not a grammar line) */
   --measure-intro: 520px; /* intro paragraph */
   /* Endpoint list columns (C9.3, handoff S03 sidebar at 1280). */
   --size-col-method: 48px;
@@ -195,6 +198,9 @@
   --dur-outline: 150ms; /* one stroke of the reconstruction frame; the frame is two strokes */
   --dur-hold: 600ms; /* press-and-hold reveal */
   --dur-crossfade: 120ms; /* every reduced-motion replacement */
+  --dur-demo-travel: 600ms; /* empty-state demo: the cursor travels between targets */
+  --dur-demo-carry: 1200ms; /* empty-state demo: the file carried onto the drop area */
+  --dur-demo-fill: 1200ms; /* empty-state demo: the dropped file's fill */
   --stagger-row: 30ms;
   --rise: 4px; /* entering content rises this far */
   --toast-rise: 8px;

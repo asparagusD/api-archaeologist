@@ -1,0 +1,351 @@
+/* Empty-state demo (C10.5a, MOTION.md storyboard 6, ADR-0036). Stageshow's framing in Stratum's
+   look: a generic browser cut by the frame at its right and bottom, the app's drop area
+   straddling its left edge over page filler, no shadow (raised surfaces are an ink frame).
+   Transform and opacity only, on named tokens; colours change at once. Tokens only. */
+
+.demo-scene {
+  position: relative;
+  height: var(--size-demo);
+  overflow: hidden;
+  background: var(--sunken);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  user-select: none;
+}
+
+/* Placeholder words: solid blocks, the same weight as the text they stand for. */
+.demo-words {
+  display: block;
+  height: var(--size-howto-bar);
+  background: var(--rule);
+}
+.demo-words[data-w="s"] {
+  width: 22%;
+}
+.demo-words[data-w="m"] {
+  width: 44%;
+}
+.demo-words[data-w="l"] {
+  width: 70%;
+}
+
+/* ---------- The browser: one gutter from the top, cut by the frame at right and bottom ------- */
+.demo-browser {
+  position: absolute;
+  top: var(--sp-7);
+  left: 22%;
+  width: 90%;
+  bottom: calc(var(--sp-8) * -1);
+  display: grid;
+  grid-template-rows: var(--size-button) minmax(0, 1fr);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--ink-border);
+}
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  /* The frame cuts the last 12% of the browser: the download button stays in view. */
+  padding: 0 calc(14% + var(--sp-7)) 0 var(--sp-4);
+  border-bottom: var(--bw-hair) solid var(--rule);
+  color: var(--ink-2);
+}
+.demo-url {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-4);
+  font-family: var(--font-data);
+  color: var(--ink);
+  background: var(--sunken);
+  border-radius: var(--r-control);
+}
+.demo-download-icon {
+  display: inline-flex;
+}
+
+.demo-panes {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  min-height: 0;
+}
+.demo-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-5);
+}
+
+/* ---------- DevTools, docked right, on the Network panel ---------- */
+.demo-devtools {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--size-chip-sidebar) var(--size-chip-sidebar) minmax(0, 1fr);
+  border-left: var(--bw-hair) solid var(--rule);
+  min-width: 0;
+}
+.demo-tabs,
+.demo-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: 0 var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.demo-tabs .demo-words {
+  width: var(--size-rule-md);
+}
+.demo-tab {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+  border-bottom: var(--bw-focus) solid var(--accent);
+}
+.demo-record {
+  width: var(--size-swatch);
+  height: var(--size-swatch);
+  border-radius: 50%;
+  background: var(--s5);
+}
+.demo-filter {
+  flex: 1;
+  max-width: 30%;
+  height: var(--size-progress);
+  border: var(--bw-hair) solid var(--rule);
+}
+.demo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-button-sm);
+  height: calc(var(--size-chip-sidebar) - var(--sp-2));
+  color: var(--ink);
+  border: var(--bw-hair) solid transparent;
+  border-radius: var(--r-control);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.demo-button[data-hover],
+.demo-button[data-open] {
+  background: var(--sunken);
+  border-color: var(--ink-border);
+}
+.demo-button[data-pressed] {
+  transform: translateY(var(--press-travel));
+}
+
+/* The HAR menu under the export button: enters from its trigger. */
+.demo-menu {
+  position: absolute;
+  top: calc(var(--size-chip-sidebar) * 2);
+  left: calc(var(--sp-5) * 2 + var(--size-swatch));
+  z-index: 2;
+  display: grid;
+  min-width: 50%;
+  padding: var(--sp-2) 0;
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--ink);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(calc(var(--rise) * -1));
+  transform-origin: top left;
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    transform var(--dur-exit) var(--ease-out);
+}
+.demo-menu[data-open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--dur-enter);
+}
+.demo-item {
+  padding: var(--sp-2) var(--sp-5);
+  white-space: nowrap;
+}
+.demo-item[data-hover] {
+  background: var(--accent-wash);
+}
+
+.demo-rows {
+  display: grid;
+  align-content: start;
+}
+.demo-row {
+  display: grid;
+  grid-template-columns: 48% var(--size-col-status);
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--size-chip-sidebar);
+  padding: 0 var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.demo-name,
+.demo-status {
+  font-family: var(--font-data);
+  color: var(--ink);
+}
+.demo-row .demo-words:last-child {
+  width: 70%;
+}
+
+/* ---------- The browser's download list, under its download button ---------- */
+.demo-downloads {
+  position: absolute;
+  top: calc(var(--size-button) + var(--sp-2));
+  right: calc(14% + var(--sp-7));
+  z-index: 2;
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--ink);
+  opacity: 0;
+  transform: translateY(calc(var(--rise) * -1));
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    transform var(--dur-exit) var(--ease-out);
+}
+.demo-downloads[data-open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--dur-enter);
+}
+.demo-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--ink);
+}
+.demo-file[data-lifted] {
+  opacity: 0.4;
+}
+.demo-file-name {
+  font-family: var(--font-data);
+  white-space: nowrap;
+}
+
+/* ---------- The app's drop area, straddling the browser's left edge ---------- */
+.demo-drop {
+  position: absolute;
+  left: var(--sp-7);
+  bottom: var(--sp-7);
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  width: 38%;
+  height: var(--size-demo-drop);
+  padding: 0 var(--sp-5);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--ink);
+  color: var(--ink);
+}
+.demo-drop[data-over] {
+  background: var(--accent-wash);
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: calc(var(--bw-hair) * -1);
+}
+.demo-drop-title,
+.demo-drop-file {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-exit) var(--ease-out);
+}
+.demo-drop-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+}
+.demo-drop-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  opacity: 0;
+}
+.demo-drop[data-dropped] .demo-drop-title {
+  opacity: 0;
+}
+.demo-drop[data-dropped] .demo-drop-file {
+  opacity: 1;
+  transition-duration: var(--dur-enter);
+  /* After the carried file has faded into the area: one copy of the name at a time. */
+  transition-delay: var(--dur-exit);
+}
+/* The opened file's fill: solid ink along the foot, as the import's progress. */
+.demo-drop-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--size-status-bar);
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  transition: opacity var(--dur-exit) var(--ease-out);
+}
+.demo-drop[data-dropped] .demo-drop-fill {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform var(--dur-demo-fill) var(--ease-out),
+    opacity var(--dur-enter) var(--ease-out);
+}
+
+/* ---------- The carried file and the cursor: placed on measured targets ---------- */
+.demo-ghost,
+.demo-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.demo-scene[data-ready] .demo-ghost,
+.demo-scene[data-ready] .demo-cursor {
+  transition: transform var(--dur-demo-travel) var(--ease-in-out);
+}
+.demo-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--ink);
+  color: var(--ink);
+  opacity: 0;
+  /* The grab point sits a little inside the file's left end. */
+  transform: translate(
+    calc(var(--demo-file-x) - var(--sp-6)),
+    calc(var(--demo-file-y) - var(--sp-5))
+  );
+}
+.demo-scene[data-ready] .demo-ghost {
+  transition:
+    transform var(--dur-demo-travel) var(--ease-in-out),
+    opacity var(--dur-exit) var(--ease-out);
+}
+.demo-scene[data-ready] .demo-ghost[data-carry] {
+  opacity: 1;
+  transition:
+    transform var(--dur-demo-carry) var(--ease-in-out),
+    opacity var(--dur-enter) var(--ease-out);
+}
+.demo-rest {
+  position: absolute;
+  top: 44%;
+  right: 5%;
+  width: var(--size-swatch);
+  height: var(--size-swatch);
+}
+.demo-cursor {
+  width: var(--size-demo-cursor);
+  height: var(--size-demo-cursor);
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: var(--line-width);
+  stroke-linejoin: round;
+  transform: translate(var(--demo-cursor-x), var(--demo-cursor-y));
+}
+.demo-scene:not([data-placed]) .demo-cursor {
+  opacity: 0;
+}
+.demo-scene[data-ready] .demo-cursor[data-carry] {
+  transition-duration: var(--dur-demo-carry);
+}

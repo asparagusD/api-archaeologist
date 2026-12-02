@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2941,
+  "fileCount": 2946,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -267,7 +267,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C10 motion screenshots and frame-by-frame captures (before and after each animation), captured with Playwright MCP from synthetic captures only.",
-      "fileCount": 39
+      "fileCount": 37
     },
     {
       "id": "design/shots/c8/**",
@@ -534,6 +534,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "ADR-0035: builds the selection travel (click or Enter, never arrows or Space; mono copy to the title, no header rise) and the sidebar sort FLIP (pointer, 40 rows or fewer, rects measured, origin headers too), superseding ADR-0033 on both; tables keep the turning arrow."
+    },
+    {
+      "id": "docs/adr/ADR-0036-stageshow-demos.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: hand-built looping empty-state demo on src/motion; the Stageshow kit only on a dev-only lab page for the README demo."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -1911,6 +1917,42 @@
       "type": "file",
       "layer": "ui",
       "purpose": "The import in progress (S02) as excavation strata (C10.2): the file name, one row per phase from the store's phase log, each a cover with the live count (solid fill and percentage for a real count, running without a fill, waiting) that lifts when the worker reports the phase done and uncovers the phase's record (done with its time); Cancel import and the diagnostics-so-far count."
+    },
+    {
+      "id": "src/ui/import/demo/HarDemo.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the empty-state demo: only the still under reduced motion, unmounted when hidden, Pause holds the loop."
+    },
+    {
+      "id": "src/ui/import/demo/HarDemo.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Empty-state demo wrapper: still frame at once, lazy live loop only when motion is allowed, visible and on screen."
+    },
+    {
+      "id": "src/ui/import/demo/HarDemoLive.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Lazy chunk that runs the empty-state demo loop over the scene; Pause holds it."
+    },
+    {
+      "id": "src/ui/import/demo/HarScene.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "One frame of the empty-state demo: generic browser, Network panel HAR menu, download, drop area; cursor placed on measured targets."
+    },
+    {
+      "id": "src/ui/import/demo/demo.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Styles of the empty-state demo scene: Stratum tokens, transform and opacity transitions only."
+    },
+    {
+      "id": "src/ui/import/demo/timeline.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The empty-state demo steps, its still frame and a pausable loop timer."
     },
     {
       "id": "src/ui/import/excavation.ts",
@@ -6226,6 +6268,11 @@
     },
     {
       "from": "src/ui/import/EmptyScreen.tsx",
+      "to": "src/ui/import/demo/HarDemo.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/EmptyScreen.tsx",
       "to": "src/ui/importText.ts",
       "kind": "import"
     },
@@ -6278,6 +6325,86 @@
       "from": "src/ui/import/ImportView.tsx",
       "to": "src/worker/protocol.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "src/ui/import/EmptyScreen.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.test.tsx",
+      "to": "src/ui/import/demo/timeline.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "src/motion/reducedMotion.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "src/ui/import/demo/HarDemoLive.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "src/ui/import/demo/HarScene.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemo.tsx",
+      "to": "src/ui/import/demo/timeline.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemoLive.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemoLive.tsx",
+      "to": "src/ui/import/demo/HarScene.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarDemoLive.tsx",
+      "to": "src/ui/import/demo/timeline.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarScene.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/demo/HarScene.tsx",
+      "to": "src/ui/import/demo/timeline.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/import/demo/HarScene.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
     },
     {
       "from": "src/ui/import/excavation.ts",

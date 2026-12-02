@@ -1,6 +1,6 @@
 # ADR-0033: The C10 motion plan: what moves, what never does, and a pointer-only gate
 
-Superseded in part by ADR-0034 (the reconstruction's trigger and length) and ADR-0035 (selection travel and the list sort reorder are built).
+Superseded in part by ADR-0034 (the reconstruction's trigger and length) ADR-0035 (selection travel and the list sort reorder are built) and ADR-0036 (the empty-state demo loops).
 
 ## Context
 

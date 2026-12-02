@@ -1,14 +1,14 @@
 // The empty screen (C9.2, handoff S01, S01b, S06a, S06b): what a HAR file is, the drop area with
-// the real size limits, the privacy line, and how to save a HAR from a browser. The framed panel
-// beside the steps is the slot the C10.5 demo fills; until then it is a still drawing of the same
-// three steps the list below spells out (the handoff's 12 s loop has no storyboard yet). A failed
+// the real size limits, the privacy line, and how to save a HAR from a browser. A failed
 // import shows its error above the drop area. The file name is the user's own, shown as text.
+// The framed slot holds the looping demo of the same three steps (C10.5a, HarDemo).
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import type { ImportState } from "../../state/store";
 import { Banner } from "../primitives/Overlays";
 import { Button, Kbd } from "../primitives/Button";
 import { Icon } from "../primitives/Icon";
 import { displayName, errorText, formatSize } from "../importText";
+import { HarDemo, useDemoPlayback } from "./demo/HarDemo";
 
 export interface FileLimits {
   /** Files above this are refused before reading (SPEC §5.4). */
@@ -90,43 +90,31 @@ function DropZone({ limits, onChoose, focusOnMount }: Omit<Props, "failure">) {
   );
 }
 
+/** Menu wording checked 2026-12-03: Chromium DevTools "Export HAR (sanitized)…", Firefox
+ *  "Save All as HAR". */
 const STEPS = [
   "Open DevTools (F12) and the Network panel.",
   "Reload the page and use the site as usual.",
-  'Choose "Save all as HAR" in the Network panel.',
+  'Export the log: "Export HAR" in Chrome and Edge, "Save All as HAR" in Firefox.',
 ] as const;
 
-/** The three steps, drawn still in the app's own style; C10.5 puts the demo in this frame. */
+/** The demo and the three steps it shows. */
 function HowTo() {
   const headingId = useId();
+  const playback = useDemoPlayback();
   return (
     <section className="howto" aria-labelledby={headingId}>
-      <figure className="howto-frame" data-slot="demo" aria-hidden="true">
-        <div className="howto-panel">
-          <span className="howto-num">1</span>
-          <span className="howto-key">F12</span>
-          <span className="howto-cap">open DevTools</span>
-        </div>
-        <div className="howto-panel">
-          <span className="howto-num">2</span>
-          <span className="howto-rows">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
-          <span className="howto-cap">reload; requests appear</span>
-        </div>
-        <div className="howto-panel">
-          <span className="howto-num">3</span>
-          <span className="howto-save">Save all as HAR</span>
-          <span className="howto-cap">save the log</span>
-        </div>
-      </figure>
-      <h3 id={headingId} className="howto-title">
-        Save a HAR from your browser
-      </h3>
+      <HarDemo playback={playback} />
+      <div className="howto-head">
+        <h3 id={headingId} className="howto-title">
+          Save a HAR from your browser
+        </h3>
+        {playback.motion ? (
+          <Button size="sm" onClick={() => playback.setPaused(!playback.paused)}>
+            {playback.paused ? "Play demo" : "Pause demo"}
+          </Button>
+        ) : null}
+      </div>
       <ol className="howto-steps">
         {STEPS.map((s) => (
           <li key={s}>{s}</li>
