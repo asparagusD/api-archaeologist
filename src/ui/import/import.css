@@ -1,6 +1,7 @@
 /* Import screens (C9.2, handoff S01, S01b, S02, S06a, S06b). Hairlines and one ink frame, no
    shadows; the accent marks only the drop-over state and the one primary button. Tokens only.
-   Nothing here animates: state changes are instant (C10 owns signature motion). */
+   The only motion is the phase-cover lift when a phase is done and the excavation finish
+   (C10); every other state change is instant. */
 
 /* ---------- Empty screen ---------- */
 /* Two columns at every width (S01 at 1280: 590 and 512 with a 48 gap inside 64 margins); they

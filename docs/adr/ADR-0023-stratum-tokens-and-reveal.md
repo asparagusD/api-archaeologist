@@ -1,5 +1,7 @@
 # ADR-0023: Stratum tokens, accent use and the reveal interaction
 
+Status: accepted, 2026-12-02 (CD1.2). Amends ADR-0022.
+
 ## Context
 
 CD1.2 built direction A (ADR-0022) into 66 artboards. Vermilion sat at 1.05:1 lightness against

@@ -1,5 +1,6 @@
-// View-model builders (DATA_MODEL "Safe data", I2): the only engine modules besides safe.ts that
-// turn capture strings into view data, and every such string passes through a safe.ts function.
+// View-model builders (DATA_MODEL "Safe data", I2): with safe.ts, schemaView.ts and strata.ts,
+// the only engine modules that turn capture strings into view data; each such string passes
+// through a safe.ts function.
 // Builders read the evidence and never change it; claims keep their provenance as ClaimViews
 // (evidence-integrity rules 1-3). Lists are in a stable order and capped by `policy.view`.
 import { hiddenByDefault, TRAFFIC_RULES, type TrafficRule } from "../classify/trafficClass.ts";

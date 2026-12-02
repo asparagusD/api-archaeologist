@@ -1,6 +1,7 @@
-// The motion page of the Stratum lab (C8.4): every duration token played on a plain square with
-// its own curve, the presence and shared-element helpers, the skippable stagger, and a
-// reduced-motion preview. Each play toggles a real state; the animation only bridges to it.
+// The motion page of the Stratum lab (C8.4): each UI duration token (all but fill and the three
+// demo durations) played on a plain square with its own curve, the presence and shared-element
+// helpers, the skippable stagger, and a reduced-motion preview. Each play toggles a real state;
+// the animation only bridges to it.
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { flip, measure, type Point } from "../motion/flip";
 import { play, type Frame } from "../motion/play";

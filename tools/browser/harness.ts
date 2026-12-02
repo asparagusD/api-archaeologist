@@ -1,7 +1,7 @@
-// Shared by `npm run shots` and `npm run e2e` (C8.6b): starts the Vite dev server on a free
-// local port and launches the Microsoft Edge installed on this machine through playwright-core
-// (channel "msedge": the same Chromium engine as the WebView2 desktop window). Nothing is
-// downloaded; the page loads only from 127.0.0.1.
+// Shared by `npm run shots`, `e2e`, `bench` and `demo:readme` (C8.6b): starts the Vite dev
+// server on a free local port and launches the Microsoft Edge installed on this machine through
+// playwright-core (channel "msedge": the same Chromium engine as the WebView2 desktop window).
+// Nothing is downloaded; the page loads only from 127.0.0.1.
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser } from "playwright-core";
 import { build, createServer, preview, type ViteDevServer } from "vite";

@@ -1,6 +1,6 @@
 # ADR-0035: Selection travel and the list sort reorder are built
 
-Supersedes ADR-0033 on two points it refused: selection travel and the sidebar sort FLIP.
+Status: accepted, 2026-12-03 (C10.4b). Supersedes ADR-0033 on two points it refused: selection travel and the sidebar sort FLIP.
 
 ## Context
 

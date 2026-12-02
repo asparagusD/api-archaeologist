@@ -1,8 +1,9 @@
 // The typed message protocol between the UI's worker client and the engine worker (DATA_MODEL
 // "Worker protocol", ADR-0001, ADR-0008). Every message carries a session id and a request id.
-// Responses hold only numbers, fixed codes and HAR field names: no captured text crosses (I2).
-// The validators check every response exactly, rejecting unknown keys, so a bug that put text
-// into a message would be dropped by the client instead of displayed.
+// Responses hold numbers, fixed codes, HAR field names and Safe view-model strings (templates,
+// origins, redacted text; I2), plus the one value the user reveals (A13) and the export text
+// the user asked for. The validators check every response exactly, rejecting unknown keys, so a
+// bug that added a field to a message would be dropped by the client instead of displayed.
 import { TRAFFIC_RULES } from "../engine/classify/trafficClass";
 import type { IngestPhase } from "../engine/har/openCapture";
 import type { ExportBundle, ExportOptions } from "../engine/export/bundle";

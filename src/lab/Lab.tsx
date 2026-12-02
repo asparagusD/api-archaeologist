@@ -45,7 +45,7 @@ export function Lab() {
   };
   const active = PAGES.find((p) => p.id === page) ?? PAGES[0];
 
-  // The shell page is the whole window, without the lab's own header (lab.html#shell).
+  // An import-state page (lab.html#import/...) is the import screen alone, without the header.
   const imp = page.startsWith("import/") ? importState(page) : null;
   if (imp !== null) {
     return (
@@ -57,6 +57,7 @@ export function Lab() {
     );
   }
 
+  // The shell page is the whole window, without the lab's own header (lab.html#shell).
   if (page === "shell") {
     return (
       <CSPProvider disableStyleElements>

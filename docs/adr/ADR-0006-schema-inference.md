@@ -1,6 +1,6 @@
 # ADR-0006 Schema inference
 
-Status: accepted, 2026-12-01 (C1.4). Decision D6.
+Status: accepted, 2026-12-01 (C1.4). Decision D6. Sampling superseded by ADR-0019 (C6.4): stratified find-number windows replace "the first 100 bodies by find number".
 
 ## Context
 How are JSON schemas inferred? Feature 6 sets twelve rules and limits; rule 11 says mixed types

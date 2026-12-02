@@ -1,6 +1,6 @@
 # ADR-0034: The reconstruction plays on an endpoint's first opening, in the Overview
 
-Supersedes the reconstruction trigger of ADR-0033 (the Evidence "Group original paths" switch).
+Status: accepted, 2026-12-03 (C10.3). Supersedes the reconstruction trigger of ADR-0033 and ADR-0024 (the Evidence "Group original paths" switch).
 
 ## Context
 

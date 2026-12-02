@@ -1,5 +1,7 @@
 # ADR-0037: Three grammar marks redrawn where the handoff's were illegible
 
+Status: accepted, 2026-12-03 (C10.8). Amends ADR-0022 (corner marks drawn inside the frame).
+
 ## Context
 
 The first G6 sign-off (C10.G) could not read three marks drawn as the handoff draws them: the

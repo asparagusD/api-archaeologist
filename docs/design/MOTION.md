@@ -6,7 +6,7 @@ CD1.3 (decision: [ADR-0024](../adr/ADR-0024-stratum-motion-rules.md)).
 - **Captures:** `design/handoff/cd1-3/D02-motion*.png`.
 - This file is the text a builder needs.
 - What C10 builds, and where it departs from these storyboards (selection travel and sort FLIPs
-  refused, switch thumb added): [MOTION_PLAN.md](MOTION_PLAN.md), ADR-0033.
+  refused there, then added by ADR-0035; switch thumb added): [MOTION_PLAN.md](MOTION_PLAN.md), ADR-0033.
 
 ## Tokens
 

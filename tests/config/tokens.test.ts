@@ -1,6 +1,7 @@
 // Stratum tokens (C8.2, ADR-0026): every colour in src/styles/tokens.css is the handoff's hex
 // written in OKLCH (round-tripped at 8 bits), every used pair meets WCAG AA in both themes, the
-// non-colour tokens equal the handoff, and no CSS outside tokens.css hard-codes a value.
+// non-colour tokens equal the handoff, --ink-3 colours text only in disabled-state rules, no CSS
+// outside tokens.css hard-codes a value, and no UI script declares a duration or delay literal.
 import { describe, expect, it } from "vitest";
 import { contrastRatio, oklchToHex, parseOklch } from "../../src/lab/color";
 import { PAIRS } from "../../src/lab/pairs";

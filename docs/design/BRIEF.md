@@ -32,7 +32,7 @@ Where the handoff narrows the brief (handoff values):
   `dashed` and `dotted` borders do not keep the exact patterns. *Our reading:* the brief's
   "never gradients" bans gradient shading, not these line-drawing gradients.
 - The presence pie is full only at k = n (at most 94% otherwise) and gets a dotted ring for
-  one sample. *From REFERENCES.md (EVE), not the handoff:* it appears only where the whole is
+  one sample (since ADR-0037: no pie at n ≤ 1, only the count). *From REFERENCES.md (EVE), not the handoff:* it appears only where the whole is
   real.
 - The find number is padded to the capture's largest find number, at least 4 digits, so
   `№ 0142` is the 4-digit case.

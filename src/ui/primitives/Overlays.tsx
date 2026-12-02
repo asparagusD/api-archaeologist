@@ -1,7 +1,7 @@
 // Overlays and feedback (C8.3c, handoff C02): tooltip (an ink slip, 400 ms, neighbours instant),
 // popover and dialog (surface, 1 px ink frame, 8 px corner marks instead of a shadow; the dialog
 // over a scrim), toast (a printed slip, bottom left, 4 s, an optional action) and banner (a ruled
-// note: info i, warn !, error × with a madder top rule, uncertain with a dotted top edge).
+// note: info i, warn !, error × with a madder top rule, uncertain framed in dots on all sides).
 // Focus trapping, restoring, Escape and announcements come from Base UI (ADR-0028). Each frame
 // is also exported on its own so the lab can show every state without opening a portal.
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";

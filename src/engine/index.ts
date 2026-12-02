@@ -1,6 +1,6 @@
-// The engine's public entry point: pure TypeScript (no DOM, React, Tauri or Node), used by the
-// worker and by the CLI. openCapture is the one ingest function both call (C3.4); analyze adds
-// endpoint grouping (C4.5) and replaces it in the worker with C5.5.
+// The engine's public entry point: pure TypeScript (no DOM, React, Tauri or Node). The CLI reads
+// the policy and shared types from it; the worker imports engine/analyze directly. openCapture
+// is the one ingest function (C3.4); analyze runs it and adds endpoint grouping (C4.5).
 export { analyze } from "./analyze.ts";
 export type { AnalyzeResult } from "./analyze.ts";
 export type { EndpointCandidate } from "./endpoints/group.ts";

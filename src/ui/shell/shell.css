@@ -150,7 +150,7 @@
   }
 }
 
-/* ---------- The plain import page inside the shell (until C9) ---------- */
+/* ---------- The no-selection page inside the shell ---------- */
 .app-page {
   max-width: calc(var(--size-sidebar) * 3);
   padding: var(--sp-7);

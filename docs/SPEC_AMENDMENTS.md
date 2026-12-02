@@ -5,6 +5,8 @@ Each one states what the spec says, what we propose, and why. Each status was
 decided in C1.4 (decision-record skill): `accepted`, `changed` (the decided form is in the status)
 or `dropped`, with the ADR that owns it. The proposal text is kept as written for the record.
 Every number named here becomes a policy entry (`DATA_MODEL.md`), never a literal in code.
+Each amendment also carries an `Implemented` line, checked in C11.4 against the code: yes,
+partly (with what is missing) or no, with a file or test as evidence.
 
 ## A1 Group by origin, not host
 
@@ -16,6 +18,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: `http://a` and `https://a` can be different services; merging them is the stronger
   claim (constraint 2). One origin per export also keeps OpenAPI path keys from colliding.
 - **Status**: accepted (ADR-0007): one document per origin; the host filter and rows show origins.
+- **Implemented**: yes (C4, C7): group.ts groups by origin; openapi.test "builds one document per observed origin…"; golden two-origins.
 
 ## A2 Response schemas keyed by status code and content type
 
@@ -25,6 +28,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: one status can return JSON and HTML (an error page); one schema per status would
   mix them or drop one (constraints 1, 6).
 - **Status**: accepted (ADR-0006).
+- **Implemented**: yes (C6): endpointSchemas.test "two content types under one status stay separate…".
 
 ## A3 Traffic classes as an inferred label
 
@@ -39,6 +43,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: a real capture is mostly assets; burying API calls under them hurts the core job,
   while deleting them would lose evidence (constraint 6). The label is inferred and visible.
 - **Status**: accepted in C1.4 without an ADR: hiding is counted and reversible, deleting would break constraint 6; the classifier is a C4.2 detail, reversible by policy. Refined in C4.2: classes also `no-response` (status 0) and `other` (no rule matched, visible) instead of an `api` default; rule order in `policy.classify.ruleOrder` puts every API signal before every static one.
+- **Implemented**: partly (C4.2, C7): classes, hidden-by-default toggle and export exclusion with counts in x-archaeologist.omitted are built. Missing: unsupported endpoints are still analysed and exported (open finding, PROGRESS C9.9a, owner C11), and the excluded count is not in info.description.
 
 ## A4 HAR details the spec model omits
 
@@ -61,6 +66,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: real Chrome and Firefox exports contain all of these; ignoring them either drops
   observed data or labels JSON as binary.
 - **Status**: accepted (ADR-0004). Changed in one detail: a status other than 0 (no response) and outside the integers 100 to 599 makes the response status-unknown (diagnostic `status-out-of-range`) and is not grouped on.
+- **Implemented**: partly (C3.3, C6.1, C7): base64 text decoding for schemas, query-string-mismatch, size -1, status-out-of-range and no-response counting are built. Missing: form fields as typed parameters with names in x-archaeologist, multipart file-part reporting, and decoded base64 bodies in the body view (shown as binary).
 
 ## A5 Required only with at least 2 samples
 
@@ -71,6 +77,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   1 of 1 samples". Amend the one-object example and its §9.3 test to match.
 - **Why**: one sample cannot distinguish required from optional; omitting is the weaker claim.
 - **Status**: changed (ADR-0006): `required` needs the object in at least 2 distinct bodies (entry ids), not 2 occurrences; one body holding an array of objects is one sample.
+- **Implemented**: yes (C6.2): emit.ts withholds required below schema.minSamplesForRequired distinct bodies.
 
 ## A6 Path parameter names unique and safe within a template
 
@@ -81,6 +88,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: a captured `/a/{x}` must not turn into a parameter (constraint 3); `userId`-style
   naming would be an invented label (Feature 6, §10 relationship detection).
 - **Status**: accepted (ADR-0005).
+- **Implemented**: yes (C4.3): literal { and } become %7B/%7D in templates and path keys (normalizePaths.ts).
 
 ## A7 Exports carry structure by default; observed values are opt-in
 
@@ -94,6 +102,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: bodies hold personal data no name list catches (emails, names, addresses); exports
   are what people share (constraint 4).
 - **Status**: accepted (ADR-0007).
+- **Implemented**: partly (C7, C9.8): observed values are opt-in and reset after each export. Missing: the separate §5.3 option to include original values (off by default, warning, resets), deferred in C10.7.
 
 ## A8 Authentication is reported, never modelled
 
@@ -104,6 +113,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   part of the redacted value and not reported.
 - **Why**: k of n is a fact; a scheme is a model of the API's rules (constraint 1).
 - **Status**: accepted (ADR-0007).
+- **Implemented**: yes (C7): k-of-n Authorization and Cookie lines in openapi.ts and markdown.ts; no securitySchemes.
 
 ## A9 Entries identified by find number
 
@@ -112,6 +122,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   0-based position + 1. Skipped entries keep theirs; nothing is renumbered.
 - **Why**: one id avoids off-by-one tracing errors between UI, files and the HAR viewer.
 - **Status**: accepted (ADR-0004).
+- **Implemented**: yes (C3): ids.ts find number = position + 1; traceability.test.
 
 ## A10 The app also runs in a plain browser
 
@@ -122,6 +133,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: Playwright, Chrome DevTools and e2e tests need a page they can drive; WebView2 is
   Chromium, so behaviour carries over (`ARCHITECTURE.md`, Ports and adapters).
 - **Status**: accepted (ADR-0002).
+- **Implemented**: yes (C2.4): platform/browser.ts Blob download behind the port; e2e runs on it.
 
 ## A11 N3 compares segments after N1 and N2
 
@@ -132,6 +144,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   spec already treats as identifiers; comparing raw would never normalize nested resources.
   Weaker alternative (raw comparison) recorded in C1.4.
 - **Status**: accepted (ADR-0005), extended: the order is N1, N2, N4 (A19) compared after N1/N2, then N3 compared after all three, applied once.
+- **Implemented**: yes (C4.3): normalizePaths.test "compares N3 siblings after N1, N2 and N4 (A11)".
 
 ## A12 CSP allows Tauri IPC only
 
@@ -140,7 +153,8 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `http://ipc.localhost`); no `http:`/`https:` origin, no `*`, in any directive.
 - **Why**: Tauri 2 commands travel over these local schemes; without them the save dialog
   cannot work. They never leave the process (Tauri CSP docs, checked in C1.1).
-- **Status**: accepted (ADR-0002): `save_export` travels over IPC, as do the window controls if the custom title bar ships (ADR-0008).
+- **Status**: accepted (ADR-0002): `save_export` travels over IPC, as do the custom title bar's window calls (ADR-0030).
+- **Implemented**: yes (C2.2): release connect-src is ipc: http://ipc.localhost; tauri-conf.test "connects only to Tauri IPC".
 
 ## A13 Reveal moves one raw value to the UI
 
@@ -150,6 +164,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   logs or exports. It is the only raw value that crosses the boundary.
 - **Why**: the spec requires reveal; naming the single exception keeps the boundary checkable.
 - **Status**: changed (ADR-0008): the revealed value lives only in the reveal component's local state, never in the store; it hides on selection or session change and after `reveal.autoHideSeconds`.
+- **Implemented**: yes (C9): RevealValue component state only; RevealValue.test hold, auto-hide and blur cases.
 
 ## A14 Wider redaction than the name list
 
@@ -161,6 +176,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: `X-API-Key` would otherwise be displayed and exported in clear (constraint 4).
   Over-redaction hides a value; under-redaction leaks one. Value patterns are safe-to-cut 6.
 - **Status**: changed (ADR-0007): word matching replaces whole-name matching. Names are split ASCII-only on non-alphanumerics, lower-to-upper and letter-digit boundaries (acronym runs kept: `APIKey` -> `api`, `key`); a word or two adjacent words joined equal to a term redacts; names over 256 characters are redacted outright. A superset of SPEC 5.2 that still leaves `tokenizer` and `passwordless` alone (9.4). Every cookie value is redacted; `sid`, `passwd`, `pwd`, `otp`, `signature`, `credentials` are added; each redaction records its rule.
+- **Implemented**: yes (C5.3): names.ts word matching; names.test splitter cases and tokenizer; rules listed in the Overview and export report.
 
 ## A15 Bodies are displayed from their captured text
 
@@ -170,6 +186,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: re-serializing changes what was observed: integers above 2^53 lose digits,
   `1.0` becomes `1`, duplicate keys collapse (constraint 1).
 - **Status**: accepted in C1.4 without an ADR: it follows from constraint 1 and changes no output contract.
+- **Implemented**: yes (C9.6a): jsonLines.ts re-indents the token stream; jsonLines.test.
 
 ## A16 Scalar literal grammar for parameter types
 
@@ -179,6 +196,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   `1e3` for integer, and the empty string, is `string`.
 - **Why**: `007` is usually a code, not a number; widening to string is the weaker claim.
 - **Status**: accepted in C1.4 without an ADR: the weaker typing (string) on any doubt follows constraint 2; reversible by policy.
+- **Implemented**: yes (C5.1): inferScalarType.ts grammar; inferScalarType.test.
 
 ## A17 Supported size below the hard limit
 
@@ -189,7 +207,8 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   whether parsing streams.
 - **Why**: reading 500 MB into one string and parsing it may need several GB (not yet
   measured); claiming support we have not run breaks constraint 8.
-- **Status**: changed (ADR-0003): 500 MB stays the refusal limit; between the measured `supportedFileBytes` and 500 MB the import warns and asks to continue; out-of-memory is handled per ADR-0001.
+- **Status**: changed (ADR-0003): 500 MB stays the refusal limit; between the measured `supportedFileBytes` and 500 MB the file is read and the result carries a warning that it may run out of memory (nothing asks to continue); a renderer out-of-memory shows WebView2's error page, whose Refresh restores an empty app (ADR-0038).
+- **Implemented**: yes, as amended by ADR-0038 (C3.2, C11.3): readCapture.ts refuse/warn; readCapture.test "file-above-supported"; out-of-memory recovery verified on the release exe (TEST_REPORT DT-12).
 
 ## A18 Caps on collections built from capture keys
 
@@ -201,6 +220,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: one hostile body with a million keys would otherwise exhaust worker memory
   (§5.4 "never crash"); the label keeps the omission visible (constraint 2).
 - **Status**: accepted (ADR-0006).
+- **Implemented**: yes (C5, C6.2): limit-properties in summary/emit, limit-values in extractParameters.
 
 ## A19 Long alphanumeric identifiers with sibling evidence (N4)
 
@@ -212,6 +232,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: MongoDB- and ULID-keyed APIs would otherwise give one endpoint per resource; requiring
   sibling evidence keeps it a weaker claim than N1/N2 (constraint 2), originals are kept.
 - **Status**: accepted (ADR-0005). Hyphen-less UUIDs fall under N4 and need two samples. Clarified by ADR-0013: other N4 positions compare as written, hex and ULID values never count together, and positions that only vary together stay apart.
+- **Implemented**: yes (C4.4): normalizePaths.ts N4 sibling rule; tests for the two-hex case and hex beside ULID.
 
 ## A20 Secrets in URL paths, userinfo and URL-valued fields
 
@@ -225,6 +246,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: a one-off `/password-reset/<token>` would otherwise reach exports in clear
   (constraint 4); original paths stay visible in redacted form with a reveal (Features 2, 9).
 - **Status**: accepted (ADR-0009, from the G0 review). Changed by ADR-0014 (C4.G): base64url tokens may end in up to two `=` or `%3D`, and a file name whose stem is opaque is shown as `REDACTED-<n>.<ext>`.
+- **Implemented**: yes (C4.G, C5.4): safeUrl/safePathAndQuery with per-origin REDACTED-<n>, padding and file stems; report.test, safe.test.
 
 ## A21 Browser-managed headers are labelled
 
@@ -235,6 +257,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: browser noise would bury API-specific headers (G0 pre-mortem P4); labelling hides
   nothing and claims nothing about the API.
 - **Status**: accepted in C1.G without an ADR: presentation only, reversible by policy.
+- **Implemented**: yes (C5, C9.5): A21-header-group claim; HeadersTab groups standard headers; still exported.
 
 ## A22 Headers OpenAPI ignores as parameters
 
@@ -246,6 +269,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
   OpenAPI 3.2.1 Parameter Object; the same rule in 3.1 not checked separately), so emitting them
   would describe nothing.
 - **Status**: accepted in C1.G without an ADR: follows from the target format.
+- **Implemented**: yes (C7): Accept, Content-Type, Authorization (and Cookie) go to x-archaeologist.observedHeaders (openapiParts.ts).
 
 ## A23 Parameter types need a minimum number of entries
 
@@ -259,6 +283,7 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: query, path, header and form values are untyped text; an exported `type: integer` from
   one request is read by code generators that ignore the Uncertain label (constraint 2).
 - **Status**: accepted (ADR-0015, C5.1).
+- **Implemented**: yes (C5.1): inferScalarType.test "keeps a single observation as string, marked as a withheld narrower type".
 
 ## A24 Cookie names stay visible inside Cookie and Set-Cookie
 
@@ -269,3 +294,4 @@ Every number named here becomes a policy entry (`DATA_MODEL.md`), never a litera
 - **Why**: every value is still hidden (ADR-0007 redacts all cookies), and the names and
   attributes are what a reader needs to understand the session mechanism.
 - **Status**: accepted (ADR-0016, C5.4).
+- **Implemented**: yes (C5.4): redact.test cookie cases including "hides a cookie segment without = whole (A24)".

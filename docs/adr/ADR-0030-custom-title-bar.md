@@ -1,8 +1,10 @@
 # ADR-0030: The custom title bar ships, behind one switch
 
+Status: accepted, 2026-12-02 (C8.5). Supersedes ADR-0008's native-frame default. Not verified on Windows 10 or with Narrator (TEST_REPORT); either failing means `decorations: true`.
+
 ## Context
 
-Supersedes ADR-0008's native-frame default, pending the C8.5 desktop check. Checked: API and
+Pending the C8.5 desktop check. Checked: API and
 permission names in @tauri-apps/api 2.12.5 and its schema; Tauri docs (context7).
 
 ## Options

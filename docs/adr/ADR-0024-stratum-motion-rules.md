@@ -1,5 +1,7 @@
 # ADR-0024: Stratum motion rules and the reveal timer
 
+Status: accepted, 2026-12-02 (CD1.3). Reconstruction trigger superseded by ADR-0034 (C10.3): it plays on an endpoint's first opening in the Overview, not on an Evidence switch.
+
 ## Context
 
 CD1.3 storyboarded import, reconstruction, reveal, selection and micro-interactions. Review

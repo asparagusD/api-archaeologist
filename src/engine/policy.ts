@@ -1,7 +1,7 @@
 // The engine's thresholds in one versioned, frozen object (evidence-integrity rule 4; DATA_MODEL
-// "Policy"). Code reads these values and never hard-codes them. This is the ingest part of the
-// table, the ingest reporting rows and the traffic classes (C4.2); C4–C6 add normalize, schema,
-// params, redact, the other classify rows, view and reveal.
+// "Policy"). Code reads these values and never hard-codes them: limits, ingest, normalize,
+// bodies, schema, params, redact, classify (traffic classes and the other rules), view, export
+// and reveal.
 // Sizes are decimal: 1 MB = 1,000,000 bytes, as SPEC §5.4's 500 MB is read.
 
 import type { TrafficRule } from "./model/claim.ts";
@@ -257,7 +257,7 @@ export const policy: Policy = Object.freeze({
     maxNameLength: 256,
     /** ADR-0007: session cookies have arbitrary names (`PHPSESSID`). */
     allCookies: true,
-    /** ADR-0009 (A20). The value patterns arrive with C5.4. */
+    /** ADR-0009 (A20). */
     opaqueBase64urlMinLength: 32,
     opaqueBase64urlMaxLength: 512,
     /** ADR-0014 (C4.G): padded tokens seen in a real capture printed in clear. */

@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2968,
+  "fileCount": 2970,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -80,7 +80,7 @@
       "id": ".claude/skills/design-review/SKILL.md",
       "type": "file",
       "layer": "agent",
-      "purpose": "Project skill: per-UI-subchunk review: design skills (design-language first), line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, findings by severity."
+      "purpose": "Project skill: per-UI-subchunk review: design skills (design-language first), line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, the Impeccable detector run by hand (ADR-0025), findings by severity."
     },
     {
       "id": ".claude/skills/design-taste-frontend/**",
@@ -172,13 +172,13 @@
       "id": ".github/workflows/ci.yml",
       "type": "file",
       "layer": "config",
-      "purpose": "CI workflow: on pushes to main and chunk/** and on pull requests, runs npm ci and npm run verify on windows-latest with Node 22, stable Rust (clippy, rustfmt) and a Rust cache; read-only token, actions pinned to release tags."
+      "purpose": "CI workflow: on pushes to main and chunk/** and on pull requests, runs npm ci, npm run audit (advisories fail unless excepted, T12, ADR-0010) and npm run verify on windows-latest with Node 22, stable Rust (clippy, rustfmt) and a Rust cache; read-only token, actions pinned to release tags."
     },
     {
       "id": ".gitignore",
       "type": "file",
       "layer": "config",
-      "purpose": "Git ignore rules: Node, Rust/Tauri and Vite outputs, .env files, real HAR captures outside tests/fixtures, generated benchmark fixtures in .cache/, Claude local settings, Playwright MCP output, OS and editor files."
+      "purpose": "Git ignore rules: Node, Rust/Tauri and Vite outputs, .env files, real HAR captures outside tests/fixtures and the captures/ folder, generated benchmark fixtures in .cache/, Claude local settings, Playwright MCP output, design reference screenshots and npm run shots output, Impeccable local state (ADR-0025), OS and editor files."
     },
     {
       "id": ".impeccable/config.json",
@@ -226,7 +226,7 @@
       "id": "THIRD_PARTY_NOTICES.md",
       "type": "file",
       "layer": "config",
-      "purpose": "Third-party software and fonts shipped in the app: font versions, sources, Reserved Font Names and licence files, and bundled npm packages with licences."
+      "purpose": "Third-party software and fonts shipped in the app: font versions, sources, Reserved Font Names and licence files, bundled npm packages with licences, and the 177 Rust crates compiled into the desktop app grouped by licence."
     },
     {
       "id": "design/HANDOFF_SUMMARY.md",
@@ -287,7 +287,7 @@
       "id": "docs/BENCHMARKS.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Benchmark tables (import time by size, peak memory, UI responsiveness, filter latency, export time, installer size), filled in as measurements are made."
+      "purpose": "Benchmark tables: machine, import time and peak memory by size (with the C2.5b parse spike), schema summary and merge, UI responsiveness, filter latency, motion during import and its review, the C11.2 import, interaction and reliability runs, export time, and installer size (still empty)."
     },
     {
       "id": "docs/DEBUG_LOG.md",
@@ -305,7 +305,7 @@
       "id": "docs/PROGRESS.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Progress tracker: one section per chunk with checkboxes, planned/actual time and gates; decisions D1-D8 with starting positions; recorded cuts."
+      "purpose": "Progress tracker: one section per chunk with checkboxes, planned/actual time, gates and cuts; a decisions table (D1-D8, D20, D21) with the chosen option and its ADR; recorded cuts."
     },
     {
       "id": "docs/SPEC.md",
@@ -317,19 +317,19 @@
       "id": "docs/SPEC_AMENDMENTS.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Spec amendments A1-A22: what SPEC says, the proposal, why, and the C1.4 decision (accepted or changed) with its ADR."
+      "purpose": "Spec amendments A1-A24: what SPEC says, the proposal, why, and the decided status (accepted, changed or dropped) with its ADR and the chunk that decided it."
     },
     {
       "id": "docs/TEST_REPORT.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Checks that could not be run, each with the reason, what a failure would change and when it is retried (mcp-usage skill)."
+      "purpose": "Test report: SPEC §9 requirement results, browser e2e scenarios E2E-01 to E2E-14, the C11.1 accessibility audit, desktop checks DT-01 to DT-12 (including the ADR-0038 out-of-memory recovery), and checks not verified with reason, consequence and retry."
     },
     {
       "id": "docs/adr/ADR-0001-engine-in-a-web-worker.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "ADR-0001 (D1): analysis runs in one pure-TypeScript Web Worker per capture, terminated on the next import, with out-of-memory handling."
+      "purpose": "ADR-0001 (D1): analysis runs in one pure-TypeScript Web Worker per capture, terminated before the next import; a renderer out-of-memory is left to WebView2's error page and its Refresh (amended by ADR-0038, shell reload withdrawn)."
     },
     {
       "id": "docs/adr/ADR-0002-file-in-and-out.md",
@@ -341,7 +341,7 @@
       "id": "docs/adr/ADR-0003-parsing-strategy.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "ADR-0003 (D3): JSON.parse in the worker behind parseHar, string-aware depth pre-scan, 500 MB refusal, measured supported size, streaming fallback."
+      "purpose": "ADR-0003 (D3): JSON.parse in the worker behind parseHar (readCapture), string-aware depth pre-scan, 500 MB refusal, a measured supported size above which the file is read and warned with the result (no ask-to-continue, ADR-0038), streaming fallback."
     },
     {
       "id": "docs/adr/ADR-0004-tolerant-normalizer.md",
@@ -371,19 +371,19 @@
       "id": "docs/adr/ADR-0008-ui-state-and-window-chrome.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "ADR-0008 (D8): hand-written useSyncExternalStore store applying only current-session latest replies, reveal kept local, native frame unless the C8.5 desktop check passes."
+      "purpose": "ADR-0008 (D8): hand-written useSyncExternalStore store applying only current-session latest replies, reveal kept local; its native-frame default is superseded by ADR-0030 (the custom title bar ships)."
     },
     {
       "id": "docs/adr/ADR-0009-url-path-and-userinfo-redaction.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "ADR-0009 (G0): userinfo, path parameters and opaque literal path segments redacted in every URL-valued field, withheld segments numbered per origin as REDACTED-n."
+      "purpose": "ADR-0009 (G0): userinfo, path parameters and opaque literal path segments redacted in every URL-valued field, withheld segments numbered per origin as REDACTED-n; its base64url shape is superseded by ADR-0014."
     },
     {
       "id": "docs/adr/ADR-0010-cross-spawn-advisory-and-step-runner.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "ADR-0010 (C2.3): critical cross-spawn advisory under the age rule: drop npm-run-all2 for a no-shell Node step runner, keep eslint 7.0.6 until 7.1.x is two weeks old, revisit 2026-12-13."
+      "purpose": "ADR-0010 (C2.3): critical cross-spawn advisory under the age rule: drop npm-run-all2 for a no-shell Node step runner, keep cross-spawn 7.0.6 under eslint until 7.1.x is two weeks old (scoped, expiring CI audit exception), revisit 2026-12-13."
     },
     {
       "id": "docs/adr/ADR-0011-desktop-checks-over-webview2-devtools.md",
@@ -467,7 +467,7 @@
       "id": "docs/adr/ADR-0024-stratum-motion-rules.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Decision: motion on transform and opacity only, bound to real events or data; reconstruction only in Evidence; reveal auto-hide from policy, pausable, extendable, shown as text."
+      "purpose": "Decision: motion on transform and opacity only, bound to real events or data; reconstruction never during import (its Evidence trigger later replaced by ADR-0034's first opening in the Overview); reveal auto-hide from policy, pausable, extendable, shown as text."
     },
     {
       "id": "docs/adr/ADR-0025-design-hooks-stay-off.md",
@@ -521,7 +521,7 @@
       "id": "docs/adr/ADR-0033-motion-plan.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "ADR-0033: the C10 motion plan: storyboards built minus selection travel and sort FLIPs, switch thumb added, demo plays once, import lifts never queue, and a root pointer/keyboard attribute gating input-driven transitions."
+      "purpose": "ADR-0033: the C10 motion plan: storyboards built minus the table sort FLIP, switch thumb added, import lifts never queue, a root pointer/keyboard attribute gating input-driven transitions; its reconstruction trigger, selection-travel and sidebar-sort refusals and play-once demo are superseded by ADR-0034, ADR-0035 and ADR-0036."
     },
     {
       "id": "docs/adr/ADR-0034-reconstruction-on-first-open.md",
@@ -581,7 +581,7 @@
       "id": "docs/architecture/THREAT_MODEL.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
+      "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with mitigations and the test or gate meant to prove each, the v0.1.0 verification (checks run 2026-12-03, per-threat evidence and verdict, what stays unverified), out-of-scope list, README security summary."
     },
     {
       "id": "docs/design/BRIEF.md",
@@ -605,7 +605,7 @@
       "id": "docs/design/CRITIQUE-2.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Critique round 2 (C10.7): 4x measurements against the handoff, the Impeccable critique, the detector, the independent review, and every finding fixed with its commit or deferred with its reason."
+      "purpose": "Critique round 2 (C10.7): 4x measurements against the handoff, the Impeccable critique, the detector, the independent review, every finding fixed with its commit or deferred with its reason, the final screenshots, and the gate G6 addendum (C10.8 fixes)."
     },
     {
       "id": "docs/design/DIRECTION.md",
@@ -617,7 +617,7 @@
       "id": "docs/design/MOTION.md",
       "type": "file",
       "layer": "docs",
-      "purpose": "Stratum motion spec: rules, five storyboards with timings and easings, what is not animated, reduced-motion versions."
+      "purpose": "Stratum motion spec: tokens, rules, tooling (CSS and WAAPI, ADR-0029), six storyboards with timings, easings and as-built notes, what is not animated, reduced-motion versions."
     },
     {
       "id": "docs/design/MOTION_PLAN.md",
@@ -683,20 +683,20 @@
       "id": "docs/screenshots/**",
       "type": "group",
       "layer": "docs",
-      "purpose": "The committed subset of npm run shots (shell in both themes, the imported app at 1024, two 4x details), rewritten by every run and reviewed in diffs.",
+      "purpose": "The committed subset of npm run shots (the Explorer at 1280 in both themes, the Export dialog, the open Key, Parameters at 1024, the line grammar at 4x), rewritten by every run and reviewed in diffs; pr-c9/ holds the six C9 pull-request screenshots.",
       "fileCount": 12
     },
     {
       "id": "eslint.config.js",
       "type": "file",
       "layer": "config",
-      "purpose": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage, SafeText-cast and id-cast APIs in src/ (id casts allowed only in model/ids.ts; console too in engine and worker), each citing its constraint."
+      "purpose": "ESLint flat config: typed typescript-eslint, React hooks, inline config disabled, and banned network, eval, markup, storage, SafeText-cast and id-cast APIs in src/ (id casts allowed only in model/ids.ts; console too in engine and worker), each citing its constraint; localStorage allowed only in the theme-preference files (ADR-0027)."
     },
     {
       "id": "index.html",
       "type": "file",
       "layer": "config",
-      "purpose": "Vite HTML entry: the page title and the root element, loading src/main.tsx as a module."
+      "purpose": "Vite HTML entry: page title, favicon, public/theme-init.js before any stylesheet (ADR-0026), the linked src/styles/index.css, the root element and src/main.tsx as a module."
     },
     {
       "id": "lab.html",
@@ -759,7 +759,7 @@
       "id": "package.json",
       "type": "file",
       "layer": "config",
-      "purpose": "Root npm manifest: private package, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api, Base UI, TanStack Virtual, yaml and dev tooling, and the build, tauri, tauri:dev:cdp, desktop:cdp, analyze, fixtures, lint, typecheck, test, format, rust, graph and verify scripts."
+      "purpose": "Root npm manifest: private package 0.1.0, Node >= 22.18 (built-in type stripping), exact-pinned React, @tauri-apps/api, Base UI, TanStack Virtual, yaml and dev tooling, and the dev, build, preview, tauri, tauri:dev:cdp, desktop:cdp, analyze, audit, bench, fixtures, lint, typecheck, test, format, rust, graph, verify, golden:update, shots, e2e and demo:readme scripts."
     },
     {
       "id": "perm:allow-save-export",
@@ -887,6 +887,11 @@
       "layer": "external"
     },
     {
+      "id": "pkg:tailwindcss",
+      "type": "package",
+      "layer": "external"
+    },
+    {
       "id": "pkg:typescript-eslint",
       "type": "package",
       "layer": "external"
@@ -941,7 +946,7 @@
       "id": "src-tauri/Cargo.toml",
       "type": "file",
       "layer": "platform",
-      "purpose": "Rust crate manifest for the desktop shell: tauri and tauri-build pinned exactly (two-week age rule), lib/bin split for Windows, size-optimised release profile."
+      "purpose": "Rust crate manifest for the desktop shell: tauri, tauri-build and tauri-plugin-dialog pinned exactly (two-week age rule), lib/bin split for Windows, size-optimised release profile."
     },
     {
       "id": "src-tauri/build.rs",
@@ -1044,7 +1049,7 @@
       "id": "src/engine/endpoints/report.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Value-free CLI endpoint reports: rows and --explain lines (origin, template claim, per-segment rule and kind, distinct counts, possibly-dynamic notes, find numbers, class); opaque segments withheld as REDACTED-n, padded tokens and opaque file stems included (ADR-0009, ADR-0014), control and bidi characters made visible."
+      "purpose": "Value-free CLI endpoint reports: rows and --explain lines (origin, template claim, per-segment rule and kind, distinct counts, possibly-dynamic notes, find numbers, class, extra caller lines); opacity(), the opaque-segment test redact.ts also uses, withholds segments as REDACTED-n, padded tokens and opaque file stems included (ADR-0009, ADR-0014); control and bidi characters made visible."
     },
     {
       "id": "src/engine/endpoints/segmentPatterns.test.ts",
@@ -1158,7 +1163,7 @@
       "id": "src/engine/har/evidenceStore.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "EvidenceStore: one capture's normalized entries by find number and its diagnostics (never the file text or parsed tree), and the value-free SessionSummary: entry, kept and skipped counts and diagnostics grouped by code and field with exact counts and the first find numbers; entries() in find-number order."
+      "purpose": "EvidenceStore: one capture's header, normalized entries by find number and diagnostics (never the file text or parsed tree); entries() and ids() in find-number order, diagnosticsOf (the first diagnostics naming a set of find numbers, with their count) and the value-free SessionSummary: entry, kept and skipped counts and diagnostics grouped by code and field with exact counts and the first find numbers."
     },
     {
       "id": "src/engine/har/jsonText.test.ts",
@@ -1236,7 +1241,7 @@
       "id": "src/engine/index.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Engine public entry for the worker and the CLI: re-exports analyze (ingest plus endpoint grouping) and its result and candidate types, openCapture (the one ingest function both call), its option, progress and result types, the evidence store and summary types, and the policy."
+      "purpose": "Engine entry for the CLI (tools/cli/analyze.ts): re-exports analyze (ingest plus endpoint grouping) and its result and candidate types, openCapture with its option, progress and result types, the evidence store, summary and diagnostic-group types, ReadErrorKind and the policy; the worker imports engine modules directly."
     },
     {
       "id": "src/engine/model/claim.test.ts",
@@ -1308,13 +1313,13 @@
       "id": "src/engine/policy.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Policy tests: the ingest values equal the DATA_MODEL table, every level is frozen and assignment throws, normalize rows equal ADR-0005, traffic rule order covers every rule once with API before static, supported size within the refusal size."
+      "purpose": "Policy tests: ingest, schema (ADR-0006), body-kind (C6.1), export (C7.1), normalize (ADR-0005) and parameter rows equal their tables, redact rows the CLI uses, every level frozen and assignment throws, traffic rule order covers every rule once with API before static, supported size within the refusal size."
     },
     {
       "id": "src/engine/policy.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Versioned, frozen engine policy: ingest limits (file refusal and supported sizes, HAR and body JSON depth, body size), ingest reporting (normalize progress step, find numbers per diagnostic group), path segment normalization rules (ADR-0005), the parameter type minimum (ADR-0015), traffic class rules and lists, and hidden-by-default classes, each citing its owner; C4-C6 add their rows."
+      "purpose": "Versioned, frozen engine policy, each row citing its owner: ingest limits and reporting, path normalization (ADR-0005), body kinds (SPEC F5), schema limits (ADR-0006, ADR-0019), parameter type minimum and value cap (ADR-0015), redaction names, terms and value patterns (ADR-0007, ADR-0009, ADR-0014, ADR-0016), traffic class rules and header groups (A3, A21), view caps (ADR-0008), export caps (SPEC F8, T8) and reveal timing (ADR-0023)."
     },
     {
       "id": "src/engine/redact/names.test.ts",
@@ -1392,7 +1397,7 @@
       "id": "src/engine/schema/endpointSchemas.test.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "Endpoint schema tests: two statuses, two content types under one status, non-JSON note, malformed bodies counted, no body no group, window sampling with ends fixed, alternating shapes at twice the cap, limit-samples on every node and required claim."
+      "purpose": "Endpoint schema tests: two statuses, two content types under one status, non-JSON note, malformed bodies counted, no body no group, JSON groups with no parsable body unavailable with their counts (C7.G), window sampling with ends fixed, alternating shapes at twice the cap, limit-samples on every node and required claim."
     },
     {
       "id": "src/engine/schema/endpointSchemas.ts",
@@ -1440,7 +1445,7 @@
       "id": "src/engine/view/safe.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "The only SafeText constructor (I2): wrappers that run the redactors then escape (tokens, URLs, templates, header, named, cookie and segment values, bodies with states), safeLiteral for engine text, ViewContext (redaction report, REDACTED-n numbers per origin), and revealValue for the single RevealedValue a reveal returns."
+      "purpose": "The only SafeText constructor (I2): wrappers that run the redactors then escape (tokens, URLs, path and query, templates, header, named, cookie and segment values, bodies with states), safeLiteral for engine text, ViewContext (redaction report, REDACTED-n numbers per origin), and the RevealedValue brand that only src/worker/reveal.ts produces."
     },
     {
       "id": "src/engine/view/schemaView.ts",
@@ -1464,7 +1469,7 @@
       "id": "src/engine/view/types.ts",
       "type": "file",
       "layer": "engine",
-      "purpose": "The single UI and state contract (ADR-0017): view-model types the worker sends the UI plus value-free re-exports of the diagnostic, summary and phase types: SessionView, EndpointRow, EndpointDetail, ParameterView, ValueView with reveal references, ClaimView, EvidenceView (one entry redacted), FieldView, BodyView, FieldRef; every capture-derived string is SafeText; C9.4 adds row dynamic segments and the detail's template claim and segments, original paths, status counts, bodies, durations and traffic claim; C9.5 adds responseHeaders."
+      "purpose": "The single UI and state contract (ADR-0017): view-model types the worker sends the UI (SessionView, EndpointRow, EndpointDetail with Overview fields and response headers, TemplateSegmentView, ParameterView, ValueView with reveal references, ClaimView, EvidenceView, FieldView, BodyView, FieldRef, StratumView and StrataPage, SchemaNodeView and SchemaGroupView), every capture-derived string SafeText, plus value-free re-exports of id, diagnostic, summary, phase, read-error and traffic-class types."
     },
     {
       "id": "src/engine/view/visible.ts",
@@ -1500,7 +1505,7 @@
       "id": "src/lab/MotionLab.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "Lab page for motion: every duration token with its curve played on a square by toggling a real state, presence, shared-element FLIP (keyboard moves at once), skippable stagger and a reduced-motion preview toggle."
+      "purpose": "Lab page for motion: the UI duration tokens (not fill or the demo ones) with their curves played on a square by toggling a real state, presence, shared-element FLIP (keyboard moves at once), skippable stagger and a reduced-motion preview toggle."
     },
     {
       "id": "src/lab/OverlaysLab.tsx",
@@ -1566,7 +1571,7 @@
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "App entry: selects the platform adapter once, creates the engine client and mounts App with the policy's file limits under StrictMode inside CSPProvider (no style elements), the tooltip group and the Toaster fed the window focus signal; starts the input gate (pointer or keyboard, C10.4a)."
+      "purpose": "App entry: selects the platform adapter once, creates the engine client and mounts App with the policy's limits and reveal settings under StrictMode inside CSPProvider (no style elements, ADR-0028), the tooltip group and the Toaster fed the window focus signal; starts the input gate (pointer or keyboard, C10.4a)."
     },
     {
       "id": "src/motion/README.md",
@@ -1590,7 +1595,7 @@
       "id": "src/motion/motion.test.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "Tests the motion helpers: tokens used by name, no keyboard animation, reduced-motion crossfade or nothing, hold timer kept, interruption from the current value, presence exit and reopen, FLIP deltas, the 40-row limit, the skip rule and the hook."
+      "purpose": "Tests the motion helpers: tokens used by name, no keyboard animation, reduced-motion crossfade or nothing, hold timer kept, interruption from the current value, presence exit and reopen, FLIP deltas, the 40-row limit, the skip rule, the hook and the input gate (C10.4a)."
     },
     {
       "id": "src/motion/play.ts",
@@ -1620,13 +1625,13 @@
       "id": "src/motion/timing.ts",
       "type": "file",
       "layer": "app",
-      "purpose": "Timing values JavaScript needs that are not motion: tooltip open delay and toast lifetime (motion tokens live in tokens.ts); COPIED_MS (1.5 s)."
+      "purpose": "Timing values JavaScript needs that are not motion: tooltip open delay, toast lifetime, COPIED_MS (1.5 s), the reveal's fetching delay and countdown tick, and the empty-screen demo's per-step holds (DEMO_HOLD_MS); motion tokens live in tokens.ts."
     },
     {
       "id": "src/motion/tokens.ts",
       "type": "file",
       "layer": "app",
-      "purpose": "Motion tokens for JavaScript, named by purpose: curves, durations, distances, row stagger, the 40-row reorder limit, the 400 ms skip threshold and the micro/signature budgets; mirrors tokens.css."
+      "purpose": "Motion tokens for JavaScript, named by purpose: curves, durations (demo ones included), distances, enter scale, row stagger, import lift and settle-row count, the 40-row reorder limit, the 400 ms skip threshold and the micro/signature budgets; mirrors tokens.css (ADR-0029)."
     },
     {
       "id": "src/motion/waapi.fake.ts",
@@ -1644,13 +1649,13 @@
       "id": "src/platform/browser.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Browser adapter (A10): saving is one download per file through a Blob URL on a temporary link with the app-chosen name, revoked a moment later; outcome downloaded. No window (plain bar)."
+      "purpose": "Browser adapter (A10): saving is one download per file through a Blob URL on a temporary link with the app-chosen name, revoked a moment later; outcome downloaded, failed on error, and not-started after the first 10 files of one click (MAX_DOWNLOADS_PER_CLICK, Chromium limit). No window (plain bar)."
     },
     {
       "id": "src/platform/index.test.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Platform tests: adapter selection, browser downloads (one link per file, names, Blob text and type, delayed revoke, failure), Tauri save_export calls per file in order with only name and text, cancel and unknown reply handling; window: browser has none, frame from decorations, calls passed through, focus as a boolean, unsubscribe before listening starts."
+      "purpose": "Platform tests: adapter selection, browser downloads (one link per file, names, Blob text and type, delayed revoke, failure, files past the per-click limit not started), Tauri save_export calls per file in order with only name and text, unknown reply handling, cancel stops later files (ADR-0032); window: browser has none, frame from decorations, calls passed through, focus as a boolean, unsubscribe before listening starts."
     },
     {
       "id": "src/platform/index.ts",
@@ -1674,7 +1679,7 @@
       "id": "src/state/README.md",
       "type": "file",
       "layer": "state",
-      "purpose": "Layer rule: the UI store holds Safe view-models only and imports only engine types."
+      "purpose": "Layer rule: the UI store holds Safe view-models only; type-only imports from src/engine/view/types.ts and from the worker's client and protocol (ADR-0017)."
     },
     {
       "id": "src/state/selectors.test.ts",
@@ -1692,13 +1697,13 @@
       "id": "src/state/store.test.ts",
       "type": "file",
       "layer": "state",
-      "purpose": "Session store tests with a hand-settled client: summary then rows, progress once per frame, every phase logged with its times even within one frame, stable snapshots, old-session import, rows and detail replies ignored, a second import clears everything, invalid and failed imports, detail cache and wrong-endpoint replies, a revealed reply never stored, selection kept while visible, closeSession; schema and evidence caches asked once and dropped across sessions or for the wrong target."
+      "purpose": "Session store tests with a hand-settled client: summary then rows, progress once per frame, every phase logged with its times even within one frame, stable snapshots, old-session import, rows and detail replies ignored, a second import clears everything, invalid and failed imports, detail cache and wrong-endpoint replies, a revealed reply never stored, selection kept while visible, closeSession; schema, evidence and strata caches asked once, a jump keeping its page, and answers dropped across sessions or for the wrong target."
     },
     {
       "id": "src/state/store.ts",
       "type": "file",
       "layer": "state",
-      "purpose": "UI session store (ADR-0008): hand-written external store of Safe view-models (import state with a per-phase log, summary, endpoint rows, filters, sort, selection, detail cache keyed by session and endpoint); importFile, select, setFilter, setSort, closeSession; drops replies from older sessions and superseded detail requests, progress once per frame, no reveal action; keeps the schema view per endpoint and evidence per entry, once per session, with the same stale-reply rule."
+      "purpose": "UI session store (ADR-0008): hand-written external store of Safe view-models (import state with a per-phase log, summary, endpoint rows, filters, sort, selection, detail cache keyed by session and endpoint); importFile, select, setFilter, setSort, closeSession; caches schema views per endpoint, evidence per entry and strata pages per offset once per session, jumpToEntry to a find number's page, and the worker's reveal count (never a value); drops replies from older sessions and superseded detail requests, progress once per frame."
     },
     {
       "id": "src/state/useSessionState.ts",
@@ -1729,37 +1734,37 @@
       "id": "src/styles/index.css",
       "type": "file",
       "layer": "app",
-      "purpose": "Entry stylesheet linked from index.html and lab.html: Tailwind v4 with its default theme removed and mapped only to Stratum tokens, dark: variant disabled, base layer (ground, ink, selection, caret, solid focus ring)."
+      "purpose": "Entry stylesheet linked from index.html and lab.html (never imported from JS, ADR-0026): Tailwind v4, tokens, fonts and every component stylesheet under src/ui via @import (grammar.css last), default theme removed and mapped only to Stratum tokens, dark: variant disabled, base layer (ground, ink, selection, caret, solid focus ring)."
     },
     {
       "id": "src/styles/tokens.css",
       "type": "file",
       "layer": "app",
-      "purpose": "Stratum tokens, the only place raw values live: OKLCH colours as light-dark() pairs from the handoff, type, space, radius, borders, sizes (import screens included), line-grammar patterns, motion, the compact-layout breakpoint and the reduced-motion rule (ADR-0026, ADR-0029)."
+      "purpose": "Stratum tokens, the only place raw values live: OKLCH colours as light-dark() pairs from the handoff, data-theme color-scheme overrides, type, space, radius, borders, sizes (import screens, demo, endpoint list, code viewer, evidence tab), line-grammar patterns, motion, the compact-layout breakpoint and the reduced-motion rule with the lab's data-motion preview (ADR-0026, ADR-0029)."
     },
     {
       "id": "src/ui/App.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "jsdom tests for the import experience with a hand-settled client: empty screen contents, drag-over state, Choose file and Ctrl+O, phase rows one frame apart with diagnostics so far, cancel ending the session, summary counts and diagnostic lists with find numbers, no-entries state, soft-limit banner, every error kind with the file name and advice, a second import clearing the first, one-file rule, the endpoint list after an import with click selection."
+      "purpose": "jsdom tests of the app with a hand-settled client: empty screen contents, drag-over state, Choose file and Ctrl+O, phase rows one frame apart with diagnostics so far, cancel, the diagnostics panel from the title bar's skipped count (Escape returns focus), no button when clean, no-entries state, soft-limit banner, the Key popover and full reference from Ctrl+L, every error kind with the file name and advice, a second import clearing the first, one-file rule, the endpoint list with click selection, arrow keys that open nothing, Ctrl+E export only with endpoints, and the excavation finish (lift on phase done, cover timing, skip by key or click, no cover for a fast import, reduced motion)."
     },
     {
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view with its notices; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom; the excavation finish (C10.2): the import view's last frame as an inert cover over the Explorer and the first rows settling, once per import; the set of endpoints whose reconstruction played, keyed by session (C10.3)."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, the skipped or diagnostics count that opens the panel, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the status line (phase, opened counts, values revealed this session), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail inside the RevealContext (revealer, policy hold and auto-hide times, session:endpoint epoch) or the no-selection view with the unsupported notice; the soft-limit banner; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens, one at a time; window buttons and drag from the platform port when the frame is custom; the excavation finish (C10.2): the import view's last frame as an inert cover over the Explorer and the first rows settling, once per import; the set of endpoints whose reconstruction played, keyed by session (C10.3)."
     },
     {
       "id": "src/ui/README.md",
       "type": "file",
       "layer": "ui",
-      "purpose": "Layer rule: React components render Safe view-models as text and import only engine types."
+      "purpose": "Layer rule: React components render Safe view-models as text, never markup, with only type-only imports of the engine's view types and the worker's client and protocol (ADR-0017)."
     },
     {
       "id": "src/ui/body/CodeViewer.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Virtualized code viewer: numbered lines from the --size-code-line token, token colour classes, withheld tokens as the Withheld bar, lines over 4,000 characters clipped with a show-whole-line button; a focusable named region."
+      "purpose": "Virtualized code viewer: numbered lines from the --size-code-line token, token colour classes, withheld tokens as the Withheld bar or Reveal original value when the token carries its field, lines over 4,000 characters clipped with a show-whole-line button; a focusable region named with its line count."
     },
     {
       "id": "src/ui/body/MessageTab.test.tsx",
@@ -1795,7 +1800,7 @@
       "id": "src/ui/detail/DetailHeader.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "DetailHeader travel tests with the fake Web Animations API: the copy travels 260 ms on transform and opacity only, the title stays in the DOM; no origin, no motion; reduced motion one 120 ms fade."
+      "purpose": "DetailHeader tests with the fake Web Animations API: the copy travels 260 ms on transform and opacity only, the title stays in the DOM; no origin, no motion; a new pick mid-travel swaps at once; reduced motion a 120 ms fade on every pick; the path chain's host, full-origin title, grammar links and kept non-default origins (C10.7f)."
     },
     {
       "id": "src/ui/detail/DetailHeader.tsx",
@@ -1813,7 +1818,7 @@
       "id": "src/ui/detail/DetailView.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters, Headers, Request, Response and Schema built (the tab is controlled so See the bodies can switch to Request or Response) and Evidence marked not in this build; passes the reconstruction's played set and key to the Overview (C10.3)."
+      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7): Overview, Parameters, Headers, Request, Response, Schema and Evidence (the tab is controlled so See the bodies can switch to Request or Response); passes the schema, evidence, strata and jump loaders to the tabs and the reconstruction's played set and key to the Overview (C10.3)."
     },
     {
       "id": "src/ui/detail/HeadersTab.tsx",
@@ -1825,7 +1830,7 @@
       "id": "src/ui/detail/NoSelection.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "No endpoint selected: the prompt, the capture's context in counts, and a section drawing with one clickable layer per listed endpoint (log-scale length, first 40, the rest counted)."
+      "purpose": "No endpoint selected: the prompt, the capture's context in counts with Show diagnostics when there are any, and a section drawing with one clickable layer per listed endpoint, named from its visible method, path and count (C11.1) (log-scale length, first 40, the rest counted)."
     },
     {
       "id": "src/ui/detail/OverviewTab.tsx",
@@ -1861,7 +1866,7 @@
       "id": "src/ui/detail/ValuesCell.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Observed values of a parameter or header: three shown, an in-place toggle for the rest (focus kept), values past the engine cap counted, withheld values only as the Withheld component, long values truncated with a title."
+      "purpose": "Observed values of a parameter or header: three shown, an in-place toggle for the rest (focus kept), values past the engine cap counted, withheld values as the Withheld component or Reveal original value where the worker names the field, long values truncated with a title."
     },
     {
       "id": "src/ui/detail/detail.css",
@@ -1915,7 +1920,7 @@
       "id": "src/ui/evidence/EvidenceTab.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Evidence tab: the endpoint's requests as a virtualized listbox of strata (find number, clock, status, HAR time, path) that asks the worker for the pages it draws, selection following the keyboard cursor, Jump to a find number, the selected entry's redacted request and response through the code viewer, the original paths and this endpoint's diagnostics, and the Feature 7 words for rows and grouping."
+      "purpose": "Evidence tab: the endpoint's requests as a virtualized listbox of strata (find number, clock, status, HAR time, path; each row named from its content, C11.1) that asks the worker for the pages it draws, selection following the keyboard cursor, Jump to a find number, the selected entry's redacted request and response through the code viewer, the original paths and this endpoint's diagnostics with find-number buttons that jump to the entry, and the Feature 7 words for rows and grouping."
     },
     {
       "id": "src/ui/evidence/evidence.css",
@@ -1927,13 +1932,13 @@
       "id": "src/ui/export/ExportDialog.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Export dialog tests: safe defaults, no origin chosen while several, the example-values warning and report request, the report following every option, the destination text, writing and resetting the option, failure with Try again for the rest, a declined replace, the browser build, Escape and focus return."
+      "purpose": "Export dialog tests: safe defaults, no origin chosen while several, each origin's endpoint and request counts, the observed-values warning and report request, the report following every option, the destination text, writing and resetting the option, failure with Try again for the rest, a declined replace, the browser build, Escape and focus return."
     },
     {
       "id": "src/ui/export/ExportDialog.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Export dialog: origins (none chosen while several), formats, Include real example values off on every opening and after every export with its warning, hidden traffic, the engine's report for those choices (endpoints, values withheld by location, left out and why, samples used), the destination in words, Write; then each file's outcome with Try again for the rest."
+      "purpose": "Export dialog: origins (none chosen while several) with each one's endpoint and request counts, formats, Include observed values off on every opening and after every export with its warning, static assets and preflights, the engine's report for those choices (endpoints, values withheld by location, left out and why, samples used), the destination in words, Write (Download in the browser); then each file's outcome with Try again for the rest."
     },
     {
       "id": "src/ui/export/export.css",
@@ -1945,7 +1950,7 @@
       "id": "src/ui/import/EmptyScreen.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The empty screen (S01, S01b, S06a, S06b): heading and what a HAR is, a failed import's error banner with the file name, the drop area with the policy's limits and drag-over state, Choose file (Ctrl O), the privacy line, and the how-to steps beside the framed still drawing that the C10.5 demo replaces."
+      "purpose": "The empty screen (S01, S01b, S06a, S06b): heading and what a HAR is, a failed import's error banner with the file name, the drop area with the policy's limits and drag-over state, Choose file (Ctrl O, focused after a cancel or error), the privacy line, and the how-to steps beside the HarDemo with its Play/Pause demo button (C10.5a)."
     },
     {
       "id": "src/ui/import/ImportView.tsx",
@@ -2005,13 +2010,13 @@
       "id": "src/ui/importText.test.ts",
       "type": "file",
       "layer": "ui",
-      "purpose": "displayName tests: bidi overrides, isolates, marks and controls made visible, ordinary and non-Latin names kept, a 200,000-character hostile name in one linear pass."
+      "purpose": "displayName tests (bidi overrides, isolates, marks and controls made visible, ordinary and non-Latin names kept, a 200,000-character hostile name in one linear pass) and revealedText's session reveal count."
     },
     {
       "id": "src/ui/importText.ts",
       "type": "file",
       "layer": "ui",
-      "purpose": "Words for the import screens: a label for every diagnostic code (exhaustive by type), phase and cancel text, decimal size formatting, file names with control and bidi characters made visible, group lines with find numbers, the soft-limit warning, and reason plus advice for each read error kind and failure."
+      "purpose": "Words for the import screens and status line: a label for every diagnostic code (exhaustive by type) and the group and diagnostic labels built on it, phase and cancel text, decimal size formatting, file names with control and bidi characters made visible, the soft-limit warning, reason plus advice for each read error kind and failure, and the opened and values-revealed status text."
     },
     {
       "id": "src/ui/key/Key.test.tsx",
@@ -2041,7 +2046,7 @@
       "id": "src/ui/primitives/Chips.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Chips: method label, status class chip and digits, evidence chip framed by its level, traffic-class chip (always dashed, an inference). Exports traffic-class words (trafficLabel)."
+      "purpose": "Chips: method label, status class chip, status digits (role img named in words, or hidden when the parent already says the classes, C11.1), evidence chip framed by its level, traffic-class chip (always dashed, an inference). Exports traffic-class words (trafficLabel)."
     },
     {
       "id": "src/ui/primitives/CopyButton.test.tsx",
@@ -2059,7 +2064,7 @@
       "id": "src/ui/primitives/Evidence.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Line-grammar wrappers: lineStyleFor maps an evidence level to solid, dashed or dotted; Evidence, EvidenceRule, Withheld (hatch plus [REDACTED], no children) and WithheldRule (the Key's hatch sample)."
+      "purpose": "Line-grammar wrappers: lineStyleFor maps an evidence level to solid, dashed or dotted, and grammarClass to its classes; Evidence, EvidenceRule (including the upright sidebar mark, ADR-0037), Withheld (hatch plus [REDACTED] or the engine's REDACTED-n label, no children) and WithheldRule (the Key's hatch sample)."
     },
     {
       "id": "src/ui/primitives/Fields.tsx",
@@ -2077,7 +2082,7 @@
       "id": "src/ui/primitives/Icon.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export, theme, minimize, maximize, restore, check, lock) (chevron up added for sort marks) Chevron right for collapsed tree rows."
+      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes: close, search, copy, chevrons (down, up, right, left), download, file, export, theme (half-filled disc), minimize, maximize, restore, check, lock; decorative unless the caller names the control."
     },
     {
       "id": "src/ui/primitives/Overlays.tsx",
@@ -2131,13 +2136,13 @@
       "id": "src/ui/primitives/grammar.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Tests that each evidence level maps to its line style, withheld is always [REDACTED], and pie, find number, chips, status bar and progress follow the handoff rules."
+      "purpose": "Tests that each evidence level maps to its line style, withheld is always [REDACTED], the pie, find number, chips, status bar and progress follow the handoff rules (no pie for one sample of one), and TemplatePath and PathText hatch the engine's [REDACTED] and REDACTED-n placeholders."
     },
     {
       "id": "src/ui/primitives/overlays.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper; C10.4c motion on Base UI's starting and ending styles: tooltip fade and scale from the trigger (instant when data-instant), popover and dialog rise under the pointer gate, scrim fade, toasts stacked by Base UI offsets on transform."
+      "purpose": "Overlay styles: raised surfaces with ink frame and inset corner marks, ink tooltip slip, popover, scrim and a dialog hung from a fixed top, printed toast slip bottom left, ruled banners, visually-hidden helper; C10.4c motion on Base UI's starting and ending styles: tooltip and Key popover fade and scale from their trigger (tooltip instant when data-instant), dialog rise and scrim fade under the pointer gate, toasts stacked by Base UI offsets on transform."
     },
     {
       "id": "src/ui/primitives/overlays.test.tsx",
@@ -2161,7 +2166,7 @@
       "id": "src/ui/reveal/RevealValue.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Reveal original value on one withheld value: a pointer hold of the policy's time with a filling ring, Enter or Space opening a confirm step with the warning, fetching and failed states, the value in component state only with hides in N s, Keep shown and Hide; hidden on timeout, blur, hidden page, endpoint or session change and unmount; the hatch wipe over the value when it arrives (C10.4d)."
+      "purpose": "Reveal original value on one withheld value: a bar named \"[REDACTED], Reveal original value\" (C11.1), a pointer hold of the policy's time with a filling ring, Enter, Space or a screen reader's click opening a confirm step with the warning, fetching and failed states, the value in component state only with hides in N s, Keep shown and Hide; hidden on timeout, blur, hidden page, endpoint or session change and unmount; the hatch wipe over the value when it arrives (C10.4d)."
     },
     {
       "id": "src/ui/reveal/RevealWipe.test.tsx",
@@ -2203,7 +2208,7 @@
       "id": "src/ui/schema/SchemaTab.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Schema tab: body-group picker, Tree or JSON Schema toggle with Copy, an ARIA tree (activedescendant, arrows, Left and Right, Home, End, Enter) whose rows draw connector and type by level, presence pies, notes in words and withheld key counts; sample-limit and view-limit notes; the no-schema state with its reason and See the bodies; copies through CopyButton."
+      "purpose": "Schema tab: body-group picker, Tree or JSON Schema toggle with Copy, an ARIA tree (activedescendant, arrows, Left and Right, Home, End, Enter) whose rows draw connector and type by level, presence pies, notes in words and withheld key counts, each item named from its content with its level in words (C11.1); sample-limit and view-limit notes; the no-schema state with its reason and See the bodies; copies through CopyButton."
     },
     {
       "id": "src/ui/schema/schema.css",
@@ -2221,7 +2226,7 @@
       "id": "src/ui/shell/KeyStrip.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Bottom strip: the Key (four line styles, presence pie, find number, each with its word; Ctrl L hides it) and the polite status line, which stays when the Key is hidden."
+      "purpose": "Bottom strip: the Key (four line styles, presence pie, find number, each with its word; hidden by the Key popover's strip toggle) and the polite status line, which stays when the Key is hidden, with the Ctrl L hint."
     },
     {
       "id": "src/ui/shell/Shell.tsx",
@@ -2233,7 +2238,7 @@
       "id": "src/ui/shell/TitleBar.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Title bar: app mark, capture name as the page heading (app name before a capture), entry count, Import, Export (disabled with nothing to export), theme cycle, Key toggle; slots for custom window buttons and the drag handler."
+      "purpose": "Title bar: app mark, capture name as the page heading (app name before a capture), entry count, the diagnostics count as a button that opens the panel, Import, Export (disabled with nothing to export), theme cycle, the Key popover button; slots for custom window buttons and the drag handler."
     },
     {
       "id": "src/ui/shell/WindowChrome.tsx",
@@ -2245,13 +2250,13 @@
       "id": "src/ui/shell/shell.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Shell styles: grid regions with hairline rules, sidebar width from the compact token or the user's resize, resize edge, Key strip with status, title bar; every region on explicit grid lines so the excavation cover can lie over the body."
+      "purpose": "Shell styles: grid regions with hairline rules, sidebar width from the compact token or the user's resize, resize edge, Key strip with status (hint hidden below 1280), title bar with the diagnostics count, custom-frame window buttons, the main view with the docked diagnostics panel, the text action; every region on explicit grid lines so the excavation cover can lie over the body."
     },
     {
       "id": "src/ui/shell/shell.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Tests the sidebar clamp and keyboard resize, the shell without a sidebar, the Key hiding while the status stays, and the title bar heading, entry count, Export state, theme cycle and Key toggle."
+      "purpose": "Tests the sidebar clamp and keyboard resize, the shell without a sidebar, the Key hiding while the status stays (no invented pie count), and the title bar heading, entry count, Export state, theme cycle, Key popover button and diagnostics count button."
     },
     {
       "id": "src/ui/shell/windowChrome.test.tsx",
@@ -2263,7 +2268,7 @@
       "id": "src/ui/sidebar/EndpointList.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Endpoint list tests: template segments, option names and positions, inferred and uncertain parameters drawn in the template level, the evidence glyph with its word, keyboard cursor and selection, a 2,000-row window with End reaching the last row, origin grouping."
+      "purpose": "Endpoint list tests: template segments, options named from their content with positions, inferred and uncertain parameters drawn in the template level, possibly dynamic segments said in words, the upright evidence mark hidden with its level in the name, keyboard cursor and selection, 2,000- and 10,000-row windows with End reaching the last row, origin grouping, and the selection-travel origin recorded only by click or Enter."
     },
     {
       "id": "src/ui/sidebar/EndpointList.tsx",
@@ -2275,25 +2280,25 @@
       "id": "src/ui/sidebar/EndpointRow.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "One endpoint row: method word, template path (collapsed past three segments), request count in tabular figures, status class digits, the template evidence glyph with its level in words, and the option accessible name."
+      "purpose": "One endpoint row: method word, template path (collapsed past three segments; hidden from assistive tech with its full text read instead), request count in tabular figures, status class digits, the upright template evidence mark; the option is named from its content (C11.1, WCAG 2.5.3), with requests, status classes, template level, possibly dynamic segments and origin as visually hidden words; rowLabel returns the same text."
     },
     {
       "id": "src/ui/sidebar/Sidebar.test.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Sidebar tests through a store-like harness: search as you type with the count, the three search shortcuts and / left alone in other fields, Escape and ArrowDown, method toggles with the last one kept on, origin filter, facets of shown classes only, traffic toggles with counts, the four sorts, no-matches for a search and for filters with their clear actions."
+      "purpose": "Sidebar tests through a store-like harness: search as you type with the count announced as a status, the three search shortcuts and / left alone in other fields, Escape and ArrowDown, method toggles with the last one kept on, origin filter, facets of shown classes only, traffic toggles with counts, the four sorts, no-matches for a search and for filters with their clear actions."
     },
     {
       "id": "src/ui/sidebar/Sidebar.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count, the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes; passes the post-import settle to the list (C10.2); captures row positions before a pointer-chosen sort (C10.4d)."
+      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count announced as a polite status (C11.1), the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes; passes the post-import settle to the list (C10.2); captures row positions before a pointer-chosen sort (C10.4d)."
     },
     {
       "id": "src/ui/sidebar/TemplatePath.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Splits a template on slashes into literal and {param} segments (captured braces arrive percent-encoded) and draws parameters through the Evidence component in the template level; possibly dynamic literal segments drawn Uncertain."
+      "purpose": "Splits a template on slashes into literal and {param} segments (captured braces arrive percent-encoded) and draws parameters through the Evidence component in the template level; possibly dynamic literal segments drawn Uncertain; PathText draws the engine's [REDACTED] and REDACTED-n placeholders in any path as Withheld marks (C10.7i)."
     },
     {
       "id": "src/ui/sidebar/reorder.test.ts",
@@ -2311,7 +2316,7 @@
       "id": "src/ui/sidebar/sidebar.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Sidebar styles: filter rows with captions, native select and toggle controls, count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers, no-matches block and the traffic footer; tokens only; toggle fill as an opacity layer under the pointer gate (C10.4d)."
+      "purpose": "Sidebar styles: filter rows with captions, native select and toggle controls, count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers, no-matches block and the traffic footer; tokens only; toggle fill as an opacity layer under the pointer gate (C10.4d); the first rows' settle after an import (C10.2)."
     },
     {
       "id": "src/ui/states/DiagnosticsPanel.tsx",
@@ -2359,13 +2364,13 @@
       "id": "src/vite-env.d.ts",
       "type": "file",
       "layer": "app",
-      "purpose": "Ambient Vite client type declarations for the browser build."
+      "purpose": "Ambient types for the browser build: Vite client types and a module declaration for public/theme-init.js, which tests import for its effect."
     },
     {
       "id": "src/worker/README.md",
       "type": "file",
       "layer": "worker",
-      "purpose": "Layer rule: the engine worker and typed protocol; only client.ts constructs a Worker and only Safe data is posted to the UI."
+      "purpose": "Layer rule: the engine worker and typed protocol; only client.ts constructs a Worker and only Safe view-models, plus the one A13 reveal, are posted to the UI."
     },
     {
       "id": "src/worker/client.test.ts",
@@ -2389,19 +2394,19 @@
       "id": "src/worker/handler.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Worker session (one per capture): refuses files over the size limit unread, reads and analyses the File with progress, answers list, detail and evidence with Safe view-models built in one ViewContext, answers a reveal with one original value and counts it, refuses requests without a capture or with unknown ids; any error becomes a value-free failed code."
+      "purpose": "Worker session (one per capture): refuses files over the size limit unread, reads and analyses the File with progress, answers list, detail, evidence, schemas and strata (cached per endpoint) with Safe view-models from one ViewContext, builds export bundles, answers a reveal with one original value and counts it, refuses requests without a capture or with unknown ids; any error becomes a value-free failed code."
     },
     {
       "id": "src/worker/protocol.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Typed worker protocol: import, list, detail, evidence and reveal requests; progress (read, parse, normalize with an optional diagnostics count, group), ready with the session view, invalid, failed, rows, detail, evidence, revealed (the one raw value) and refused replies; exact-shape validators that reject unknown keys and fields, so a message that could carry stray text is dropped; detail Overview fields checked exactly (traffic words from a fixed list, durations optional and non-negative); responseHeaders checked with the parameter shape."
+      "purpose": "Typed worker protocol: import, list, detail, evidence, schemas, strata (by offset or find number), reveal and export requests; progress, ready, invalid, failed, rows, detail, evidence, schemas, strata, revealed (the one raw value), exported (bundle and value-free report) and refused replies; exact-shape validators that reject unknown keys and fields, with fixed word lists, digit-only strata clocks and portable export file names, so a message that could carry stray text is dropped."
     },
     {
       "id": "src/worker/reveal.ts",
       "type": "file",
       "layer": "worker",
-      "purpose": "Reveal (SPEC 5.3, A13): originalValue(entry, field) reads one indexed header, cookie, query or form value, undefined for anything else; asRevealed brands it; in the worker so no engine code (exports included) can import it."
+      "purpose": "Reveal (SPEC 5.3, A13): originalValue(entry, field) reads one indexed header, cookie, query or form value, undefined for anything else; asRevealed makes control and bidi characters visible and brands it; in the worker so no engine code (exports included) can import it."
     },
     {
       "id": "src/worker/sessions.test.ts",
@@ -2419,19 +2424,19 @@
       "id": "tests/canary/views.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Canary suite (gate G3): the fixture places unique canaries and controls; no view-model leaks a canary, no control is over-redacted, reveals are right; a test-only builder that bypasses the Safe constructors and an extra text output are both caught; missing controls are reported."
+      "purpose": "Canary suite (gate G3): the fixture places unique canaries and controls; no view-model leaks a canary, no control is over-redacted, reveals are right; an evidence builder that bypasses the Safe constructors, a strata page carrying the raw URL and an extra text output are all caught; missing controls are reported."
     },
     {
       "id": "tests/config/capabilities.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests: the capability files and their permissions equal an explicit allow-list, no default permission set, exactly the six window calls of the title bar, no remote access, and no event emitted from Rust (event listening is not scoped, ADR-0030)."
+      "purpose": "Config tests: src-tauri/capabilities holds only main.json, equal to an allow-list (save_export, the six core:window calls of the title bar and event listen/unlisten, ADR-0030) with no default set and no remote access; app commands limited to save_export in build.rs and lib.rs; no event emitted from Rust (event listening is not scoped)."
     },
     {
       "id": "tests/config/dependencies.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list with exact pins; no Tauri plugin on the Rust or npm side; npm runtime dependencies equal an allow-list with exact versions and licences, TanStack Virtual and its pinned core installed as recorded with no network API, eval or new Function in their dist, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
+      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list (tauri, tauri-plugin-dialog, tauri-build) with exact pins; the dialog plugin is the only Tauri plugin, initialised in Rust, with no npm plugin package; npm runtime dependencies equal an allow-list with exact versions and licences, TanStack Virtual and its pinned core installed as recorded with no network API, eval, new Function or innerHTML in their dist, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
     },
     {
       "id": "tests/config/fonts.test.ts",
@@ -2467,19 +2472,19 @@
       "id": "tests/config/motion.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Motion rule checks: CSS motion tokens equal src/motion/tokens.ts, reduced-motion values identical for OS and preview and keep the hold, stylesheets animate transform/opacity only with no ease-in, hover motion gated to fine pointers, only src/motion calls element.animate."
+      "purpose": "Motion rule checks: CSS motion tokens equal src/motion/tokens.ts, reduced-motion values identical for OS and preview and keep the hold, stylesheets animate transform/opacity only with no ease-in, hover motion gated to fine pointers; micro-interactions (C10.4, C10.6) gated to pointer input, overlays on Base UI transition attributes, Key popover scaling from its trigger, strata lifting on ease-out, dialogs on a fixed top; only src/motion calls element.animate; the policy's reveal hold equals --dur-hold."
     },
     {
       "id": "tests/config/polish.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Layout invariants from critique round 2 (C10.7) a screenshot alone would not hold, such as the shared evidence column of the Overview claims."
+      "purpose": "Layout invariants a screenshot alone would not hold: critique round 2 (C10.7: shared claim columns, template note, status bar width, open toggle fill, one-line names) and the gate G6 sign-off fixes (C10.8: compact tables drop the first column, endpoint title breaks between segments, corner marks inset, Key hint hidden below 1280)."
     },
     {
       "id": "tests/config/read.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config-test helpers: read repo files from the repository root and parse a Tauri CSP (string or directive map) into directive to sources."
+      "purpose": "Config-test helpers: the repo root, readText/readJson, a sorted listDir and a recursive listFiles relative to it, and parseCsp (a Tauri CSP string or directive map to directive -> sources) with cspToHeader back to a header."
     },
     {
       "id": "tests/config/readmeDemo.test.ts",
@@ -2503,7 +2508,7 @@
       "id": "tests/config/tokens.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Token tests: every colour is the handoff hex in OKLCH (both themes), every used pair meets WCAG AA, plain tokens equal the handoff, grammar patterns use the dash/dot/hatch tokens, no literal values in other CSS."
+      "purpose": "Token tests: every colour is the handoff hex in OKLCH (both themes), every used pair meets WCAG AA, --ink-3 text only under disabled selectors (C11.1), plain tokens equal the handoff, grammar patterns use the dash/dot/hatch tokens, no literal values in other CSS, and no duration or delay literal in src scripts outside src/motion and the engine (gate G6)."
     },
     {
       "id": "tests/contract/exports.test.ts",
@@ -2533,7 +2538,7 @@
       "id": "tests/contract/views.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "View contract tests: the ready session view, list, detail and evidence replies valid and free of canaries, refusals for unknown endpoints, entries and no capture, reveal returning the original value with a session count, unknown field references refused, validators rejecting unexpected keys; Overview fields validated exactly, with refusals for free-text explanations, unknown segment keys and negative times."
+      "purpose": "View contract tests: the ready session view, list, detail and evidence replies valid and free of canaries; schemas replies with the node tree and claims (C6.4) and strata pages by offset or find number (C9.7a); refusals for unknown endpoints, entries and no capture; reveal returning the original value with a session count, unknown field references refused; validators rejecting unexpected keys, free-text notes and Overview fields beyond the exact shape (free-text explanations, unknown segment keys, negative times)."
     },
     {
       "id": "tests/fixtures/fixtures.test.ts",
@@ -2557,7 +2562,7 @@
       "id": "tests/fixtures/index.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Registry of committed fixtures (name to builder) used by the writer, the drift test and the ingest gate test: minimal, messy, malformed-entries, spec-examples, hostile."
+      "purpose": "Registry of committed fixtures (name to builder): minimal, messy, malformed-entries, spec-examples, hostile, secrets-everywhere, two-origins, mixed-types; read by npm run fixtures, the drift and G1 ingest tests, the OpenAPI validity and traceability tests and the golden exports."
     },
     {
       "id": "tests/fixtures/ingest.test.ts",
@@ -2672,7 +2677,7 @@
       "id": "tests/helpers/canary.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Canary leak harness: drives a worker session through import, list, every detail, every entry's evidence and a reveal of every redacted field, captures console calls, scans every reply and any extra text outputs for canaries case-insensitively (reported by id and output label), checks every control value is shown, and that each reveal returns canaries of exactly one field and every revealable canary."
+      "purpose": "Canary leak harness: drives a worker session through import, list, every endpoint's detail, schemas and every strata page plus a find jump, every entry's evidence and a reveal of every redacted field; captures console calls; scans every reply and any extra text outputs for canaries case-insensitively (reported by id and output label), checks every control value is shown, and that each reveal returns canaries of exactly one field and every revealable canary."
     },
     {
       "id": "tests/helpers/jsonSchema.ts",
@@ -2720,7 +2725,7 @@
       "id": "tests/tools/analyze.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "CLI tests spawning plain node: engine entry runs with no DOM, summary as key-sorted JSON, --summary table with grouped find numbers, error kinds with line and column and exit 1 without capture content, BOM, usage exit 2, engine-only imports."
+      "purpose": "CLI tests spawning plain node: engine entry runs with no DOM, key-sorted JSON summary, --summary table with grouped find numbers, endpoint rows and schema counts, --explain by template or original path with schema node support (exit 3 on no match), opaque segments and query values withheld, error kinds with line and column and exit 1 without capture content, BOM, usage exit 2, engine-only imports; --out writes the golden bundle byte for byte, never overwrites (exit 4) and writes nothing for a non-HAR."
     },
     {
       "id": "tests/tools/audit.test.ts",
@@ -2738,13 +2743,19 @@
       "id": "tests/tools/largeSynthetic.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Tests for streamHar (same text as build) and large-synthetic (seed determinism, traffic mix, stops at the target size with valid JSON)."
+      "purpose": "Tests for streamHar (same text as build) and large-synthetic (seed determinism, traffic mix, non-ASCII text, stops at the target size with valid JSON)."
     },
     {
       "id": "tests/tools/launch.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Launcher and webview-cdp tests: port set only on a copy of the env, MCP entry on the same loopback port with the pinned package and telemetry/CrUX off, no tauri server, no port in tauri.conf.json or other scripts."
+      "purpose": "Launcher and webview-cdp tests: port, and with a heap size a V8 heap cap (C11.2), set only on a copy of the env; MCP entry on the same loopback port with the pinned package, telemetry/CrUX off and not headless; no tauri server; no port in tauri.conf.json or any npm script but tauri:dev:cdp and desktop:cdp."
+    },
+    {
+      "id": "tests/tools/repoGraph.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Graph builder tests on inline fixtures: HTML script/stylesheet tags as imports and other links as assets (root, then public/), CSS @import (bare names as packages) and url() as assets with query, data and remote URLs handled, edges into collapsed folders retargeted."
     },
     {
       "id": "tests/tools/run-steps.test.ts",
@@ -2792,7 +2803,7 @@
       "id": "tools/browser/harness.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "Shared by shots and e2e: starts the Vite dev server on a free loopback port without HMR and launches the installed Microsoft Edge through playwright-core (channel msedge); startProductionHarness builds into node_modules/.e2e-dist and serves it with vite preview (release CSP, no dev client) for e2e."
+      "purpose": "Browser harness: startHarness (npm run shots) runs the Vite dev server on a free loopback port without HMR and with its own dependency cache; startProductionHarness (e2e, bench, demo:readme) builds into node_modules/.e2e-dist and serves it with vite preview (release CSP, no dev client); both launch the installed Microsoft Edge through playwright-core (channel msedge)."
     },
     {
       "id": "tools/cli/analyze.ts",
@@ -2828,7 +2839,7 @@
       "id": "tools/e2e/e2e.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "`npm run e2e` (C9.9b, C11.1): fourteen browser end-to-end scenarios in Edge against the production build under the release CSP: every empty and error state, the main flow and the reveal by keyboard, search and filters, the Key, captured markup as text, exports holding no secret, the accessibility check of every screen and state in both themes, and no request off the local server; each fails on a page or console error and saves a screenshot of the failure under .cache/e2e."
+      "purpose": "`npm run e2e` (C9.9b, C11.1): E2E-01..E2E-14 in Edge against the production build under the release CSP: empty screen, invalid and missing-log files, zero entries, skipped entries in the diagnostics panel, the main flow and the reveal by keyboard, search, origin filter and sort, the unsupported-traffic notice, the Key, captured markup as text, exports holding no canary, the accessibility check of every screen and state in both themes, and (E2E-13, over all runs) no request off the local server; each fails on a page or console error and saves a failure screenshot under .cache/e2e."
     },
     {
       "id": "tools/fixtures/harBuilder.ts",
@@ -2882,19 +2893,25 @@
       "id": "tools/repo_graph/build.mjs",
       "type": "file",
       "layer": "tools",
-      "purpose": "CLI: builds the graph and writes docs/repo-graph/graph.json and REPO_MAP.md."
+      "purpose": "CLI (npm run graph): builds the graph through lib.mjs for the git root (or --root), writes docs/repo-graph/graph.json and REPO_MAP.md, and prints the file, listed, collapsed-folder and edge counts."
     },
     {
       "id": "tools/repo_graph/check.mjs",
       "type": "file",
       "layer": "tools",
-      "purpose": "CLI: regenerates the graph in memory and exits 1 on drift, missing or stale purposes, unresolved imports or forbidden edges."
+      "purpose": "CLI (npm run graph:check): rebuilds the graph in memory and exits 1 when graph.json or REPO_MAP.md drift, a file has no purpose, a purpose names a path that no longer exists or is empty, an import is unresolved, a capability file does not parse, or an edge breaks rules.json (or --rules)."
+    },
+    {
+      "id": "tools/repo_graph/lib.d.mts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Type declarations for the lib.mjs exports TypeScript imports (htmlEdges, cssEdges, collapseTargets), so tests type-check without checking the plain-JS builder."
     },
     {
       "id": "tools/repo_graph/lib.mjs",
       "type": "file",
       "layer": "tools",
-      "purpose": "Shared graph core: collects files from git, extracts TS/JS, worker, worker-message, Rust and Tauri-capability edges, renders outputs and checks rules."
+      "purpose": "Dependency-free graph core: lists tracked and untracked non-ignored files from git, collapses purposes.json /** folders into group nodes (edges into them retargeted), assigns layers, extracts edges (TS/JS imports with type-only detection, Worker URLs and client-to-worker message names, HTML script/link and CSS @import/url() as import or asset, Rust mod/use, Tauri capability permissions), renders graph.json and REPO_MAP.md deterministically, and checks purposes and rules."
     },
     {
       "id": "tools/repo_graph/query.mjs",
@@ -2906,7 +2923,7 @@
       "id": "tools/repo_graph/rules.json",
       "type": "file",
       "layer": "tools",
-      "purpose": "Forbidden-edge rules checked by check.mjs: pure engine, Tauri only in the platform module, type-only engine imports from UI/state, one Worker constructor, Ajv and the OpenAPI validator only in tests, and no tests/ imports from shipped src (ADR-0018, ADR-0021)."
+      "purpose": "Forbidden-edge rules checked by check.mjs: pure engine; @tauri-apps only in src/platform/tauri.ts; src/ui and src/state import the engine only type-only from view/types.ts and the worker only type-only from client.ts and protocol.ts (ADR-0017); one Worker constructor (client.ts); no Ajv or OpenAPI validator in src/ (ADR-0018, ADR-0021); shipped src never imports tests/; nothing in src/ imports tools/demo (ADR-0036)."
     },
     {
       "id": "tools/run-steps.mjs",
@@ -2918,7 +2935,7 @@
       "id": "tools/shots/manifest.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, its Parameters, Headers, Request, Response and Schema tabs and the no-schema state, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
+      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, its Parameters, Headers, Request, Response, Schema and Evidence tabs, the no-schema state, Export dialog, Key popover and page, diagnostics, no endpoints, unsupported-traffic notice, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
     },
     {
       "id": "tools/shots/shots.ts",
@@ -2969,6 +2986,46 @@
     {
       "from": "eslint.config.js",
       "to": "pkg:typescript-eslint",
+      "kind": "import"
+    },
+    {
+      "from": "index.html",
+      "to": "public/favicon.png",
+      "kind": "asset"
+    },
+    {
+      "from": "index.html",
+      "to": "public/theme-init.js",
+      "kind": "import"
+    },
+    {
+      "from": "index.html",
+      "to": "src/main.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "index.html",
+      "to": "src/styles/index.css",
+      "kind": "import"
+    },
+    {
+      "from": "lab.html",
+      "to": "public/theme-init.js",
+      "kind": "import"
+    },
+    {
+      "from": "lab.html",
+      "to": "src/lab/lab.css",
+      "kind": "import"
+    },
+    {
+      "from": "lab.html",
+      "to": "src/lab/main.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "lab.html",
+      "to": "src/styles/index.css",
       "kind": "import"
     },
     {
@@ -5405,6 +5462,111 @@
       "from": "src/state/useSessionState.ts",
       "to": "src/state/store.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/styles/fonts.css",
+      "to": "src/styles/fonts/**",
+      "kind": "asset"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "pkg:tailwindcss",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/styles/fonts.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/styles/tokens.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/body/body.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/detail/detail.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/detail/tables.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/evidence/evidence.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/export/export.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/import/demo/demo.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/import/import.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/key/key.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/primitives/controls.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/primitives/data.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/primitives/grammar.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/primitives/overlays.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/reveal/reveal.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/schema/schema.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/shell/shell.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/sidebar/sidebar.css",
+      "kind": "import"
+    },
+    {
+      "from": "src/styles/index.css",
+      "to": "src/ui/states/states.css",
+      "kind": "import"
     },
     {
       "from": "src/ui/App.test.tsx",
@@ -8664,6 +8826,16 @@
     {
       "from": "tests/tools/launch.test.ts",
       "to": "tools/desktop/launch.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/repoGraph.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/repoGraph.test.ts",
+      "to": "tools/repo_graph/lib.mjs",
       "kind": "import"
     },
     {

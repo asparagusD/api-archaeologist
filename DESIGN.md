@@ -262,7 +262,7 @@ states (handoff, Components). Disabled is lower contrast, never hatched; focus i
 - Tokens (C8.4, `--dur-*`, `src/motion/tokens.ts`): press 140; tooltip 125 in / 80 out;
   enter 180, exit 120 (popover, dialog, toast: opacity and a 4 px rise); tab underline 180;
   sort 200 (40 rows or fewer); drain 200; wipe 200 / re-hatch 160; row settle 240 (30 ms
-  apart); selection travel 260; import layer 400; reconstruction frame 560; hold 600 linear;
+  apart); selection travel 260; import layer 400; reconstruction frame 2 × 150 (`--dur-outline`, ADR-0034); hold 600 linear;
   crossfade 120. Ease-out `cubic-bezier(0.23, 1, 0.32, 1)` enters and responds; ease-in-out
   `cubic-bezier(0.77, 0, 0.175, 1)` travels; no springs (ADR-0029).
 - Only `transform` and `opacity` animate; a colour change fades a layer; numbers never

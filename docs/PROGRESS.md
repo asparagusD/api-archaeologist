@@ -804,7 +804,17 @@ ships instead (C11.6).
     npm audit, /security-review (no findings). Fixes: CI audit gate (`npm run audit`), licence
     list with every Rust crate, a T10 canary test across sessions, ADR-0038 (renderer
     out-of-memory), T14 row amended for ADR-0030.
-- [ ] C11.4 graph + docs audit
+- [x] C11.4 graph + docs audit
+  - Every tracked file re-read: 99 stale or vague purposes rewritten; the builder now reads HTML
+    entry pages and CSS (`@import`, `url()`), and edges into collapsed folders point at the folder
+    (29 edges added, test `tests/tools/repoGraph.test.ts`); ~20 stale source comments fixed;
+    ARCHITECTURE, DATA_MODEL (policy table equal to `policy.ts`), TEST_STRATEGY, G0_REVIEW and
+    THREAT_MODEL T6 synced; every ADR has a status line; every amendment an Implemented line
+    (21 yes, A3, A4, A7 partly). TEST_REPORT 9.4.6 corrected to PARTIAL.
+  - Open, owner C11.G (product gaps found, not fixed here): search does not reach original paths
+    past the per-endpoint cap (no worker `search` message); the §5.3 export of original values is
+    not built (ADR-0007, A7); unsupported traffic is still exported (A3); form fields are not typed
+    parameters (A4); no test covers the `view.*` row caps.
 - [ ] C11.5 README
 - [ ] C11.6 installer
 - [ ] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
@@ -841,4 +851,4 @@ primitives decision gets its own ADR in C8; the YAML library for `openapi.yaml` 
 
 ## Cuts
 
-None yet.
+- C11: the MSI installer (safe-to-cut 5); the NSIS per-user installer ships instead (C11.6).
