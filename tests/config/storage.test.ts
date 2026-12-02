@@ -40,11 +40,13 @@ describe("the lint exception lifts localStorage only", () => {
     (await eslint.lintText(code, { filePath })).flatMap((r) => r.messages).map((m) => m.ruleId);
   /** What ESLint makes of the file, for the failure message: ignored or not, and the rules. */
   const explain = async (code: string, filePath: string) => {
+    const again = await ruleIds(code, filePath);
     const results = await eslint.lintText(code, { filePath, warnIgnored: true });
     const config = (await eslint.calculateConfigForFile(filePath)) as
       { rules?: Record<string, unknown> } | undefined;
     return JSON.stringify({
       repoRoot,
+      secondPlainCall: again,
       ignored: await eslint.isPathIgnored(filePath),
       restricted: Object.keys(config?.rules ?? {}).filter((r) => r.startsWith("no-restricted")),
       messages: results.flatMap((r) => r.messages).map((m) => `${m.ruleId}: ${m.message}`),
