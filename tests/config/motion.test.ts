@@ -159,6 +159,17 @@ describe("micro-interactions (C10.4)", () => {
     expect(from).toMatch(/transform: scale\(var\(--scale-enter\)\);/);
   });
 
+  it("strata lift away on ease-out: an exit answering a worker event starts at once (C10.6g)", () => {
+    const css = readText("src/ui/import/import.css");
+    const cover =
+      [...css.matchAll(/\.phase-cover \{([^}]*)\}/g)]
+        .map((m) => m[1] ?? "")
+        .find((body) => body.includes("transition")) ?? "";
+    expect(cover).toMatch(/transform var\(--dur-lift\) var\(--ease-out\)/);
+    expect(cover).not.toMatch(/ease-in-out/);
+    expect(css).toMatch(/animation: excavation-lift var\(--dur-lift\) var\(--ease-out\) forwards;/);
+  });
+
   it("dialogs hang from a fixed top, so content growing inside never moves them (C10.6d)", () => {
     const css = readText("src/ui/primitives/overlays.css");
     const rest = /\.dialog\[role="dialog"\] \{([^}]*)\}/.exec(css)?.[1] ?? "";

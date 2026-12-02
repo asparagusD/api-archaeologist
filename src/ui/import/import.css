@@ -171,11 +171,13 @@
   column-gap: var(--sp-6);
   padding: var(--sp-5) 0;
 }
+/* A lift answers the worker's "phase done": an exit, so ease-out starts it at once (C10.6g;
+   ease-in-out held the first 100 ms nearly still). */
 .phase-cover {
   background: var(--ground);
   transition:
-    transform var(--dur-lift) var(--ease-in-out),
-    opacity var(--dur-lift) var(--ease-in-out);
+    transform var(--dur-lift) var(--ease-out),
+    opacity var(--dur-lift) var(--ease-out);
 }
 .phase[data-state="done"] .phase-cover {
   transform: translateY(var(--lift));
@@ -244,7 +246,7 @@
   z-index: 1;
   background: var(--ground);
   pointer-events: none;
-  animation: excavation-lift var(--dur-lift) var(--ease-in-out) forwards;
+  animation: excavation-lift var(--dur-lift) var(--ease-out) forwards;
 }
 @keyframes excavation-lift {
   to {

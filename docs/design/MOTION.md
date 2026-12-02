@@ -86,6 +86,7 @@ preview toggle.
 - **Counters:** they change their text on events only.
 - **Progress:** a solid ink fill that `scaleX`es to the reported fraction, 180 ms ease-out per event.
 - **Finish:** after analysis ends, the last layer lifts (0–400 ms). The first 8 list rows then settle (400–720 ms) with opacity and a 4 px rise, 240 ms ease-out each, 30 ms apart. The whole finish takes 1,200 ms at most.
+- **Easing (C10.6g, review-animations):** the lifts and the finish cover use `--ease-out`, not ease-in-out: a lift is an exit answering the worker's event, so it starts moving at once.
 - **As built (C10.2):** each phase row is a stratum whose cover (live count, fill) lifts on `data-state="done"` and uncovers the phase's record; covers never queue. The last layer is the import view as last shown, laid over the whole body (sidebar and detail) so nothing reflows; clicks pass through it. The finish is 850 ms on a timer and ends on any key or click; with no phase ever on screen there is no cover, only the rows settle. Labels stay the worker's phases (Grouping, not Analysing).
 
 ### 2. Reconstruction (template)
