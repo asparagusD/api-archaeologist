@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2971,
+  "fileCount": 2974,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -287,7 +287,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 28
+      "fileCount": 30
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -558,6 +558,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: a renderer out-of-memory shows WebView2's own error page and its Refresh restores an empty app; ADR-0001's shell reload and ADR-0003's ask-to-continue are withdrawn."
+    },
+    {
+      "id": "docs/adr/ADR-0039-windows-installer.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: NSIS only, installed per user, WebView2 bootstrapper downloaded only when the runtime is missing, unsigned; MSI cut."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",

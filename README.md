@@ -24,8 +24,9 @@ Windows 10 and 11 (x64). The same app also runs in a browser for development.
 - **Secrets are withheld.** Credentials, cookies and token-like values show as `[REDACTED]` in
   the app and in every export. You can reveal one value at a time on purpose; it hides itself
   again. Withholding is rule-based: a secret that matches no rule is shown like any other value.
-- **Nothing leaves your computer.** No network requests, no telemetry, no account, no AI
-  service, no update check. Fonts are bundled.
+- **The app sends nothing anywhere.** No network requests, no telemetry, no account, no AI
+  service, no update check. Fonts are bundled. The window is drawn by Microsoft's WebView2
+  runtime, which keeps its own connections to Microsoft; see [Security model](#security-model).
 
 A capture shows what one session did, not what the API guarantees. Read the exports that way.
 
@@ -75,13 +76,22 @@ Then open the `.har` file in API Archaeologist: drop it on the window or press *
 
 ## Install
 
-The first release, v0.1.0, is in preparation: it will publish a Windows installer on this
-repository's Releases page. Until then, [build from source](#build-from-source).
+The first release, v0.1.0, is in preparation: it will publish `API
+Archaeologist_0.1.0_x64-setup.exe` (2.6 MB) on this repository's Releases page, with its SHA-256
+checksum. Until then, [build from source](#build-from-source).
+
+The installer puts the app in `%LOCALAPPDATA%\API Archaeologist` for your user account only, adds
+a Start-menu shortcut and needs no administrator rights. `/S` installs silently. To remove it,
+run `uninstall.exe` in that folder (`/S` for silent); the installer also registers an uninstall
+entry for Windows Settings › Apps.
 
 The installer is not code-signed, so Windows SmartScreen may show **Windows protected your PC**
-when you run it. Choose **More info**, check that the file is the one you downloaded from the
-Releases page, then choose **Run anyway**. The app needs the Microsoft Edge WebView2 runtime,
-which Windows 10 (1803 and later) and Windows 11 already include.
+when you run it. Choose **More info**, compare the file's checksum with the one on the Releases
+page (`Get-FileHash` in PowerShell), then choose **Run anyway**.
+
+The app needs Microsoft's WebView2 runtime. Windows 11 includes it, and Windows 10 receives it
+through Windows Update. Only if it is missing does the installer download Microsoft's WebView2
+setup and run it; the app itself never downloads anything.
 
 ## Build from source
 
@@ -156,11 +166,22 @@ responses and observed examples, each claim labelled with its evidence level.
 ## Security model
 
 - **The capture stays in memory.** The file is read only while it is open, analysed in a
-  separate worker, never cached or saved, and discarded when you import another file or close
-  the app. The only thing the app stores is your theme choice.
+  separate worker, never cached or saved by the app, and discarded when you import another file
+  or close the app. The only thing the app stores is your theme choice.
 - **The app makes no network requests.** Its content security policy allows only the app itself
   and the desktop shell's local channel. No telemetry, updater, analytics or remote font.
   Requests from the capture are never replayed.
+- **What WebView2 does on its own.** The window is drawn by Microsoft's WebView2 runtime, which
+  the app cannot fully control:
+  - While the app ran in our tests, WebView2 held HTTPS connections to Microsoft addresses from
+    the moment it started, before any file was opened. The app's own page made no requests.
+  - If the display process crashes (for example when a very large file runs it out of memory),
+    WebView2 writes a crash dump that can contain parts of the open capture to
+    `%LOCALAPPDATA%\dev.apiarchaeologist.app\EBWebView\Crashpad\reports`. In our test its crash
+    handler then connected to Microsoft; we could not see what it sent. Your Windows diagnostic
+    data settings govern crash reporting. v0.1.0 cannot turn this off.
+  - WebView2 keeps its data folder, `%LOCALAPPDATA%\dev.apiarchaeologist.app` (its cache, your
+    theme choice and any crash dumps). Uninstalling leaves it; delete it yourself to remove it.
 - **Values that match the redaction rules are withheld everywhere.** `Authorization`,
   `Proxy-Authorization`, `Cookie` and `Set-Cookie` values; every cookie value; names that contain
   words such as `token`, `password`, `secret`, `session`, `apikey`, `otp` or `signature`; values

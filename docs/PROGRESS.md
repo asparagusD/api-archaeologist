@@ -822,7 +822,14 @@ ships instead (C11.6).
     limitations, links. Fact-checked against the code (second opinion: 8 corrections, all taken).
   - For C11.6: confirm the Install section and the `tauri build` output path against the real
     installer (name, per-user install, SmartScreen screen) and update the README in that commit.
-- [ ] C11.6 installer
+- [x] C11.6 installer
+  - NSIS only, per user, WebView2 bootstrapper only if missing, unsigned (ADR-0039, second
+    opinion: agree with changes); 2.76 MB, SHA-256 in BENCHMARKS. Desktop check of the installed
+    release: silent install, Start-menu launch, whole flow, connections, silent uninstall
+    (TEST_REPORT DT-13 to DT-16). README Install and security model updated.
+  - Open, owner C11.G (THREAT_MODEL T18): a renderer crash makes WebView2 write a dump holding
+    capture text and its crash handler connect to Microsoft; `--disable-breakpad` does not stop
+    it and wry 0.58 never sets WebView2's custom crash reporting. Disclosed, not fixed.
 - [ ] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
   the whole history, not only HEAD, for secrets, local paths and personal data in files and
   screenshots; known items from the C7 close audit: `design/shots/desktop/c7-4-overwrite-question.png`

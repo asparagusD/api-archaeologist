@@ -127,3 +127,38 @@ describe("window frame (ADR-0030)", () => {
     expect(main?.decorations).toBe(false);
   });
 });
+
+describe("Windows installer (C11.6, ADR-0039)", () => {
+  const bundle = (readJson("src-tauri/tauri.conf.json") as { bundle: Record<string, unknown> })
+    .bundle as {
+    active?: boolean;
+    targets?: unknown;
+    createUpdaterArtifacts?: unknown;
+    windows?: {
+      certificateThumbprint?: unknown;
+      signCommand?: unknown;
+      webviewInstallMode?: { type?: string };
+      nsis?: { installMode?: string };
+      wix?: unknown;
+    };
+  };
+
+  it("builds only the NSIS installer (the MSI is cut: its install needs a UAC prompt)", () => {
+    expect(bundle.active).toBe(true);
+    expect(bundle.targets).toEqual(["nsis"]);
+  });
+
+  it("installs per user, without administrator rights", () => {
+    expect(bundle.windows?.nsis?.installMode).toBe("currentUser");
+  });
+
+  it("fetches the WebView2 bootstrapper only when the runtime is missing, never embeds one", () => {
+    expect(bundle.windows?.webviewInstallMode?.type).toBe("downloadBootstrapper");
+  });
+
+  it("is unsigned and ships no updater artifacts (constraint 5: no paid service, no update check)", () => {
+    expect(bundle.windows?.certificateThumbprint ?? null).toBeNull();
+    expect(bundle.windows?.signCommand ?? null).toBeNull();
+    expect(bundle.createUpdaterArtifacts ?? false).toBe(false);
+  });
+});
