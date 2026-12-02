@@ -583,6 +583,10 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     only: Windows asks before replacing a file, and a declined replace stops the export.
   - Erratum (C9.8): `npm run e2e` still drove the removed C7.4 screen after cf0a1c0 and was not
     run then; it failed until this rewrite.
+- [x] C9.x close
+  - Self-review fix: the canary harness did not send C9.7a's `strata` request; it now pages
+    every endpoint's strata and jumps to a find number, with a positive control (raw URL in a
+    strata page is caught). No leak found.
 
 ## C10 motion and craft
 

@@ -1,6 +1,6 @@
 // Canary leak harness (TEST_STRATEGY "Canary leak", T6, gate G3). Drives a real worker session
-// through every request it answers (import, list, detail for every endpoint, evidence for every
-// entry, a reveal for every redacted field), captures every console call made meanwhile, and
+// through every request it answers (import, list, detail, schemas and every strata page for every
+// endpoint, evidence for every entry, a reveal for every redacted field), captures every console call made meanwhile, and
 // scans every serialized reply plus any extra text outputs (C7 passes exports) for each canary,
 // case-insensitively. Results name canaries by id and outputs by label, so a failure message
 // never needs to print a captured value. Reveal replies are checked separately: each must return
@@ -78,6 +78,16 @@ export async function runCanaryHarness(
       for (const row of rows.rows) {
         await ask({ type: "detail", endpointId: row.id });
         await ask({ type: "schemas", endpointId: row.id });
+        // Evidence strata (C9.7a): every page by offset, and a jump to the endpoint's first entry.
+        let first: number | undefined;
+        for (let offset = 0; ;) {
+          const page = (await ask({ type: "strata", endpointId: row.id, offset })).at(-1);
+          if (page?.type !== "strata" || page.page.rows.length === 0) break;
+          first ??= page.page.rows[0]?.entryId;
+          offset += page.page.rows.length;
+          if (offset >= page.page.total) break;
+        }
+        if (first !== undefined) await ask({ type: "strata", endpointId: row.id, find: first });
       }
     const fields: { entryId: number; field: FieldRef }[] = [];
     for (let entryId = 1; entryId <= ready.summary.entries; entryId++) {

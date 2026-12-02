@@ -64,6 +64,31 @@ describe("canary harness on secrets-everywhere", () => {
     );
   });
 
+  it("sends strata requests and catches a strata page that carries the raw URL", async () => {
+    const strataSession = (): WorkerSession => {
+      const real = createWorkerSession();
+      return {
+        get store() {
+          return real.store;
+        },
+        idle: () => real.idle(),
+        handle: (request, post) =>
+          real.handle(request, (m) => {
+            if (m.type !== "strata") return post(m);
+            const rows = m.page.rows.map((r) => ({
+              ...r,
+              path: (real.store?.entry(r.entryId)?.request.url ?? "") as unknown as SafeText,
+            }));
+            post({ ...m, page: { ...m.page, rows } }); // the bypass this suite must catch
+          }),
+      };
+    };
+    const result = await runCanaryHarness(fixture, { session: strataSession });
+    expect(result.leaks.filter((l) => l.output.startsWith("strata#")).map((l) => l.canary)).toEqual(
+      expect.arrayContaining(["query-token", "path-opaque"]),
+    );
+  });
+
   it("scans additional text outputs (C7 passes exports through here)", async () => {
     const result = await runCanaryHarness(fixture, {
       extraOutputs: ["openapi: 3.1.0", `x: ${fixture.canaries[0]?.value.toLowerCase() ?? ""}`],
