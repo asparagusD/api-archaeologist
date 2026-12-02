@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2963,
+  "fileCount": 2965,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -2717,6 +2717,12 @@
       "purpose": "CLI tests spawning plain node: engine entry runs with no DOM, summary as key-sorted JSON, --summary table with grouped find numbers, error kinds with line and column and exit 1 without capture content, BOM, usage exit 2, engine-only imports."
     },
     {
+      "id": "tests/tools/audit.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Audit gate tests: clean reports pass, a live exception passes through its last day, expiry, a new dependent and an unlisted advisory fail."
+    },
+    {
       "id": "tests/tools/harBuilder.test.ts",
       "type": "file",
       "layer": "tests",
@@ -2745,6 +2751,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Harness tests: the manifest covers every routed lab page, both themes and sizes, details at 4x, a small committed subset, synthetic input only; Edge on loopback with no HMR; playwright-core pinned as a dev dependency; harness output git-ignored."
+    },
+    {
+      "id": "tools/audit/audit.ts",
+      "type": "file",
+      "layer": "tools",
+      "purpose": "Dependency audit gate (T12, ADR-0010): runs npm audit and fails on any advisory not covered by a live exception that names the advisory, the allowed dependents and an expiry date; run in CI as npm run audit."
     },
     {
       "id": "tools/bench/bench.ts",
@@ -8589,6 +8601,16 @@
       "kind": "import"
     },
     {
+      "from": "tests/tools/audit.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/tools/audit.test.ts",
+      "to": "tools/audit/audit.ts",
+      "kind": "import"
+    },
+    {
       "from": "tests/tools/harBuilder.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -8656,6 +8678,26 @@
     {
       "from": "tests/tools/shots.test.ts",
       "to": "tools/shots/manifest.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/audit/audit.ts",
+      "to": "node:child_process",
+      "kind": "import"
+    },
+    {
+      "from": "tools/audit/audit.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tools/audit/audit.ts",
+      "to": "node:url",
+      "kind": "import"
+    },
+    {
+      "from": "tools/audit/audit.ts",
+      "to": "tools/run-steps.mjs",
       "kind": "import"
     },
     {

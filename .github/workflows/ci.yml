@@ -45,4 +45,8 @@ jobs:
 
       - run: npm ci
 
+      # Dependency advisories (T12): any advisory fails unless tools/audit/audit.ts names it with
+      # its dependents and an expiry date (ADR-0010).
+      - run: npm run audit
+
       - run: npm run verify
