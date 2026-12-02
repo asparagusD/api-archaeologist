@@ -150,10 +150,11 @@ Notes:
 | Architectural choice (hard to reverse, cross-module, security/privacy, policy threshold, runtime dependency) | decision-record → `docs/adr/`, reviewed by the `second-opinion` subagent |
 | Code in `src/engine`, export code, UI showing analysis results | evidence-integrity |
 | Code that reads, stores, displays or exports HAR content | untrusted-input |
-| Every UI subchunk | design-review (loads impeccable, design-taste-frontend, emil-design-eng) |
+| Any UI, styling, copy or motion work | design-language (Stratum rules; links the full documents) |
+| Every UI subchunk | design-review (loads design-language, impeccable, design-taste-frontend, emil-design-eng) |
 | UI design and critique | impeccable; web-design-guidelines for a11y and keyboard review |
 | Motion | animate, review-animations (by name), emil-design-eng, find-animation-opportunities |
-| Design-specific workflow skills | added in C8 |
+| Screenshots after every UI change | `npm run shots`, then look at them (design-review) |
 
 Notes on vendored design skills are in `docs/design/SKILL_NOTES.md`; design-taste-frontend and
 stageshow target marketing pages, not the product UI.

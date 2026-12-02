@@ -121,6 +121,8 @@ disagree, the handoff wins and this file is corrected. Where the handoff only as
 give is left out (for example the secondary button's fill). Motion, focus rings and line
 patterns do not fit the frontmatter schema and are stated in prose. No Impeccable sidecar is
 written: it would need invented tonal ramps, and the live panel it feeds is not used here.
+Refreshed from the code in C8.6 (tokens.css, src/motion, src/ui/shell); the short form for
+everyday work is the design-language skill.
 
 ## Overview
 
@@ -196,12 +198,16 @@ data 12.
 
 ## Layout
 
-Title bar 36, sidebar 320, rows 30 (dense 26), Key strip 32 docked at the bottom, status
-distribution bar 6, minimum window 1024×640. Spacing steps 2–48 px; counts right-aligned.
-**Assumptions (handoff Gaps):** below 1280 wide the sidebar is 280 and the path chain and
-find-number column hide; the main column is fluid above 1280; the sidebar resizes from 280 to
-480; first launch follows the OS colour scheme; no context menus in v1; the empty-state
-schematic is static; forced colours fall back to SVG strokes in system colours (checked C11.1).
+The shell (C8.5, `src/ui/shell`): title bar 36 on top; sidebar 320 with a 1 px resize edge
+(pointer or keyboard, 280–480); the detail area fluid; at the bottom the Key strip (32) with
+the status line, which stays when Ctrl L hides the Key. Rows 30 (dense 26), status
+distribution bar 6, minimum window 1024×640 (the page gets 1008×631 inside the resize border).
+Spacing steps 2–48 px; counts right-aligned. The desktop window draws its own title bar
+(ADR-0030): 46×36 window buttons at the right, every empty pixel of the bar drags.
+**Assumptions (handoff Gaps):** below 1280 wide the sidebar starts at 280 and the path chain
+and find-number column hide; first launch follows the OS colour scheme; no context menus in
+v1; the empty-state schematic is static. Forced colours: the grammar, the current tab and a
+pressed toggle keep their own colours; everything else takes system colours.
 
 ## Elevation & Depth
 
@@ -226,10 +232,13 @@ Every interactive component has default, hover, active, focus-visible, disabled 
 states (handoff, Components). Disabled is lower contrast, never hatched; focus is never dashed.
 
 ### Buttons
-- **Shape:** 28 px tall (small 24), 12 px side padding, 1 px border, 2 px radius.
+- **Shape:** 28 px tall (small 24), 12 px side padding, 1 px `ink-border` edge, 2 px radius,
+  paper fill. Dark only: 1 px top inner highlight (ink 7%; accent-ink 22% on primary).
 - **Primary:** vermilion fill, one per view. **Secondary / ghost / icon (28×28)** in ink.
-- **Press:** `translateY(1px)`, border to ink. **Loading:** label stays, a small solid fill
-  beside it.
+- **Hover and press:** edge to ink, trench fill; press `translateY(1px)`. **Disabled:** rule
+  edge, ink 3 text. **Open toggle (Key):** ink fill. **Loading:** label stays, a small solid
+  fill beside it.
+- **Window buttons (custom frame):** 46×36, no edge; close hovers `#C42B1C` with white glyph.
 
 ### Methods
 - Always the word, in data type. GET regular; POST and PUT bold; PATCH bold italic; HEAD and
@@ -245,20 +254,24 @@ states (handoff, Components). Disabled is lower contrast, never hatched; focus i
   long paths, find numbers `№` plus digits padded to the capture's largest (at least 4).
 
 ### Signature: the Key
-- The legend of the four lines, docked as a 32 px strip (Ctrl L hides it) and as a popover.
+- The legend of the four lines, the presence pie and the find number, each with its word,
+  docked as a 32 px strip (Ctrl L or the Key toggle hides it; the status line stays) and as a
+  popover. In the strip the withheld sample is a framed hatch beside the word.
 
 ### Motion (all components)
-- Tokens: micro 140 ms ease-out (hover, press, toggle); short 180 ms in / 120 ms out (tab
-  underline, popover, dialog: opacity and a 4 px rise); signature 400–560 ms ease-in-out
-  (import layers, reconstruction); hold 600 ms linear, drain 200 ms ease-out (reveal).
-  Ease-out `cubic-bezier(0.23, 1, 0.32, 1)` enters and responds; ease-in-out
-  `cubic-bezier(0.77, 0, 0.175, 1)` travels.
-- Only `transform` and `opacity` animate; numbers never tween; any sequence over 400 ms skips
-  on Esc, click or any key.
-- Never animated: arrow, Home, End and Page keys, typing and results, row hover, Ctrl K,
-  Ctrl L, theme switch, focus rings, scrolling and resizing, numbers.
-- Reduced motion: no movement; opacity changes at 120 ms; progress shown as numbers
-  (MOTION.md wins over the prototype's 0 ms).
+- Tokens (C8.4, `--dur-*`, `src/motion/tokens.ts`): press 140; tooltip 125 in / 80 out;
+  enter 180, exit 120 (popover, dialog, toast: opacity and a 4 px rise); tab underline 180;
+  sort 200 (40 rows or fewer); drain 200; wipe 200 / re-hatch 160; row settle 240 (30 ms
+  apart); selection travel 260; import layer 400; reconstruction frame 560; hold 600 linear;
+  crossfade 120. Ease-out `cubic-bezier(0.23, 1, 0.32, 1)` enters and responds; ease-in-out
+  `cubic-bezier(0.77, 0, 0.175, 1)` travels; no springs (ADR-0029).
+- Only `transform` and `opacity` animate; a colour change fades a layer; numbers never
+  tween; any sequence over 400 ms skips on Esc, click or any key; every animation can be
+  interrupted from where it is.
+- Never animated: keyboard input, arrow, Home, End and Page keys, typing and results, row
+  hover, Ctrl K, Ctrl L, theme switch, focus rings, scrolling and resizing, numbers.
+- Reduced motion (one CSS rule, one hook): distances go to zero; travel becomes a 120 ms
+  crossfade or nothing; the hold timer stays.
 
 ## Do's and Don'ts
 

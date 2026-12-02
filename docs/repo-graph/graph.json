@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2798,
+  "fileCount": 2799,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -71,10 +71,16 @@
       "purpose": "Project skill: decide architectural choices yourself: options, fact checks, a second opinion, a fixed priority order, and an ADR under docs/adr/."
     },
     {
+      "id": ".claude/skills/design-language/SKILL.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Project skill for any UI, styling, copy or motion work: the Stratum rules in short (line grammar and the only components that draw it, tokens only, three type roles, shape and density, the exact button edge, motion, the never-list, copy rules) with links to the full documents."
+    },
+    {
       "id": ".claude/skills/design-review/SKILL.md",
       "type": "file",
       "layer": "agent",
-      "purpose": "Project skill: per-UI-subchunk review: design skills, line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, findings by severity."
+      "purpose": "Project skill: per-UI-subchunk review: design skills (design-language first), line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, findings by severity."
     },
     {
       "id": ".claude/skills/design-taste-frontend/**",
@@ -208,7 +214,7 @@
       "id": "DESIGN.md",
       "type": "file",
       "layer": "config",
-      "purpose": "Impeccable design context (C8.1): Stratum tokens as DESIGN.md frontmatter mirroring the handoff, North Star, colour, type, layout, depth, shape, component rules, dos and donts, taste-skill settings."
+      "purpose": "Impeccable design context (C8.1, refreshed from the code in C8.6): Stratum tokens as DESIGN.md frontmatter mirroring the handoff, North Star, colour, type, shell layout, depth, shape, component rules (button edge, Key strip, window buttons), motion tokens, dos and donts, taste-skill settings."
     },
     {
       "id": "PRODUCT.md",

@@ -478,6 +478,8 @@ Time: planned 7 h / actual —
     Windows 10, Narrator and 150 % scaling are not verified (docs/TEST_REPORT.md). Forced
     colours had erased the line grammar, the current tab and the pressed toggle: fixed.
 - [ ] C8.6 design-language skill + screenshots
+  - C8.6a: design-language skill (75-line body), DESIGN.md refreshed from the code, loaded by
+    CLAUDE.md and design-review.
 - [ ] C8.7 critique 1
 
 ## C9 explorer

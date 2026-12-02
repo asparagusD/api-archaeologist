@@ -11,7 +11,7 @@
   ".claude/skills/animate/**": "Vendored Emil Kowalski skill (MIT): decides whether and how to animate, then writes the motion code; RECIPES.md holds ready-made CSS/JS.",
   ".claude/skills/animation-vocabulary/**": "Vendored Emil Kowalski skill (MIT): glossary that maps a loose description of a motion effect to its proper name.",
   ".claude/skills/decision-record/SKILL.md": "Project skill: decide architectural choices yourself: options, fact checks, a second opinion, a fixed priority order, and an ADR under docs/adr/.",
-  ".claude/skills/design-review/SKILL.md": "Project skill: per-UI-subchunk review: design skills, line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, findings by severity.",
+  ".claude/skills/design-review/SKILL.md": "Project skill: per-UI-subchunk review: design skills (design-language first), line grammar, tokens only, interaction states, keyboard, reduced motion, sizes and themes, screenshots, findings by severity.",
   ".claude/skills/design-taste-frontend/**": "Vendored taste skill 2.5.1 (MIT): prescriptive marketing-site kit with Node checker scripts and demo assets; its Stop hook was removed in C0.2.",
   ".claude/skills/emil-design-eng/**": "Vendored Emil Kowalski skill (MIT): design-engineering philosophy for interaction polish, easing, durations and performance.",
   ".claude/skills/evidence-integrity/SKILL.md": "Project guardrail skill: every shown or exported value is a Claim with provenance; derived evidence levels, policy-only thresholds, weaker reading, deterministic output, no upgraded UI copy.",
@@ -267,7 +267,7 @@
   "tests/golden/out/**": "Golden export files (OpenAPI JSON, OpenAPI YAML, Markdown per origin) for the golden fixtures; written only by npm run golden:update and reviewed in the commit.",
   "tests/contract/traceability.test.ts": "Traceability test over every fixture, with and without hidden classes: every operation, status, parameter, observed header, body and schema node carries evidence whose find numbers name entries showing that item, within the cap; exported operations equal the candidates that should be exported.",
   "PRODUCT.md": "Impeccable product context (C8.1): platform, users, purpose, positioning, constraints, brand commitments, evidence on hand, principles; inferred lines marked; SPEC wins.",
-  "DESIGN.md": "Impeccable design context (C8.1): Stratum tokens as DESIGN.md frontmatter mirroring the handoff, North Star, colour, type, layout, depth, shape, component rules, dos and donts, taste-skill settings.",
+  "DESIGN.md": "Impeccable design context (C8.1, refreshed from the code in C8.6): Stratum tokens as DESIGN.md frontmatter mirroring the handoff, North Star, colour, type, shell layout, depth, shape, component rules (button edge, Key strip, window buttons), motion tokens, dos and donts, taste-skill settings.",
   "docs/design/BRIEF.md": "The design brief saved verbatim in C8.1, with a Handoff section saying the Claude Design handoff takes precedence and where it narrows the brief.",
   ".impeccable/config.json": "Impeccable project config: the design-detector hook is turned off (ADR-0025).",
   "docs/adr/ADR-0025-design-hooks-stay-off.md": "Decision: Impeccable design hook and the taste skill Stop hook stay off; the detector runs by hand once per UI subchunk on our own UI source.",
@@ -342,5 +342,6 @@
   "docs/adr/ADR-0030-custom-title-bar.md": "Decision: the custom title bar ships (decorations false is the one switch), window calls only through the platform port, eight explicit permissions; the C8.5 desktop check results and known limits.",
   "src/ui/shell/WindowChrome.tsx": "useWindowChrome: when the host window has no native decorations, named minimize, maximize/restore and close buttons and a drag handler for empty parts of the bar (double-click maximizes); nothing from Tauri.",
   "src/ui/shell/windowChrome.test.tsx": "Tests the custom frame: named window buttons calling the port, Restore after maximize, drag and double-click only from empty bar, no buttons under a native frame or in the browser; toasts held while the window is unfocused.",
-  "docs/TEST_REPORT.md": "Checks that could not be run, each with the reason, what a failure would change and when it is retried (mcp-usage skill)."
+  "docs/TEST_REPORT.md": "Checks that could not be run, each with the reason, what a failure would change and when it is retried (mcp-usage skill).",
+  ".claude/skills/design-language/SKILL.md": "Project skill for any UI, styling, copy or motion work: the Stratum rules in short (line grammar and the only components that draw it, tokens only, three type roles, shape and density, the exact button edge, motion, the never-list, copy rules) with links to the full documents."
 }

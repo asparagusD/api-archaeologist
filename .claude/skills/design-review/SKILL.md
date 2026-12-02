@@ -5,9 +5,9 @@ description: "Use for every UI subchunk in the api-archaeologist repo."
 
 # Design review
 
-1. **Load the design skills**: impeccable, design-taste-frontend and emil-design-eng, and
-   design-language once it exists. design-taste-frontend targets marketing pages: use its
-   craft judgement, not its page rules (docs/design/SKILL_NOTES.md).
+1. **Load the design skills**: design-language first (the Stratum rules), then impeccable,
+   design-taste-frontend and emil-design-eng. design-taste-frontend targets marketing pages:
+   use its craft judgement, not its page rules (docs/design/SKILL_NOTES.md).
 2. **Follow `docs/design/` and the handoff** from the Claude Design chunk; they win over
    any skill's defaults.
 3. **Line grammar**: solid = observed, dashed = inferred, hatched = withheld, dotted =
