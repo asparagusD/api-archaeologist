@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2976,
+  "fileCount": 2977,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -312,6 +312,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Progress tracker: one section per chunk with checkboxes, planned/actual time, gates and cuts; a decisions table (D1-D8, D20, D21) with the chosen option and its ADR; recorded cuts."
+    },
+    {
+      "id": "docs/PUBLICATION_AUDIT.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Pre-publication audit (C11.6b): method and results of the whole-history scan for secrets, local paths, personal data, screenshots and third-party licences; findings P1-P4 named without the data; how to rewrite history on GitHub; the owner's decisions."
     },
     {
       "id": "docs/SPEC.md",

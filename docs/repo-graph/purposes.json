@@ -31,6 +31,7 @@
   "docs/DEBUG_LOG.md": "Debug log: one value-free entry per failure handled with the debug-protocol skill, using the fixed template.",
   "docs/MCP.md": "MCP server documentation: what each server gives, the human check it replaces, fallbacks, exact install commands, maintenance check, the C2.7 switch from the tauri bridge to webview-cdp, and safety rules.",
   "docs/PROGRESS.md": "Progress tracker: one section per chunk with checkboxes, planned/actual time, gates and cuts; a decisions table (D1-D8, D20, D21) with the chosen option and its ADR; recorded cuts.",
+  "docs/PUBLICATION_AUDIT.md": "Pre-publication audit (C11.6b): method and results of the whole-history scan for secrets, local paths, personal data, screenshots and third-party licences; findings P1-P4 named without the data; how to rewrite history on GitHub; the owner's decisions.",
   "docs/SPEC.md": "Product build specification (source of truth for behaviour, §1-§10 and §12): features 1-9, privacy, UI, data model, tests, scope and definition of done.",
   "docs/SPEC_AMENDMENTS.md": "Spec amendments A1-A24: what SPEC says, the proposal, why, and the decided status (accepted, changed or dropped) with its ADR and the chunk that decided it.",
   "docs/adr/ADR-0001-engine-in-a-web-worker.md": "ADR-0001 (D1): analysis runs in one pure-TypeScript Web Worker per capture, terminated before the next import; a renderer out-of-memory is left to WebView2's error page and its Refresh (amended by ADR-0038, shell reload withdrawn).",
