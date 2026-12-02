@@ -43,8 +43,8 @@ function Bar({ win }: { win: HostWindow | null }) {
       onImport={() => undefined}
       theme="system"
       onTheme={() => undefined}
-      keyShown
-      onToggleKey={() => undefined}
+      keyOpen={false}
+      onKeyOpenChange={() => undefined}
       windowButtons={chrome.buttons}
       onBarMouseDown={chrome.onBarMouseDown}
     />

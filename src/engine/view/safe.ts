@@ -71,6 +71,16 @@ export function safeUrl(
   return make(redactUrl(url, ctx.report, ctx.numbersFor(origin), where));
 }
 
+/** Scheme and authority of a URL: anchored, bounded, linear. */
+const URL_ORIGIN = /^[a-z][a-z0-9+.-]{0,31}:\/\/[^/?#]*/i;
+
+/** A URL redacted as `safeUrl`, without its scheme and authority: path and query ("/" if none). */
+export function safePathAndQuery(url: string, origin: string, ctx: ViewContext): SafeText {
+  return make(
+    redactUrl(url, ctx.report, ctx.numbersFor(origin), "url").replace(URL_ORIGIN, "") || "/",
+  );
+}
+
 /** A path template: placeholders kept, literal segments redacted like any path (A6, A20). */
 export function safeTemplate(
   segments: readonly TemplateSegment[],

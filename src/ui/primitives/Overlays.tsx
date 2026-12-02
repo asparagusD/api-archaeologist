@@ -8,7 +8,14 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Toast } from "@base-ui/react/toast";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { TOAST_MS, TOOLTIP_DELAY_MS } from "../../motion/timing";
 import { Button } from "./Button";
 import { grammarClass } from "./Evidence";
@@ -68,16 +75,26 @@ export function Popover({
   trigger,
   title,
   children,
+  open,
+  onOpenChange,
+  align = "start",
 }: {
   trigger: ReactElement;
   title: string;
   children: ReactNode;
+  /** Controlled open state (the Key's Ctrl L), with its change handler. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  align?: "start" | "end";
 }) {
   return (
-    <BasePopover.Root>
+    <BasePopover.Root
+      {...(open === undefined ? {} : { open })}
+      onOpenChange={(o) => onOpenChange?.(o)}
+    >
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal>
-        <BasePopover.Positioner sideOffset={8} align="start">
+        <BasePopover.Positioner sideOffset={8} align={align}>
           <BasePopover.Popup className="pop raised">
             <Corners />
             <BasePopover.Title className="surface-title">{title}</BasePopover.Title>
@@ -130,10 +147,16 @@ export function Dialog({
   footer,
   open,
   onOpenChange,
+  finalFocus,
+  wide = false,
 }: DialogParts & {
   trigger?: ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Where focus goes on close when there is no trigger (the control that opened it). */
+  finalFocus?: RefObject<HTMLElement | null>;
+  /** The export dialog's width (S04a) instead of the default. */
+  wide?: boolean;
 }) {
   return (
     <BaseDialog.Root
@@ -143,7 +166,10 @@ export function Dialog({
       {trigger !== undefined && <BaseDialog.Trigger render={trigger} />}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="scrim" />
-        <BaseDialog.Popup className="dialog raised">
+        <BaseDialog.Popup
+          className={wide ? "dialog dialog-wide raised" : "dialog raised"}
+          {...(finalFocus === undefined ? {} : { finalFocus })}
+        >
           <DialogBody
             title={<BaseDialog.Title className="dialog-title">{title}</BaseDialog.Title>}
             description={

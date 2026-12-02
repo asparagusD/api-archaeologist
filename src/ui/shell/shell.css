@@ -155,7 +155,33 @@
 .titlebar-count {
   color: var(--ink-2);
 }
+/* The diagnostics count (SPEC §6.2): a quiet text button beside the entry count. */
+.titlebar-diag {
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.titlebar-diag:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .titlebar-diag:hover {
+    background: var(--sunken);
+    color: var(--ink);
+  }
+}
+/* The capture name keeps its room first (up to the compact sidebar's width); the entry and
+   diagnostics counts give way before it (C9.9b desktop check: "mes…" at 1024 wide). */
 .titlebar-capture {
+  flex: 0 0 auto;
+  max-width: var(--size-sidebar-compact);
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -164,6 +190,13 @@
   font-size: var(--fs-display-s);
   font-weight: var(--fw-regular);
   line-height: var(--lh-tight);
+}
+.titlebar-count,
+.titlebar-diag {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .titlebar-count {
   font-family: var(--font-data);
@@ -210,5 +243,37 @@
   .winbtn:hover {
     outline: var(--bw-hair) solid Highlight;
     outline-offset: var(--focus-inset);
+  }
+}
+
+/* ---------- Main view and the docked diagnostics panel (C9.9a, S06i) ---------- */
+.app-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+.app-view {
+  min-height: 0;
+  overflow: auto;
+}
+/* A quiet text action inside running text (Show diagnostics). */
+.text-action {
+  padding: 0 var(--sp-1);
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+.text-action:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .text-action:hover {
+    background: var(--sunken);
   }
 }

@@ -3,6 +3,7 @@
 // Responses hold only numbers, fixed codes and HAR field names: no captured text crosses (I2).
 // The validators check every response exactly, rejecting unknown keys, so a bug that put text
 // into a message would be dropped by the client instead of displayed.
+import { TRAFFIC_RULES } from "../engine/classify/trafficClass";
 import type { IngestPhase } from "../engine/har/openCapture";
 import type { ExportBundle, ExportOptions } from "../engine/export/bundle";
 import type {
@@ -13,6 +14,7 @@ import type {
   RevealedValue,
   SchemaGroupView,
   SessionView,
+  StrataPage,
 } from "../engine/view/types";
 import type { ReadErrorKind } from "../engine/har/readCapture";
 import {
@@ -33,6 +35,7 @@ export type WorkerRequest = Envelope &
     | { type: "detail"; endpointId: string }
     | { type: "evidence"; entryId: number }
     | { type: "schemas"; endpointId: string }
+    | ({ type: "strata"; endpointId: string } & ({ offset: number } | { find: number }))
     | { type: "reveal"; entryId: number; field: FieldRef }
     | { type: "export"; options: ExportOptions }
   );
@@ -43,7 +46,7 @@ export type Phase = "read" | IngestPhase;
 export type FailedCode = "file-read-failed" | "internal-error";
 
 /** Honest progress: `done` comes from the loop doing the work; `total` is null when unknown. */
-export type Progress = { phase: Phase; done: number; total: number | null };
+export type Progress = { phase: Phase; done: number; total: number | null; diagnostics?: number };
 
 export type WorkerResponse = Envelope &
   (
@@ -55,6 +58,7 @@ export type WorkerResponse = Envelope &
     | { type: "detail"; detail: EndpointDetail }
     | { type: "evidence"; evidence: EvidenceView }
     | { type: "schemas"; endpointId: string; groups: readonly SchemaGroupView[] }
+    | { type: "strata"; page: StrataPage }
     | {
         type: "revealed";
         entryId: number;
@@ -66,7 +70,7 @@ export type WorkerResponse = Envelope &
     | { type: "refused"; reason: RefusedReason }
   );
 
-const PHASES: readonly string[] = ["read", "parse", "normalize"] satisfies Phase[];
+const PHASES: readonly string[] = ["read", "parse", "normalize", "group"] satisfies Phase[];
 const READ_ERRORS: readonly string[] = [
   "too-large",
   "too-deep",
@@ -146,19 +150,23 @@ function isSummary(v: unknown): v is SessionView {
 type Shape =
   | "string"
   | "count"
+  | "ms"
   | "id"
   | "boolean"
   | { readonly oneOf: readonly string[] }
   | { readonly list: Shape }
   | { readonly obj: Readonly<Record<string, Shape>>; readonly optional?: readonly string[] }
-  | { readonly match: RegExp };
+  | { readonly match: RegExp }
+  | { readonly test: (v: unknown) => boolean };
 
 function check(v: unknown, shape: Shape): boolean {
   if (shape === "string") return typeof v === "string";
   if (shape === "count") return isCount(v);
+  if (shape === "ms") return typeof v === "number" && Number.isFinite(v) && v >= 0;
   if (shape === "id") return isCount(v) && v > 0;
   if (shape === "boolean") return typeof v === "boolean";
   if ("oneOf" in shape) return typeof v === "string" && shape.oneOf.includes(v);
+  if ("test" in shape) return shape.test(v);
   if ("match" in shape) return typeof v === "string" && shape.match.test(v);
   if ("list" in shape) return Array.isArray(v) && v.every((x) => check(x, shape.list));
   if (!isFields(v) || !onlyKeys(v, Object.keys(shape.obj))) return false;
@@ -211,8 +219,23 @@ const ROW: Shape = {
     hidden: "boolean",
     searchText: { list: "string" },
     searchTruncated: "boolean",
+    dynamicSegments: { list: "count" },
   },
 };
+const RULES_N = ["N1", "N2", "N3", "N4"];
+const SEGMENT: Shape = {
+  obj: {
+    kind: { oneOf: ["literal", "param"] },
+    text: "string",
+    possiblyDynamic: { oneOf: ["N3", "N4"] },
+    name: "string",
+    rules: { list: { oneOf: RULES_N } },
+    distinct: "count",
+  },
+  optional: ["text", "possiblyDynamic", "name", "rules", "distinct"],
+};
+/** Fixed words only (TRAFFIC_RULES), so the explanation can never carry capture text. */
+const TRAFFIC_WORDS = Object.values(TRAFFIC_RULES).map((r) => r.explanation);
 const VALUE: Shape = {
   obj: {
     text: "string",
@@ -222,31 +245,42 @@ const VALUE: Shape = {
   },
   optional: ["reveal"],
 };
+const PARAMETER: Shape = {
+  obj: {
+    location: { oneOf: ["path", "query", "header"] },
+    name: "string",
+    nameClaim: CLAIM,
+    values: { list: VALUE },
+    moreValues: "count",
+    type: { oneOf: ["integer", "number", "boolean", "string"] },
+    typeClaim: CLAIM,
+    seenIn: "count",
+    of: "count",
+    group: { oneOf: ["standard", "application"] },
+  },
+  optional: ["group"],
+};
 const DETAIL: Shape = {
   obj: {
     row: ROW,
     originalUrls: { list: "string" },
     originalCount: "count",
-    parameters: {
-      list: {
-        obj: {
-          location: { oneOf: ["path", "query", "header"] },
-          name: "string",
-          nameClaim: CLAIM,
-          values: { list: VALUE },
-          moreValues: "count",
-          type: { oneOf: ["integer", "number", "boolean", "string"] },
-          typeClaim: CLAIM,
-          seenIn: "count",
-          of: "count",
-          group: { oneOf: ["standard", "application"] },
-        },
-        optional: ["group"],
-      },
-    },
+    parameters: { list: PARAMETER },
+    responseHeaders: { list: PARAMETER },
     cookieNames: { list: { obj: { name: "string", seenIn: "count", of: "count" } } },
     auth: { obj: { authorizationSeen: "count", cookieSeen: "count", of: "count" } },
+    templateClaim: CLAIM,
+    segments: { list: SEGMENT },
+    originalPaths: { list: { obj: { path: "string", count: "count", entryIds: { list: "id" } } } },
+    originalPathCount: "count",
+    statusCounts: { list: { obj: { status: "count", count: "count" } } },
+    noResponse: "count",
+    unknownStatus: "count",
+    bodies: { obj: { request: "count", response: "count", of: "count" } },
+    durations: { obj: { count: "count", min: "ms", median: "ms", max: "ms" } },
+    traffic: { obj: { claim: CLAIM, explanation: { oneOf: TRAFFIC_WORDS } } },
   },
+  optional: ["durations"],
 };
 const FIELDS: Shape = {
   list: {
@@ -328,6 +362,30 @@ const SCHEMA_GROUP: Shape = {
     omittedNodes: "count",
   },
   optional: ["status", "mediaType", "note", "sampled"],
+};
+/** C9.7a: digits only, so no captured text fits in a stratum's clock or date. */
+const STRATUM: Shape = {
+  obj: {
+    entryId: "id",
+    date: { match: /^\d{4}-\d{2}-\d{2}$/ },
+    clock: { match: /^\d{2}:\d{2}:\d{2}(\.\d{1,3})?$/ },
+    status: "count",
+    durationMs: "ms",
+    path: "string",
+  },
+  optional: ["date", "clock", "status", "durationMs"],
+};
+const STRATA: Shape = {
+  obj: {
+    endpointId: "string",
+    total: "count",
+    offset: "count",
+    rows: { list: STRATUM },
+    at: "count",
+    diagnostics: { list: { test: isDiagnostic } },
+    diagnosticCount: "count",
+  },
+  optional: ["at"],
 };
 // ---- Export (C7.4): file text is ExportText from the encoders; everything else is fixed codes,
 // counts and names in the portable file-name alphabet (THREAT_MODEL T8).
@@ -435,6 +493,12 @@ export function isWorkerRequest(value: unknown): value is WorkerRequest {
       return onlyKeys(value, [...envelope, "entryId"]) && check(value["entryId"], "id");
     case "schemas":
       return onlyKeys(value, [...envelope, "endpointId"]) && check(value["endpointId"], "string");
+    case "strata":
+      return (
+        check(value["endpointId"], "string") &&
+        ((onlyKeys(value, [...envelope, "endpointId", "offset"]) && isCount(value["offset"])) ||
+          (onlyKeys(value, [...envelope, "endpointId", "find"]) && check(value["find"], "id")))
+      );
     case "reveal":
       return (
         onlyKeys(value, [...envelope, "entryId", "field"]) &&
@@ -457,8 +521,10 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
   switch (value["type"]) {
     case "progress":
       return (
-        onlyKeys(value, [...envelope, "phase", "done", "total"]) &&
+        onlyKeys(value, [...envelope, "phase", "done", "total", "diagnostics"]) &&
         PHASES.includes(value["phase"] as string) &&
+        (value["diagnostics"] === undefined ||
+          (value["phase"] === "normalize" && isCount(value["diagnostics"]))) &&
         isCount(value["done"]) &&
         (value["total"] === null || isCount(value["total"]))
       );
@@ -489,6 +555,8 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
         check(value["endpointId"], "string") &&
         check(value["groups"], { list: SCHEMA_GROUP })
       );
+    case "strata":
+      return onlyKeys(value, [...envelope, "page"]) && check(value["page"], STRATA);
     case "revealed":
       return (
         onlyKeys(value, [...envelope, "entryId", "field", "value", "revealCount"]) &&

@@ -3,6 +3,7 @@
 // the engine, so engine code (exports included) cannot import it (rules.json engine-is-pure).
 import type { NormalizedEntry } from "../engine/model/entry";
 import type { FieldRef, RevealedValue } from "../engine/view/types";
+import { visible } from "../engine/view/visible";
 
 /** The original value at `field`, or undefined when the reference names no value. */
 export function originalValue(entry: NormalizedEntry, field: FieldRef): string | undefined {
@@ -26,5 +27,6 @@ export function originalValue(entry: NormalizedEntry, field: FieldRef): string |
   }
 }
 
-/** Brands a value the user deliberately asked to see; called only by the reveal handler. */
-export const asRevealed = (raw: string): RevealedValue => raw as unknown as RevealedValue;
+/** Brands a value the user deliberately asked to see; called only by the reveal handler. Control
+ *  and bidirectional characters are made visible, as in every Safe text (untrusted-input rule 6). */
+export const asRevealed = (raw: string): RevealedValue => visible(raw) as unknown as RevealedValue;

@@ -1,20 +1,23 @@
 // Opening a capture: the one engine function the worker and the CLI both call. Text in (the
 // worker or CLI read the file), an EvidenceStore and its value-free summary out, or the read
 // error. Progress is reported for real work only: parse (no honest partial count, so total is
-// null) and normalize k of n from the loop doing it (evidence-integrity rule 9). The parsed
-// tree is released once every entry is normalized. Never throws for bad input.
+// null) and normalize k of n from the loop doing it, with the count of diagnostics recorded so
+// far (evidence-integrity rule 9). `group` is reported by analyze. The parsed tree is released
+// once every entry is normalized. Never throws for bad input.
 import type { Diagnostic } from "../model/diagnostic.ts";
 import { policy } from "../policy.ts";
 import { EvidenceStore, type SessionSummary } from "./evidenceStore.ts";
 import { normalizeEntry } from "./normalizeEntry.ts";
 import { readCapture, type ReadErrorKind, type ReadLimits } from "./readCapture.ts";
 
-export type IngestPhase = "parse" | "normalize";
+export type IngestPhase = "parse" | "normalize" | "group";
 
 export interface IngestProgress {
   readonly phase: IngestPhase;
   readonly done: number;
   readonly total: number | null;
+  /** Normalize only: diagnostics recorded so far (file-level and per entry), a count. */
+  readonly diagnostics?: number;
 }
 
 export interface OpenOptions {
@@ -45,13 +48,16 @@ export function openCapture(
   const total = source.count;
   const store = new EvidenceStore(read.header, total);
   store.addDiagnostics(read.diagnostics);
-  report({ phase: "normalize", done: 0, total });
+  let diagnostics = read.diagnostics.length;
+  report({ phase: "normalize", done: 0, total, diagnostics });
   for (let position = 0; position < total; position++) {
     const result = normalizeEntry(source.at(position), position);
     if (result.entry !== undefined) store.addEntry(result.entry);
     store.addDiagnostics(result.diagnostics);
+    diagnostics += result.diagnostics.length;
     const done = position + 1;
-    if (done % step === 0 || done === total) report({ phase: "normalize", done, total });
+    if (done % step === 0 || done === total)
+      report({ phase: "normalize", done, total, diagnostics });
   }
   source.release();
 

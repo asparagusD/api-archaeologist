@@ -69,8 +69,8 @@ describe("TitleBar", () => {
     onImport: vi.fn(),
     theme: "system",
     onTheme: vi.fn(),
-    keyShown: true,
-    onToggleKey: vi.fn(),
+    keyOpen: false,
+    onKeyOpenChange: vi.fn(),
     ...over,
   });
 
@@ -90,14 +90,29 @@ describe("TitleBar", () => {
     expect(onExport).toHaveBeenCalledOnce();
   });
 
-  it("cycles the theme and reports the Key strip as a disclosure", () => {
-    const p = props({ theme: "dark", keyShown: false });
+  it("cycles the theme and opens the Key popover from its button (S05a)", () => {
+    const p = props({ theme: "dark" });
     render(<TitleBar {...p} />);
     fireEvent.click(screen.getByRole("button", { name: "Theme: dark. Switch to system" }));
     expect(p.onTheme).toHaveBeenCalledWith("system");
     const key = screen.getByRole("button", { name: /^Key/ });
     expect(key.getAttribute("aria-expanded")).toBe("false");
-    expect(key.getAttribute("aria-controls")).toBe("key-strip");
-    expect(key.hasAttribute("aria-pressed")).toBe(false);
+    fireEvent.click(key);
+    expect(p.onKeyOpenChange).toHaveBeenCalledWith(true);
+  });
+
+  it("offers the diagnostics count as a button beside the entry count (SPEC §6.2)", () => {
+    const onOpen = vi.fn();
+    render(
+      <TitleBar
+        {...props({
+          captureName: "s.har",
+          entries: 12,
+          diagnostics: { label: "3 skipped", onOpen },
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "3 skipped" }));
+    expect(onOpen).toHaveBeenCalledOnce();
   });
 });

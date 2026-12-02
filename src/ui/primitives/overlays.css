@@ -84,6 +84,9 @@
   width: min(var(--size-dialog), calc(100vw - var(--sp-9)));
   max-height: calc(100vh - var(--sp-9));
 }
+.dialog-wide {
+  width: min(var(--size-dialog-wide), calc(100vw - var(--sp-9)));
+}
 .dialog[role="dialog"] {
   position: fixed;
   top: 50%;

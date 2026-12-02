@@ -1,0 +1,148 @@
+/* Data tables (C9.5, handoff C03 table row, S03b, S03c): hairline rows, 0 radius, headers in
+   captions, numbers in tabular figures, sort buttons that look like their heading. Tokens only. */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.data-table th,
+.data-table td {
+  padding: var(--sp-3) var(--sp-5);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.data-table thead th {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  border-bottom-color: var(--ink);
+  white-space: nowrap;
+}
+.data-table td {
+  height: var(--size-row);
+  box-sizing: border-box;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.data-group th {
+  padding-top: var(--sp-5);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sort:hover {
+    color: var(--ink);
+  }
+}
+.sort:focus-visible,
+.values-more:focus-visible,
+.fold:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+.sort-mark {
+  display: inline-flex;
+  width: var(--size-icon);
+}
+.cell-name {
+  color: var(--ink);
+}
+.cell-ev {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-ui);
+  white-space: nowrap;
+}
+
+/* Values: first three, then "+m" in place. Long values truncate; the whole text stays. */
+.values {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  max-width: var(--measure-intro);
+}
+.value-text {
+  display: inline-block;
+  max-width: var(--size-value);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.value + .value::before {
+  content: "·";
+  margin-right: var(--sp-4);
+  color: var(--ink-2);
+}
+.values-more,
+.fold {
+  padding: 0 var(--sp-2);
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  background: none;
+  border: var(--bw-hair) solid var(--rule);
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.fold {
+  margin-top: var(--sp-5);
+  height: var(--size-button-sm);
+  padding: 0 var(--sp-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  color: var(--ink);
+  border-color: var(--ink-border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .values-more:hover,
+  .fold:hover {
+    border-color: var(--ink);
+  }
+}
+.values-limit,
+.values-none,
+.tab-empty {
+  color: var(--ink-2);
+}
+.params > .banner {
+  margin-bottom: var(--sp-5);
+}
+
+/* Headers (S03c): request and response side by side, stacked when narrow. */
+.headers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-import-so-far), 1fr));
+  gap: var(--sp-7);
+}
+.headers-side {
+  min-width: 0;
+}
+.headers-side .section-caption {
+  margin-top: 0;
+}

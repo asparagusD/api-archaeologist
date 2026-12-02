@@ -78,6 +78,30 @@ describe("view requests", () => {
     for (const m of [rows, detail, evidence, login]) expect(leaks(m)).toEqual([]);
   });
 
+  it("checks the Overview fields exactly: fixed traffic words, durations optional (C9.4)", async () => {
+    const { session } = await opened();
+    const rows = await ask(session, { type: "list" });
+    if (rows.type !== "rows") throw new Error("expected rows");
+    const reply = await ask(session, { type: "detail", endpointId: rows.rows[1]?.id });
+    if (reply.type !== "detail") throw new Error("expected detail");
+    const env = { sessionId: 1, requestId: 1 };
+    const valid = { ...env, type: "detail", detail: reply.detail };
+    expect(isWorkerResponse(valid)).toBe(true);
+    const { durations, ...noTimes } = reply.detail;
+    expect(durations).toBeDefined();
+    expect(isWorkerResponse({ ...valid, detail: noTimes })).toBe(true);
+    const words = { ...reply.detail.traffic, explanation: "captured text here" };
+    expect(isWorkerResponse({ ...valid, detail: { ...reply.detail, traffic: words } })).toBe(false);
+    const extra = { ...reply.detail.segments[0], value: "x" };
+    expect(isWorkerResponse({ ...valid, detail: { ...reply.detail, segments: [extra] } })).toBe(
+      false,
+    );
+    const negative = { count: 1, min: -1, median: 0, max: 0 };
+    expect(isWorkerResponse({ ...valid, detail: { ...reply.detail, durations: negative } })).toBe(
+      false,
+    );
+  });
+
   it("schemas replies are Safe, valid and carry the tree with evidence (C6.4)", async () => {
     const { session } = await opened();
     const rows = await ask(session, { type: "list" });
@@ -140,6 +164,39 @@ describe("view requests", () => {
     expect(isWorkerResponse({ ...env, groups: [group] })).toBe(true);
     expect(isWorkerResponse({ ...env, groups: [{ ...group, body: "x" }] })).toBe(false);
     expect(isWorkerResponse({ ...env, groups: [{ ...group, note: "anything" }] })).toBe(false);
+  });
+
+  it("strata pages are Safe and valid, by offset or by find number (C9.7a)", async () => {
+    const { session } = await opened();
+    const rows = await ask(session, { type: "list" });
+    if (rows.type !== "rows") throw new Error("expected rows");
+    const users = rows.rows[1]?.id;
+    const page = await ask(session, { type: "strata", endpointId: users, offset: 0 });
+    if (page.type !== "strata") throw new Error("expected strata");
+    expect(page.page).toMatchObject({ endpointId: users, total: 2, offset: 0 });
+    expect(page.page.rows.map((r) => r.entryId).sort()).toEqual([1, 2]);
+    const found = await ask(session, { type: "strata", endpointId: users, find: 2 });
+    if (found.type !== "strata") throw new Error("expected strata");
+    expect(found.page.rows[found.page.at ?? -1]?.entryId).toBe(2);
+    expect(await ask(session, { type: "strata", endpointId: users, find: 3 })).toMatchObject({
+      type: "refused",
+      reason: "unknown-entry",
+    });
+    expect(await ask(session, { type: "strata", endpointId: "ep-99", offset: 0 })).toMatchObject({
+      type: "refused",
+      reason: "unknown-endpoint",
+    });
+    for (const m of [page, found]) expect(leaks(m)).toEqual([]);
+    const env = { sessionId: 1, requestId: 1, type: "strata" };
+    expect(isWorkerRequest({ ...env, endpointId: "ep-1", offset: 0, find: 1 })).toBe(false);
+    expect(isWorkerRequest({ ...env, endpointId: "ep-1" })).toBe(false);
+    const row = { entryId: 1, path: "/a" };
+    const good = { endpointId: "ep-1", total: 1, offset: 0, rows: [row] };
+    const reply = (p: object) => ({ ...env, page: { diagnostics: [], diagnosticCount: 0, ...p } });
+    expect(isWorkerResponse(reply(good))).toBe(true);
+    expect(isWorkerResponse(reply({ ...good, rows: [{ ...row, clock: "CANARY" }] }))).toBe(false);
+    expect(isWorkerResponse(reply({ ...good, rows: [{ ...row, date: "12/01" }] }))).toBe(false);
+    expect(isWorkerResponse(reply({ ...good, rows: [{ ...row, note: "x" }] }))).toBe(false);
   });
 
   it("refuses unknown endpoints and entries, and requests before an import", async () => {

@@ -1,0 +1,128 @@
+/* The Key (C9.9a, handoff S05a popover, S05b page). Samples sit in a fixed column so the words
+   line up; the heading is the serif Key heading (one of its three places). */
+.pop:has(.key-summary) {
+  max-width: var(--size-dialog);
+}
+.pop:has(.key-summary) > .surface-title,
+.key-title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+}
+.key-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.key-rows > li {
+  display: grid;
+  grid-template-columns: var(--size-rule-md) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-2) 0;
+  color: var(--ink-2);
+}
+.key-rows strong {
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+}
+.key-sample {
+  display: inline-flex;
+  justify-content: center;
+}
+.key-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin: var(--sp-5) 0 0;
+  padding-top: var(--sp-4);
+  border-top: var(--bw-hair) solid var(--rule);
+}
+
+/* ---------- Reference page (S05b) ---------- */
+.key-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--size-evidence-aside);
+  gap: var(--sp-8);
+  padding: var(--sp-7) var(--sp-8) var(--sp-8);
+}
+.key-back {
+  margin: 0 0 var(--sp-4);
+}
+.key-title {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+}
+.key-lead {
+  margin: 0 0 var(--sp-6);
+  color: var(--ink-2);
+}
+.key-subtitle {
+  margin: var(--sp-7) 0 var(--sp-3);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+}
+.key-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.key-table td,
+.key-table th {
+  padding: var(--sp-5) var(--sp-4);
+  border-bottom: var(--bw-hair) solid var(--rule);
+  text-align: left;
+  vertical-align: middle;
+}
+.key-table td:first-child {
+  width: var(--size-rule-md);
+  padding-left: 0;
+}
+.key-table th {
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.key-table td:nth-child(3) {
+  color: var(--ink-2);
+}
+.key-levels td,
+.key-levels th {
+  padding-top: var(--sp-3);
+  padding-bottom: var(--sp-3);
+}
+.key-example {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  white-space: nowrap;
+}
+.key-side {
+  min-width: 0;
+}
+.key-aside {
+  margin-bottom: var(--sp-6);
+  color: var(--ink-2);
+}
+.key-aside > .section-caption {
+  margin: 0 0 var(--sp-3);
+}
+.key-aside p {
+  margin: 0 0 var(--sp-3);
+}
+.key-pies,
+.key-chips,
+.key-methods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  color: var(--ink);
+}
+.key-example-word {
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+@container style(--sidebar-default: var(--size-sidebar-compact)) {
+  .key-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-6);
+  }
+}

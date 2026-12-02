@@ -128,9 +128,16 @@ thread as ADR-0001 intends. No requests other than the page's own `favicon.ico` 
 
 ## Filter latency with 2,000 endpoints
 
+Target (ARCHITECTURE): keystroke to updated list ≤ 50 ms. Fixture: 2,000 endpoints made in the
+page (letters-only path words over 5 origins and 4 methods, 2 requests each, 4,000 entries); the
+list draws about 66 rows of the 2,000. Typing "h3 post bc" then "api bcd list" into the search.
+
 | Action | Latency (ms) | How measured | Date | Commit |
 |---|---|---|---|---|
-| | | | | |
+| Keystroke to next paint, production build, each of 10 keys | 16-24 (handlers 2-11) | Event Timing API in Chrome (chrome-devtools MCP), `vite build` + `vite preview` | 2026-12-02 | app C9.3b (on 80f91e2) |
+| Worst keystroke (INP), production build | 35 | chrome-devtools performance trace (trace file not kept) | 2026-12-02 | app C9.3b (on 80f91e2) |
+| Worst keystroke (INP), development build | 208 (handlers 198) | same trace in `npm run dev`; React development mode, not shipped | 2026-12-02 | app C9.3b (on 80f91e2) |
+| filterAndSort only, 2,000 rows with 20 original paths each, median of 30 | < 50 asserted | `src/state/selectors.test.ts` (jsdom, Vitest) | 2026-12-02 | app C9.3b (on 80f91e2) |
 
 ## Export time
 

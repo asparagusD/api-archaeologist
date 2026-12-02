@@ -5,6 +5,7 @@ import { applyTheme, readTheme, type ThemePreference } from "../ui/theme";
 import { Toaster, TooltipGroup } from "../ui/primitives/Overlays";
 import { ControlsLab } from "./ControlsLab";
 import { GrammarLab } from "./GrammarLab";
+import { IMPORT_STATES, ImportLab, type ImportLabState } from "./ImportLab";
 import { MotionLab } from "./MotionLab";
 import { OverlaysLab } from "./OverlaysLab";
 import { ShellLab } from "./ShellLab";
@@ -20,7 +21,14 @@ const PAGES = [
 
 function currentPage(): string {
   const id = window.location.hash.replace(/^#/, "");
+  if (id.startsWith("import/") && importState(id) !== null) return id;
   return id === "shell" || PAGES.some((p) => p.id === id) ? id : "tokens";
+}
+
+/** `import/<state>`: one import screen state (ImportLab). */
+function importState(id: string): ImportLabState | null {
+  const state = id.slice("import/".length);
+  return (IMPORT_STATES as readonly string[]).includes(state) ? (state as ImportLabState) : null;
 }
 
 export function Lab() {
@@ -38,6 +46,17 @@ export function Lab() {
   const active = PAGES.find((p) => p.id === page) ?? PAGES[0];
 
   // The shell page is the whole window, without the lab's own header (lab.html#shell).
+  const imp = page.startsWith("import/") ? importState(page) : null;
+  if (imp !== null) {
+    return (
+      <CSPProvider disableStyleElements>
+        <TooltipGroup>
+          <ImportLab key={imp} state={imp} />
+        </TooltipGroup>
+      </CSPProvider>
+    );
+  }
+
   if (page === "shell") {
     return (
       <CSPProvider disableStyleElements>
@@ -63,6 +82,7 @@ export function Lab() {
                   </a>
                 ))}
                 <a href="#shell">Shell</a>
+                <a href="#import/empty">Import</a>
               </nav>
               <fieldset className="lab-theme">
                 <legend>Theme</legend>

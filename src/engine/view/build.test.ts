@@ -125,3 +125,124 @@ describe("view builders on a capture with secrets", () => {
     expect(view.level).toBe("Observed multiple times");
   });
 });
+
+describe("detail overview fields (C9.4)", () => {
+  it("explains the template: its claim, segments with rules and distinct values", () => {
+    const { r, find } = capture();
+    const detail = buildDetail(find("GET", "/users/{id}"), r.store, new ViewContext());
+    expect(detail.templateClaim).toMatchObject({
+      kind: "inferred",
+      level: "Inferred from multiple samples",
+      support: 2,
+      outOf: 2,
+    });
+    expect(detail.segments).toEqual([
+      { kind: "literal", text: "users" },
+      { kind: "param", name: "id", rules: ["N2"], distinct: 2 },
+    ]);
+  });
+
+  it("lists original paths with counts and find numbers, redacted like any path", () => {
+    const { r, find } = capture();
+    const users = buildDetail(find("GET", "/users/{id}"), r.store, new ViewContext());
+    expect(users.originalPaths).toEqual([
+      { path: "/users/12345", count: 1, entryIds: [1] },
+      { path: "/users/67890", count: 1, entryIds: [2] },
+    ]);
+    expect(users.originalPathCount).toBe(2);
+    const reset = buildDetail(find("GET", `/reset/${TOKEN}`), r.store, new ViewContext());
+    expect(reset.originalPaths.map((p) => p.path)).toEqual(["/reset/REDACTED-1"]);
+    expect(leaks(reset)).toEqual([]);
+  });
+
+  it("counts statuses, captured bodies and durations from observed entries only", () => {
+    const { r, find } = capture();
+    const users = buildDetail(find("GET", "/users/{id}"), r.store, new ViewContext());
+    expect(users.statusCounts).toEqual([{ status: 200, count: 2 }]);
+    expect([users.noResponse, users.unknownStatus]).toEqual([0, 0]);
+    expect(users.bodies).toEqual({ request: 0, response: 2, of: 2 });
+    const c = find("GET", "/users/{id}");
+    expect(users.durations).toEqual({
+      count: 2,
+      min: c.durations?.min,
+      median: c.durations?.median,
+      max: c.durations?.max,
+    });
+    const login = buildDetail(find("POST", "/login"), r.store, new ViewContext());
+    expect(login.bodies).toEqual({ request: 1, response: 1, of: 1 });
+  });
+
+  it("leaves durations out when no entry has a time", () => {
+    const text = har()
+      .entry((e) => e.get(`${A}/a`).set("time", -1).responseJson({}))
+      .text();
+    const r = analyze(text, text.length);
+    if (!r.ok || r.endpoints[0] === undefined) throw new Error("fixture must open");
+    const detail = buildDetail(r.endpoints[0], r.store, new ViewContext());
+    expect(detail.durations).toBeUndefined();
+    expect("durations" in detail).toBe(false);
+  });
+
+  it("gives the traffic class with its claim and the fixed words of the rule that chose it", () => {
+    const { r, find } = capture();
+    const users = buildDetail(find("GET", "/users/{id}"), r.store, new ViewContext());
+    expect(users.traffic).toMatchObject({
+      claim: { kind: "inferred", support: 2, outOf: 2 },
+    });
+    expect(typeof users.traffic.explanation).toBe("string");
+    expect(users.traffic.claim.rule).toMatch(/^A3-/);
+  });
+
+  it("flags literal segments that may be dynamic (N3, N4) on the row and in the segments", () => {
+    const text = har()
+      .entry((e) => e.get(`${A}/jobs/7/status`).responseJson({}))
+      .entry((e) => e.get(`${A}/jobs/8/status`).responseJson({}))
+      .text();
+    const r = analyze(text, text.length);
+    if (!r.ok) throw new Error("fixture must open");
+    const ctx = new ViewContext();
+    const rows = r.endpoints.map((c) => buildRow(c, ctx));
+    const flagged = rows.filter((x) => x.dynamicSegments.length > 0);
+    expect(flagged.map((x) => [x.template, x.dynamicSegments])).toEqual([
+      ["/jobs/7/status", [1]],
+      ["/jobs/8/status", [1]],
+    ]);
+    const c = r.endpoints.find((x) => templateText(x.template.value.segments) === "/jobs/7/status");
+    if (c === undefined) throw new Error("endpoint not found");
+    expect(buildDetail(c, r.store, ctx).segments).toEqual([
+      { kind: "literal", text: "jobs" },
+      { kind: "literal", text: "7", possiblyDynamic: "N3" },
+      { kind: "literal", text: "status" },
+    ]);
+  });
+});
+
+describe("response headers (C9.5)", () => {
+  it("lists response header names with presence, values redacted, reveal on the response side", () => {
+    const text = har()
+      .entry((e) =>
+        e
+          .get(`${A}/me`)
+          .responseHeader("ETag", 'W/"a1"')
+          .responseHeader("Set-Cookie", "sid=CANARY-set-cookie; HttpOnly")
+          .responseJson({}),
+      )
+      .entry((e) => e.get(`${A}/me`).responseHeader("ETag", 'W/"b2"').responseJson({}))
+      .text();
+    const r = analyze(text, text.length);
+    if (!r.ok || r.endpoints[0] === undefined) throw new Error("fixture must open");
+    const detail = buildDetail(r.endpoints[0], r.store, new ViewContext());
+    expect(JSON.stringify(detail)).not.toContain("CANARY-set-cookie");
+    const byName = (n: string) => detail.responseHeaders.find((h) => h.name === n);
+    expect(byName("ETag")).toMatchObject({ location: "header", seenIn: 2, of: 2 });
+    expect(byName("ETag")?.values.map((v) => v.text)).toEqual(['W/"a1"', 'W/"b2"']);
+    const cookie = byName("Set-Cookie");
+    expect(cookie).toMatchObject({ seenIn: 1, of: 2 });
+    expect(cookie?.values[0]).toMatchObject({
+      redacted: true,
+      reveal: { entryId: 1, field: { location: "response.header" } },
+    });
+    expect(cookie?.group).toBeUndefined();
+    expect(detail.parameters.some((p) => p.name === "ETag")).toBe(false);
+  });
+});

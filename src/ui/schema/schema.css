@@ -1,0 +1,101 @@
+/* Schema tree and its states (C9.6b, handoff S03h, S06e, C03 tree row). One row per node on
+   aligned columns: name with its connector (the grammar rule of the node's level), type through
+   its evidence level, presence pie, notes. Tokens only; expand and collapse do not animate. */
+.schema {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.schema-views {
+  display: inline-flex;
+  margin-left: auto;
+  gap: var(--sp-2);
+}
+.schema-tree {
+  outline: none;
+  border-top: var(--bw-hair) solid var(--ink);
+}
+.schema-tree:focus-visible:not(:has([data-active])) {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+.schema-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) var(--size-phase-label) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--sp-5);
+  min-height: var(--size-row-dense);
+  padding: 0 var(--sp-3);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.schema-tree:focus-visible .schema-row[data-active] {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+.schema-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.schema-root {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+}
+.schema-toggle {
+  display: inline-flex;
+  padding: 0;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.schema-tag {
+  margin-left: var(--sp-3);
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-caption);
+  border: var(--bw-hair) solid var(--ink-border);
+}
+.schema-notes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+.schema-withheld {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.schema-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: var(--sp-4) var(--sp-5);
+  color: var(--ink);
+}
+.schema-none {
+  max-width: var(--size-import-main);
+  padding: var(--sp-6) var(--sp-7);
+}
+.schema-none-title {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+}
+.schema-none p {
+  margin: 0 0 var(--sp-5);
+  color: var(--ink-2);
+}

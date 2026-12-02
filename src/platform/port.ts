@@ -14,7 +14,8 @@ export interface TextFile {
 /**
  * saved: written where the user chose; downloaded: handed to the browser, which decides;
  * cancelled: the user closed the dialog; failed: not written (invalid name or a write error);
- * not-started: never handed to the browser, because one click may start only so many downloads.
+ * not-started: never offered: after a cancelled Save dialog (desktop, ADR-0032), or because one
+ * click may start only so many downloads (browser).
  */
 export type FileOutcome = "saved" | "downloaded" | "cancelled" | "failed" | "not-started";
 

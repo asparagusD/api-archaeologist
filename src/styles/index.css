@@ -8,6 +8,17 @@
 @import "../ui/primitives/controls.css";
 @import "../ui/primitives/overlays.css";
 @import "../ui/shell/shell.css";
+@import "../ui/import/import.css";
+@import "../ui/sidebar/sidebar.css";
+@import "../ui/detail/detail.css";
+@import "../ui/detail/tables.css";
+@import "../ui/body/body.css";
+@import "../ui/schema/schema.css";
+@import "../ui/evidence/evidence.css";
+@import "../ui/reveal/reveal.css";
+@import "../ui/export/export.css";
+@import "../ui/key/key.css";
+@import "../ui/states/states.css";
 /* Last, so a grammar frame always wins over a component border. */
 @import "../ui/primitives/grammar.css";
 

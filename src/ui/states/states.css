@@ -1,0 +1,104 @@
+/* Designed states (C9.9a): no endpoints discovered (S06c), the unsupported-traffic notice (S06h)
+   and the docked diagnostics panel (S06i). Ruled lists, no boxes inside boxes. */
+.no-endpoints {
+  max-width: calc(var(--size-sidebar) * 2.5);
+}
+.state-list {
+  margin: var(--sp-5) 0 var(--sp-6);
+  padding: 0;
+  list-style: none;
+  border-top: var(--bw-hair) solid var(--ink);
+}
+.state-list > li {
+  display: grid;
+  grid-template-columns: minmax(var(--size-col-find), auto) minmax(0, 1fr);
+  gap: var(--sp-6);
+  padding: var(--sp-3) 0;
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.state-why {
+  margin: 0 0 var(--sp-6);
+  padding-left: var(--sp-6);
+  color: var(--ink-2);
+}
+.state-why > li {
+  padding: var(--sp-1) 0;
+}
+.state-actions {
+  display: flex;
+  gap: var(--sp-4);
+}
+.app-banner,
+.app-page > .banner {
+  margin-bottom: var(--sp-5);
+}
+.app-banner {
+  padding: var(--sp-5) var(--sp-7) 0;
+}
+
+/* ---------- Diagnostics panel (S06i) ---------- */
+.diagnostics {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: calc(var(--size-row) * 10);
+  border-top: var(--bw-hair) solid var(--ink);
+  background: var(--surface);
+}
+.diagnostics:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+.diagnostics-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.diagnostics-head > :last-child {
+  margin-left: auto;
+}
+.diagnostics-title {
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+}
+.diagnostics-count {
+  margin-left: var(--sp-3);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-weight: var(--fw-regular);
+  color: var(--ink-2);
+}
+.diagnostics-body {
+  overflow: auto;
+}
+.diagnostics-empty {
+  margin: 0;
+  padding: var(--sp-5);
+  color: var(--ink-2);
+}
+.diagnostics-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.diagnostics-table th {
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--ink);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-align: left;
+}
+.diagnostics-table td {
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+  vertical-align: middle;
+}
+.diagnostics-table .num {
+  text-align: right;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,212 @@
+/* Evidence tab (C9.7a, handoff S03i): strata list and the entry below it, paths and diagnostics
+   beside them. Data surfaces: 0 radius, 1 px hairlines; rows placed with `top`. */
+.evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--size-evidence-aside);
+  gap: var(--sp-7);
+  align-items: start;
+}
+.evidence-main {
+  min-width: 0;
+}
+.evidence-origin {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-weight: var(--fw-regular);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}
+.strata-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  margin: 0 0 var(--sp-5);
+  color: var(--ink-2);
+}
+.strata-key-claim {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  white-space: nowrap;
+}
+.strata-frame {
+  border: var(--bw-hair) solid var(--ink-border);
+  background: var(--surface);
+}
+/* As tall as its rows, up to nine (S03i); a short endpoint leaves no empty frame. */
+.strata-list {
+  position: relative;
+  max-height: calc(var(--size-row) * var(--size-strata-rows));
+  overflow-y: auto;
+  outline: none;
+}
+.strata-list:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+.strata-list > .body-note {
+  padding: var(--sp-4) var(--sp-5);
+}
+.strata-body {
+  position: relative;
+}
+.strata-option {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns:
+    var(--size-col-find) var(--size-col-time) var(--size-col-ms) var(--size-col-ms)
+    minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sp-5);
+  padding: 0 var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .strata-option:hover {
+    background: var(--sunken);
+  }
+}
+.strata-option[aria-selected="true"] {
+  background: var(--accent-wash);
+}
+.strata-list:focus-visible .strata-option[data-active] {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+.stratum-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.stratum-ms {
+  text-align: right;
+}
+.stratum-url {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.stratum-reading {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+}
+.strata-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  padding: var(--sp-4) var(--sp-5);
+  border-top: var(--bw-hair) solid var(--ink-border);
+  color: var(--ink-2);
+}
+.strata-foot > p {
+  margin: 0;
+}
+.strata-jump {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.strata-field {
+  min-width: 0;
+  width: var(--size-col-time);
+  font-family: var(--font-data);
+}
+.strata-note:empty {
+  display: none;
+}
+.strata-note {
+  margin: 0;
+  padding: 0 var(--sp-5) var(--sp-4);
+  color: var(--ink-2);
+}
+.entry-view {
+  margin-top: var(--sp-6);
+}
+.entry-url {
+  display: flex;
+  gap: var(--sp-5);
+  margin: 0 0 var(--sp-4);
+}
+.entry-url-caption {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.entry-url-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.evidence-aside > .section-caption:first-child {
+  margin-top: 0;
+}
+.evidence-paths,
+.evidence-diagnostics {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.evidence-paths > li {
+  padding: var(--sp-2) 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.evidence-diagnostics > li {
+  display: grid;
+  grid-template-columns: var(--size-col-find) minmax(0, 1fr);
+  gap: var(--sp-5);
+  padding: var(--sp-4) 0;
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.diag-find {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-data);
+  font-size: var(--fs-find);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+.diag-find:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .diag-find:hover {
+    color: var(--ink);
+  }
+}
+/* Below 1280 wide (handoff M01): one column, the HAR time column folds away. */
+@container style(--sidebar-default: var(--size-sidebar-compact)) {
+  .evidence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .strata-option {
+    grid-template-columns: var(--size-col-find) var(--size-col-time) var(--size-col-method) minmax(
+        0,
+        1fr
+      );
+  }
+  .stratum-ms {
+    display: none;
+  }
+}

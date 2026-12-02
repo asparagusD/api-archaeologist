@@ -4,7 +4,7 @@
 // Loading keeps the label and puts a small progress block beside it in a slot that is always
 // reserved when the button can load, so the width never changes. The block shows real progress
 // when given numbers and stays empty otherwise (evidence-integrity rule 9: nothing simulated).
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { Progress } from "./Progress";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost";
@@ -18,6 +18,8 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
   loading?: boolean | { value: number; max: number };
   type?: "button" | "submit";
   children?: ReactNode;
+  /** React 19 passes refs as props; it reaches the <button> through `rest`. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({

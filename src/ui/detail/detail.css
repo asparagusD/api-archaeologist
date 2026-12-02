@@ -1,0 +1,337 @@
+/* Endpoint detail and no-selection (C9.4, handoff S03a, S03-none). The title is one of the
+   serif's three places; the readouts are the one raised surface (ink frame, corner marks); the
+   chain draws parameters in their evidence frame through the grammar classes only. Tokens only;
+   nothing animates here (selection motion is C10). */
+.detail,
+.no-selection {
+  padding: var(--sp-7) var(--sp-7) var(--sp-8);
+  min-width: 0;
+}
+
+/* ---------- Header ---------- */
+.detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-6);
+}
+.detail-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-7);
+}
+.detail-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--fw-regular);
+}
+.detail-template {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-endpoint);
+  line-height: var(--lh-display);
+  overflow-wrap: anywhere;
+}
+
+/* The chain: origin, segments, method; parameter boxes in the template's line style. */
+.chain {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: var(--sp-4);
+  max-width: 50%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chain-box {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  max-width: var(--size-value);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--ink);
+}
+.chain > li + li {
+  margin-left: var(--sp-5);
+}
+.chain-gap {
+  align-self: center;
+  font-family: var(--font-data);
+  color: var(--ink-2);
+}
+.chain-param {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.chain-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-4);
+}
+.chain-caption {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.chain-value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+/* Below 1280 wide the chain is hidden (handoff M01); the title carries the same path. */
+@container style(--sidebar-default: var(--size-sidebar-compact)) {
+  .chain {
+    display: none;
+  }
+}
+
+.detail-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-5);
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  color: var(--ink-2);
+}
+.detail-dynamic {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+}
+.detail-level {
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+}
+
+/* Readouts (S03a): one raised strip, cells split by hairlines. */
+.readouts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin-top: var(--sp-2);
+}
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5);
+}
+.readout + .readout {
+  border-left: var(--bw-hair) solid var(--rule);
+}
+.readout-caption {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.readout-value {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+}
+.readout-status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+}
+.readout-status-line .status-bar {
+  flex: 1 1 auto;
+  min-width: var(--size-col-method);
+}
+.readout-note {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+
+.detail-note {
+  padding: var(--sp-6) 0;
+  color: var(--ink-2);
+}
+
+/* ---------- Overview ---------- */
+.section-caption {
+  margin: var(--sp-6) 0 var(--sp-3);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.claims {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.claim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-4) 0;
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.claim-ev {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  justify-self: end;
+}
+.claim-support {
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.originals-list {
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  list-style: none;
+}
+.originals-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-3) 0;
+  border-bottom: var(--bw-hair) solid var(--rule);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+.originals-path {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.originals-count {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.originals-finds {
+  color: var(--ink-2);
+}
+.originals-more,
+.originals-note,
+.overview-note {
+  color: var(--ink-2);
+}
+.overview-note {
+  margin-top: var(--sp-6);
+}
+
+/* ---------- No endpoint selected (S03-none) ---------- */
+.no-selection-title {
+  margin: var(--sp-5) 0 var(--sp-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-display);
+}
+.no-selection-text {
+  max-width: var(--measure-intro);
+  margin: 0 0 var(--sp-6);
+  color: var(--ink-2);
+}
+.no-selection-context {
+  margin: 0 0 var(--sp-7);
+  padding: var(--sp-4) 0;
+  border-top: var(--bw-hair) solid var(--rule);
+  border-bottom: var(--bw-hair) solid var(--rule);
+  color: var(--ink-2);
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  border-bottom: var(--bw-hair) solid var(--ink);
+}
+.section-head .section-caption {
+  margin: 0 0 var(--sp-3);
+}
+.section-scale {
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+.strata {
+  margin: 0 0 var(--sp-6);
+  padding: 0;
+  list-style: none;
+}
+.stratum {
+  display: grid;
+  grid-template-columns:
+    var(--size-col-method) minmax(0, 1fr) minmax(0, 2fr)
+    var(--size-phase-meta);
+  align-items: center;
+  gap: var(--sp-5);
+  width: 100%;
+  height: var(--size-row-dense);
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: var(--bw-hair) solid var(--rule);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stratum:hover {
+    background: var(--sunken);
+  }
+}
+.stratum:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+.stratum-path {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+}
+/* A solid block, never a 1 px line: it can't be read as an observed grammar stroke. */
+.stratum-track {
+  display: block;
+  height: var(--size-progress);
+}
+.stratum-layer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ink-2);
+  transform-origin: left center;
+}
+.stratum-count {
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.no-selection-more {
+  color: var(--ink-2);
+}

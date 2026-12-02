@@ -88,6 +88,8 @@ export interface Policy {
     readonly maxEntryIdsPerView: number;
     /** C6.4: schema tree nodes per body group in the schema view; the rest are counted. */
     readonly maxSchemaNodes: number;
+    /** C9.4: find numbers listed per original path in the Overview; the count stays exact. */
+    readonly findNumbersPerOriginal: number;
   };
   readonly export: {
     /** C7.1: find numbers listed per claim in an export; the omitted rest is counted. */
@@ -104,6 +106,13 @@ export interface Policy {
     readonly maxExampleBodyChars: number;
     /** C7.4 (T8): longest export file name, suffix and collision counter included. */
     readonly maxFileNameChars: number;
+  };
+  /** SPEC §5.3, A13: the deliberate, transient reveal of one withheld value. */
+  readonly reveal: {
+    /** ADR-0023: how long a pointer holds a redacted value before it is requested. */
+    readonly holdMs: number;
+    /** ADR-0008, MOTION.md: seconds a revealed value stays shown, paused while hovered or focused. */
+    readonly autoHideSeconds: number;
   };
 }
 
@@ -407,6 +416,8 @@ export const policy: Policy = Object.freeze({
     maxEntryIdsPerView: 500,
     /** C6.4, no ADR (message size only; omitted nodes are counted and the schema is unchanged). */
     maxSchemaNodes: 2_000,
+    /** C9.4, no ADR (message size only: up to 500 paths per page, each count exact). */
+    findNumbersPerOriginal: 5,
   }),
   export: Object.freeze({
     /** C7.1, no ADR (file size only; the count of every claim stays exact). */
@@ -420,5 +431,11 @@ export const policy: Policy = Object.freeze({
     maxExampleBodyChars: 2_000,
     /** C7.4, no ADR: well under the 255-character limit of common file systems. */
     maxFileNameChars: 100,
+  }),
+  reveal: Object.freeze({
+    /** ADR-0023 (600 ms, the --dur-hold token; tests/config/motion.test.ts keeps them equal). */
+    holdMs: 600,
+    /** The design brief's 10 s, named by ADR-0008 and docs/design/MOTION.md. */
+    autoHideSeconds: 10,
   }),
 });

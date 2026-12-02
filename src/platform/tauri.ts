@@ -3,8 +3,10 @@
 // each allowed by exactly one permission in src-tauri/capabilities/main.json.
 // Saving calls the Rust `save_export` command once per file (ADR-0002): it opens the native save
 // dialog with the app-chosen name and writes the text there; the native dialog asks
-// before replacing a file. Files are saved one after another, each with its own dialog, and a
-// cancelled dialog skips only that file. Any reply other than the two known words is a failure.
+// before replacing a file (Windows' Save-dialog default, which rfd keeps; ADR-0032). Files are
+// saved one after another, each with its own dialog. A cancelled dialog stops the export: the
+// files after it are "not-started", so one cancel never means "skip one" (ADR-0032). Any reply
+// other than the two known words is a failure, and the next file is still offered.
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { FileOutcome, HostWindow, PlatformPort, SaveResult, TextFile } from "./port";
@@ -19,7 +21,12 @@ export async function saveThroughDialog(
   call: Invoke = invoke,
 ): Promise<SaveResult> {
   const out: { name: string; outcome: FileOutcome }[] = [];
+  let stopped = false;
   for (const f of files) {
+    if (stopped) {
+      out.push({ name: f.name, outcome: "not-started" });
+      continue;
+    }
     let outcome: FileOutcome;
     try {
       const reply = await call("save_export", { name: f.name, contents: f.text });
@@ -28,6 +35,7 @@ export async function saveThroughDialog(
       outcome = "failed"; // a fixed code from Rust (invalid-name, write-error); not shown
     }
     out.push({ name: f.name, outcome });
+    stopped = outcome === "cancelled";
   }
   return { files: out };
 }

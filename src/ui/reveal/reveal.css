@@ -1,0 +1,170 @@
+/* Reveal (C9.7b, MOTION.md storyboard 3, ADR-0023). The bar is the Withheld bar inside a button;
+   while a pointer holds it a ring fills over the hatch swatch (a timer, linear, not a grammar
+   line: two half-rings rotate, transform only) and drains on an early release. A revealed value
+   is ink in a solid frame: no accent, no hatch. Reduced motion keeps the ring: it is a timer. */
+.reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  vertical-align: middle;
+}
+.reveal-bar {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.reveal-bar:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+/* The action's name beside the bar while it is pointed at or focused (S03e). */
+.reveal-hint {
+  display: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.reveal-bar:focus-visible + .reveal-hint,
+.reveal[data-state="holding"] .reveal-hint,
+.reveal[data-state="idle"]:has(.reveal-bar:hover) .reveal-hint {
+  display: inline;
+}
+/* Covers the hatch swatch, so the ring cannot be read as a hatched or pie mark. */
+.reveal-ring {
+  position: absolute;
+  top: var(--line-width);
+  bottom: var(--line-width);
+  left: calc(var(--sp-1) + var(--line-width));
+  width: var(--size-hatch-swatch);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  opacity: 0;
+  transition: opacity var(--dur-drain) var(--ease-out);
+}
+.reveal[data-state="holding"] .reveal-ring,
+.reveal[data-state="pending"] .reveal-ring {
+  opacity: 1;
+  transition: none;
+}
+.reveal-track,
+.reveal-half {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size-pie);
+  height: var(--size-pie);
+  margin: calc(var(--size-pie) / -2) 0 0 calc(var(--size-pie) / -2);
+}
+.reveal-track {
+  box-sizing: border-box;
+  border: var(--line-width) solid var(--rule);
+  border-radius: 50%;
+}
+.reveal-half[data-half="r"] {
+  clip-path: inset(0 0 0 50%);
+}
+.reveal-half[data-half="l"] {
+  clip-path: inset(0 50% 0 0);
+}
+.reveal-arc {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--bw-focus) solid var(--ink);
+  border-radius: 50%;
+  transform: rotate(0deg);
+  transition: transform var(--dur-drain) var(--ease-out);
+}
+/* Each arc is the opposite half of the ring; turning it 180° sweeps it into its own half. */
+.reveal-half[data-half="r"] .reveal-arc {
+  clip-path: inset(0 50% 0 0);
+}
+.reveal-half[data-half="l"] .reveal-arc {
+  clip-path: inset(0 0 0 50%);
+}
+.reveal[data-state="holding"] .reveal-arc {
+  transform: rotate(180deg);
+  transition: transform calc(var(--dur-hold) / 2) var(--ease-time);
+}
+.reveal[data-state="holding"] .reveal-half[data-half="l"] .reveal-arc {
+  transition-delay: calc(var(--dur-hold) / 2);
+}
+.reveal[data-state="pending"] .reveal-arc {
+  transform: rotate(180deg);
+  transition: none;
+}
+.reveal-status,
+.reveal-timer,
+.reveal-note,
+.reveal-confirm {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.reveal-confirm,
+.reveal-shown {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  max-width: 100%;
+  vertical-align: middle;
+}
+.reveal-confirm > span,
+.reveal-note {
+  white-space: normal;
+}
+/* Code lines are placed one per row height: there the group stays on its line. */
+.code .reveal-confirm,
+.code .reveal-shown {
+  flex-wrap: nowrap;
+}
+.code .reveal-confirm > span,
+.code .reveal-note {
+  white-space: nowrap;
+}
+.reveal-value {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-redaction-code);
+  padding: 0 var(--sp-3);
+  border: var(--line-width) solid var(--ink);
+  background: var(--sunken);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  user-select: text;
+  white-space: pre;
+}
+.reveal-action {
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.reveal-action:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .reveal-action:hover {
+    background: var(--sunken);
+  }
+}

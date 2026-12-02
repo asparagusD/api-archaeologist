@@ -1,6 +1,6 @@
 // The bottom strip (handoff C03 "Key strip", every screen): the Key — the four line styles, the
-// presence pie and the find number, each with its word — and the status line. Ctrl L hides the
-// Key; the status line stays, so announcements are never hidden with it.
+// presence pie and the find number, each with its word — and the status line. The Key popover
+// (Ctrl L) can hide the strip's Key; the status line stays, so announcements are never hidden.
 import type { ReactNode } from "react";
 import { EvidenceRule, WithheldRule } from "../primitives/Evidence";
 import { PresenceKeySample } from "../primitives/PresencePie";
@@ -46,7 +46,7 @@ export function KeyStrip({ shown, status }: { shown: boolean; status?: ReactNode
         >
           {status}
         </p>
-        <span className="shell-key-hint">{shown ? "Ctrl L hides" : "Ctrl L shows the Key"}</span>
+        <span className="shell-key-hint">Ctrl L opens the Key</span>
       </span>
     </footer>
   );

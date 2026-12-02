@@ -2,12 +2,11 @@
 // Export (the one primary), theme and the Key toggle. The browser build and the native frame
 // get this plain bar; with the custom frame (ADR-0030) the caller adds window buttons and the
 // drag handler, so this file knows nothing about the host.
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 import { count } from "../importText";
 import { Button, Kbd } from "../primitives/Button";
 import { Icon } from "../primitives/Icon";
-import { Tooltip } from "../primitives/Overlays";
-import { KEY_STRIP_ID } from "./KeyStrip";
+import { Popover, Tooltip } from "../primitives/Overlays";
 import type { ThemePreference } from "../theme";
 
 const NEXT_THEME: Record<ThemePreference, ThemePreference> = {
@@ -23,17 +22,25 @@ export interface TitleBarProps {
   onImport: () => void;
   /** Undefined while there is nothing to export: the button is then disabled. */
   onExport?: (() => void) | undefined;
+  /** The Export button, so the export dialog can return focus to it (C9.8). */
+  exportRef?: RefObject<HTMLButtonElement | null>;
   theme: ThemePreference;
   onTheme: (next: ThemePreference) => void;
-  keyShown: boolean;
-  onToggleKey: () => void;
+  /** The Key popover (handoff S05a): open state, its change, and what it holds. */
+  keyOpen: boolean;
+  onKeyOpenChange: (open: boolean) => void;
+  keyContent?: ReactNode;
+  /** The Key button, so focus can return to it when the Key page closes. */
+  keyRef?: RefObject<HTMLButtonElement | null>;
+  /** The diagnostics count beside the entry count; opens the panel (SPEC §6.2). */
+  diagnostics?: { readonly label: string; readonly onOpen: () => void } | undefined;
   /** Custom frame only: the window buttons, drawn at the right edge. */
   windowButtons?: ReactNode;
   /** Custom frame only: mouse down on an empty part of the bar (drag, double-click). */
   onBarMouseDown?: ((e: MouseEvent<HTMLElement>) => void) | undefined;
 }
 
-export function TitleBar(p: TitleBarProps) {
+export function TitleBar({ exportRef, keyRef, ...p }: TitleBarProps) {
   return (
     <header
       className="titlebar"
@@ -64,13 +71,23 @@ export function TitleBar(p: TitleBarProps) {
               {count(p.entries)} {p.entries === 1 ? "entry" : "entries"}
             </span>
           )}
+          {p.diagnostics === undefined ? null : (
+            <button type="button" className="titlebar-diag" onClick={p.diagnostics.onOpen}>
+              {p.diagnostics.label}
+            </button>
+          )}
         </>
       )}
       <span className="titlebar-actions">
         <Button onClick={p.onImport}>
           Import <Kbd>Ctrl O</Kbd>
         </Button>
-        <Button variant="primary" onClick={p.onExport} disabled={p.onExport === undefined}>
+        <Button
+          {...(exportRef === undefined ? {} : { ref: exportRef })}
+          variant="primary"
+          onClick={p.onExport}
+          disabled={p.onExport === undefined}
+        >
           Export <Kbd>Ctrl E</Kbd>
         </Button>
         <Tooltip label={`Theme: ${p.theme}`}>
@@ -83,11 +100,20 @@ export function TitleBar(p: TitleBarProps) {
             <Icon name="theme" />
           </Button>
         </Tooltip>
-        {/* A disclosure of the Key strip, so it stays outlined (S03a, S07); the ink fill is
-            the open popover's (C01 "Open toggle"). */}
-        <Button aria-expanded={p.keyShown} aria-controls={KEY_STRIP_ID} onClick={p.onToggleKey}>
-          Key <Kbd>Ctrl L</Kbd>
-        </Button>
+        {/* Opens the Key popover; the ink fill is the open toggle's (C01, S05a). */}
+        <Popover
+          title="Key"
+          align="end"
+          open={p.keyOpen}
+          onOpenChange={p.onKeyOpenChange}
+          trigger={
+            <Button {...(keyRef === undefined ? {} : { ref: keyRef })}>
+              Key <Kbd>Ctrl L</Kbd>
+            </Button>
+          }
+        >
+          {p.keyContent}
+        </Popover>
       </span>
       {p.windowButtons}
     </header>

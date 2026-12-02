@@ -4,6 +4,7 @@
 // go here. The diagnostic, summary and phase types are value-free re-exports.
 import type { SessionSummary } from "../har/evidenceStore.ts";
 import type { EvidenceLevel } from "../model/claim.ts";
+import type { Diagnostic } from "../model/diagnostic.ts";
 import type { EntryId } from "../model/ids.ts";
 import type { BodyState, SafeText } from "./safe.ts";
 
@@ -68,7 +69,21 @@ export interface EndpointRow {
   readonly hidden: boolean;
   readonly searchText: readonly SafeText[];
   readonly searchTruncated: boolean;
+  /** Indexes of literal template segments that may be dynamic (N3, N4 without sibling
+   *  evidence): kept literal, marked uncertain. */
+  readonly dynamicSegments: readonly number[];
 }
+
+/** One segment of an endpoint's template (C9.4): literal text, or a parameter with the rules
+ *  that made it and how many distinct values were observed in its place. */
+export type TemplateSegmentView =
+  | { readonly kind: "literal"; readonly text: SafeText; readonly possiblyDynamic?: "N3" | "N4" }
+  | {
+      readonly kind: "param";
+      readonly name: SafeText;
+      readonly rules: readonly ("N1" | "N2" | "N3" | "N4")[];
+      readonly distinct: number;
+    };
 
 export interface ValueView {
   readonly text: SafeText;
@@ -96,6 +111,8 @@ export interface EndpointDetail {
   readonly originalUrls: readonly SafeText[];
   readonly originalCount: number;
   readonly parameters: readonly ParameterView[];
+  /** Response header names with values and presence (C9.5); no A21 group. */
+  readonly responseHeaders: readonly ParameterView[];
   readonly cookieNames: readonly {
     readonly name: SafeText;
     readonly seenIn: number;
@@ -106,6 +123,30 @@ export interface EndpointDetail {
     readonly cookieSeen: number;
     readonly of: number;
   };
+  /** C9.4 Overview: the template's claim and its segments (empty if they cannot be aligned). */
+  readonly templateClaim: ClaimView;
+  readonly segments: readonly TemplateSegmentView[];
+  /** Original paths (redacted like any path), with counts and first find numbers. */
+  readonly originalPaths: readonly {
+    readonly path: SafeText;
+    readonly count: number;
+    readonly entryIds: readonly EntryId[];
+  }[];
+  readonly originalPathCount: number;
+  readonly statusCounts: readonly { readonly status: number; readonly count: number }[];
+  readonly noResponse: number;
+  readonly unknownStatus: number;
+  /** Entries whose request or response body text was captured, of all entries. */
+  readonly bodies: { readonly request: number; readonly response: number; readonly of: number };
+  /** HAR `time` in milliseconds over the entries that have one; absent when none has. */
+  readonly durations?: {
+    readonly count: number;
+    readonly min: number;
+    readonly median: number;
+    readonly max: number;
+  };
+  /** The traffic class (A3), its claim and the fixed words of the rule that chose it. */
+  readonly traffic: { readonly claim: ClaimView; readonly explanation: string };
 }
 
 export interface FieldView {
@@ -139,6 +180,32 @@ export interface EvidenceView {
     readonly cookies: readonly FieldView[];
     readonly body: BodyView;
   };
+}
+
+/** One captured request in the Evidence strata (C9.7a): observed facts only. `date` and `clock`
+ *  are read from startedDateTime as written (digits only); absent when it is not a readable time. */
+export interface StratumView {
+  readonly entryId: EntryId;
+  readonly date?: string;
+  readonly clock?: string;
+  readonly status?: number;
+  /** HAR `time` in milliseconds, when recorded. */
+  readonly durationMs?: number;
+  /** Path and query, redacted; the origin is the endpoint's. */
+  readonly path: SafeText;
+}
+
+/** One page of an endpoint's strata (at most view.maxEntryIdsPerView rows) and its diagnostics. */
+export interface StrataPage {
+  readonly endpointId: string;
+  readonly total: number;
+  readonly offset: number;
+  readonly rows: readonly StratumView[];
+  /** Index in time order of the find number asked for, when the request named one. */
+  readonly at?: number;
+  /** Diagnostics naming this endpoint's entries (first view.maxEntryIdsPerView) and their count. */
+  readonly diagnostics: readonly Diagnostic[];
+  readonly diagnosticCount: number;
 }
 
 /** One node of a schema tree, flattened in pre-order (C6.4); no captured values, names are Safe. */

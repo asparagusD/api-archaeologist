@@ -8,7 +8,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Kbd } from "./Button";
 
 interface SearchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
@@ -19,6 +19,8 @@ interface SearchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"
   busy?: boolean;
   /** Lab only: force a visual state on the field. */
   "data-force"?: string | undefined;
+  /** React 19 passes refs as props; it reaches the <input> through `rest`. */
+  ref?: Ref<HTMLInputElement>;
 }
 
 export function SearchField({
@@ -210,7 +212,9 @@ export function Tabs({
           >
             {shortcuts && i < 9 && <span className="tab-n">{i + 1}</span>}
             {t.label}
-            {t.count !== undefined && <span className="tab-count">{t.count}</span>}
+            {t.count !== undefined && (
+              <span className="tab-count">{t.count.toLocaleString("en-US")}</span>
+            )}
           </BaseTabs.Tab>
         ))}
       </BaseTabs.List>

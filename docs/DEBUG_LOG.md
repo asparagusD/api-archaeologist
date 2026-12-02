@@ -311,3 +311,58 @@ Template:
   Commit: the fix(config) commit at the C8 close.
 - Recognize it next time: an ESLint `lintText` check on a typed .ts file that passes locally
   and returns nothing on CI; check rule configuration instead, and look at CI after each push.
+
+## 2026-12-02 · C9.1 · Storage scan matched the word "caches" in a test name
+- Reproduce: `npm run verify`, test step: `tests/config/storage.test.ts` "no file outside the
+  theme files mentions a storage API" failed on `src/state/store.test.ts`. Expected no match;
+  the regex `\b(localStorage|sessionStorage|indexedDB|caches)\b` matched.
+- Layer: test text, before any app code (the store uses no storage API).
+- Hypotheses: (1) the new test name "caches a detail…" contains the word `caches`: confirmed by
+  grep (only hit, line 215). No second hypothesis needed.
+- Root cause: ADR-0027's scan is a whole-word text match on purpose; English prose triggers it.
+- Fix: renamed the test ("keeps one detail per session and endpoint…"); the scan is unchanged.
+  Commit: the C9.1 commit.
+- Recognize it next time: avoid the words localStorage, sessionStorage, indexedDB and caches in
+  any src/ file, comments and test names included.
+
+## 2026-12-02 · C9.2 · Two lint errors before the commit
+- Reproduce: `npm run verify`, lint step: `no-control-regex` on the file-name escape in
+  `src/ui/importText.ts` (a character class from U+0000) and `unbound-method` on
+  `expect(client.dispose)` in `src/ui/App.test.tsx`.
+- Layer: UI source and its test; no app behaviour involved.
+- Hypotheses: (1) both rules fire as designed on new code: confirmed by reading each message.
+- Root cause: a regex is the wrong tool for a code-point check the rule forbids; the test read a
+  method off an object.
+- Fix: `displayName` checks code points in one pass (no regex, new hostile-name test); the test
+  keeps its own `vi.fn()` reference. No rule disabled. Commit: the C9.2 commit.
+- Recognize it next time: match control and bidi characters by code point, not by regex.
+
+## 2026-12-02 · C9.6a · Storage scan matched "caches" again, and an unneeded cast
+- Reproduce: `npm run verify`: lint (`no-unnecessary-type-assertion` on `update({ [field]: next }
+  as Partial<StoreState>)` in src/state/store.ts) and then tests/config/storage.test.ts on the
+  test name "schemas and evidence caches (C9.6)" in src/state/store.test.ts.
+- Hypotheses: (1) the same whole-word scan as C9.1: confirmed by grep; (2) the cast was left from
+  a draft: confirmed by the rule message.
+- Root cause: the C9.1 lesson was in the log but not in the habit; the scan is right.
+- Fix: renamed the test; removed the cast. Commit: the C9.6a commit.
+- Recognize it next time: grep the diff for `\bcaches\b` before running verify.
+
+## 2026-12-02 · C9.9b · The new e2e suite failed 12 of 13 scenarios
+- Reproduce: `npm run e2e` (tools/e2e/e2e.ts, Edge headless). Expected: every scenario passes,
+  console clean. Actual: 12 failed on console errors, two of them also on their own steps.
+- Layer: test harness first, then the tests; app code once (focus after a keyboard reveal).
+- Hypotheses: (1) the console errors come from the dev server, not the app: confirmed: Vite's
+  dev client tried its HMR socket (blocked by the dev CSP) and the page had no favicon (404).
+  `server.ws: false` (context7, Vite docs) did not stop the client: refuted as a fix. Serving the
+  production build through `vite preview` under the release CSP removed both. (2) E2E-08 and
+  E2E-11 checked before the UI had settled: confirmed: the old tab panel was still unmounting,
+  and the detail keeps the current tab when the endpoint changes, so `.overview` never came.
+  (3) E2E-06 pressed Enter on a disabled Download button while the report was re-fetched:
+  confirmed by naming each step in the failure.
+- Root cause: a harness serving dev tooling into the page, and waits that raced the UI.
+- Fix: `startProductionHarness` (build + preview) for e2e; `public/favicon.png` linked from
+  index.html; waits on the real conditions (detached value, tab list, enabled button). Found
+  on the way and fixed in the app: after a keyboard reveal focus fell to the page; it now goes
+  to Hide (unit test added). Commit: the C9.9b commit.
+- Recognize it next time: e2e runs the production build; wait for the state, not a selector
+  that may already be there or never come.

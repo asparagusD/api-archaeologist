@@ -82,10 +82,13 @@ export function PresencePie({ k, n, size = "md", noun = "samples" }: Props) {
 
 /** The Key's sample pie (16 px, handoff D01): a drawing beside the words "Present in k/n
  *  samples", so it carries no number of its own; a made-up count could be read as data. */
-export function PresenceKeySample() {
+export function PresenceKeySample({
+  fraction = 0.75,
+  once = false,
+}: { fraction?: number; once?: boolean } = {}) {
   return (
     <span className="pie" aria-hidden="true">
-      <PieMark size="lg" fraction={0.75} once={false} />
+      <PieMark size="lg" fraction={fraction} once={once} />
     </span>
   );
 }

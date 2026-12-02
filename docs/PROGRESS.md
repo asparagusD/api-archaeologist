@@ -493,17 +493,100 @@ failure red since C8.2b that went unnoticed until the PR (three CI rounds to iso
 
 ## C9 explorer
 
-Time: planned — / actual —
+Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
 
-- [ ] C9.1 store + client
-- [ ] C9.2 import experience
-- [ ] C9.3 sidebar
-- [ ] C9.4 overview
-- [ ] C9.5 parameters + headers
-- [ ] C9.6 bodies + schemas
-- [ ] C9.7 evidence + reveal
-- [ ] C9.8 export dialog
-- [ ] C9.9 states
+- [x] C9.1 store + client
+  - `src/state/`: hand-written store (ADR-0008 option B, no dependency), selectors, React hook;
+    App's import flow reads it. One commit over the ~200-line guide, as the subchunk brief asked.
+- [x] C9.2 import experience
+  - Empty screen, drop-over, keyboard path, privacy line and the C10.5 demo slot (a still drawing
+    of the three steps; the handoff's 12 s loop has no storyboard). Import view from the worker's
+    real phases: a `group` phase and a diagnostics count on normalize progress were added to the
+    engine and protocol. Progress is the handoff's solid fill, not ranging-pole bands (dropped in
+    CD1.3). The summary and export stay as plain placeholders until C9.3 to C9.8. Not built here:
+    the ask before reading a file above 100 MB (the copy says what happens instead) and S02b
+    (a failure keeps the phase rows): both to C9.9. One commit over the ~200-line guide, as asked.
+- [x] C9.3 sidebar
+  - C9.3a: virtualized endpoint list (ADR-0031, TanStack Virtual 3.14.26), rows, origin groups,
+    keyboard cursor.
+  - C9.3b: search over method, path, original paths and origin (Ctrl K, Ctrl F, /; Escape
+    clears), origin select, method and traffic-class toggles with counts, four sorts, the
+    no-matches state. 2,000 endpoints: 16-24 ms per keystroke, worst 35 ms, production build
+    (BENCHMARKS.md). Not built: the worker `search` request for rows whose original paths pass
+    view.maxSearchPathsPerRow (searchTruncated); owner C9.9. The C4 short-integer under-merging
+    finding stays as SPEC F2 requires: the virtualized list holds 10,000 rows (ADR-0031).
+- [x] C9.4 overview
+  - Header (serif template with its grammar, chain hidden below 1280, evidence line, readouts:
+    requests, status distribution, median HAR time only when entries carried a time), seven
+    numbered tabs (Alt+1…7; Overview built, the rest say they are not in this build), Overview
+    (template rules in words with k of n, possibly dynamic segments and why, responses, captured
+    bodies, traffic class and its rule, authorization counts, original paths with find numbers),
+    and the no-selection view (context line, section drawing). Engine: the detail gained the
+    Overview fields; rows gained dynamicSegments (now drawn dotted in the list, replacing C9.3's
+    use of the Uncertain template level for "possibly dynamic"). Median, not mean: the engine
+    keeps min, lower median and max, all observed values.
+  - Correction to C9.3b: "the virtualized list holds 10,000 rows" was not measured then; it is
+    now (EndpointList.test.tsx, 10,000 rows, a window of under 80 options).
+- [x] C9.5 parameters + headers
+  - Parameters: one sortable table (path, query, application headers; browser-set headers in a
+    counted fold, A21), A8 note instead of Authorization and Cookie rows, type through its
+    level, presence pie with k of n, values (withheld hatched) expanding in place, first find
+    number, level in words. Headers: request (grouped) and response tables. Engine: response
+    header names with values and presence; no A21 group claimed for them (the A21 list is about
+    request headers). The "in every sample" / "seen once" labels of S03b are not drawn: the pie
+    and k of n carry the same fact without implying a required parameter.
+- [x] C9.6 bodies + schemas
+  - C9.6a: Request and Response tabs with a lossless body viewer (JSON re-indented by token,
+    never parsed into values), reconstructed heads, notices for every body state, virtualized
+    lines (20,004 lines scroll at 13-16 ms a frame, no long task). C6.1's deferral (show bodies
+    through the classifier, so base64 JSON decodes) stays open: bodies still come from safeBody,
+    base64 shows as binary; it needs its own canary review (owner C9.9).
+  - C9.6b: Schema tab: an ARIA tree from the schema view (types by level, unions plainly,
+    presence pies, notes in words, withheld key counts), sample-limit and view-limit notes, the
+    no-schema state with its reason and See the bodies, and the JSON Schema of the tree with Copy
+    (safe-to-cut 4 kept: the chunk is within its time). The JSON Schema view is projected from
+    the tree in the UI; the export's own schema adds x-archaeologist notes.
+- [x] C9.7 evidence + reveal
+  - C9.7a: Evidence tab: the endpoint's requests as strata newest first (find number, the HAR's
+    own clock as written, status, HAR time, redacted path), paged by view.maxEntryIdsPerView
+    through a new `strata` request so any endpoint stays reachable; Jump to a find number; the
+    selected entry's redacted request and response; original paths and the endpoint's
+    diagnostics (first 6, then Show all). Rows are named Observed once, the grouping by its claim.
+  - C9.7b: Reveal original value on every withheld header value and observed parameter value
+    the worker names a field for: a pointer hold of policy.reveal.holdMs with a ring, or Enter
+    or Space and a confirm step; the value only in that component's state; hidden after
+    policy.reveal.autoHideSeconds (paused while hovered or focused), on Hide, window blur, a
+    hidden page, endpoint, session or tab change. The status line counts this session's
+    reveals. The cover wipe is C10.4; body values (JSON, form) carry no field reference and
+    stay bars without a reveal (owner C9.9 with the worker's field list).
+- [x] C9.8 export dialog
+  - The designed dialog replaces the plain C7.4 screen: Ctrl E and Export open it, Escape and
+    Cancel close it, focus returns to Export. Origins (none chosen while several), formats,
+    "Include real example values" off on every opening and after every export with a plain
+    warning, hidden traffic, the engine's report for those choices, the destination in words,
+    then each file's outcome with Try again for the rest. ADR-0032 keeps one native Save dialog
+    per file (it asks before replacing); a cancel now stops the export. Dropped from S04a/S04b:
+    the folder field and Open folder (no opener).
+- [x] C9.9 states
+  - C9.9a: the Key as a popover (Key button and Ctrl L; it can hide the strip) and a reference
+    page with live examples; No endpoints discovered with the entries not used and why; the
+    unsupported-traffic notice; the diagnostics panel (from the title bar's skipped count, the
+    no-selection page and the no-endpoints page), which replaces the C3.5 summary list. Copy
+    reviewed against the copy rules and impeccable's clarify guidance.
+  - Open finding (A3): endpoints labelled unsupported (WebSocket, GraphQL) are exported like any
+    other, though A3 says "reported, never analysed". The notice states today's behaviour;
+    excluding them from exports, or amending A3, needs a decision: owner C11 (before release).
+  - C9.9b: `npm run e2e` rewritten as 13 scenarios against the production build (the main flow
+    and the reveal by keyboard, every empty and error state, exports without secrets, no request
+    off the local server); docs/TEST_REPORT.md started (SPEC §9: 37 PASS, 5 PARTIAL, each named;
+    13 e2e and 11 desktop checks). The desktop check confirmed what ADR-0032 had from sources
+    only: Windows asks before replacing a file, and a declined replace stops the export.
+  - Erratum (C9.8): `npm run e2e` still drove the removed C7.4 screen after cf0a1c0 and was not
+    run then; it failed until this rewrite.
+- [x] C9.x close
+  - Self-review fix: the canary harness did not send C9.7a's `strata` request; it now pages
+    every endpoint's strata and jumps to a find number, with a positive control (raw URL in a
+    strata page is caught). No leak found.
 
 ## C10 motion and craft
 

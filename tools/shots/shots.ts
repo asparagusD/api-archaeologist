@@ -64,6 +64,10 @@ async function main(): Promise<void> {
             await page.locator('input[type="file"]').setInputFiles(filePayload(s.importFile));
           }
           await page.locator(s.waitFor).first().waitFor({ state: "visible" });
+          for (const step of s.then ?? []) {
+            await page.locator(step.click).first().click();
+            await page.locator(step.waitFor).first().waitFor({ state: "visible" });
+          }
           await settle(page);
           const file = join(OUT, screenFile(theme, size.name, s.id));
           mkdirSync(dirname(file), { recursive: true });

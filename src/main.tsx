@@ -1,6 +1,7 @@
 import { CSPProvider } from "@base-ui/react/csp-provider";
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { policy } from "./engine/policy";
 import { selectPlatform } from "./platform/index";
 import App from "./ui/App";
 import { Toaster, TooltipGroup } from "./ui/primitives/Overlays";
@@ -16,7 +17,12 @@ ReactDOM.createRoot(root).render(
     <CSPProvider disableStyleElements>
       <TooltipGroup>
         <Toaster windowFocus={platform.window?.onFocusChanged}>
-          <App client={createEngineClient()} platform={platform} />
+          <App
+            client={createEngineClient()}
+            platform={platform}
+            limits={policy.limits}
+            reveal={policy.reveal}
+          />
         </Toaster>
       </TooltipGroup>
     </CSPProvider>

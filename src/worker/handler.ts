@@ -17,6 +17,7 @@ import type { SessionSummary } from "../engine/har/evidenceStore";
 import { endpointSchemas } from "../engine/schema/endpointSchemas";
 import { buildDetail, buildEvidence, buildRow, buildSessionView } from "../engine/view/build";
 import { buildSchemaGroups } from "../engine/view/schemaView";
+import { buildStrata, strataOrder } from "../engine/view/strata";
 import type { SchemaGroupView } from "../engine/view/types";
 import { ViewContext } from "../engine/view/safe";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
@@ -34,6 +35,8 @@ interface Opened {
   readonly ctx: ViewContext;
   /** Schema views per endpoint, built on first request (the inference is deterministic). */
   readonly schemas: Map<string, readonly SchemaGroupView[]>;
+  /** Each endpoint's find numbers in time order (C9.7a), sorted on first request. */
+  readonly strata: Map<string, readonly EntryId[]>;
   revealCount: number;
 }
 
@@ -98,6 +101,7 @@ export function createWorkerSession(): WorkerSession {
       originOf,
       ctx,
       schemas: new Map(),
+      strata: new Map(),
       revealCount: 0,
     };
     post({
@@ -130,6 +134,19 @@ export function createWorkerSession(): WorkerSession {
           o.schemas.set(request.endpointId, groups);
         }
         return post({ ...ids, type: "schemas", endpointId: request.endpointId, groups });
+      }
+      case "strata": {
+        const c = o.byId.get(request.endpointId);
+        if (c === undefined) return refuse("unknown-endpoint");
+        let order = o.strata.get(request.endpointId);
+        if (order === undefined) {
+          order = strataOrder(c, o.store);
+          o.strata.set(request.endpointId, order);
+        }
+        const from = "find" in request ? { find: request.find } : request.offset;
+        const page = buildStrata(c, order, o.store, o.ctx, from);
+        if (page === null) return refuse("unknown-entry");
+        return post({ ...ids, type: "strata", page });
       }
       case "evidence": {
         const e = o.store.entry(entryIdFromPosition(request.entryId - 1));

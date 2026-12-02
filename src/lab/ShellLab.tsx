@@ -3,6 +3,7 @@
 // view-models on example.test hosts. Lab only: the app never shows sample data (constraint 1).
 import { useState } from "react";
 import { Shell } from "../ui/shell/Shell";
+import { KeySummary } from "../ui/key/Key";
 import { TitleBar } from "../ui/shell/TitleBar";
 import { MethodLabel, StatusDigits, EvidenceChip } from "../ui/primitives/Chips";
 import { Evidence } from "../ui/primitives/Evidence";
@@ -124,6 +125,7 @@ function Detail({ row }: { row: SampleRow }) {
 export function ShellLab() {
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [keyShown, setKeyShown] = useState(true);
+  const [keyOpen, setKeyOpen] = useState(false);
   const [selected, setSelected] = useState(1);
   const row = ROWS[selected] ?? ROWS[0];
   return (
@@ -142,8 +144,15 @@ export function ShellLab() {
             applyTheme(t);
             setTheme(t);
           }}
-          keyShown={keyShown}
-          onToggleKey={() => setKeyShown((v) => !v)}
+          keyOpen={keyOpen}
+          onKeyOpenChange={setKeyOpen}
+          keyContent={
+            <KeySummary
+              stripShown={keyShown}
+              onFullReference={() => setKeyOpen(false)}
+              onToggleStrip={() => setKeyShown((v) => !v)}
+            />
+          }
         />
       }
     >

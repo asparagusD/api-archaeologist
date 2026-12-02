@@ -1,0 +1,94 @@
+/* Code viewer and message tabs (C9.6a, prototype .code, handoff S03d, S03f). Lines are fixed
+   height for the virtualizer and never wrap (long lines scroll sideways); token colours follow
+   the prototype: keys ink, strings s2, numbers s3, literals ink 2 in italics, punctuation ink 2.
+   Tokens only; no motion. */
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.message-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.body-note {
+  margin: 0;
+  color: var(--ink-2);
+}
+.code {
+  position: relative;
+  max-height: var(--size-code-max);
+  overflow: auto;
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  line-height: var(--size-code-line);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--rule);
+}
+.code:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+.code-body {
+  position: relative;
+  min-width: max-content;
+}
+.code-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  height: var(--size-code-line);
+  white-space: pre;
+}
+.code-ln {
+  position: sticky;
+  left: 0;
+  flex: none;
+  width: var(--size-code-gutter);
+  padding-right: var(--sp-4);
+  box-sizing: border-box;
+  text-align: right;
+  color: var(--ink-3);
+  background: var(--sunken);
+  border-right: var(--bw-hair) solid var(--rule);
+  user-select: none;
+}
+.code-src {
+  padding: 0 var(--sp-5);
+  color: var(--ink);
+}
+.tk-key,
+.tk-text {
+  color: var(--ink);
+}
+.tk-string {
+  color: var(--s2);
+}
+.tk-number {
+  color: var(--s3);
+}
+.tk-literal {
+  font-style: italic;
+  color: var(--ink-2);
+}
+.tk-punct,
+.tk-space {
+  color: var(--ink-2);
+}
+.code-more {
+  margin-left: var(--sp-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink);
+  background: none;
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.code-more:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}

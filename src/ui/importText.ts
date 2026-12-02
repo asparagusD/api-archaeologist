@@ -2,7 +2,12 @@
 // text here. Inputs are value-free (codes, HAR field names, numbers), so nothing from a capture
 // can reach this text. Copy states what was observed in this file, never what the API does
 // (evidence-integrity rule 8).
-import type { DiagnosticCode, DiagnosticGroup, ReadErrorKind } from "../engine/view/types";
+import type {
+  Diagnostic,
+  DiagnosticCode,
+  DiagnosticGroup,
+  ReadErrorKind,
+} from "../engine/view/types";
 import type { ImportOutcome } from "../worker/client";
 import type { Phase } from "../worker/protocol";
 
@@ -23,7 +28,28 @@ export const PHASE_TEXT: Readonly<Record<Phase, string>> = {
   read: "Reading the file…",
   parse: "Parsing the JSON…",
   normalize: "Reading entries…",
+  group: "Grouping endpoints…",
 };
+
+export const CANCELLED_TEXT = "Import cancelled; nothing was kept.";
+
+/** C0 and C1 controls, DEL, the LRM/RLM marks and the bidi embeddings, overrides and isolates. */
+function isHidden(cp: number): boolean {
+  return (
+    cp <= 0x1f ||
+    (cp >= 0x7f && cp <= 0x9f) ||
+    cp === 0x200e ||
+    cp === 0x200f ||
+    (cp >= 0x202a && cp <= 0x202e) ||
+    (cp >= 0x2066 && cp <= 0x2069)
+  );
+}
+
+/** Control and bidirectional-override characters made visible as U+FFFD, so a file name can
+ *  never reorder or hide the text around it (untrusted-input rule 6). One pass, no regex. */
+export function displayName(name: string): string {
+  return Array.from(name, (ch) => (isHidden(ch.codePointAt(0) ?? 0) ? "\ufffd" : ch)).join("");
+}
 
 /** One label per code; the record type makes a new code fail the typecheck until it has words. */
 const CODE_TEXT: Readonly<Record<DiagnosticCode, string>> = {
@@ -64,14 +90,14 @@ const CODE_TEXT: Readonly<Record<DiagnosticCode, string>> = {
   "non-http-scheme": "Not an HTTP or HTTPS request, kept out of endpoint discovery",
 };
 
-/** "Label (field): 3 entries, find numbers 2, 3, 4 and 1 more" */
-export function groupText(g: DiagnosticGroup): string {
-  const label = `${CODE_TEXT[g.code]}${g.field === undefined ? "" : ` (${g.field})`}`;
-  if (g.entryIds.length === 0) return label;
-  const ids = g.entryIds.map(count).join(", ");
-  const more = g.count - g.entryIds.length;
-  const numbers = `${g.entryIds.length === 1 ? "find number" : "find numbers"} ${ids}`;
-  return `${label}: ${plural(g.count, "entry", "entries")}, ${numbers}${more > 0 ? ` and ${count(more)} more` : ""}`;
+/** A diagnostic group's words: "Label (field)". */
+export function groupLabel(g: DiagnosticGroup): string {
+  return `${CODE_TEXT[g.code]}${g.field === undefined ? "" : ` (${g.field})`}`;
+}
+
+/** One diagnostic of one entry: "Label (field)". */
+export function diagnosticText(d: Diagnostic): string {
+  return `${CODE_TEXT[d.code]}${d.field === undefined ? "" : ` (${d.field})`}`;
 }
 
 export function aboveSupportedText(g: DiagnosticGroup): string {
@@ -150,4 +176,9 @@ export function errorText(
 
 export function openedText(s: { entries: number; kept: number; skipped: number }): string {
   return `Opened: ${plural(s.entries, "entry", "entries")}, ${count(s.kept)} kept, ${count(s.skipped)} skipped.`;
+}
+
+/** The status line's reveal count (C9.7b): nothing until a value has been revealed. */
+export function revealedText(n: number): string {
+  return n === 0 ? "" : ` ${plural(n, "value", "values")} revealed this session.`;
 }
