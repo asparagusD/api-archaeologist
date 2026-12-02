@@ -1,0 +1,19 @@
+// Layout invariants from critique round 2 (C10.7) that a screenshot alone would not hold:
+// each is a CSS shape the handoff artboards draw and a regression would silently undo.
+import { describe, expect, it } from "vitest";
+import { readText } from "./read";
+
+const rule = (css: string, selector: string): string => {
+  const at = css.indexOf(`\n${selector} {`);
+  if (at < 0) return "";
+  return css.slice(at, css.indexOf("}", at));
+};
+
+describe("critique round 2 layout (C10.7)", () => {
+  it("Overview claims share one evidence column, chips left-aligned in it (S03a)", () => {
+    const css = readText("src/ui/detail/detail.css");
+    expect(rule(css, ".claims")).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto;/);
+    expect(rule(css, ".claim")).toMatch(/grid-template-columns: subgrid;/);
+    expect(rule(css, ".claim-ev")).toMatch(/justify-self: start;/);
+  });
+});

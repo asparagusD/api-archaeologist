@@ -180,16 +180,21 @@
   text-transform: uppercase;
   color: var(--ink-2);
 }
+/* One evidence column for every claim (handoff S03a): the rows share it through subgrid, so
+   the chips start on one line whatever their length (C10.7a). */
 .claims {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--sp-6);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .claim {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--sp-6);
   padding: var(--sp-4) 0;
   border-bottom: var(--bw-hair) solid var(--rule);
 }
@@ -197,7 +202,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-4);
-  justify-self: end;
+  justify-self: start;
 }
 .claim-support {
   font-family: var(--font-data);

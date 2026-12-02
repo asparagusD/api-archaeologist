@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2951,
+  "fileCount": 2952,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -2450,6 +2450,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Motion rule checks: CSS motion tokens equal src/motion/tokens.ts, reduced-motion values identical for OS and preview and keep the hold, stylesheets animate transform/opacity only with no ease-in, hover motion gated to fine pointers, only src/motion calls element.animate."
+    },
+    {
+      "id": "tests/config/polish.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Layout invariants from critique round 2 (C10.7) a screenshot alone would not hold, such as the shared evidence column of the Overview claims."
     },
     {
       "id": "tests/config/read.ts",
@@ -7878,6 +7884,16 @@
     },
     {
       "from": "tests/config/motion.test.ts",
+      "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/polish.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/polish.test.ts",
       "to": "tests/config/read.ts",
       "kind": "import"
     },

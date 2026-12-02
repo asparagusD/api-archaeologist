@@ -443,5 +443,6 @@
   "tools/demo/readme.ts": "npm run demo:readme: films the real app (production build, real worker, synthetic shop capture) and writes the README still and APNG to docs/media.",
   "tests/config/readmeDemo.test.ts": "Checks the README demo tool stays out of src/ and the production bundle, and the APNG writer chunk order and delays.",
   "docs/media/demo.png": "README still: the reconstructed /api/orders/{id} template in the real app (written by npm run demo:readme).",
-  "docs/media/demo.apng.png": "README animation (APNG): drop a capture, endpoints, the template reconstructed, a withheld cookie, export (npm run demo:readme)."
+  "docs/media/demo.apng.png": "README animation (APNG): drop a capture, endpoints, the template reconstructed, a withheld cookie, export (npm run demo:readme).",
+  "tests/config/polish.test.ts": "Layout invariants from critique round 2 (C10.7) a screenshot alone would not hold, such as the shared evidence column of the Overview claims."
 }
