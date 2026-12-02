@@ -38,7 +38,8 @@ function claims(d: EndpointDetail): Claim[] {
   const out: Claim[] = [];
   const params = d.segments.flatMap((s) => (s.kind === "param" ? [s] : []));
   for (const p of params) {
-    const rules = p.rules.map((r) => `${SEGMENT_RULE_WORDS[r]} (${r})`).join("; ");
+    // The words carry the rule; spec ids (N2, N3) are for the builder, not the user (C10.7e).
+    const rules = p.rules.map((r) => SEGMENT_RULE_WORDS[r]).join("; ");
     out.push({
       key: `param:${p.name}`,
       text: `{${p.name}} replaces one segment that varied across ${count(d.originalPathCount)} original ${d.originalPathCount === 1 ? "path" : "paths"} (${count(p.distinct)} distinct ${p.distinct === 1 ? "value" : "values"}): ${rules}`,
@@ -57,7 +58,7 @@ function claims(d: EndpointDetail): Claim[] {
     if (s.kind !== "literal" || s.possiblyDynamic === undefined) return;
     out.push({
       key: `dynamic:${String(i)}`,
-      text: `“${s.text}” may be dynamic: ${DYNAMIC_WORDS[s.possiblyDynamic]}, so it was kept as written (${s.possiblyDynamic})`,
+      text: `“${s.text}” may be dynamic: ${DYNAMIC_WORDS[s.possiblyDynamic]}, so it was kept as written`,
       level: "Uncertain",
       support: of(d.row.requestCount, d.row.requestCount),
     });

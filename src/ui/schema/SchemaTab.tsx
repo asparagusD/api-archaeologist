@@ -45,7 +45,7 @@ function notesOf(t: TreeNode): string[] {
   if (n.required === true && n.presence !== undefined)
     out.push(`in every sampled object (${count(n.presence.present)} of ${count(n.presence.of)})`);
   if (n.requiredWithheld === true)
-    out.push("in every object seen, from too few bodies to infer more (A5)");
+    out.push("in every object seen, from too few bodies to infer more");
   for (const note of n.notes) if (NOTE_WORDS[note] !== "") out.push(NOTE_WORDS[note] ?? note);
   return out;
 }

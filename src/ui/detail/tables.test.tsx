@@ -178,7 +178,7 @@ describe("Headers tab (handoff S03c)", () => {
     render(<HeadersTab detail={detail()} largest={6431} />);
     const request = screen.getByRole("table", { name: "Request headers" });
     expect(names(request)).toEqual(["X-Client-Version", "Accept-Language", "Authorization"]);
-    expect(within(request).getByText(/^Set by the browser/)).toBeDefined();
+    expect(within(request).getByText("Set by the browser (inferred)")).toBeDefined();
     const response = screen.getByRole("table", { name: "Response headers" });
     expect(names(response)).toEqual(["ETag", "Set-Cookie"]);
     const cookie = within(response).getByRole("row", { name: /Set-Cookie/ });

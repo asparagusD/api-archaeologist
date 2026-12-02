@@ -40,7 +40,7 @@ export function ParametersTab({ detail, largest }: { detail: EndpointDetail; lar
           groups={[
             { rows: main },
             ...(browserOpen && browser.length > 0
-              ? [{ heading: "Set by the browser (inferred, A21)", rows: browser }]
+              ? [{ heading: "Set by the browser (inferred)", rows: browser }]
               : []),
           ]}
           rowKey={rowKey}

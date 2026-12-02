@@ -129,7 +129,9 @@ describe("Overview (explained inference)", () => {
     show(users());
     const text = overview().textContent ?? "";
     expect(text).toMatch(/\{id\} replaces one segment that varied across 4,212 original paths/);
-    expect(text).toMatch(/integers of five or more digits \(N2\)/);
+    expect(text).toMatch(/integers of five or more digits/);
+    // Spec rule ids are for the builder, not the user (C10.7e).
+    expect(text).not.toMatch(/\((N\d|A\d+)\)/);
     expect(text).toMatch(/5,000 of 5,000/);
   });
 
