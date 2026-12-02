@@ -3,7 +3,14 @@
 // preview toggle; stylesheets animate transform and opacity only, never with ease-in or
 // `all`; hover motion is gated to fine pointers; only src/motion calls element.animate.
 import { describe, expect, it } from "vitest";
-import { DISTANCE, DURATION, EASE, SCALE_ENTER, STAGGER_ROW_MS } from "../../src/motion/tokens";
+import {
+  DISTANCE,
+  DURATION,
+  EASE,
+  LIFT,
+  SCALE_ENTER,
+  STAGGER_ROW_MS,
+} from "../../src/motion/tokens";
 import { policy } from "../../src/engine/policy";
 import { listFiles, readText } from "./read";
 
@@ -30,6 +37,7 @@ describe("motion tokens", () => {
     expect(declared("press-travel")).toBe(`${DISTANCE.pressTravel}px`);
     expect(declared("scale-enter")).toBe(String(SCALE_ENTER));
     expect(declared("stagger-row")).toBe(`${STAGGER_ROW_MS}ms`);
+    expect(declared("lift")).toBe(LIFT);
   });
 
   it("CSS and JS declare the same durations, no more", () => {
@@ -53,6 +61,8 @@ describe("reduced motion", () => {
       expect(declared(d, media ?? "")).toBe("0px");
     }
     expect(declared("scale-enter", media ?? "")).toBe("1");
+    expect(declared("lift", media ?? "")).toBe("0%");
+    expect(declared("dur-fill", media ?? "")).toBe("0ms");
     expect(media).not.toMatch(/--dur-hold/);
   });
 });

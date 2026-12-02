@@ -240,3 +240,18 @@
   padding: var(--sp-4) var(--sp-5);
   border-top: var(--bw-hair) solid var(--rule);
 }
+
+/* ---------- Settle after an import (C10.2, storyboard 1) ---------- */
+/* The first rows rise 4 px into place once the excavation cover has lifted, 30 ms apart. The
+   attribute goes when the finish ends or is skipped, which drops the animation at its end
+   state. Reduced motion never sets it: the rows are there at once. */
+.endpoint-list[data-settle] [data-settle-row] {
+  animation: row-settle var(--dur-settle) var(--ease-out) backwards;
+  animation-delay: calc(var(--dur-lift) + var(--stagger-row) * var(--settle-i));
+}
+@keyframes row-settle {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}

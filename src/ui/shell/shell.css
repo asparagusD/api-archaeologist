@@ -20,6 +20,36 @@
 .shell-key {
   grid-column: 1 / -1;
 }
+/* Every region has explicit lines, so the excavation cover can lie over row 2 (C10.2). */
+.shell > :first-child {
+  grid-row: 1;
+}
+.shell-key {
+  grid-row: 3;
+}
+.shell-sidebar {
+  grid-row: 2;
+  grid-column: 1;
+}
+.shell-resize {
+  grid-row: 2;
+  grid-column: 2;
+}
+.shell-detail {
+  grid-row: 2;
+  grid-column: -2 / -1;
+}
+/* Over the whole body (sidebar and detail), as the import view was when it was last seen.
+   Clicks go through to what it covers. */
+.shell-cover {
+  position: relative;
+  z-index: 1;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 
 /* ---------- Sidebar and its resize edge ---------- */
 .shell-sidebar {

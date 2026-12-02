@@ -212,7 +212,16 @@
   list-style: none;
   border-top: var(--bw-hair) solid var(--rule);
 }
+/* A stratum: the record of a finished phase lies under the cover that carries its live
+   counter. The cover lifts (by its own height, fading) only when data-state turns "done". */
 .phase {
+  display: grid;
+  overflow: hidden;
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.phase-record,
+.phase-cover {
+  grid-area: 1 / 1;
   display: grid;
   grid-template-columns:
     var(--size-check) var(--size-phase-label) minmax(0, 1fr)
@@ -220,7 +229,16 @@
   align-items: center;
   column-gap: var(--sp-6);
   padding: var(--sp-5) 0;
-  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.phase-cover {
+  background: var(--ground);
+  transition:
+    transform var(--dur-lift) var(--ease-in-out),
+    opacity var(--dur-lift) var(--ease-in-out);
+}
+.phase[data-state="done"] .phase-cover {
+  transform: translateY(var(--lift));
+  opacity: 0;
 }
 .phase-mark {
   display: inline-flex;
@@ -274,4 +292,22 @@
   margin: 0;
   font-size: var(--fs-caption);
   color: var(--ink-2);
+}
+
+/* ---------- Excavation finish (C10.2): the last frame lifts off the Explorer ---------- */
+/* Clicks go through to the Explorer (and end the finish); the cover is inert and hidden from
+   assistive technology. Reduced motion turns the lift into one crossfade (--lift: 0%). */
+.excavation-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--ground);
+  pointer-events: none;
+  animation: excavation-lift var(--dur-lift) var(--ease-in-out) forwards;
+}
+@keyframes excavation-lift {
+  to {
+    transform: translateY(var(--lift));
+    opacity: 0;
+  }
 }

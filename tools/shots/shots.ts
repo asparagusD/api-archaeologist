@@ -42,6 +42,8 @@ function filePayload(f: ImportFile) {
 async function settle(page: Page): Promise<void> {
   // A string, because tools are type-checked without the DOM library.
   await page.evaluate("document.fonts.ready.then(() => true)");
+  // The excavation finish (C10.2) ends on its own timer; shots show the resting screen.
+  await page.locator(".excavation-cover").waitFor({ state: "detached" });
 }
 
 async function main(): Promise<void> {

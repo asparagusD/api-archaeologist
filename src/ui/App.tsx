@@ -21,6 +21,8 @@ import { NoEndpoints } from "./states/NoEndpoints";
 import { UnsupportedNotice } from "./states/UnsupportedNotice";
 import { EmptyScreen, type FileLimits } from "./import/EmptyScreen";
 import { ImportView } from "./import/ImportView";
+import { useExcavationFinish } from "./import/excavation";
+import { useReducedMotion } from "../motion/reducedMotion";
 import { Sidebar } from "./sidebar/Sidebar";
 import { DetailView } from "./detail/DetailView";
 import { ExportDialog } from "./export/ExportDialog";
@@ -76,6 +78,9 @@ function App({ client, platform, limits, reveal }: AppProps) {
   const revealer = useMemo(() => createRevealer(client, store), [client, store]);
   const session = useSessionState(store);
   const status = session.import;
+  const reducedMotion = useReducedMotion();
+  /** The excavation's finish (C10.2): once per import, after the real ready. */
+  const finish = useExcavationFinish(status, session.session, reducedMotion);
   const [notice, setNotice] = useState<Notice>(null);
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [keyShown, setKeyShown] = useState(true);
@@ -189,6 +194,7 @@ function App({ client, platform, limits, reveal }: AppProps) {
         onSelect={(id) => store.select(id)}
         onFilter={(patch) => store.setFilter(patch)}
         onSort={(order) => store.setSort(order)}
+        settle={finish !== null && !reducedMotion}
       />
     );
 
@@ -211,6 +217,17 @@ function App({ client, platform, limits, reveal }: AppProps) {
   return (
     <Shell
       keyShown={keyShown}
+      cover={
+        finish?.cover === true ? (
+          <div className="excavation-cover" aria-hidden="true" inert>
+            <ImportView
+              fileName={finish.fileName}
+              phases={finish.phases}
+              onCancel={() => undefined}
+            />
+          </div>
+        ) : undefined
+      }
       sidebar={sidebar}
       status={statusLine(status, session.summary, notice, session.revealCount)}
       titleBar={
@@ -265,7 +282,12 @@ function App({ client, platform, limits, reveal }: AppProps) {
             </div>
           ) : null}
           {status.kind === "importing" ? (
-            <ImportView fileName={status.fileName} phases={status.phases} onCancel={cancel} />
+            <ImportView
+              key={session.session}
+              fileName={status.fileName}
+              phases={status.phases}
+              onCancel={cancel}
+            />
           ) : keyPage ? (
             <KeyPage
               onClose={() => {

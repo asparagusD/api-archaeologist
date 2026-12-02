@@ -181,7 +181,8 @@
   --dur-press: 140ms; /* button press, chip fill, copy check; in and out */
   --dur-tooltip-in: 125ms;
   --dur-tooltip-out: 80ms;
-  --dur-enter: 180ms; /* popover, dialog, toast, progress fill per event */
+  --dur-enter: 180ms; /* popover, dialog, toast */
+  --dur-fill: 180ms; /* progress fill per worker event: pure movement, so reduced motion jumps */
   --dur-slide: 180ms; /* tab underline: pure movement, so reduced motion makes it jump */
   --dur-exit: 120ms;
   --dur-reorder: 200ms; /* sort FLIP, only when 40 or fewer visible rows move */
@@ -199,6 +200,7 @@
   --toast-rise: 8px;
   --press-travel: 1px;
   --scale-enter: 0.97; /* tooltip; never from 0 */
+  --lift: -100%; /* an import stratum lifts by its own height (storyboard 1) */
 
   /* ---------- Line grammar (exact patterns; start at the element's left/top edge) ---------- */
   --line-width: 1px;
@@ -256,6 +258,8 @@
     --press-travel: 0px;
     --scale-enter: 1;
     --dur-slide: 0ms;
+    --dur-fill: 0ms;
+    --lift: 0%;
     --dur-reorder: 0ms;
     --dur-travel: 0ms;
     --dur-settle: 0ms;
@@ -271,6 +275,8 @@
   --press-travel: 0px;
   --scale-enter: 1;
   --dur-slide: 0ms;
+  --dur-fill: 0ms;
+  --lift: 0%;
   --dur-reorder: 0ms;
   --dur-travel: 0ms;
   --dur-settle: 0ms;

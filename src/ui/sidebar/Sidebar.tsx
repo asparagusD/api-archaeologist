@@ -31,6 +31,8 @@ interface Props {
   onSelect: (endpointId: string) => void;
   onFilter: (patch: Partial<Filters>) => void;
   onSort: (sort: SortOrder) => void;
+  /** The first rows settle after an import (C10.2). */
+  settle?: boolean;
 }
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -196,7 +198,12 @@ export function Sidebar(props: Props) {
           onClearFilters={clearFilters}
         />
       ) : (
-        <EndpointList rows={rows} selectedId={props.selectedId} onSelect={props.onSelect} />
+        <EndpointList
+          rows={rows}
+          selectedId={props.selectedId}
+          onSelect={props.onSelect}
+          settle={props.settle ?? false}
+        />
       )}
       <div className="sidebar-traffic">
         <span className="sidebar-caption" aria-hidden="true">

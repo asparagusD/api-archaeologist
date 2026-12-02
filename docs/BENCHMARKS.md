@@ -139,6 +139,16 @@ list draws about 66 rows of the 2,000. Typing "h3 post bc" then "api bcd list" i
 | Worst keystroke (INP), development build | 208 (handlers 198) | same trace in `npm run dev`; React development mode, not shipped | 2026-12-02 | app C9.3b (on 80f91e2) |
 | filterAndSort only, 2,000 rows with 20 original paths each, median of 30 | < 50 asserted | `src/state/selectors.test.ts` (jsdom, Vitest) | 2026-12-02 | app C9.3b (on 80f91e2) |
 
+## Motion during import (C10)
+
+Fixture: 2,000 endpoints made by a scratch script with the fixture builder (5 origins, 4 methods,
+2 requests each, 4,000 entries, 4.3 MB; `.cache/`, not committed). Production build (`vite build`
++ `vite preview`), chrome-devtools MCP trace from the file choice to 1.5 s after the Explorer.
+
+| Animation | Longest main-thread task (ms) | Tasks over 50 ms | Composite failures | Dropped frames | Date | Commit |
+|---|---|---|---|---|---|---|
+| Excavation: strata lifts, fill, finish cover, row settle | 42.6 | 0 | 0 of 6 animations | 0 | 2026-12-02 | C10.2 |
+
 ## Export time
 
 | Export | Endpoints | Time (ms) | Output size (MB) | Date | Commit |

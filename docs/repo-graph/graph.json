@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2887,
+  "fileCount": 2904,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -260,6 +260,13 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Browser-build check screenshots of the running app, captured with Playwright MCP.",
+      "fileCount": 16
+    },
+    {
+      "id": "design/shots/c10/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "C10 motion screenshots and frame-by-frame captures (before and after each animation), captured with Playwright MCP from synthetic captures only.",
       "fileCount": 16
     },
     {
@@ -1681,7 +1688,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view with its notices; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the empty screen, the import view with Cancel, or, with the endpoint sidebar, the selected endpoint's detail (with its schema view and evidence from the store) or the no-selection view with its notices; the Key popover and page, no endpoints, the diagnostics panel (C9.9); the export dialog behind Export and Ctrl E (C9.8), driven by the session store; a file dropped anywhere opens; window buttons and drag from the platform port when the frame is custom; the excavation finish (C10.2): the import view's last frame as an inert cover over the Explorer and the first rows settling, once per import."
     },
     {
       "id": "src/ui/README.md",
@@ -1855,13 +1862,19 @@
       "id": "src/ui/import/ImportView.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The import in progress (S02): the file name, one row per phase from the store's phase log (solid fill and percentage for a real count, running without a fill when there is none, waiting, done with its time), Cancel import, and the diagnostics-so-far count."
+      "purpose": "The import in progress (S02) as excavation strata (C10.2): the file name, one row per phase from the store's phase log, each a cover with the live count (solid fill and percentage for a real count, running without a fill, waiting) that lifts when the worker reports the phase done and uncovers the phase's record (done with its time); Cancel import and the diagnostics-so-far count."
+    },
+    {
+      "id": "src/ui/import/excavation.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The excavation finish (C10.2, storyboard 1): useExcavationFinish starts on the real importing-to-ready change, keeps the last phase log for the cover, ends on a timer (FINISH_MS 850, reduced 120) or any key or click; no cover when no phase reached the screen."
     },
     {
       "id": "src/ui/import/import.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Styles for the empty screen, drop area and drop-over, how-to frame and steps, phase rows and the diagnostics-so-far panel; tokens only, two fluid columns, no motion."
+      "purpose": "Styles for the empty screen, drop area and drop-over, how-to frame and steps, phase strata (record under a cover that lifts on done), the diagnostics-so-far panel and the excavation cover's lift; tokens only, transform and opacity only."
     },
     {
       "id": "src/ui/importText.test.ts",
@@ -2065,7 +2078,7 @@
       "id": "src/ui/shell/Shell.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Window shell layout: title bar, optional sidebar with a keyboard- and pointer-resizable edge (separator, 280-480 px), the detail area (main) and the Key strip; no shadows."
+      "purpose": "Window shell layout: title bar, optional sidebar with a keyboard- and pointer-resizable edge (separator, 280-480 px), the detail area (main) and the Key strip; no shadows; an optional cover laid over the body (sidebar and detail) for the excavation finish (C10.2)."
     },
     {
       "id": "src/ui/shell/TitleBar.tsx",
@@ -2083,7 +2096,7 @@
       "id": "src/ui/shell/shell.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Shell styles: grid regions with hairline rules, sidebar width from the compact token or the user's resize, resize edge, Key strip with status, title bar."
+      "purpose": "Shell styles: grid regions with hairline rules, sidebar width from the compact token or the user's resize, resize edge, Key strip with status, title bar; every region on explicit grid lines so the excavation cover can lie over the body."
     },
     {
       "id": "src/ui/shell/shell.test.tsx",
@@ -2107,7 +2120,7 @@
       "id": "src/ui/sidebar/EndpointList.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The virtualized endpoint listbox (ADR-0031): origin group headers when there are several origins, aria-activedescendant cursor kept mounted, aria-setsize/posinset from the real total, arrows, Page keys, Home, End, Enter and Space, click to select, row height from the --size-row token."
+      "purpose": "The virtualized endpoint listbox (ADR-0031): origin group headers when there are several origins, aria-activedescendant cursor kept mounted, aria-setsize/posinset from the real total, arrows, Page keys, Home, End, Enter and Space, click to select, row height from the --size-row token; the first rows settle once after an import when asked (C10.2)."
     },
     {
       "id": "src/ui/sidebar/EndpointRow.tsx",
@@ -2125,7 +2138,7 @@
       "id": "src/ui/sidebar/Sidebar.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count, the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes."
+      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count, the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes; passes the post-import settle to the list (C10.2)."
     },
     {
       "id": "src/ui/sidebar/TemplatePath.tsx",
@@ -2690,7 +2703,7 @@
       "id": "tools/shots/shots.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click a sequence (endpoint, tab) with a wait after each before its shot."
+      "purpose": "npm run shots: captures every screen and detail into design/shots/harness/ (git-ignored) with synthetic input only, then copies the committed set to docs/screenshots/; fails on page errors; a screen may click a sequence (endpoint, tab) with a wait after each before its shot; waits for the excavation cover to go so shots show the resting screen."
     },
     {
       "id": "tsconfig.json",
@@ -5184,6 +5197,11 @@
     },
     {
       "from": "src/ui/App.test.tsx",
+      "to": "src/ui/import/excavation.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.test.tsx",
       "to": "src/worker/client.ts",
       "kind": "type-import"
     },
@@ -5200,6 +5218,11 @@
     {
       "from": "src/ui/App.tsx",
       "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/motion/reducedMotion.ts",
       "kind": "import"
     },
     {
@@ -5240,6 +5263,11 @@
     {
       "from": "src/ui/App.tsx",
       "to": "src/ui/import/ImportView.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/import/excavation.ts",
       "kind": "import"
     },
     {
@@ -5988,6 +6016,21 @@
       "kind": "type-import"
     },
     {
+      "from": "src/ui/import/excavation.ts",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/excavation.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/import/excavation.ts",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
       "from": "src/ui/importText.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -6601,6 +6644,11 @@
       "from": "src/ui/sidebar/EndpointList.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
     },
     {
       "from": "src/ui/sidebar/EndpointList.tsx",

@@ -599,7 +599,15 @@ Gate: G6
     the storyboards. Refused against the handoff: selection travel, sidebar and table sort FLIPs.
     Added: switch thumb; a root pointer/keyboard gate for input-driven transitions. G6 wording
     now allows the 120 ms reduced-motion crossfades.
-- [ ] C10.2 excavation
+- [x] C10.2 excavation
+  - Phase rows are strata: the cover with the live count lifts when the worker reports the
+    phase done (CSS transition on real state) and uncovers the phase's record; the fill moves
+    per event. Finish: the last frame of the import view lies over the whole body and lifts while
+    the first 8 rows settle; 850 ms on a timer, any key or click ends it, clicks pass through; a
+    new import, a cancel or a closed session ends it at once. Reduced motion: 120 ms crossfades,
+    the fill jumps, rows at once. Tokens added: `--dur-fill`, `--lift`.
+  - Not built: the storyboard's "counter ≤ 4 per s" (counts change once per frame, as the store
+    batches them); left for the C10.6 review. "Analysing" stays "Grouping", the worker's phase.
 - [ ] C10.3 reconstruction
 - [ ] C10.4 micro-interactions
 - [ ] C10.5 Stageshow demos

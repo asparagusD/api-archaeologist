@@ -6,6 +6,7 @@ import { browserPlatform } from "../platform/browser";
 import type { EngineClient, ImportOutcome } from "../worker/client";
 import type { Progress } from "../worker/protocol";
 import App from "./App";
+import { FINISH_MS } from "./import/excavation";
 
 afterEach(() => {
   cleanup();
@@ -449,5 +450,148 @@ describe("export (C9.8)", () => {
     });
     expect(screen.queryByRole("dialog", { name: "Export" })).toBeNull();
     expect(document.activeElement?.textContent).toMatch(/^Export/);
+  });
+});
+
+describe("excavation (C10.2, storyboard 1)", () => {
+  beforeAll(() => {
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("endpoint-list") ? 600 : 0;
+      },
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    delete document.documentElement.dataset.motion;
+  });
+
+  const endpoint = (id: string): EndpointRow => ({
+    id,
+    method: safeText("GET"),
+    template: safeText(`/${id}`),
+    origin: safeText("https://api.example.test"),
+    requestCount: 1,
+    statuses: [200],
+    normalized: false,
+    templateLevel: "Observed once",
+    trafficClass: "api",
+    hidden: false,
+    searchText: [],
+    searchTruncated: false,
+    dynamicSegments: [],
+  });
+  const phase = (i: number) =>
+    within(screen.getByRole("list", { name: "Import phases" })).getAllByRole("listitem")[i];
+  const cover = () => document.querySelector(".excavation-cover");
+  const settling = () =>
+    screen.queryByRole("listbox", { name: "Endpoints" })?.hasAttribute("data-settle") ?? false;
+  /** The finish runs on timers (MOTION.md: timers, not animations, drive state). */
+  const after = (ms: number) =>
+    act(async () => {
+      vi.advanceTimersByTime(ms);
+      await Promise.resolve();
+    });
+  /** Imports with one phase on screen, then lets the worker answer `ready` and `list`. */
+  async function finished() {
+    listRows = [endpoint("a"), endpoint("b")];
+    const ui = setup();
+    ui.drop();
+    await ui.report({ phase: "read", done: 0, total: 10 });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await ui.settle(ready({ endpoints: 2 }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    return ui;
+  }
+
+  it("lifts a layer only when the worker reports its phase done; a stalled worker leaves it covered", async () => {
+    const { drop, report } = setup();
+    drop();
+    await report({ phase: "read", done: 4, total: 10 });
+    expect(phase(0)?.getAttribute("data-state")).toBe("running");
+    expect(phase(0)?.querySelector(".phase-record")).toBeNull();
+    // Nothing arrives for a while: nothing moves on its own.
+    await act(() => new Promise<void>((r) => setTimeout(r, 300)));
+    expect(phase(0)?.getAttribute("data-state")).toBe("running");
+    expect(phase(1)?.getAttribute("data-state")).toBe("waiting");
+    await report({ phase: "parse", done: 0, total: null });
+    expect(phase(0)?.getAttribute("data-state")).toBe("done");
+    // The lifted layer uncovers what the phase found, from the worker's own counts.
+    expect(phase(0)?.querySelector(".phase-record")?.textContent).toMatch(/10 bytes read.*in \d/);
+    expect(phase(0)?.querySelector(".phase-cover")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("finishes: the last frame lifts off the Explorer while the first rows settle, in under 1.2 s", async () => {
+    await finished();
+    expect(screen.getByRole("listbox", { name: "Endpoints" })).toBeDefined();
+    expect(cover()?.getAttribute("aria-hidden")).toBe("true");
+    expect(cover()?.hasAttribute("inert")).toBe(true);
+    expect(settling()).toBe(true);
+    expect(FINISH_MS).toBeLessThanOrEqual(1200);
+    await after(FINISH_MS - 1);
+    expect(cover()).not.toBeNull();
+    await after(1);
+    expect(cover()).toBeNull();
+    expect(settling()).toBe(false);
+  });
+
+  it.each([
+    ["Escape", () => fireEvent.keyDown(window, { key: "Escape" })],
+    ["any key", () => fireEvent.keyDown(window, { key: "x" })],
+    ["a click", () => fireEvent.pointerDown(window)],
+  ])("%s skips to the end state", async (_name, skip) => {
+    await finished();
+    expect(cover()).not.toBeNull();
+    act(() => {
+      skip();
+    });
+    expect(cover()).toBeNull();
+    expect(settling()).toBe(false);
+  });
+
+  it("a fast import that never drew a phase settles the rows without a cover", async () => {
+    listRows = [endpoint("a")];
+    const { drop, settle } = setup();
+    drop();
+    await settle(ready({ endpoints: 1 }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(cover()).toBeNull();
+    expect(settling()).toBe(true);
+  });
+
+  it("cancelling mid-import leaves no cover and nothing settling", async () => {
+    const { drop, report } = setup();
+    drop();
+    await report({ phase: "normalize", done: 1, total: 4 });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel import" }));
+    expect(cover()).toBeNull();
+    expect(screen.getByRole("region", { name: "Drop area" })).toBeDefined();
+  });
+
+  it("a second import interrupts the finish and starts from covered layers", async () => {
+    const { drop, report } = await finished();
+    expect(cover()).not.toBeNull();
+    vi.useRealTimers();
+    drop();
+    expect(cover()).toBeNull();
+    for (let i = 0; i < 4; i++) expect(phase(i)?.getAttribute("data-state")).toBe("waiting");
+    await report({ phase: "read", done: 1, total: 10 });
+    expect(phase(0)?.getAttribute("data-state")).toBe("running");
+  });
+
+  it("reduced motion: rows appear at once and the cover goes in one 120 ms crossfade", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    await finished();
+    expect(settling()).toBe(false);
+    expect(cover()).not.toBeNull();
+    await after(119);
+    expect(cover()).not.toBeNull();
+    await after(1);
+    expect(cover()).toBeNull();
   });
 });

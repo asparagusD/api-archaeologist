@@ -22,7 +22,8 @@ Emil Kowalski tables'. There are no spring tokens: no storyboard has a drag, ges
 | `--ease-time` | `linear` | only where time is shown (hold ring) | kept |
 | `--dur-press` | 140 ms | press, chip fill, copy check, in and out | kept (opacity only) |
 | `--dur-tooltip-in` / `-out` | 125 / 80 ms | tooltip | kept (opacity only) |
-| `--dur-enter` / `--dur-exit` | 180 / 120 ms | popover, dialog, toast, progress fill | kept (opacity only) |
+| `--dur-enter` / `--dur-exit` | 180 / 120 ms | popover, dialog, toast | kept (opacity only) |
+| `--dur-fill` | 180 ms | progress fill per worker event (C10.2) | 0: the fill jumps |
 | `--dur-slide` | 180 ms | tab underline | 0: it jumps |
 | `--dur-reorder` | 200 ms | sort FLIP, 40 rows or fewer | 0: instant reorder |
 | `--dur-drain` | 200 ms | hold released early | kept |
@@ -35,6 +36,7 @@ Emil Kowalski tables'. There are no spring tokens: no storyboard has a drag, ges
 | `--dur-crossfade` | 120 ms | every reduced replacement | — |
 | `--stagger-row` | 30 ms | between settling rows | — |
 | `--rise`, `--toast-rise` | 4 px, 8 px | entering content rises | 0 |
+| `--lift` | −100 % | an import stratum lifts by its own height (C10.2) | 0 %: crossfade only |
 | `--press-travel` | 1 px | button press | 0: colour only |
 | `--scale-enter` | 0.97 | tooltip, never from 0 | 1 |
 
@@ -84,6 +86,7 @@ preview toggle.
 - **Counters:** they change their text on events only.
 - **Progress:** a solid ink fill that `scaleX`es to the reported fraction, 180 ms ease-out per event.
 - **Finish:** after analysis ends, the last layer lifts (0–400 ms). The first 8 list rows then settle (400–720 ms) with opacity and a 4 px rise, 240 ms ease-out each, 30 ms apart. The whole finish takes 1,200 ms at most.
+- **As built (C10.2):** each phase row is a stratum whose cover (live count, fill) lifts on `data-state="done"` and uncovers the phase's record; covers never queue. The last layer is the import view as last shown, laid over the whole body (sidebar and detail) so nothing reflows; clicks pass through it. The finish is 850 ms on a timer and ends on any key or click; with no phase ever on screen there is no cover, only the rows settle. Labels stay the worker's phases (Grouping, not Analysing).
 
 ### 2. Reconstruction (template)
 
