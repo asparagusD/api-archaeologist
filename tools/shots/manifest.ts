@@ -101,6 +101,26 @@ export const SCREENS: readonly Screen[] = [
     ],
   },
   {
+    id: "app-schema",
+    path: "/",
+    importFile: { fixture: "mixed-types" },
+    waitFor: ".endpoint-option",
+    then: [
+      { click: ".endpoint-option", waitFor: ".overview" },
+      { click: "[role=tab] >> nth=5", waitFor: ".schema" },
+    ],
+  },
+  {
+    id: "app-schema-none",
+    path: "/",
+    importFile: { fixture: "secrets-everywhere" },
+    waitFor: ".endpoint-option",
+    then: [
+      { click: ".endpoint-option >> nth=3", waitFor: ".overview" },
+      { click: "[role=tab] >> nth=5", waitFor: ".schema" },
+    ],
+  },
+  {
     id: "app-not-a-har",
     path: "/",
     importFile: { name: "notes.json", text: "{}" },

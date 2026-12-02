@@ -4,7 +4,9 @@
 // C9.7; until then each says which part of the build adds it.
 import type { EndpointRow } from "../../engine/view/types";
 import type { DetailState, EvidenceState, SchemasState } from "../../state/store";
+import { useState } from "react";
 import { MessageTab } from "../body/MessageTab";
+import { SchemaTab } from "../schema/SchemaTab";
 import { Button } from "../primitives/Button";
 import { Tabs, type TabItem } from "../primitives/Fields";
 import { DetailHeader } from "./DetailHeader";
@@ -41,6 +43,7 @@ export function DetailView({
   loadSchemas = none,
   loadEvidence = none,
 }: Props) {
+  const [tab, setTab] = useState("overview");
   const detail = state.kind === "ready" ? state.detail : null;
   let body;
   if (state.kind === "loading")
@@ -111,7 +114,18 @@ export function DetailView({
           />
         ),
       },
-      { value: "schema", label: "Schema", panel: <Pending name="Schema" /> },
+      {
+        value: "schema",
+        label: "Schema",
+        panel: (
+          <SchemaTab
+            schemas={schemas}
+            loadSchemas={loadSchemas}
+            onShowBodies={(side) => setTab(side)}
+            largest={largest}
+          />
+        ),
+      },
       {
         value: "evidence",
         label: "Evidence",
@@ -119,7 +133,7 @@ export function DetailView({
         panel: <Pending name="Evidence" />,
       },
     ];
-    body = <Tabs label="Endpoint" items={items} shortcuts />;
+    body = <Tabs label="Endpoint" items={items} shortcuts value={tab} onValueChange={setTab} />;
   }
   return (
     <article className="detail" aria-label={`${row.method} ${row.template}`}>

@@ -535,12 +535,17 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     header names with values and presence; no A21 group claimed for them (the A21 list is about
     request headers). The "in every sample" / "seen once" labels of S03b are not drawn: the pie
     and k of n carry the same fact without implying a required parameter.
-- [ ] C9.6 bodies + schemas
+- [x] C9.6 bodies + schemas
   - C9.6a: Request and Response tabs with a lossless body viewer (JSON re-indented by token,
     never parsed into values), reconstructed heads, notices for every body state, virtualized
     lines (20,004 lines scroll at 13-16 ms a frame, no long task). C6.1's deferral (show bodies
     through the classifier, so base64 JSON decodes) stays open: bodies still come from safeBody,
     base64 shows as binary; it needs its own canary review (owner C9.9).
+  - C9.6b: Schema tab: an ARIA tree from the schema view (types by level, unions plainly,
+    presence pies, notes in words, withheld key counts), sample-limit and view-limit notes, the
+    no-schema state with its reason and See the bodies, and the JSON Schema of the tree with Copy
+    (safe-to-cut 4 kept: the chunk is within its time). The JSON Schema view is projected from
+    the tree in the UI; the export's own schema adds x-archaeologist notes.
 - [ ] C9.7 evidence + reveal
 - [ ] C9.8 export dialog
 - [ ] C9.9 states

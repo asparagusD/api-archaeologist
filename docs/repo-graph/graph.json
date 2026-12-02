@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2851,
+  "fileCount": 2855,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1723,7 +1723,7 @@
       "id": "src/ui/detail/DetailView.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters, Headers, Request and Response built and the rest marked not in this build."
+      "purpose": "The endpoint detail: header from the row at once, readouts when the detail arrives, a reading and a failed state with Try again, then seven numbered tabs (Alt+1…7) with Overview, Parameters, Headers, Request, Response and Schema built (the tab is controlled so See the bodies can switch to Request or Response) and Evidence marked not in this build."
     },
     {
       "id": "src/ui/detail/HeadersTab.tsx",
@@ -1855,7 +1855,7 @@
       "id": "src/ui/primitives/Icon.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export, theme, minimize, maximize, restore, check, lock) (chevron up added for sort marks)."
+      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export, theme, minimize, maximize, restore, check, lock) (chevron up added for sort marks) Chevron right for collapsed tree rows."
     },
     {
       "id": "src/ui/primitives/Overlays.tsx",
@@ -1922,6 +1922,30 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Tests the dialog (named, focus inside, Escape closes, focus returns), popover (named, Escape), toast (announced, gone after 4 s) and banners (role and kind in words, dotted edge only for uncertain)."
+    },
+    {
+      "id": "src/ui/schema/SchemaTab.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Schema tab tests: the optional property as 1 of 2, types by level and unions plainly, notes without 'required', withheld keys, tree keyboard (arrows, Left, Right, Home, End, aria-level), sample and view-limit notes, the no-schema reasons and See the bodies, JSON Schema view and Copy."
+    },
+    {
+      "id": "src/ui/schema/SchemaTab.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Schema tab: body-group picker, Tree or JSON Schema toggle with Copy, an ARIA tree (activedescendant, arrows, Left and Right, Home, End, Enter) whose rows draw connector and type by level, presence pies, notes in words and withheld key counts; sample-limit and view-limit notes; the no-schema state with its reason and See the bodies."
+    },
+    {
+      "id": "src/ui/schema/schema.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Schema tree styles: aligned columns, connectors and toggles, root caption, oneOf tag, notes, the sample banner and the no-schema panel; tokens only."
+    },
+    {
+      "id": "src/ui/schema/schemaTree.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Schema view nodes as a tree: parents and children from pre-order depths with a stack, labels, union text for oneOf, and a JSON Schema (2020-12) projection of the tree with null-prototype property maps."
     },
     {
       "id": "src/ui/shell/KeyStrip.tsx",
@@ -2522,7 +2546,7 @@
       "id": "tools/shots/manifest.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, its Parameters, Headers, Request and Response tabs, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
+      "purpose": "What npm run shots captures: lab pages, the import lab states and app screens (empty, imported, one endpoint open, its Parameters, Headers, Request, Response and Schema tabs and the no-schema state, not-a-HAR, not JSON, truncated), both themes, 1280x800 and 1024x640, the 4x details with their margin, file names, and the committed subset."
     },
     {
       "id": "tools/shots/shots.ts",
@@ -5302,6 +5326,11 @@
     },
     {
       "from": "src/ui/detail/DetailView.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
     },
@@ -5343,6 +5372,11 @@
     {
       "from": "src/ui/detail/DetailView.tsx",
       "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/schema/SchemaTab.tsx",
       "kind": "import"
     },
     {
@@ -5794,6 +5828,101 @@
       "from": "src/ui/primitives/overlays.test.tsx",
       "to": "src/ui/primitives/Overlays.tsx",
       "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.test.tsx",
+      "to": "src/ui/schema/SchemaTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/body/CodeViewer.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/body/jsonLines.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/primitives/PresencePie.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/schema/schemaTree.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/schemaTree.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/ui/shell/KeyStrip.tsx",
