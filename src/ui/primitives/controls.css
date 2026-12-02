@@ -122,6 +122,10 @@
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
+.icon-fill {
+  fill: currentColor;
+  stroke: none;
+}
 /* Loading: the label stays; the reserved slot shows the block. */
 .btn-load {
   display: inline-flex;
