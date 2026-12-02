@@ -20,6 +20,16 @@
   letter-spacing: var(--tracking-caption);
   text-transform: uppercase;
   color: var(--ink-2);
+  white-space: nowrap;
+}
+.sidebar-count > :first-child {
+  flex: none;
+}
+/* The column legend gives way first in a narrow sidebar. */
+.sidebar-count > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---------- The list (native scroll element: ADR-0028, ADR-0031) ---------- */
@@ -110,4 +120,123 @@
   flex: none;
   font-size: var(--fs-caption);
   color: var(--ink-2);
+}
+
+/* ---------- Filters (S03 sidebar head) ---------- */
+.sidebar-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border-bottom: var(--bw-hair) solid var(--rule);
+}
+.sidebar-filters .field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.sidebar-filters .field input {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.sidebar-row {
+  display: grid;
+  grid-template-columns: var(--size-col-caption) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-4);
+}
+.sidebar-caption {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* Native select: the control edge of a button, a chevron drawn as the field's own glyph. */
+.select {
+  min-width: 0;
+  height: var(--size-button-sm);
+  padding: 0 var(--sp-4);
+  font-family: var(--font-data);
+  font-size: var(--fs-data);
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+}
+@media (hover: hover) and (pointer: fine) {
+  .select:hover {
+    border-color: var(--ink);
+  }
+}
+.select:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+
+/* Toggles (handoff C01 method toggle): unpressed is ink 2 on a hairline, pressed is ink on the
+   ink edge. Instant: a filter answers at once (handoff: list re-filters at once). */
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--size-chip-sidebar);
+  padding: 0 var(--sp-3);
+  font-family: var(--font-data);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  background: transparent;
+  border: var(--bw-hair) solid var(--rule);
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.toggle[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    border-color: var(--ink);
+  }
+}
+.toggle:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+.toggle-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- No matches (S06g) ---------- */
+.sidebar-none {
+  flex: 1 1 auto;
+  padding: var(--sp-7) var(--sp-6);
+}
+.sidebar-none-title {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+.sidebar-none-text {
+  margin: 0 0 var(--sp-5);
+  color: var(--ink-2);
+}
+
+/* ---------- Traffic classes (S03 footer: hidden classes stay countable) ---------- */
+.sidebar-traffic {
+  display: grid;
+  grid-template-columns: var(--size-col-caption) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border-top: var(--bw-hair) solid var(--rule);
 }

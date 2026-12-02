@@ -2,7 +2,15 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { safeText } from "../../tests/support/viewModels.ts";
 import type { EndpointRow } from "../engine/view/types";
-import { DEFAULT_FILTERS, filterAndSort, listCounts, type Filters } from "./selectors";
+import {
+  classCounts,
+  DEFAULT_FILTERS,
+  filterAndSort,
+  listCounts,
+  methodsOf,
+  originsOf,
+  type Filters,
+} from "./selectors";
 
 function row(id: string, over: Partial<Omit<EndpointRow, "id">> = {}): EndpointRow {
   return {
@@ -55,13 +63,25 @@ describe("filterAndSort (SPEC F3)", () => {
     ]);
   });
 
-  it("sorts ascending, and shows hidden rows only when asked", () => {
-    expect(ids(filterAndSort(all, f({ showHidden: true }), "requests-asc"))).toEqual([
-      "products",
+  it("sorts ascending, and shows a default-hidden traffic class only when it is switched on", () => {
+    expect(
+      ids(filterAndSort(all, f({ traffic: { "static-asset": true } }), "requests-asc")),
+    ).toEqual(["products", "orders", "users", "asset"]);
+  });
+
+  it("switches a shown traffic class off, and leaves the others as they were", () => {
+    expect(ids(filterAndSort(all, f({ traffic: { api: false } }), "requests-desc"))).toEqual([]);
+    const both = f({ traffic: { api: false, "static-asset": true } });
+    expect(ids(filterAndSort(all, both, "requests-desc"))).toEqual(["asset"]);
+  });
+
+  it("searches methods, paths, original paths and origins; every word must match", () => {
+    expect(ids(filterAndSort(all, f({ text: "post" }), "requests-desc"))).toEqual(["orders"]);
+    expect(ids(filterAndSort(all, f({ text: "shop.example" }), "requests-desc"))).toEqual([
       "orders",
-      "users",
-      "asset",
     ]);
+    expect(ids(filterAndSort(all, f({ text: "get users" }), "requests-desc"))).toEqual(["users"]);
+    expect(ids(filterAndSort(all, f({ text: "post users" }), "requests-desc"))).toEqual([]);
   });
 
   it("matches search text case-insensitively against the template and the original paths", () => {
@@ -93,6 +113,19 @@ describe("filterAndSort (SPEC F3)", () => {
     expect(ids(filterAndSort([a, b], DEFAULT_FILTERS, "requests-asc"))).toEqual(["a", "b"]);
   });
 
+  it("sorts by path, then method; and by method, then path; ties keep the worker's order", () => {
+    const rows = [
+      row("p2", { template: safeText("/b"), method: safeText("POST") }),
+      row("g1", { template: safeText("/b") }),
+      row("g2", { template: safeText("/a") }),
+      row("g3", { template: safeText("/a") }),
+    ];
+    expect(ids(filterAndSort(rows, DEFAULT_FILTERS, "path"))).toEqual(["g2", "g3", "g1", "p2"]);
+    expect(ids(filterAndSort(rows, DEFAULT_FILTERS, "method"))).toEqual(["g2", "g3", "g1", "p2"]);
+    const methods = [row("d", { method: safeText("DELETE") }), row("g")];
+    expect(ids(filterAndSort(methods, DEFAULT_FILTERS, "method"))).toEqual(["g", "d"]);
+  });
+
   it("does not change its input", () => {
     const input = [products, users];
     filterAndSort(input, DEFAULT_FILTERS, "requests-desc");
@@ -122,10 +155,11 @@ describe("filterAndSort (SPEC F3)", () => {
         fc.boolean(),
         fc.constantFrom("requests-desc" as const, "requests-asc" as const),
         (rows, text, showHidden, sort) => {
-          const out = filterAndSort(rows, f({ text, showHidden }), sort);
+          const traffic = showHidden ? { "static-asset": true } : {};
+          const out = filterAndSort(rows, f({ text, traffic }), sort);
           for (const r of out) {
             expect(rows).toContain(r);
-            expect(r.template.toLowerCase()).toContain(text);
+            expect([r.method, r.template, r.origin].join(" ").toLowerCase()).toContain(text);
             if (!showHidden) expect(r.hidden).toBe(false);
           }
           for (let i = 1; i < out.length; i++) {
@@ -145,10 +179,62 @@ describe("listCounts", () => {
       total: 3,
       hidden: 1,
     });
-    expect(listCounts(all, f({ showHidden: true }), "requests-desc")).toEqual({
+    expect(listCounts(all, f({ traffic: { "static-asset": true } }), "requests-desc")).toEqual({
       matching: 4,
       total: 4,
       hidden: 1,
     });
+  });
+});
+
+describe("facets", () => {
+  it("lists the methods and origins present, in a fixed order", () => {
+    expect(methodsOf(all)).toEqual(["GET", "POST"]);
+    expect(originsOf(all)).toEqual(["https://api.example.test", "https://shop.example.test"]);
+    const odd = [
+      row("x", { method: safeText("PROPFIND") }),
+      row("d", { method: safeText("DELETE") }),
+    ];
+    expect(methodsOf(odd)).toEqual(["DELETE", "PROPFIND"]);
+  });
+
+  it("counts every traffic class and says whether it is shown", () => {
+    expect(classCounts(all, DEFAULT_FILTERS.traffic)).toEqual([
+      { cls: "api", count: 3, shown: true },
+      { cls: "static-asset", count: 1, shown: false },
+    ]);
+    expect(classCounts(all, { api: false, "static-asset": true })).toEqual([
+      { cls: "api", count: 3, shown: false },
+      { cls: "static-asset", count: 1, shown: true },
+    ]);
+  });
+});
+
+describe("performance (ARCHITECTURE: keystroke to list ≤ 50 ms at 2,000 endpoints)", () => {
+  it("filters and sorts 2,000 generated rows well inside the budget", () => {
+    const rows = Array.from({ length: 2000 }, (_, i) =>
+      row(`r${String(i)}`, {
+        method: safeText(["GET", "POST", "PUT", "DELETE"][i % 4] ?? "GET"),
+        template: safeText(`/svc${String(i % 37)}/items/{id}/part${String(i)}`),
+        origin: safeText(`https://h${String(i % 5)}.example.test`),
+        requestCount: (i * 7919) % 1000,
+        searchText: Array.from({ length: 20 }, (_, k) =>
+          safeText(`/svc/${String(i)}/x${String(k)}`),
+        ),
+        trafficClass: i % 10 === 0 ? "static-asset" : "api",
+        hidden: i % 10 === 0,
+      }),
+    );
+    const keystrokes = ["s", "sv", "svc", "svc1", "svc12", "svc12 part"];
+    const times: number[] = [];
+    for (let run = 0; run < 5; run++)
+      for (const text of keystrokes) {
+        const t0 = performance.now();
+        filterAndSort(rows, f({ text }), "requests-desc");
+        times.push(performance.now() - t0);
+      }
+    times.sort((a, b) => a - b);
+    const median = times[Math.floor(times.length / 2)] ?? Infinity;
+    expect(median).toBeLessThan(50);
   });
 });

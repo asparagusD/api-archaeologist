@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2829,
+  "fileCount": 2831,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -260,7 +260,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Browser-build check screenshots of the running app, captured with Playwright MCP.",
-      "fileCount": 15
+      "fileCount": 16
     },
     {
       "id": "design/shots/c8/**",
@@ -1578,13 +1578,13 @@
       "id": "src/state/selectors.test.ts",
       "type": "file",
       "layer": "state",
-      "purpose": "Selector tests: default and ascending sort, hidden rows, search over template and originals, method and origin filters combined with search, stable ties, input untouched, a fast-check subset-and-order property, list counts."
+      "purpose": "Selector tests: default and ascending sort, traffic-class switches, word search across method, path, originals and origin, method and origin filters combined, stable ties, path and method sorts, input untouched, a fast-check subset-and-order property, list counts, facets and class counts, and 2,000 generated rows filtered under the 50 ms budget."
     },
     {
       "id": "src/state/selectors.ts",
       "type": "file",
       "layer": "state",
-      "purpose": "Pure endpoint-list selectors (SPEC F3): default filters and sort, case-insensitive search over template and original paths, method and origin filters, hidden rows (A3) on request, stable request-count sort, matching/total/hidden counts, a one-entry identity memo."
+      "purpose": "Pure endpoint-list selectors (SPEC F3): default filters and sort; word search over method, template, original paths and origin; method, origin and traffic-class filters (classes default to shown unless the worker marks them hidden, A3); stable sorts by requests either way, path and method; counts, facets (methods, origins, class counts) and a one-entry identity memo."
     },
     {
       "id": "src/state/store.test.ts",
@@ -1711,7 +1711,7 @@
       "id": "src/ui/primitives/Chips.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Chips: method label, status class chip and digits, evidence chip framed by its level, traffic-class chip (always dashed, an inference)."
+      "purpose": "Chips: method label, status class chip and digits, evidence chip framed by its level, traffic-class chip (always dashed, an inference). Exports traffic-class words (trafficLabel)."
     },
     {
       "id": "src/ui/primitives/Evidence.tsx",
@@ -1723,7 +1723,7 @@
       "id": "src/ui/primitives/Fields.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour."
+      "purpose": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour; the search field passes a ref to its input."
     },
     {
       "id": "src/ui/primitives/FindNumber.tsx",
@@ -1864,10 +1864,16 @@
       "purpose": "One endpoint row: method word, template path (collapsed past three segments), request count in tabular figures, status class digits, the template evidence glyph with its level in words, and the option accessible name."
     },
     {
+      "id": "src/ui/sidebar/Sidebar.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Sidebar tests through a store-like harness: search as you type with the count, the three search shortcuts and / left alone in other fields, Escape and ArrowDown, method toggles with the last one kept on, origin filter, facets of shown classes only, traffic toggles with counts, the four sorts, no-matches for a search and for filters with their clear actions."
+    },
+    {
       "id": "src/ui/sidebar/Sidebar.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The sidebar: the endpoint count line (k of n, origins) and the endpoint list, fed filtered and sorted rows by the store."
+      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count, the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes."
     },
     {
       "id": "src/ui/sidebar/TemplatePath.tsx",
@@ -1879,7 +1885,7 @@
       "id": "src/ui/sidebar/sidebar.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Sidebar styles: count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers; tokens only."
+      "purpose": "Sidebar styles: filter rows with captions, native select and toggle controls, count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers, no-matches block and the traffic footer; tokens only."
     },
     {
       "id": "src/ui/theme.test.ts",
@@ -4846,11 +4852,6 @@
     },
     {
       "from": "src/ui/App.tsx",
-      "to": "src/state/selectors.ts",
-      "kind": "import"
-    },
-    {
-      "from": "src/ui/App.tsx",
       "to": "src/state/store.ts",
       "kind": "import"
     },
@@ -5465,9 +5466,69 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/sidebar/Sidebar.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.test.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.test.tsx",
+      "to": "src/state/selectors.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.test.tsx",
+      "to": "src/ui/sidebar/Sidebar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/sidebar/Sidebar.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/state/selectors.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
     },
     {
       "from": "src/ui/sidebar/Sidebar.tsx",

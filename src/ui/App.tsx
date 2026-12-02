@@ -11,7 +11,6 @@ import { useWindowChrome } from "./shell/WindowChrome";
 import { applyTheme, readTheme, type ThemePreference } from "./theme";
 import type { PlatformPort } from "../platform/port";
 import { createSessionStore, type ImportState } from "../state/store";
-import { listCounts } from "../state/selectors";
 import { useSessionState } from "../state/useSessionState";
 import type { EngineClient } from "../worker/client";
 import { ExportScreen } from "./ExportScreen";
@@ -138,10 +137,14 @@ function App({ client, platform, limits }: AppProps) {
   const sidebar =
     ready === null || allRows === null || allRows.length === 0 ? undefined : (
       <Sidebar
+        allRows={allRows}
         rows={store.visibleRows()}
-        {...listCounts(allRows, session.filters, session.sort)}
+        filters={session.filters}
+        sort={session.sort}
         selectedId={session.selectedId}
         onSelect={(id) => store.select(id)}
+        onFilter={(patch) => store.setFilter(patch)}
+        onSort={(order) => store.setSort(order)}
       />
     );
 

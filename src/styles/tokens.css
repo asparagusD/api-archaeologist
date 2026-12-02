@@ -157,6 +157,7 @@
   --size-col-method: 48px;
   --size-col-status: 44px; /* up to four status digits */
   --size-col-ev: 24px; /* evidence glyph */
+  --size-col-caption: 52px; /* ORIGIN, METHOD, SORT captions */
   --gutter-import: calc(var(--sp-9) + var(--sp-6)); /* 64: S01 and S02 side margins */
 
   /* ---------- Motion (C8.4, ADR-0024, ADR-0029; docs/design/MOTION.md). Values are the

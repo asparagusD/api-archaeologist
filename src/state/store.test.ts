@@ -224,7 +224,7 @@ describe("session store (ADR-0008)", () => {
     expect(cleared.rows).toEqual({ kind: "none" });
     expect(cleared.selectedId).toBeNull();
     expect(cleared.details.size).toBe(0);
-    expect(cleared.filters).toEqual({ text: "", methods: [], origins: [], showHidden: false });
+    expect(cleared.filters).toEqual({ text: "", methods: [], origins: [], traffic: {} });
     expect(cleared.sort).toBe("requests-desc");
     s.imports.at(-1)?.resolve({ kind: "ready", summary: summary() });
     await tick();

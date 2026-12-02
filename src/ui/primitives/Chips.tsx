@@ -62,7 +62,7 @@ export function EvidenceChip({ level }: { level: EvidenceLevel }) {
   );
 }
 
-const TRAFFIC_LABEL: Record<TrafficClass, string> = {
+export const TRAFFIC_LABEL: Readonly<Record<TrafficClass, string>> = {
   api: "api",
   "static-asset": "static asset",
   preflight: "preflight",
@@ -70,6 +70,11 @@ const TRAFFIC_LABEL: Record<TrafficClass, string> = {
   "no-response": "no response",
   other: "other",
 };
+
+/** A traffic class in words; a class this build does not know is shown as sent. */
+export function trafficLabel(cls: string): string {
+  return (TRAFFIC_LABEL as Readonly<Record<string, string>>)[cls] ?? cls;
+}
 
 /** A traffic class: always an inference by the tool, so always dashed. */
 export function TrafficChip({ cls }: { cls: TrafficClass }) {

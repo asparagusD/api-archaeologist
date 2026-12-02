@@ -506,9 +506,15 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     CD1.3). The summary and export stay as plain placeholders until C9.3 to C9.8. Not built here:
     the ask before reading a file above 100 MB (the copy says what happens instead) and S02b
     (a failure keeps the phase rows): both to C9.9. One commit over the ~200-line guide, as asked.
-- [ ] C9.3 sidebar
+- [x] C9.3 sidebar
   - C9.3a: virtualized endpoint list (ADR-0031, TanStack Virtual 3.14.26), rows, origin groups,
-    keyboard cursor. C9.3b (search, filters, sort, no-matches state) closes the item.
+    keyboard cursor.
+  - C9.3b: search over method, path, original paths and origin (Ctrl K, Ctrl F, /; Escape
+    clears), origin select, method and traffic-class toggles with counts, four sorts, the
+    no-matches state. 2,000 endpoints: 16-24 ms per keystroke, worst 35 ms, production build
+    (BENCHMARKS.md). Not built: the worker `search` request for rows whose original paths pass
+    view.maxSearchPathsPerRow (searchTruncated); owner C9.9. The C4 short-integer under-merging
+    finding stays as SPEC F2 requires: the virtualized list holds 10,000 rows (ADR-0031).
 - [ ] C9.4 overview
 - [ ] C9.5 parameters + headers
 - [ ] C9.6 bodies + schemas
