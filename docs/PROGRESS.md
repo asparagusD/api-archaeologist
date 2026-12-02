@@ -347,7 +347,16 @@ scratchpad and deleted test copies, not committed):
 
 ## C7 exports
 
-Time: planned — / actual —
+Time: planned 1.75 h / actual ≈ 1.45 h measured by timestamps (UTC+6): branch created at 04:44 on
+2026-12-02 (reflog), first C7 commit `a3fb17e` at 04:53, gate record `d02ea96` at 05:57, close
+fix `d13ae60` at 06:02, merge `e79e29c` at 06:11. About 17% under plan: no cuts. Where the time
+went: the C7.4b browser and desktop checks (real save dialogs, the Chromium download limit),
+three defects found by the new checks and fixed as their own commits (oneOf branch find numbers,
+a zero-sample schema, a quadratic file-name trim), two ADRs with a second opinion, and two CI runs
+(3.4 and 6.9 min). Closing run: the CLI (`--summary`, `--out` on spec-examples) and the plain
+export screen in the browser build (shop origin, observed values on, reset after export), its
+downloads byte-identical to the engine bundle (design/shots/browser/c7-close-export-run.png).
+Closed by PR #7 (merged with `--merge`, branch deleted).
 Gate: G5
 
 - [x] C7.1 OpenAPI builder (a: `export/openapi.ts` frame, servers, paths, path parameters,
