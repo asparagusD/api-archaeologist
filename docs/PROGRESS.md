@@ -591,7 +591,11 @@ actual 3.7 h (2026-12-02, 19:09 after the C8 time record to 22:51 after the merg
 
 ## C10 motion and craft
 
-Time: planned — / actual —
+Time: planned 2.75 h (the closing brief's figure) / actual 4.4 h (2026-12-02, 22:50 after the C9
+time record to 2026-12-03 03:14 after the merge, +06:00), 60% over. No cut from the safe-to-cut
+list: the overrun came after the planned work was done (the first G6 run failed, C10.8 and the
+re-run, then the close's MCP and desktop checks), when nothing on the list was left to build in
+C10; cutting a shipped item would not have recovered the time.
 Gate: G6
 
 - [x] C10.1 motion plan
