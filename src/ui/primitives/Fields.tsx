@@ -240,9 +240,12 @@ export function Tabs({
           }
         />
       </BaseTabs.List>
+      {/* Content only for the selected tab: Base UI keeps a closing panel mounted until its exit
+          completes (a frame or more), which drew the old panel, a revealed value included,
+          under the new one (C10.6). Panels never animate, so nothing waits on that exit. */}
       {items.map((t) => (
         <BaseTabs.Panel key={t.value} value={t.value} className="tab-panel">
-          {t.panel}
+          {t.value === current ? t.panel : null}
         </BaseTabs.Panel>
       ))}
     </BaseTabs.Root>

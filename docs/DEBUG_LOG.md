@@ -366,3 +366,15 @@ Template:
   to Hide (unit test added). Commit: the C9.9b commit.
 - Recognize it next time: e2e runs the production build; wait for the state, not a selector
   that may already be there or never come.
+
+## 2026-12-03 · C10.6c · A hostile-input timing test missed its budget during verify
+- Reproduce: `npm run verify` while the production preview, the dev server and two headless
+  browsers ran. Expected: all pass. Actual: `segmentPatterns.test.ts` "classifies
+  100,000-character segments within a few milliseconds each" took 5.09 ms against a 5 ms limit.
+- Layer: test environment (machine load); the engine was not touched by the change (Tabs).
+- Hypotheses: (1) load from the servers and browsers: confirmed: the file passed 3 of 3 runs
+  alone, then verify passed with the browsers closed. (2) a regression in classifySegment:
+  refuted: no engine file in the diff.
+- Root cause: a wall-clock budget measured on a loaded machine.
+- Fix: none to the code; verify re-run with the browsers closed. Commit: the C10.6c commit.
+- Recognize it next time: close the trace browsers and preview before `npm run verify`.

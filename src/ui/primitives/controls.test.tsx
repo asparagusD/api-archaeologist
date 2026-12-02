@@ -131,6 +131,23 @@ describe("Tabs", () => {
     expect(screen.getByText("params panel")).toBeTruthy();
   });
 
+  it("the old panel's content leaves in the same commit as the tab change", () => {
+    // Base UI keeps a closing panel mounted until its exit completes (a frame or more); its
+    // content (a revealed value) must not be drawn under the new panel meanwhile.
+    // With getAnimations present (as in a browser), Base UI waits a frame before unmounting.
+    const had = "getAnimations" in Element.prototype;
+    const proto = Element.prototype as unknown as { getAnimations?: () => Animation[] };
+    proto.getAnimations = () => [];
+    try {
+      render(<Tabs label="Endpoint" items={items} shortcuts />);
+      fireEvent.keyDown(document, { key: "2", altKey: true });
+      expect(screen.queryByText("overview panel")).toBeNull();
+      expect(screen.getByText("params panel")).toBeTruthy();
+    } finally {
+      if (!had) delete proto.getAnimations;
+    }
+  });
+
   it("a disabled tab cannot be chosen by its shortcut", () => {
     render(<Tabs label="Endpoint" items={items} shortcuts />);
     fireEvent.keyDown(document, { key: "3", altKey: true });
