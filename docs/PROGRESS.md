@@ -642,6 +642,14 @@ Gate: G6
     APNG (12.9 s, 0.86 MB, dependency-free writer). Lives in tools/; a test and a graph rule keep
     it out of src/; the production build has no trace of it.
 - [ ] C10.6 motion review
+  - Done: improve-animations audit (static: no finding beyond settled decisions); reduced-motion
+    walk of every screen (instrumented: every transition, keyframe and WAAPI call, with the
+    element's real movement); 2,000-endpoint traces (BENCHMARKS, Motion review); 15
+    interruptions with a per-frame jump sampler. Fixed: C10.6a demo still glided, C10.6b travel
+    restarted mid-flight, C10.6c old tab panel (and a revealed value) drawn a frame after the
+    tab change, C10.6d centred dialog jumped when its content grew.
+  - Waiting: `review-animations` runs only when the owner types `/review-animations`
+    (disable-model-invocation); its findings and the tick come after.
 - [ ] C10.7 critique 2 + polish
 - [ ] C10.G gate G6
 

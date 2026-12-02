@@ -163,6 +163,26 @@ Erratum (C10.2 row, replaced above): the chrome-devtools browser reports
 recorded the reduced crossfades, not the lifts. Every motion trace now emulates
 `no-preference` first, and lists the animation kinds seen during the trace.
 
+## Motion review (C10.6)
+
+Production build (`vite build` + `vite preview`), Chromium through the chrome-devtools MCP,
+`prefers-reduced-motion: no-preference` emulated, 1280x800, CPU 1x. Fixture
+`.cache/fixtures/c10-2000-templates.har` (2,000 endpoints with `{id}`, 5.7 MB, not committed).
+Long frames come from a `long-animation-frame` observer in the page (every frame of 50 ms or
+more, with its scripts and their forced style and layout); traces are in
+`.cache/traces/c10.6-*.json.gz`.
+
+| Scenario | Frames over 50 ms | Worst frame | Forced style and layout | Animations seen | Date | Commit |
+|---|---|---|---|---|---|---|
+| Import of 2,000 endpoints, file choice to 1.5 s after the Explorer (3 runs) | 1 in the first run, 0 in the next two | 67 ms, `Worker.onmessage` (the results commit), first run only | 9 ms in that frame; 0 elsewhere | demo (until it unmounts), phase covers, progress fill, finish cover, row settle | 2026-12-03 | C10.6 (on 6d02377) |
+| Scroll the list top to bottom, 120 px per frame (497 frames, 6.6 s) | 0 | 15 ms | 0 | none (scrolling never animates) | 2026-12-03 | C10.6 |
+| Open ten endpoints by pointer, 900 ms apart (travel, reconstruction) | 0 | no frame of 50 ms or more | 0 | travel copy, title, reconstruction lines, segments, names, frame, note | 2026-12-03 | C10.6 |
+| Export dialog: open and Cancel, three times | 0 | 27 ms | 0 | scrim, dialog (opacity, transform) | 2026-12-03 | C10.6 |
+
+No frame over 50 ms is caused by animation: the one long frame is the import's results
+commit (React drawing the Explorer) before any Explorer motion starts, and it did not recur.
+No layout thrash: forced style and layout is 0 ms in every frame where motion runs.
+
 ## Export time
 
 | Export | Endpoints | Time (ms) | Output size (MB) | Date | Commit |
