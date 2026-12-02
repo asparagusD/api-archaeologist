@@ -706,6 +706,20 @@ Also seen in the gate: the lab search field clips its placeholder ("Filter endpo
 Next: C10.8 fixes 1–4, 6–8, 10, 11 and the tabs' loading cell; it decides 5 and 9 with an ADR
 against the handoff; then G6 runs again.
 
+MCP check at the close: C10 used context7 (Base UI 1.9.0, C10.1), playwright (C10.2-C10.7
+interactions, reduced motion, measurements), chrome-devtools (traces, C10.2-C10.6), web-fetch
+(C10.5 menu wording). Gaps run at the close: no C10 commit had a desktop check, and C10.8's UI
+commits used the playwright-core harness instead of the playwright MCP.
+- playwright (browser build, 1024x640): Ctrl O, Ctrl K, Tab to the list, Enter, Alt 2 reach
+  Parameters by keyboard; the table exposes six named columns (no FIRST); every control is
+  named; Export's two opt-ins are named checkboxes. Only console error: Vite's hot-reload
+  socket on the non-default port 5199 (CSP connect-src; dev server only).
+- webview-cdp (tauri:dev:cdp): Windows reduced motion on, so the demo showed only its still
+  (as specified); import and open by script; EV mark 1x18 px upright, corner marks 2 px in,
+  Overview counts end at x 1256; no console message; only ipc.localhost requests.
+- windows-mcp: frame buttons and list options named in the UI Automation tree; window
+  screenshot (app window only) in design/shots/desktop/c10-close-window.png.
+
 ### C10.8 gate G6 fixes
 
 - [x] C10.8 sign-off defects from the first G6 run

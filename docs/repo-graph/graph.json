@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2954,
+  "fileCount": 2957,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -267,7 +267,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C10 motion screenshots and frame-by-frame captures (before and after each animation), captured with Playwright MCP from synthetic captures only.",
-      "fileCount": 37
+      "fileCount": 38
     },
     {
       "id": "design/shots/c8/**",
@@ -281,7 +281,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "id": "docs/BENCHMARKS.md",
