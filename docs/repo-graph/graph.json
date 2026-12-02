@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2392,
+  "fileCount": 2687,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -199,6 +199,33 @@
       "purpose": "Project instructions loaded every session: sources of truth, roles, safe-to-cut list, commands, the eight hard constraints, working method, commit and git workflow, shared concepts, skills and MCP routing."
     },
     {
+      "id": "design/HANDOFF_SUMMARY.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Stratum design handoff for C8-C10: tokens, exact line styles, motion, fonts and licences, components with states, screen notes, storyboard table, chunk mapping, line-grammar check, gaps with assumptions."
+    },
+    {
+      "id": "design/handoff/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "Design handoff assets from Claude Design (CD1): README with the canvas links, playwright captures per subchunk, and the single-file exported Stratum prototype.",
+      "fileCount": 119
+    },
+    {
+      "id": "design/prototypes/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "Static HTML copies of the Claude Design canvas artboards (CD1.1 directions, the Stratum system) and the Python generators that build them, the canvas files and the one-file export; synthetic data, not shipped.",
+      "fileCount": 88
+    },
+    {
+      "id": "design/screens/**",
+      "type": "group",
+      "layer": "docs",
+      "purpose": "One playwright capture per Stratum artboard, named <screen>-<theme>-<width>.png (CD1.5).",
+      "fileCount": 79
+    },
+    {
       "id": "design/shots/browser/**",
       "type": "group",
       "layer": "docs",
@@ -375,6 +402,24 @@
       "purpose": "ADR-0021: the OpenAPI 3.1 validator (@seriousme/openapi-schema-validator 2.12.0, MIT) is a dev dependency used only from tests, kept out of src/ by its own graph rule; Schema Objects also compiled with strict Ajv."
     },
     {
+      "id": "docs/adr/ADR-0022-stratum-design-direction.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: Stratum direction A (Survey sheet) as the design base, vermilion accent, JetBrains Mono data face, docked Key strip."
+    },
+    {
+      "id": "docs/adr/ADR-0023-stratum-tokens-and-reveal.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: status colours separated from the vermilion accent by lightness, accent kept off state displays, per-value reveal with a keyboard path, Ctrl L for the Key, exact dash and dot edges."
+    },
+    {
+      "id": "docs/adr/ADR-0024-stratum-motion-rules.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: motion on transform and opacity only, bound to real events or data; reconstruction only in Evidence; reveal auto-hide from policy, pausable, extendable, shown as text."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -405,10 +450,40 @@
       "purpose": "Threat model: assets, trust boundaries B1-B4 (diagram), Tauri security facts, threats T1-T17 with examples, mitigations and the test or gate that proves each, out-of-scope list, README security summary."
     },
     {
+      "id": "docs/design/CRITIQUE-0.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "First design critique (CD1.4): squint test, line-grammar audit, sameness, contrast at 1024, states matrix, the second opinion and what was fixed."
+    },
+    {
+      "id": "docs/design/DIRECTION.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "The chosen Stratum design direction: the three CD1.1 directions, scores, choice of A, borrowings from B and C, decisions carried into CD1.2."
+    },
+    {
+      "id": "docs/design/MOTION.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Stratum motion spec: rules, five storyboards with timings and easings, what is not animated, reduced-motion versions."
+    },
+    {
+      "id": "docs/design/REFERENCES.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Researched design references (dev tools, archaeological and cartographic drawing, object and motion craft): link, principle taken, what is not copied; ends with ten traced design principles."
+    },
+    {
       "id": "docs/design/SKILL_NOTES.md",
       "type": "file",
       "layer": "docs",
       "purpose": "Design and motion skill notes: inventory with versions and licences, exact commands and settings, cautions, and extra-skill decisions."
+    },
+    {
+      "id": "docs/design/SYSTEM.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Stratum design system: tokens, exact line-grammar patterns, motion, component and screen index, clickable flow, spec-over-brief deviations, contrast and keyboard results."
     },
     {
       "id": "docs/design/disabled-hooks/design-taste-frontend.stop-hook.yaml",

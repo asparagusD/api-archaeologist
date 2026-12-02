@@ -1,0 +1,610 @@
+[
+ {
+  "file": "S01-empty.dc.html",
+  "title": "Screen 01 · Empty",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S02-import.dc.html",
+  "title": "Screen 02 · Import in progress",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S02b-import-failed.dc.html",
+  "title": "Screen 02b · Import · stopped (error)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S03-none.dc.html",
+  "title": "Screen 03 · Explorer · no endpoint selected",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03a-overview.dc.html",
+  "title": "Screen 03a · Explorer · Overview",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03b-parameters.dc.html",
+  "title": "Screen 03b · Explorer · Parameters",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03c-headers.dc.html",
+  "title": "Screen 03c · Explorer · Headers",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03d-request.dc.html",
+  "title": "Screen 03d · Explorer · Request",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03e-request-reveal.dc.html",
+  "title": "Screen 03e · Request · press and hold to reveal",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03e2-request-revealed.dc.html",
+  "title": "Screen 03e2 · Request · value revealed",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03f-response.dc.html",
+  "title": "Screen 03f · Explorer · Response (JSON)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03g-response-text.dc.html",
+  "title": "Screen 03g · Response · non-JSON body notice",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03h-schema.dc.html",
+  "title": "Screen 03h · Explorer · Schema",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S03i-evidence.dc.html",
+  "title": "Screen 03i · Explorer · Evidence",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S04a-export.dc.html",
+  "title": "Screen 04a · Export dialog",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S04b-export-done.dc.html",
+  "title": "Screen 04b · Export · files written",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S04c-export-writing.dc.html",
+  "title": "Screen 04c · Export · writing (loading)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S04d-export-failed.dc.html",
+  "title": "Screen 04d · Export · write failed (error)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S05a-key-popover.dc.html",
+  "title": "Screen 05a · Key · popover",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S05b-key-page.dc.html",
+  "title": "Screen 05b · Key · reference page",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "flow-light"
+ },
+ {
+  "file": "S01b-drop-over.dc.html",
+  "title": "State 01b · File dragged over the drop zone",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06j-several-origins.dc.html",
+  "title": "State 06j · Several origins (all shown, grouped)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06a-invalid-file.dc.html",
+  "title": "State 06a · Invalid file",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06b-file-too-large.dc.html",
+  "title": "State 06b · File too large",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06c-no-endpoints.dc.html",
+  "title": "State 06c · No endpoints discovered",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06d-no-json-body.dc.html",
+  "title": "State 06d · No JSON body (non-JSON response)",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06e-schema-not-inferred.dc.html",
+  "title": "State 06e · Schema could not be inferred",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06f-no-selection.dc.html",
+  "title": "State 06f · No endpoint selected",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06g-search-no-matches.dc.html",
+  "title": "State 06g · Search with no matches",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06h-unsupported-traffic.dc.html",
+  "title": "State 06h · Unsupported traffic noticed",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S06i-diagnostics.dc.html",
+  "title": "State 06i · Diagnostics panel",
+  "w": 1280,
+  "h": 800,
+  "theme": "light",
+  "page": "states-light"
+ },
+ {
+  "file": "S07-title-bars.dc.html",
+  "title": "Screen 07 · Title bar: custom and native",
+  "w": 1280,
+  "h": 560,
+  "theme": "light",
+  "page": "system-light"
+ },
+ {
+  "file": "T01-tokens.dc.html",
+  "title": "Tokens",
+  "w": 1280,
+  "h": 1180,
+  "theme": "light",
+  "page": "system-light"
+ },
+ {
+  "file": "C01-controls.dc.html",
+  "title": "Components · controls (all states)",
+  "w": 1280,
+  "h": 700,
+  "theme": "light",
+  "page": "system-light"
+ },
+ {
+  "file": "C02-overlays.dc.html",
+  "title": "Components · overlays and feedback",
+  "w": 1280,
+  "h": 780,
+  "theme": "light",
+  "page": "system-light"
+ },
+ {
+  "file": "C03-data.dc.html",
+  "title": "Components · data",
+  "w": 1280,
+  "h": 1180,
+  "theme": "light",
+  "page": "system-light"
+ },
+ {
+  "file": "M01-min-parameters.dc.html",
+  "title": "Min window 1024x640 · Parameters",
+  "w": 1024,
+  "h": 640,
+  "theme": "light",
+  "page": "min-light"
+ },
+ {
+  "file": "M02-min-request.dc.html",
+  "title": "Min window 1024x640 · Request",
+  "w": 1024,
+  "h": 640,
+  "theme": "light",
+  "page": "min-light"
+ },
+ {
+  "file": "S01-empty.dark.dc.html",
+  "title": "Screen 01 · Empty",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S02-import.dark.dc.html",
+  "title": "Screen 02 · Import in progress",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S02b-import-failed.dark.dc.html",
+  "title": "Screen 02b · Import · stopped (error)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S03-none.dark.dc.html",
+  "title": "Screen 03 · Explorer · no endpoint selected",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03a-overview.dark.dc.html",
+  "title": "Screen 03a · Explorer · Overview",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03b-parameters.dark.dc.html",
+  "title": "Screen 03b · Explorer · Parameters",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03c-headers.dark.dc.html",
+  "title": "Screen 03c · Explorer · Headers",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03d-request.dark.dc.html",
+  "title": "Screen 03d · Explorer · Request",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03e-request-reveal.dark.dc.html",
+  "title": "Screen 03e · Request · press and hold to reveal",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03e2-request-revealed.dark.dc.html",
+  "title": "Screen 03e2 · Request · value revealed",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03f-response.dark.dc.html",
+  "title": "Screen 03f · Explorer · Response (JSON)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03g-response-text.dark.dc.html",
+  "title": "Screen 03g · Response · non-JSON body notice",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03h-schema.dark.dc.html",
+  "title": "Screen 03h · Explorer · Schema",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S03i-evidence.dark.dc.html",
+  "title": "Screen 03i · Explorer · Evidence",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S04a-export.dark.dc.html",
+  "title": "Screen 04a · Export dialog",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S04b-export-done.dark.dc.html",
+  "title": "Screen 04b · Export · files written",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S04c-export-writing.dark.dc.html",
+  "title": "Screen 04c · Export · writing (loading)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S04d-export-failed.dark.dc.html",
+  "title": "Screen 04d · Export · write failed (error)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S05a-key-popover.dark.dc.html",
+  "title": "Screen 05a · Key · popover",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S05b-key-page.dark.dc.html",
+  "title": "Screen 05b · Key · reference page",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "flow-dark"
+ },
+ {
+  "file": "S01b-drop-over.dark.dc.html",
+  "title": "State 01b · File dragged over the drop zone",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06j-several-origins.dark.dc.html",
+  "title": "State 06j · Several origins (all shown, grouped)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06a-invalid-file.dark.dc.html",
+  "title": "State 06a · Invalid file",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06b-file-too-large.dark.dc.html",
+  "title": "State 06b · File too large",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06c-no-endpoints.dark.dc.html",
+  "title": "State 06c · No endpoints discovered",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06d-no-json-body.dark.dc.html",
+  "title": "State 06d · No JSON body (non-JSON response)",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06e-schema-not-inferred.dark.dc.html",
+  "title": "State 06e · Schema could not be inferred",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06f-no-selection.dark.dc.html",
+  "title": "State 06f · No endpoint selected",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06g-search-no-matches.dark.dc.html",
+  "title": "State 06g · Search with no matches",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06h-unsupported-traffic.dark.dc.html",
+  "title": "State 06h · Unsupported traffic noticed",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S06i-diagnostics.dark.dc.html",
+  "title": "State 06i · Diagnostics panel",
+  "w": 1280,
+  "h": 800,
+  "theme": "dark",
+  "page": "states-dark"
+ },
+ {
+  "file": "S07-title-bars.dark.dc.html",
+  "title": "Screen 07 · Title bar: custom and native",
+  "w": 1280,
+  "h": 560,
+  "theme": "dark",
+  "page": "system-dark"
+ },
+ {
+  "file": "T01-tokens.dark.dc.html",
+  "title": "Tokens",
+  "w": 1280,
+  "h": 1180,
+  "theme": "dark",
+  "page": "system-dark"
+ },
+ {
+  "file": "C01-controls.dark.dc.html",
+  "title": "Components · controls (all states)",
+  "w": 1280,
+  "h": 700,
+  "theme": "dark",
+  "page": "system-dark"
+ },
+ {
+  "file": "C02-overlays.dark.dc.html",
+  "title": "Components · overlays and feedback",
+  "w": 1280,
+  "h": 780,
+  "theme": "dark",
+  "page": "system-dark"
+ },
+ {
+  "file": "C03-data.dark.dc.html",
+  "title": "Components · data",
+  "w": 1280,
+  "h": 1180,
+  "theme": "dark",
+  "page": "system-dark"
+ },
+ {
+  "file": "M01-min-parameters.dark.dc.html",
+  "title": "Min window 1024x640 · Parameters",
+  "w": 1024,
+  "h": 640,
+  "theme": "dark",
+  "page": "min-dark"
+ },
+ {
+  "file": "M02-min-request.dark.dc.html",
+  "title": "Min window 1024x640 · Request",
+  "w": 1024,
+  "h": 640,
+  "theme": "dark",
+  "page": "min-dark"
+ }
+]
