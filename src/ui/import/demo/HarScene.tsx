@@ -35,8 +35,9 @@ function aim(scene: HTMLElement, target: DemoTarget): Point | null {
   };
 }
 
-/** Measures the cursor and the carried file's places for this frame, again on resize. */
-function usePlaces(frame: DemoFrame) {
+/** Measures the cursor and the carried file's places for this frame, again on resize. Only a
+ *  live scene arms its transitions: the still (reduced motion, hidden) never glides. */
+function usePlaces(frame: DemoFrame, live: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [places, setPlaces] = useState<{ cursor: Point; file: Point; drop: Point } | null>(null);
   useLayoutEffect(() => {
@@ -58,11 +59,11 @@ function usePlaces(frame: DemoFrame) {
   const [ready, setReady] = useState(false);
   const placed = places !== null;
   useEffect(() => {
-    if (!placed || typeof requestAnimationFrame !== "function") return;
+    if (!live || !placed || typeof requestAnimationFrame !== "function") return;
     const id = requestAnimationFrame(() => setReady(true));
     return () => cancelAnimationFrame(id);
-  }, [placed]);
-  return { ref, places, ready };
+  }, [live, placed]);
+  return { ref, places, ready: live && ready };
 }
 
 /** Placeholder words: solid blocks, never lines (the line grammar means evidence). */
@@ -71,7 +72,7 @@ function Words({ w }: { w: "s" | "m" | "l" }) {
 }
 
 export function HarScene({ frame, live }: { frame: DemoFrame; live: boolean }) {
-  const { ref, places, ready } = usePlaces(frame);
+  const { ref, places, ready } = usePlaces(frame, live);
   // The carried file rides with the cursor, stays where it was dropped, and otherwise waits,
   // unseen, on the download row.
   const ride = frame.carry ? places?.cursor : frame.dropped ? places?.drop : places?.file;

@@ -39,6 +39,21 @@ describe("empty-state demo", () => {
     expect(screen.queryByRole("button", { name: /demo/ })).toBeNull();
   });
 
+  it("never arms transitions in the still, so nothing glides into place", async () => {
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => setTimeout(cb, 0));
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => clearTimeout(id));
+    try {
+      previewReducedMotion(true);
+      render(<EmptyScreen limits={LIMITS} failure={null} onChoose={() => {}} />);
+      await act(() => new Promise((r) => setTimeout(r, 20)));
+      const still = document.querySelector('[data-demo="still"]');
+      expect(still?.hasAttribute("data-placed")).toBe(true);
+      expect(still?.hasAttribute("data-ready")).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("runs live while visible and stops, leaving the still, when the window is hidden", async () => {
     render(<EmptyScreen limits={LIMITS} failure={null} onChoose={() => {}} />);
     await vi.waitFor(() => expect(document.querySelector('[data-demo="live"]')).not.toBeNull());
