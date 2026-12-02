@@ -824,7 +824,7 @@ ships instead (C11.6).
     installer (name, per-user install, SmartScreen screen) and update the README in that commit.
 - [x] C11.6 installer
   - NSIS only, per user, WebView2 bootstrapper only if missing, unsigned (ADR-0039, second
-    opinion: agree with changes); 2.76 MB, SHA-256 in BENCHMARKS. Desktop check of the installed
+    opinion: agree with changes); 2.77 MB after the ADR-0040 rebuild, SHA-256 in BENCHMARKS. Desktop check of the installed
     release: silent install, Start-menu launch, whole flow, connections, silent uninstall
     (TEST_REPORT DT-13 to DT-16). README Install and security model updated.
   - Fixed in C11.6 (ADR-0040, THREAT_MODEL T18): the shell creates the WebView2 environment with
