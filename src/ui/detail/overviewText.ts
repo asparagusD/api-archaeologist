@@ -30,9 +30,10 @@ export function observedLevel(n: number): EvidenceLevel {
 export const ms = (n: number) => `${count(Math.round(n))} ms`;
 
 export function statusLine(d: EndpointDetail): string {
-  const parts = d.statusCounts.map((s) => `${String(s.status)} ${count(s.count)}`);
-  if (d.noResponse > 0) parts.push(`no response ${count(d.noResponse)}`);
-  if (d.unknownStatus > 0) parts.push(`status not readable ${count(d.unknownStatus)}`);
+  // "200 ×3", as the status readout writes it: a bare "200 3" read as a missing separator (G6).
+  const parts = d.statusCounts.map((s) => `${String(s.status)} ×${count(s.count)}`);
+  if (d.noResponse > 0) parts.push(`no response ×${count(d.noResponse)}`);
+  if (d.unknownStatus > 0) parts.push(`status not readable ×${count(d.unknownStatus)}`);
   return parts.length === 0 ? "No response observed" : `Responses ${parts.join(" · ")}`;
 }
 

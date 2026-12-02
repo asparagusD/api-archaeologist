@@ -10,11 +10,21 @@ const rule = (css: string, selector: string): string => {
 };
 
 describe("critique round 2 layout (C10.7)", () => {
-  it("Overview claims share one evidence column, chips left-aligned in it (S03a)", () => {
+  it("Overview claims share one evidence column and one count column (S03a, G6)", () => {
+    // Chips of different widths left the "k of n" counts ragged (G6 sign-off): each gets its own
+    // column, chips left-aligned, counts right-aligned.
     const css = readText("src/ui/detail/detail.css");
-    expect(rule(css, ".claims")).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto;/);
+    expect(rule(css, ".claims")).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto auto;/);
     expect(rule(css, ".claim")).toMatch(/grid-template-columns: subgrid;/);
-    expect(rule(css, ".claim-ev")).toMatch(/justify-self: start;/);
+    expect(rule(css, ".claim-ev")).toMatch(/display: contents;/);
+    expect(rule(css, ".claim-ev > .chip")).toMatch(/justify-self: start;/);
+    expect(rule(css, ".claim-ev > .claim-support")).toMatch(/justify-self: end;/);
+  });
+
+  it("the template's note takes only its own line, centred on its chip (G6)", () => {
+    const note = rule(readText("src/ui/detail/detail.css"), ".recon-note");
+    expect(note).not.toMatch(/min-block-size/);
+    expect(note).toMatch(/align-items: center;/);
   });
 
   it("the readout's status distribution bar has the artboard's fixed width (S03a)", () => {
@@ -62,5 +72,12 @@ describe("gate G6 sign-off fixes (C10.8)", () => {
       expect(rule(css, `.corner-${c}`)).not.toMatch(/\* -1\)/);
     }
     expect(readText("src/styles/tokens.css")).toMatch(/--corner-inset: var\(--sp-1\);/);
+  });
+
+  it("below 1280 the Key strip drops its Ctrl L hint, so the status line has room (M01, G6)", () => {
+    // The title bar's Key button already shows Ctrl L; at 1024 the status cut to "Opened: 6 en…".
+    expect(readText("src/ui/shell/shell.css")).toMatch(
+      /@container style\(--sidebar-default: var\(--size-sidebar-compact\)\) \{\s*\.shell-key-hint \{\s*display: none;/,
+    );
   });
 });

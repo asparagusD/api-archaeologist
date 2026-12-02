@@ -717,6 +717,12 @@ against the handoff; then G6 runs again.
     upright 18 px mark (a horizontal rule read as "--", "—" or n/a); corner marks 2 px inside
     the frame (on it, ink 2 only lightened the corner); the import box uses `Corners`; the Key's
     one-sample example and copy follow.
+  - C10.8c: Overview counts in a column of their own (all at x 1216 at 1280); "Responses
+    200 ×3" as the readout writes it; the template note no longer reserves a second row (the
+    ~50 px gap) and centres on its chip; below 1280 the Key strip drops its Ctrl L hint (the
+    status line fits: 182 px, whole); "Include observed values" is a checkbox like the option
+    below it; lab: tabs list all six states, the search sample is not clipped. Not a defect: the
+    sidebar's green CLASSES digits are the 2xx status colour (`--s2`), which the brief allows.
 
 ## C11 release
 

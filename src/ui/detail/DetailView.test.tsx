@@ -152,7 +152,7 @@ describe("Overview (explained inference)", () => {
     expect(text).toMatch(/Request body captured in 0 of 5,000 requests/);
     expect(text).toMatch(/response body in 4,871 of 5,000/);
     expect(text).toMatch(/Traffic class api: Browser resource type xhr or fetch/);
-    expect(text).toMatch(/Responses 200 4,871 · 404 129/);
+    expect(text).toMatch(/Responses 200 ×4,871 · 404 ×129/);
     expect(text).toMatch(
       /Authorization header observed on 5,000 of 5,000 requests; value withheld/,
     );

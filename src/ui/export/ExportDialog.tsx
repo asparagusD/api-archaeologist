@@ -14,7 +14,7 @@ import type { WorkerRequest, WorkerResponse } from "../../worker/protocol";
 import { count } from "../detail/overviewText";
 import { Button } from "../primitives/Button";
 import { Withheld } from "../primitives/Evidence";
-import { Checkbox, Switch } from "../primitives/Fields";
+import { Checkbox } from "../primitives/Fields";
 import { Banner, Dialog } from "../primitives/Overlays";
 
 type Options = Extract<WorkerRequest, { type: "export" }>["options"];
@@ -364,7 +364,9 @@ export function ExportDialog(props: ExportDialogProps) {
         </fieldset>
       </div>
       <div className="export-options">
-        <Switch
+        {/* A checkbox like the option below it: both are options of this export, not settings
+            that act at once; the switch beside a checkbox read as unclear state (G6). */}
+        <Checkbox
           label="Include observed values"
           checked={values}
           onCheckedChange={(v) => setValues(v)}

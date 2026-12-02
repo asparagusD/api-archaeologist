@@ -132,7 +132,8 @@ function setup(origins: SafeText[], outcomes: FileOutcome[][] = [], isDesktop = 
 }
 
 const box = (name: string | RegExp) => screen.getByRole<HTMLElement>("checkbox", { name });
-const examples = () => screen.getByRole<HTMLElement>("switch", { name: "Include observed values" });
+const examples = () =>
+  screen.getByRole<HTMLElement>("checkbox", { name: "Include observed values" });
 const write = () => screen.getByRole<HTMLButtonElement>("button", { name: /^write \d+ files?$/i });
 
 describe("export dialog (C9.8)", () => {

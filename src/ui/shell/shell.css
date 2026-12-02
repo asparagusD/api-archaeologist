@@ -142,6 +142,13 @@
   color: var(--ink-2);
   font-family: var(--font-data);
 }
+/* Below 1280 wide the hint goes (the title bar's Key button shows Ctrl L): at 1024 the status
+   line was cut to a few characters (G6). */
+@container style(--sidebar-default: var(--size-sidebar-compact)) {
+  .shell-key-hint {
+    display: none;
+  }
+}
 
 /* ---------- The plain import page inside the shell (until C9) ---------- */
 .app-page {
