@@ -176,12 +176,12 @@ responses and observed examples, each claim labelled with its evidence level.
   - While the app ran in our tests, WebView2 held HTTPS connections to Microsoft addresses from
     the moment it started, before any file was opened. The app's own page made no requests.
   - If the display process crashes (for example when a very large file runs it out of memory),
-    WebView2 writes a crash dump that can contain parts of the open capture to
-    `%LOCALAPPDATA%\dev.apiarchaeologist.app\EBWebView\Crashpad\reports`. In our test its crash
-    handler then connected to Microsoft; we could not see what it sent. Your Windows diagnostic
-    data settings govern crash reporting. v0.1.0 cannot turn this off.
-  - WebView2 keeps its data folder, `%LOCALAPPDATA%\dev.apiarchaeologist.app` (its cache, your
-    theme choice and any crash dumps). Uninstalling leaves it; delete it yourself to remove it.
+    WebView2 writes a crash dump that can contain parts of the open capture. The app tells
+    WebView2 not to send crash reports to Microsoft, and it deletes the dumps when you close the
+    app, or at the next start if a dump was still in use. In our test no crash report
+    connection was made.
+  - WebView2 keeps its data folder, `%LOCALAPPDATA%\dev.apiarchaeologist.app` (its cache and
+    your theme choice). Uninstalling leaves it; delete it yourself to remove it.
 - **Values that match the redaction rules are withheld everywhere.** `Authorization`,
   `Proxy-Authorization`, `Cookie` and `Set-Cookie` values; every cookie value; names that contain
   words such as `token`, `password`, `secret`, `session`, `apikey`, `otp` or `signature`; values

@@ -7,6 +7,8 @@ import { listDir, readJson, readText } from "./read";
 const CARGO_ALLOWED: Record<string, string[]> = {
   dependencies: ["tauri", "tauri-plugin-dialog"],
   "build-dependencies": ["tauri-build"],
+  // ADR-0040: the shell creates the main window's WebView2 environment (custom crash reporting).
+  "target.'cfg(windows)'.dependencies": ["webview2-com", "windows-core"],
 };
 
 /** Dependency names per `[...dependencies]` section of a Cargo.toml (flat tables only). */

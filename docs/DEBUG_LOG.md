@@ -378,3 +378,19 @@ Template:
 - Root cause: a wall-clock budget measured on a loaded machine.
 - Fix: none to the code; verify re-run with the browsers closed. Commit: the C10.6c commit.
 - Recognize it next time: close the trace browsers and preview before `npm run verify`.
+
+## 2026-12-03 · C11.6 fix · The release app exited at start after the WebView2 environment change
+- Reproduce: `npm run tauri build`, then start `src-tauri/target/release/api-archaeologist.exe`.
+  Expected: the window opens and old minidumps are deleted. Actual: the process ended within
+  5 s, no window, dumps untouched.
+- Layer: Tauri shell (`setup` hook, `src-tauri/src/webview_env.rs`).
+- Hypotheses: (1) COM not initialised when `setup` creates the environment: confirmed: the
+  `--debug` build printed "Failed to setup app: error encountered during setup hook:
+  CoInitialize has not been called. (0x800401F0)". (2) `wait_with_pump` failing before the
+  event loop: not reached. (3) Tauri rejecting a shell-made environment: not reached.
+- Root cause: wry calls `CoInitializeEx` before it creates its own environment; the shell now
+  creates the environment earlier, in `setup`, before wry has run.
+- Fix: `CoInitializeEx(COINIT_APARTMENTTHREADED)` at the start of `webview_env::create`, as wry
+  does (result ignored, never uninitialised). The debug build then stayed up until killed, and
+  the release exe started and deleted the dumps. Commit: the ADR-0040 fix commit.
+- Recognize it next time: WebView2 work in `setup` runs before wry has touched COM.

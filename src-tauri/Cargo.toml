@@ -24,3 +24,9 @@ lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+# ADR-0040: the shell creates the main window's WebView2 environment itself (custom crash
+# reporting). Both crates were already in the tree through tauri and wry; pinned to those versions.
+[target.'cfg(windows)'.dependencies]
+webview2-com = { version = "=0.39.1" }
+windows-core = { version = "=0.62.2" }

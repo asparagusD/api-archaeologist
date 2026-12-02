@@ -827,9 +827,10 @@ ships instead (C11.6).
     opinion: agree with changes); 2.76 MB, SHA-256 in BENCHMARKS. Desktop check of the installed
     release: silent install, Start-menu launch, whole flow, connections, silent uninstall
     (TEST_REPORT DT-13 to DT-16). README Install and security model updated.
-  - Open, owner C11.G (THREAT_MODEL T18): a renderer crash makes WebView2 write a dump holding
-    capture text and its crash handler connect to Microsoft; `--disable-breakpad` does not stop
-    it and wry 0.58 never sets WebView2's custom crash reporting. Disclosed, not fixed.
+  - Fixed in C11.6 (ADR-0040, THREAT_MODEL T18): the shell creates the WebView2 environment with
+    custom crash reporting on and deletes minidumps at start and at exit; verified on the release
+    exe (TEST_REPORT DT-17 to DT-19). Open: the empty screen's line "Nothing leaves this
+    computer." should match the README's wording (UI copy, owner C11.G).
 - [ ] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
   the whole history, not only HEAD, for secrets, local paths and personal data in files and
   screenshots; known items from the C7 close audit: `design/shots/desktop/c7-4-overwrite-question.png`

@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2974,
+  "fileCount": 2976,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -566,6 +566,12 @@
       "purpose": "Decision: NSIS only, installed per user, WebView2 bootstrapper downloaded only when the runtime is missing, unsigned; MSI cut."
     },
     {
+      "id": "docs/adr/ADR-0040-webview2-crash-reporting.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: the shell creates the WebView2 environment with custom crash reporting on and deletes minidumps at start and, best effort, at exit."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -958,7 +964,7 @@
       "id": "src-tauri/Cargo.toml",
       "type": "file",
       "layer": "platform",
-      "purpose": "Rust crate manifest for the desktop shell: tauri, tauri-build and tauri-plugin-dialog pinned exactly (two-week age rule), lib/bin split for Windows, size-optimised release profile."
+      "purpose": "Rust crate manifest for the desktop shell: tauri, tauri-build and tauri-plugin-dialog, and on Windows webview2-com and windows-core for the shell-made WebView2 environment (ADR-0040), all pinned exactly (two-week age rule); lib/bin split for Windows, size-optimised release profile."
     },
     {
       "id": "src-tauri/build.rs",
@@ -989,7 +995,7 @@
       "id": "src-tauri/src/lib.rs",
       "type": "file",
       "layer": "platform",
-      "purpose": "Desktop shell: the dialog plugin (Rust side only) and the save_export command, which validates the app-chosen name, opens the native save dialog (it asks before replacing a file) and writes the text there in one call, never returning the path; tests for the name filter."
+      "purpose": "Desktop shell: the dialog plugin (Rust side only), the save_export command (ADR-0002) that opens the native save dialog and writes one export file, and the main window built in setup from its config entry with the shell's own WebView2 environment, minidumps cleared at start and exit (ADR-0040); unit tests for the export file filter."
     },
     {
       "id": "src-tauri/src/main.rs",
@@ -998,10 +1004,16 @@
       "purpose": "Desktop binary entry: hides the console window in release builds and calls the library run()."
     },
     {
+      "id": "src-tauri/src/webview_env.rs",
+      "type": "file",
+      "layer": "platform",
+      "purpose": "The main window's WebView2 environment (ADR-0040, T18): wry's default browser arguments, custom crash reporting on so crash data is not sent to Microsoft, COM initialised first, and deletion of minidumps under WebView2's failure report folder, inside the app's data folder only."
+    },
+    {
       "id": "src-tauri/tauri.conf.json",
       "type": "file",
       "layer": "platform",
-      "purpose": "Tauri config: product, identifier, Vite wiring, main window (1280x800, min 1024x640, drag-drop off, decorations off: the custom title bar, ADR-0030), no global Tauri object, release CSP and devCsp, frozen prototype, asset protocol off, capabilities listed explicitly."
+      "purpose": "Tauri config: product, identifier, Vite wiring, main window (1280x800, min 1024x640, drag-drop off, decorations off: the custom title bar, ADR-0030; create false: built by the shell, ADR-0040), no global Tauri object, release CSP and devCsp, frozen prototype, asset protocol off, capabilities listed explicitly, NSIS-only per-user bundle (ADR-0039)."
     },
     {
       "id": "src/engine/README.md",
@@ -2448,7 +2460,7 @@
       "id": "tests/config/dependencies.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list (tauri, tauri-plugin-dialog, tauri-build) with exact pins; the dialog plugin is the only Tauri plugin, initialised in Rust, with no npm plugin package; npm runtime dependencies equal an allow-list with exact versions and licences, TanStack Virtual and its pinned core installed as recorded with no network API, eval, new Function or innerHTML in their dist, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
+      "purpose": "Config tests: Cargo.toml dependency sections equal an allow-list (tauri, tauri-plugin-dialog, tauri-build; webview2-com and windows-core on Windows, ADR-0040) with exact pins; the dialog plugin is the only Tauri plugin, initialised in Rust, with no npm plugin package; npm runtime dependencies equal an allow-list with exact versions and licences, TanStack Virtual and its pinned core installed as recorded with no network API, eval, new Function or innerHTML in their dist, the OpenAPI validator stays a dev dependency, and the yaml browser build has no eval or new Function."
     },
     {
       "id": "tests/config/fonts.test.ts",
@@ -2514,7 +2526,7 @@
       "id": "tests/config/tauri-conf.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins; main window decorations off (ADR-0030)."
+      "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins; main window decorations off (ADR-0030); the NSIS installer settings (ADR-0039); the main window built by the shell with custom crash reporting and minidump clean-up (ADR-0040)."
     },
     {
       "id": "tests/config/tokens.test.ts",
@@ -3084,6 +3096,11 @@
       "from": "src-tauri/capabilities/main.json",
       "to": "perm:core:window:allow-toggle-maximize",
       "kind": "permission"
+    },
+    {
+      "from": "src-tauri/src/lib.rs",
+      "to": "src-tauri/src/webview_env.rs",
+      "kind": "rust-mod"
     },
     {
       "from": "src/engine/analyze.ts",
