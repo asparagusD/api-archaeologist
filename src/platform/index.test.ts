@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { downloadFiles, MAX_DOWNLOADS_PER_CLICK, type DownloadHost } from "./browser";
 import { selectPlatform } from "./index";
-import { saveThroughDialog, type Invoke } from "./tauri";
+import { saveThroughDialog, type Invoke, type TauriWindowLike } from "./tauri";
 
 const FILES = [
   { name: "a.test.openapi.json", mediaType: "application/json", text: "{}\n" },
@@ -136,5 +136,67 @@ describe("Tauri adapter: save_export per file (ADR-0002)", () => {
         : Promise.reject(new Error("write-error"));
     const result = await saveThroughDialog([...FILES, FILES[0] as (typeof FILES)[number]], call);
     expect(result.files.map((f) => f.outcome)).toEqual(["cancelled", "failed", "failed"]);
+  });
+});
+
+describe("window (ADR-0030)", () => {
+  it("the browser adapter has no window to control", async () => {
+    const { browserPlatform } = await import("./browser");
+    expect(browserPlatform.window).toBeNull();
+  });
+
+  function fakeWin(decorated: boolean) {
+    const unlisten = vi.fn();
+    let resolveListen: (u: () => void) => void = () => undefined;
+    const win = {
+      isDecorated: vi.fn(() => Promise.resolve(decorated)),
+      minimize: vi.fn(() => Promise.resolve()),
+      toggleMaximize: vi.fn(() => Promise.resolve()),
+      close: vi.fn(() => Promise.resolve()),
+      startDragging: vi.fn(() => Promise.resolve()),
+      isMaximized: vi.fn(() => Promise.resolve(true)),
+      onResized: vi.fn(() => new Promise<() => void>((r) => (resolveListen = r))),
+      onFocusChanged: vi.fn((h: (e: { payload: boolean }) => void) => {
+        h({ payload: false });
+        return Promise.resolve(unlisten);
+      }),
+    };
+    return { win, unlisten, resolve: (u: () => void) => resolveListen(u) };
+  }
+
+  it("maps decorations to the frame and passes each call through", async () => {
+    const { hostWindow } = await import("./tauri");
+    const { win } = fakeWin(false);
+    const host = hostWindow(win);
+    expect(await host.frame()).toBe("custom");
+    await host.minimize();
+    await host.toggleMaximize();
+    await host.close();
+    await host.startDragging();
+    expect(await host.isMaximized()).toBe(true);
+    for (const m of ["minimize", "toggleMaximize", "close", "startDragging"] as const) {
+      expect(win[m]).toHaveBeenCalledOnce();
+    }
+    expect(await hostWindow(fakeWin(true).win as unknown as TauriWindowLike).frame()).toBe(
+      "native",
+    );
+  });
+
+  it("delivers focus as a boolean and unlistens, even before listening has started", async () => {
+    const { hostWindow } = await import("./tauri");
+    const { win, unlisten, resolve } = fakeWin(false);
+    const host = hostWindow(win);
+    const seen: boolean[] = [];
+    const stopFocus = host.onFocusChanged((f) => seen.push(f));
+    await Promise.resolve();
+    stopFocus();
+    expect(seen).toEqual([false]);
+    expect(unlisten).toHaveBeenCalledOnce();
+    const stopResize = host.onResized(() => undefined);
+    stopResize(); // before the listen promise resolves
+    const late = vi.fn();
+    resolve(late);
+    await Promise.resolve();
+    expect(late).toHaveBeenCalledOnce();
   });
 });

@@ -72,6 +72,7 @@ function setup(origins: SafeText[], outcomes: SaveResult["files"][number]["outco
   } as unknown as EngineClient;
   const platform: PlatformPort = {
     isDesktop: true,
+    window: null,
     saveTextFiles: (files) => {
       saved.push([...files]);
       return Promise.resolve({

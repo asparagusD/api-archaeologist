@@ -22,7 +22,28 @@ export interface SaveResult {
   readonly files: readonly { readonly name: string; readonly outcome: FileOutcome }[];
 }
 
+/**
+ * The desktop window, for the custom title bar (ADR-0030). `frame` says who draws the title bar:
+ * "native" when tauri.conf.json keeps the Windows decorations, "custom" when it turns them off
+ * and the app must draw the window buttons and the drag region itself. Members are functions
+ * (not methods), so the UI can pass one on, such as onFocusChanged to the Toaster.
+ */
+export interface HostWindow {
+  readonly frame: () => Promise<"native" | "custom">;
+  readonly minimize: () => Promise<void>;
+  readonly toggleMaximize: () => Promise<void>;
+  readonly close: () => Promise<void>;
+  readonly startDragging: () => Promise<void>;
+  readonly isMaximized: () => Promise<boolean>;
+  /** Calls back after every resize (maximize and restore included); returns the unsubscribe. */
+  readonly onResized: (handler: () => void) => () => void;
+  /** Calls back when the window gains (true) or loses (false) focus; returns the unsubscribe. */
+  readonly onFocusChanged: (handler: (focused: boolean) => void) => () => void;
+}
+
 export interface PlatformPort {
   readonly isDesktop: boolean;
   saveTextFiles(files: readonly TextFile[]): Promise<SaveResult>;
+  /** The desktop window, or null in the browser build (which draws a plain bar). */
+  readonly window: HostWindow | null;
 }

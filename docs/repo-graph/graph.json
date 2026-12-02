@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2787,
+  "fileCount": 2798,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -261,14 +261,14 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
-      "fileCount": 17
+      "fileCount": 19
     },
     {
       "id": "design/shots/desktop/**",
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 13
+      "fileCount": 18
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -305,6 +305,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Spec amendments A1-A22: what SPEC says, the proposal, why, and the C1.4 decision (accepted or changed) with its ADR."
+    },
+    {
+      "id": "docs/TEST_REPORT.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Checks that could not be run, each with the reason, what a failure would change and when it is retried (mcp-usage skill)."
     },
     {
       "id": "docs/adr/ADR-0001-engine-in-a-web-worker.md",
@@ -481,6 +487,12 @@
       "purpose": "Decision: motion on CSS transitions and the Web Animations API with no library; interruption from the current value, skip by finish(), timers (never finished) drive state; no spring tokens."
     },
     {
+      "id": "docs/adr/ADR-0030-custom-title-bar.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: the custom title bar ships (decorations false is the one switch), window calls only through the platform port, eight explicit permissions; the C8.5 desktop check results and known limits."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -652,6 +664,46 @@
       "layer": "platform"
     },
     {
+      "id": "perm:core:event:allow-listen",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:event:allow-unlisten",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-close",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-is-decorated",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-is-maximized",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-minimize",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-start-dragging",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
+      "id": "perm:core:window:allow-toggle-maximize",
+      "type": "permission",
+      "layer": "platform"
+    },
+    {
       "id": "pkg:@base-ui/react",
       "type": "package",
       "layer": "external"
@@ -777,7 +829,7 @@
       "id": "src-tauri/capabilities/main.json",
       "type": "file",
       "layer": "platform",
-      "purpose": "Main window capability: only allow-save-export; no dialog or fs plugin permission reaches the webview (ADR-0002, T14)."
+      "purpose": "Main window capability: allow-save-export plus the eight window calls the custom title bar makes (drag, minimize, toggle maximize, close, is-decorated, is-maximized, event listen/unlisten); no default set, no dialog or fs plugin permission (ADR-0002, ADR-0030, T14)."
     },
     {
       "id": "src-tauri/icons/**",
@@ -808,7 +860,7 @@
       "id": "src-tauri/tauri.conf.json",
       "type": "file",
       "layer": "platform",
-      "purpose": "Tauri config: product, identifier, Vite wiring, main window (1280x800, min 1024x640, drag-drop off), no global Tauri object, release CSP and devCsp, frozen prototype, asset protocol off, capabilities listed explicitly."
+      "purpose": "Tauri config: product, identifier, Vite wiring, main window (1280x800, min 1024x640, drag-drop off, decorations off: the custom title bar, ADR-0030), no global Tauri object, release CSP and devCsp, frozen prototype, asset protocol off, capabilities listed explicitly."
     },
     {
       "id": "src/engine/README.md",
@@ -1372,7 +1424,7 @@
       "id": "src/main.tsx",
       "type": "file",
       "layer": "app",
-      "purpose": "App entry: creates the engine client and selects the platform adapter once, then mounts App under StrictMode."
+      "purpose": "App entry: selects the platform adapter once, creates the engine client and mounts App under StrictMode inside CSPProvider (no style elements), the tooltip group and the Toaster fed the window focus signal."
     },
     {
       "id": "src/motion/README.md",
@@ -1444,13 +1496,13 @@
       "id": "src/platform/browser.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Browser adapter (A10): saving is one download per file through a Blob URL on a temporary link with the app-chosen name, revoked a moment later; outcome downloaded."
+      "purpose": "Browser adapter (A10): saving is one download per file through a Blob URL on a temporary link with the app-chosen name, revoked a moment later; outcome downloaded. No window (plain bar)."
     },
     {
       "id": "src/platform/index.test.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Platform tests: adapter selection, browser downloads (one link per file, names, Blob text and type, delayed revoke, failure), Tauri save_export calls per file in order with only name and text, cancel and unknown reply handling."
+      "purpose": "Platform tests: adapter selection, browser downloads (one link per file, names, Blob text and type, delayed revoke, failure), Tauri save_export calls per file in order with only name and text, cancel and unknown reply handling; window: browser has none, frame from decorations, calls passed through, focus as a boolean, unsubscribe before listening starts."
     },
     {
       "id": "src/platform/index.ts",
@@ -1462,13 +1514,13 @@
       "id": "src/platform/port.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "The platform port: isDesktop and saveTextFiles(files) with per-file, value-free outcomes (saved, downloaded, cancelled, failed); no path ever comes back (ADR-0002)."
+      "purpose": "The platform port: isDesktop, saveTextFiles(files) with per-file, value-free outcomes (saved, downloaded, cancelled, failed; no path ever comes back, ADR-0002) and window: HostWindow or null for the custom title bar (ADR-0030)."
     },
     {
       "id": "src/platform/tauri.ts",
       "type": "file",
       "layer": "platform",
-      "purpose": "Tauri adapter, the only @tauri-apps importer: runningInTauri, and saving through the Rust save_export command once per file (native dialog each time); unknown replies and errors become failed."
+      "purpose": "Tauri adapter, the only @tauri-apps importer: runningInTauri, saving through the Rust save_export command once per file (native dialog each time; unknown replies and errors become failed), and hostWindow over the current window (frame from isDecorated, window calls, resize and focus subscriptions)."
     },
     {
       "id": "src/state/README.md",
@@ -1517,7 +1569,7 @@
       "id": "src/ui/App.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the plain import page (file input, drop area with window-level drops blocked, progress, summary or error for the latest import only) and the status line."
+      "purpose": "The app inside the Stratum shell: title bar (file name, entry count, Import Ctrl O, Export Ctrl E, theme, Key Ctrl L), the plain import page (file input, drop area with window-level drops blocked, progress, summary or error for the latest import only) and the status line; window buttons and drag from the platform port when the frame is custom."
     },
     {
       "id": "src/ui/ExportScreen.test.tsx",
@@ -1589,7 +1641,7 @@
       "id": "src/ui/primitives/Overlays.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Overlays and feedback on Base UI: tooltip group and slip, popover and dialog with corner marks, toast region and slip, ruled banners (info, warn, error, uncertain with a dotted edge)."
+      "purpose": "Overlays and feedback on Base UI: tooltip group and slip, popover and dialog with corner marks, toast region (held while the desktop window is unfocused) and slip, ruled banners (info, warn, error, uncertain with a dotted edge)."
     },
     {
       "id": "src/ui/primitives/PresencePie.tsx",
@@ -1613,7 +1665,7 @@
       "id": "src/ui/primitives/controls.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force."
+      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force; current tab and pressed toggle keep their colours in forced colours."
     },
     {
       "id": "src/ui/primitives/controls.test.tsx",
@@ -1631,7 +1683,7 @@
       "id": "src/ui/primitives/grammar.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "The only stylesheet that draws the line grammar: underline, frame and rule in observed (solid), inferred (dashed 4/3), uncertain (dotted 1/2), the withheld hatch bar with [REDACTED] and its Key sample."
+      "purpose": "The only stylesheet that draws the line grammar: underline, frame and rule in observed (solid), inferred (dashed 4/3), uncertain (dotted 1/2), the withheld hatch bar with [REDACTED] and its Key sample; kept in forced colours."
     },
     {
       "id": "src/ui/primitives/grammar.test.tsx",
@@ -1670,6 +1722,12 @@
       "purpose": "Title bar: app mark, capture name as the page heading (app name before a capture), entry count, Import, Export (disabled with nothing to export), theme cycle, Key toggle; slots for custom window buttons and the drag handler."
     },
     {
+      "id": "src/ui/shell/WindowChrome.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "useWindowChrome: when the host window has no native decorations, named minimize, maximize/restore and close buttons and a drag handler for empty parts of the bar (double-click maximizes); nothing from Tauri."
+    },
+    {
       "id": "src/ui/shell/shell.css",
       "type": "file",
       "layer": "ui",
@@ -1680,6 +1738,12 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Tests the sidebar clamp and keyboard resize, the shell without a sidebar, the Key hiding while the status stays, and the title bar heading, entry count, Export state, theme cycle and Key toggle."
+    },
+    {
+      "id": "src/ui/shell/windowChrome.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the custom frame: named window buttons calling the port, Restore after maximize, drag and double-click only from empty bar, no buttons under a native frame or in the browser; toasts held while the window is unfocused."
     },
     {
       "id": "src/ui/theme.test.ts",
@@ -1763,7 +1827,7 @@
       "id": "tests/config/capabilities.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests: the capability files and their permissions equal an explicit allow-list, with no remote access."
+      "purpose": "Config tests: the capability files and their permissions equal an explicit allow-list, no default permission set, exactly the six window calls of the title bar, no remote access, and no event emitted from Rust (event listening is not scoped, ADR-0030)."
     },
     {
       "id": "tests/config/dependencies.test.ts",
@@ -1823,7 +1887,7 @@
       "id": "tests/config/tauri-conf.test.ts",
       "type": "file",
       "layer": "tests",
-      "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins."
+      "purpose": "Config tests for tauri.conf.json: release CSP self-only plus IPC, dev CSP adds only IPC, the HMR socket and one script hash, drag-drop off, no global Tauri, frozen prototype, explicit capabilities, no plugins; main window decorations off (ADR-0030)."
     },
     {
       "id": "tests/config/tokens.test.ts",
@@ -2222,6 +2286,46 @@
     {
       "from": "src-tauri/capabilities/main.json",
       "to": "perm:allow-save-export",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:event:allow-listen",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:event:allow-unlisten",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-close",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-is-decorated",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-is-maximized",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-minimize",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-start-dragging",
+      "kind": "permission"
+    },
+    {
+      "from": "src-tauri/capabilities/main.json",
+      "to": "perm:core:window:allow-toggle-maximize",
       "kind": "permission"
     },
     {
@@ -4466,6 +4570,11 @@
     },
     {
       "from": "src/ui/App.tsx",
+      "to": "src/ui/shell/WindowChrome.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
       "to": "src/ui/theme.ts",
       "kind": "import"
     },
@@ -4637,7 +4746,7 @@
     {
       "from": "src/ui/primitives/Overlays.tsx",
       "to": "pkg:react",
-      "kind": "type-import"
+      "kind": "import"
     },
     {
       "from": "src/ui/primitives/Overlays.tsx",
@@ -4810,6 +4919,21 @@
       "kind": "type-import"
     },
     {
+      "from": "src/ui/shell/WindowChrome.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/WindowChrome.tsx",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/WindowChrome.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/shell/shell.test.tsx",
       "to": "pkg:@testing-library/react",
       "kind": "import"
@@ -4827,6 +4951,46 @@
     {
       "from": "src/ui/shell/shell.test.tsx",
       "to": "src/ui/shell/TitleBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/platform/port.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/ui/shell/TitleBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/shell/windowChrome.test.tsx",
+      "to": "src/ui/shell/WindowChrome.tsx",
       "kind": "import"
     },
     {

@@ -129,3 +129,15 @@
   display: block;
   width: 100%;
 }
+
+/* Forced colours (Windows high contrast) remove background images, which would erase every
+   mark. The grammar is meaning, not decoration, so it keeps its own ink here. */
+@media (forced-colors: active) {
+  .g-underline,
+  .g-frame,
+  .g-rule,
+  .g-withheld > .g-hatch,
+  .g-withheld-rule {
+    forced-color-adjust: none;
+  }
+}

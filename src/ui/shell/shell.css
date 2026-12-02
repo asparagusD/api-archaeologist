@@ -175,3 +175,39 @@
   gap: var(--sp-4);
   margin-left: auto;
 }
+
+/* ---------- Custom frame: window buttons (46 x 36, handoff S07) ---------- */
+.winbtns {
+  display: inline-flex;
+  align-self: stretch;
+  margin-left: var(--sp-4);
+}
+.winbtn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-window-button);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.winbtn:hover {
+  background: var(--sunken);
+}
+.winbtn-close:hover {
+  background: var(--chrome-close-hover);
+  color: var(--chrome-close-ink);
+}
+.winbtn:focus-visible {
+  outline: var(--bw-focus) solid var(--accent);
+  outline-offset: var(--focus-inset);
+}
+
+/* Forced colours: hover backgrounds are removed, so a hovered window button gets an outline. */
+@media (forced-colors: active) {
+  .winbtn:hover {
+    outline: var(--bw-hair) solid Highlight;
+    outline-offset: var(--focus-inset);
+  }
+}

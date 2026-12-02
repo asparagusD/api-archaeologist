@@ -393,3 +393,12 @@
 .tab-panel {
   padding-top: var(--sp-5);
 }
+
+/* Forced colours: the current tab (accent underline) and a pressed toggle (ink fill) keep their
+   own colours, which already meet contrast; system colours would erase both states. */
+@media (forced-colors: active) {
+  .tab,
+  .btn-secondary[aria-pressed="true"] {
+    forced-color-adjust: none;
+  }
+}

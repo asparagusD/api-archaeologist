@@ -55,4 +55,6 @@ export function downloadFiles(
 export const browserPlatform: PlatformPort = {
   isDesktop: false,
   saveTextFiles: (files) => Promise.resolve(downloadFiles(files)),
+  // No window to control: the browser draws its own frame, and the app shows a plain bar.
+  window: null,
 };

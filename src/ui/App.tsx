@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Shell } from "./shell/Shell";
 import { TitleBar } from "./shell/TitleBar";
+import { useWindowChrome } from "./shell/WindowChrome";
 import { applyTheme, readTheme, type ThemePreference } from "./theme";
 import type { PlatformPort } from "../platform/port";
 import type { EngineClient, ImportOutcome } from "../worker/client";
@@ -52,6 +53,7 @@ function App({ client, platform }: AppProps) {
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [keyShown, setKeyShown] = useState(true);
   const picker = useRef<HTMLInputElement>(null);
+  const chrome = useWindowChrome(platform.window);
   const exportRegion = useRef<HTMLDivElement>(null);
   const ready =
     status.kind === "done" && status.outcome.kind === "ready" ? status.outcome.summary : null;
@@ -137,6 +139,8 @@ function App({ client, platform }: AppProps) {
           onTheme={chooseTheme}
           keyShown={keyShown}
           onToggleKey={() => setKeyShown((v) => !v)}
+          windowButtons={chrome.buttons}
+          onBarMouseDown={chrome.onBarMouseDown}
         />
       }
     >

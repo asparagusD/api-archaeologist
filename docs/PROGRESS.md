@@ -468,9 +468,15 @@ Time: planned 7 h / actual —
     MOTION.md rules and tooling, CSS motion checks; no library (ADR-0029). Helpers: play,
     usePresence, flip/flipRows, skippable, useReducedMotion; lab Motion page. No spring tokens:
     no storyboard uses one. One commit as the subchunk prompt asked (over the ~200-line guide).
-- [ ] C8.5 shell + title bar
+- [x] C8.5 shell + title bar
   - C8.5a: shell (title bar, resizable sidebar, detail, Key strip with status line), app inside
     it, lab #shell with sample view-models; checked with Playwright at 1024x640 and 2560x1440.
+  - C8.5b: custom title bar (ADR-0030, supersedes ADR-0008's frame default): decorations off as
+    the one switch, window buttons and drag through the platform port, eight explicit
+    permissions; toasts hold while the desktop window is unfocused (the C8.3c finding). The
+    windows-mcp desktop check passed on Windows 11; no fallback to the native frame was needed.
+    Windows 10, Narrator and 150 % scaling are not verified (docs/TEST_REPORT.md). Forced
+    colours had erased the line grammar, the current tab and the pressed toggle: fixed.
 - [ ] C8.6 design-language skill + screenshots
 - [ ] C8.7 critique 1
 
@@ -536,7 +542,7 @@ opinion each). Amendment decisions are in `docs/SPEC_AMENDMENTS.md`.
 | D5 | Path normalization | SPEC N1–N3 plus N4 (ULID, 24+ hex) with sibling evidence (changed) | ADR-0005 |
 | D6 | Schema inference | Counting summary; `oneOf` per F6, no type arrays; required needs 2 bodies (changed) | ADR-0006 |
 | D7 | Redaction and export defaults | Boundary redaction; word-match names, all cookies; structure-only exports per origin (changed) | ADR-0007 |
-| D8 | UI state and window chrome | Hand-written store, latest-request-wins; native frame unless C8.5 check passes (changed) | ADR-0008 |
+| D8 | UI state and window chrome | Hand-written store, latest-request-wins; native frame unless C8.5 check passes (changed); the check passed, custom bar ships | ADR-0008, ADR-0030 |
 | D20 | YAML library | `yaml` 2.9.1 at run time, YAML 1.1-compatible quoting | ADR-0020 |
 | D21 | OpenAPI validator | `@seriousme/openapi-schema-validator` 2.12.0, tests only, own graph rule | ADR-0021 |
 

@@ -1,6 +1,6 @@
 # ADR-0008 UI state and window chrome
 
-Status: accepted, 2026-12-01 (C1.4). Decision D8.
+Status: accepted, 2026-12-01 (C1.4). Decision D8. Window chrome superseded by ADR-0030.
 
 ## Context
 How is UI state held, and what window frame does the desktop app use? §6.5 requires a responsive,

@@ -8,7 +8,7 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Toast } from "@base-ui/react/toast";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import type { ReactElement, ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { TOAST_MS, TOOLTIP_DELAY_MS } from "../../motion/timing";
 import { Button } from "./Button";
 import { EvidenceRule } from "./Evidence";
@@ -194,11 +194,22 @@ export function DialogFrame(parts: DialogParts) {
 
 /* ---------- Toast ---------- */
 
+/** Subscribes to the desktop window's focus; returns the unsubscribe (HostWindow.onFocusChanged). */
+export type FocusSignal = (handler: (focused: boolean) => void) => () => void;
+
 /** The toast region: bottom left, at most three, 4 s each, paused on hover, focus and while the
- *  window is not focused (Base UI pauses on window blur). */
-export function Toaster({ children }: { children: ReactNode }) {
+ *  page is not focused (Base UI pauses on window blur). `windowFocus` adds the desktop window's
+ *  own focus: a minimised WebView2 can still report the page focused (C8.3c desktop check). */
+export function Toaster({
+  children,
+  windowFocus,
+}: {
+  children: ReactNode;
+  windowFocus?: FocusSignal | undefined;
+}) {
   return (
     <Toast.Provider timeout={TOAST_MS} limit={3}>
+      {windowFocus !== undefined && <HoldWhileUnfocused subscribe={windowFocus} />}
       {children}
       <Toast.Portal>
         <Toast.Viewport className="toast-viewport">
@@ -207,6 +218,35 @@ export function Toaster({ children }: { children: ReactNode }) {
       </Toast.Portal>
     </Toast.Provider>
   );
+}
+
+/**
+ * While the window is unfocused every toast's timer is stopped (timeout 0, Base UI's public
+ * update); on focus each gets its own timeout back and runs it in full, so no toast leaves
+ * unseen. Base UI 1.9 has no public pause, hence the update.
+ */
+function HoldWhileUnfocused({ subscribe }: { subscribe: FocusSignal }) {
+  const { toasts, update } = Toast.useToastManager();
+  const [focused, setFocused] = useState(true);
+  /** Toasts held here, with the timeout each had (undefined: the provider default). */
+  const held = useRef(new Map<string, number | undefined>());
+  useEffect(() => subscribe(setFocused), [subscribe]);
+  useEffect(() => {
+    if (!focused) {
+      for (const t of toasts) {
+        if (held.current.has(t.id) || t.timeout === 0 || t.transitionStatus === "ending") continue;
+        held.current.set(t.id, t.timeout);
+        update(t.id, { timeout: 0 });
+      }
+      return;
+    }
+    const live = new Set(toasts.map((t) => t.id));
+    for (const [id, timeout] of held.current) {
+      if (live.has(id)) update(id, { timeout: timeout ?? TOAST_MS });
+    }
+    held.current.clear();
+  }, [focused, toasts, update]);
+  return null;
 }
 
 function ToastList() {
