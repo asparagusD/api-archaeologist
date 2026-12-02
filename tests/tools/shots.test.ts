@@ -52,6 +52,7 @@ describe("browser harness", () => {
     expect(h).toMatch(/channel: "msedge"/);
     expect(h).toMatch(/host: "127\.0\.0\.1"/);
     expect(h).toMatch(/hmr: false/);
+    expect(h).toMatch(/cacheDir: .*\.vite-harness/);
   });
 
   it("pins playwright-core exactly as a dev dependency, never at run time", () => {
