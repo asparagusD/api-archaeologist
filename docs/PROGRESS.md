@@ -483,7 +483,10 @@ Time: planned 7 h / actual —
   - C8.6b: playwright-core 1.65.1 driving the installed Edge; `npm run shots` (50 files in
     about 15 s, 5 committed in docs/screenshots/) and `npm run e2e` (spec-examples: 8
     endpoints, 4 OpenAPI JSON downloads, no off-host request).
-- [ ] C8.7 critique 1
+- [x] C8.7 critique 1
+  - 20 findings in docs/design/CRITIQUE-1.md: 7 design fixes (C8.7a-g, one commit each) and one
+    tooling fix (the harness's own Vite cache); the rest deferred to C9.3/C9.4 or rejected
+    after measuring.
 
 ## C9 explorer
 

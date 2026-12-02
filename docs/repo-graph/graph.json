@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2809,
+  "fileCount": 2810,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -539,6 +539,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "First design critique (CD1.4): squint test, line-grammar audit, sameness, contrast at 1024, states matrix, the second opinion and what was fixed."
+    },
+    {
+      "id": "docs/design/CRITIQUE-1.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Design critique round 1 (C8.7): method (shots, live measurements, detector, taste check, second opinion), every finding by severity with its measurement and outcome (fixed with commit, deferred or rejected with reason)."
     },
     {
       "id": "docs/design/DIRECTION.md",
