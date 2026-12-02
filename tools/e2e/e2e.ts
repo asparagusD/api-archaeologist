@@ -95,7 +95,7 @@ const SCENARIOS: readonly Scenario[] = [
       const zone = page.getByRole("region", { name: "Drop area" });
       check((await zone.textContent())?.includes("up to 500 MB") === true, "no size limit stated");
       await page.getByRole("region", { name: "Save a HAR from your browser" }).waitFor();
-      await page.getByText("Nothing leaves this computer.").waitFor();
+      await page.getByText("The app sends nothing anywhere.").waitFor();
       return "Empty screen with the drop area and its limits, Choose file, the privacy line and the three-step how-to.";
     },
   },

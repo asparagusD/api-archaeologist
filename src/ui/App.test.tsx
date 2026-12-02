@@ -108,7 +108,7 @@ describe("import screen", () => {
     expect(zone.textContent).toMatch(/up to 500 MB/);
     expect(zone.textContent).toMatch(/above 100 MB/);
     expect(within(zone).getByRole("button", { name: /Choose file/ })).toBeDefined();
-    expect(screen.getByText("Nothing leaves this computer.")).toBeDefined();
+    expect(screen.getByText("The app sends nothing anywhere.")).toBeDefined();
     const howTo = screen.getByRole("region", { name: "Save a HAR from your browser" });
     expect(within(howTo).getAllByRole("listitem")).toHaveLength(3);
     expect(howTo.querySelector("[data-slot='demo']")).not.toBeNull();
