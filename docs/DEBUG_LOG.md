@@ -394,3 +394,22 @@ Template:
   does (result ignored, never uninitialised). The debug build then stayed up until killed, and
   the release exe started and deleted the dumps. Commit: the ADR-0040 fix commit.
 - Recognize it next time: WebView2 work in `setup` runs before wry has touched COM.
+
+## 2026-12-03 · C11.6 · E2E-14 failed now and then on the Key popover
+- Reproduce: `npm run e2e`. Expected: E2E-14 passes. Actual: 1 run in 3 failed at "dark Key
+  popover" with axe `aria-hidden-focus` (serious) on Base UI's `data-base-ui-focus-guard` spans.
+  A loop of 40 Ctrl+L opens, each audited as soon as the dialog appeared, failed 22 times.
+- Layer: test harness (`tools/e2e/a11y.ts`, the settle step before axe); the app was not changed.
+- Hypotheses: (1) axe runs on the popup's first frame: confirmed: `.pop[data-starting-style]`
+  holds opacity 0 for one frame, and a shortcut-opened popover has no transition, so
+  `document.getAnimations()` was empty and the settle step returned at once. axe's
+  `focusable-modal-open` check only excuses the aria-hidden guards when it sees a dialog
+  visible on screen; holding the attribute reproduced the finding each time. (2) Base UI
+  rendering guards without a dialog: refuted: the settled popover passed every time.
+- Root cause: the settle step waited for running animations only, not for Base UI's starting
+  and ending frames.
+- Fix: the settle step also waits, frame by frame, until no `[data-starting-style]` or
+  `[data-ending-style]` element is left (2 s cap kept). The loop then failed 0 times in 60, and
+  `npm run e2e` passed 3 runs of 3. Commit: the E2E-14 settle fix.
+- Recognize it next time: an axe finding that only appears on an overlay audited right after
+  it opens is a first-frame sample, not a defect.

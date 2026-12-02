@@ -43,9 +43,21 @@ const EXCEPTIONS: readonly { rule: string; selector: string; reason: string }[] 
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-/** Waits for running transitions (a fade sampled mid-way reads as low contrast), at most 2 s. */
+/**
+ * Waits, at most 2 s, until no overlay is on Base UI's first or last frame and running
+ * transitions have ended. An overlay opened by a shortcut has no transition but still spends one
+ * frame at opacity 0 under data-starting-style; axe then sees no open dialog and flags the
+ * popover's aria-hidden focus guards (aria-hidden-focus). A fade sampled mid-way reads as low
+ * contrast.
+ */
 const SETTLE = `Promise.race([
-  Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))),
+  (async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    while (document.querySelector("[data-starting-style], [data-ending-style]") !== null) {
+      await frame();
+    }
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null)));
+  })(),
   new Promise((resolve) => setTimeout(resolve, 2000)),
 ]).then(() => true)`;
 
