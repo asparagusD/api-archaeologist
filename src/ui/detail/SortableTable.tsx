@@ -65,10 +65,13 @@ export function SortableTable<T>({ label, columns, groups, rowKey, rowLabel }: P
               ) : (
                 <button type="button" className="sort" onClick={() => press(c.key)}>
                   {c.label}
-                  <span className="sort-mark" aria-hidden="true">
-                    {sort?.key === c.key ? (
-                      <Icon name={sort.dir === "ascending" ? "chevronUp" : "chevronDown"} />
-                    ) : null}
+                  {/* One chevron that turns (C10.4d): the rows themselves reorder at once. */}
+                  <span
+                    className="sort-mark"
+                    aria-hidden="true"
+                    data-dir={sort?.key === c.key ? sort.dir : undefined}
+                  >
+                    {sort?.key === c.key ? <Icon name="chevronDown" /> : null}
                   </span>
                 </button>
               )}

@@ -618,7 +618,18 @@ Gate: G6
     with level and k of n; the original paths list is unchanged.
   - Erratum (C10.2): its motion trace ran under reduced motion (the chrome-devtools browser
     reports it); re-traced with motion on, BENCHMARKS corrected.
-- [ ] C10.4 micro-interactions
+- [x] C10.4 micro-interactions
+  - C10.4a: input gate (data-input pointer|keyboard); press travel, switch thumb slide, ink-layer
+    fills, check mark fade, loading fade; disabled checked checkbox keeps a faint fill.
+  - C10.4b: tab underline as Base UI's indicator (slides only after a pointer tab change); the
+    selection travel on click or Enter (ADR-0035 supersedes ADR-0033 on it and on the list sort).
+  - C10.4c: tooltip, popover, dialog, scrim and toast on Base UI's starting and ending styles;
+    toasts stacked by Base UI offsets on transform.
+  - C10.4d: copy confirmation (icon crossfade, "Copied" 1.5 s after the real write), filter
+    toggle fill, the sidebar sort FLIP (pointer, 40 or fewer), the table chevron turn, the
+    reveal hatch wipe. Not animated on purpose: the re-hatch (the value leaves the DOM at once).
+  - Not used: `/impeccable animate` or `delight`: MOTION_PLAN gives no moment in this group a
+    delight budget.
 - [ ] C10.5 Stageshow demos
 - [ ] C10.6 motion review
 - [ ] C10.7 critique 2 + polish

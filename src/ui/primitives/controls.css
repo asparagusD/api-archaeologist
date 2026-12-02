@@ -478,3 +478,20 @@
 :root[data-input="pointer"] .tabs[data-slide] .tabs-indicator {
   transition: transform var(--dur-slide) var(--ease-out);
 }
+/* Copy confirmation (C10.4d): the copy icon and the check share one cell and crossfade. */
+.copy-icons {
+  display: inline-grid;
+}
+.copy-icons > .icon {
+  grid-area: 1 / 1;
+}
+.copy-icons > .icon:last-child,
+.btn[data-copied] .copy-icons > .icon:first-child {
+  opacity: 0;
+}
+.btn[data-copied] .copy-icons > .icon:last-child {
+  opacity: 1;
+}
+:root[data-input="pointer"] .copy-icons > .icon {
+  transition: opacity var(--dur-press) var(--ease-out);
+}

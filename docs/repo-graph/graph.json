@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2933,
+  "fileCount": 2941,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -267,7 +267,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C10 motion screenshots and frame-by-frame captures (before and after each animation), captured with Playwright MCP from synthetic captures only.",
-      "fileCount": 37
+      "fileCount": 39
     },
     {
       "id": "design/shots/c8/**",
@@ -1579,7 +1579,7 @@
       "id": "src/motion/timing.ts",
       "type": "file",
       "layer": "app",
-      "purpose": "Timing values JavaScript needs that are not motion: tooltip open delay and toast lifetime (motion tokens live in tokens.ts)."
+      "purpose": "Timing values JavaScript needs that are not motion: tooltip open delay and toast lifetime (motion tokens live in tokens.ts); COPIED_MS (1.5 s)."
     },
     {
       "id": "src/motion/tokens.ts",
@@ -1814,7 +1814,7 @@
       "id": "src/ui/detail/SortableTable.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Sortable data table: native table semantics, sort buttons in column headers with aria-sort, stable sorts from the engine's order, optional grouped bodies with spanning heading rows, row accessible names."
+      "purpose": "Sortable data table: native table semantics, sort buttons in column headers with aria-sort, stable sorts from the engine's order, optional grouped bodies with spanning heading rows, row accessible names; one chevron that turns with the direction (C10.4d)."
     },
     {
       "id": "src/ui/detail/ValuesCell.tsx",
@@ -1856,7 +1856,7 @@
       "id": "src/ui/detail/tables.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Data table styles: hairline rows, caption headers, sort buttons, tabular numbers, group heading rows, values with truncation and the in-place toggle, the fold button, side-by-side header tables; tokens only."
+      "purpose": "Data table styles: hairline rows, caption headers, sort buttons, tabular numbers, group heading rows, values with truncation and the in-place toggle, the fold button, side-by-side header tables; tokens only; the sort chevron turn on --dur-slide under the pointer gate."
     },
     {
       "id": "src/ui/detail/tables.test.tsx",
@@ -1967,6 +1967,18 @@
       "purpose": "Chips: method label, status class chip and digits, evidence chip framed by its level, traffic-class chip (always dashed, an inference). Exports traffic-class words (trafficLabel)."
     },
     {
+      "id": "src/ui/primitives/CopyButton.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "CopyButton tests: confirmation only after the write, for 1.5 s, restarted by a second copy."
+    },
+    {
+      "id": "src/ui/primitives/CopyButton.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Copy with confirmation (C10.4d): a small button whose copy icon crossfades to a check and reads Copied for COPIED_MS after the clipboard accepted the text; a second copy restarts the time."
+    },
+    {
       "id": "src/ui/primitives/Evidence.tsx",
       "type": "file",
       "layer": "ui",
@@ -2018,7 +2030,7 @@
       "id": "src/ui/primitives/controls.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force; current tab and pressed toggle keep their colours in forced colours; C10.4a motion under :root[data-input=pointer]: press travel, switch thumb slide, ink-layer fills, check mark fade; loading fades on its event."
+      "purpose": "Control styles from the handoff: buttons (with the pressed open toggle), kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force; current tab and pressed toggle keep their colours in forced colours; C10.4a motion under :root[data-input=pointer]: press travel, switch thumb slide, ink-layer fills, check mark fade; loading fades on its event; the copy icon crossfade."
     },
     {
       "id": "src/ui/primitives/controls.test.tsx",
@@ -2072,13 +2084,25 @@
       "id": "src/ui/reveal/RevealValue.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Reveal original value on one withheld value: a pointer hold of the policy's time with a filling ring, Enter or Space opening a confirm step with the warning, fetching and failed states, the value in component state only with hides in N s, Keep shown and Hide; hidden on timeout, blur, hidden page, endpoint or session change and unmount."
+      "purpose": "Reveal original value on one withheld value: a pointer hold of the policy's time with a filling ring, Enter or Space opening a confirm step with the warning, fetching and failed states, the value in component state only with hides in N s, Keep shown and Hide; hidden on timeout, blur, hidden page, endpoint or session change and unmount; the hatch wipe over the value when it arrives (C10.4d)."
+    },
+    {
+      "id": "src/ui/reveal/RevealWipe.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Hatch wipe tests: transform and opacity only, --dur-wipe, removed after; reduced motion a 120 ms fade."
+    },
+    {
+      "id": "src/ui/reveal/RevealWipe.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "The reveal's hatch wipe (C10.4d): the Withheld primitive as a cover slides off the arrived value inside a clip (--dur-wipe), removed on a timer; reduced motion fades it; hiding is never animated."
     },
     {
       "id": "src/ui/reveal/reveal.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Reveal styles: the bar as a button, the hold ring of two rotating half-rings over the hatch swatch (transform and opacity only), the action name on hover or focus, the revealed value in an ink frame with its timer and actions."
+      "purpose": "Reveal styles: the bar as a button, the hold ring of two rotating half-rings over the hatch swatch (transform and opacity only), the action name on hover or focus, the revealed value in an ink frame with its timer and actions; the wipe's clip and cover."
     },
     {
       "id": "src/ui/reveal/revealer.test.ts",
@@ -2102,7 +2126,7 @@
       "id": "src/ui/schema/SchemaTab.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "Schema tab: body-group picker, Tree or JSON Schema toggle with Copy, an ARIA tree (activedescendant, arrows, Left and Right, Home, End, Enter) whose rows draw connector and type by level, presence pies, notes in words and withheld key counts; sample-limit and view-limit notes; the no-schema state with its reason and See the bodies."
+      "purpose": "Schema tab: body-group picker, Tree or JSON Schema toggle with Copy, an ARIA tree (activedescendant, arrows, Left and Right, Home, End, Enter) whose rows draw connector and type by level, presence pies, notes in words and withheld key counts; sample-limit and view-limit notes; the no-schema state with its reason and See the bodies; copies through CopyButton."
     },
     {
       "id": "src/ui/schema/schema.css",
@@ -2168,7 +2192,7 @@
       "id": "src/ui/sidebar/EndpointList.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The virtualized endpoint listbox (ADR-0031): origin group headers when there are several origins, aria-activedescendant cursor kept mounted, aria-setsize/posinset from the real total, arrows, Page keys, Home, End, Enter and Space, click to select, row height from the --size-row token; the first rows settle once after an import when asked (C10.2); a click or Enter records the row's position for the selection travel (C10.4b)."
+      "purpose": "The virtualized endpoint listbox (ADR-0031): origin group headers when there are several origins, aria-activedescendant cursor kept mounted, aria-setsize/posinset from the real total, arrows, Page keys, Home, End, Enter and Space, click to select, row height from the --size-row token; the first rows settle once after an import when asked (C10.2); a click or Enter records the row's position for the selection travel (C10.4b); plays the sort reorder after a pointer-chosen sort; origin headers carry data-origin."
     },
     {
       "id": "src/ui/sidebar/EndpointRow.tsx",
@@ -2186,7 +2210,7 @@
       "id": "src/ui/sidebar/Sidebar.tsx",
       "type": "file",
       "layer": "ui",
-      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count, the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes; passes the post-import settle to the list (C10.2)."
+      "purpose": "The sidebar: search (Ctrl K, Ctrl F, /; Escape clears; ArrowDown enters the list), origin select, method toggles, sort select, the k-of-n count, the virtualized list or the no-matches state with clear actions, and traffic-class toggles with counts; facets come from the shown traffic classes; passes the post-import settle to the list (C10.2); captures row positions before a pointer-chosen sort (C10.4d)."
     },
     {
       "id": "src/ui/sidebar/TemplatePath.tsx",
@@ -2195,10 +2219,22 @@
       "purpose": "Splits a template on slashes into literal and {param} segments (captured braces arrive percent-encoded) and draws parameters through the Evidence component in the template level; possibly dynamic literal segments drawn Uncertain."
     },
     {
+      "id": "src/ui/sidebar/reorder.test.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Reorder tests with the fake Web Animations API: rows and headers drawn in both orders slide on transform 200 ms; more than 40 movers and reduced motion reorder at once."
+    },
+    {
+      "id": "src/ui/sidebar/reorder.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Sidebar sort reorder (C10.4d, ADR-0035): captureOrder measures drawn rows and origin headers by key with getBoundingClientRect; playReorder FLIPs those drawn in both orders through flipRows (40 or fewer, reduced motion instant)."
+    },
+    {
       "id": "src/ui/sidebar/sidebar.css",
       "type": "file",
       "layer": "ui",
-      "purpose": "Sidebar styles: filter rows with captions, native select and toggle controls, count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers, no-matches block and the traffic footer; tokens only."
+      "purpose": "Sidebar styles: filter rows with captions, native select and toggle controls, count line, native-scroll virtual list, fixed-height rows on aligned columns, selection wash, inset accent cursor while focused, hover only for fine pointers, origin group headers, no-matches block and the traffic footer; tokens only; toggle fill as an opacity layer under the pointer gate (C10.4d)."
     },
     {
       "id": "src/ui/states/DiagnosticsPanel.tsx",
@@ -6354,6 +6390,46 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/primitives/CopyButton.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.test.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.test.tsx",
+      "to": "src/ui/primitives/CopyButton.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/CopyButton.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/primitives/Evidence.tsx",
       "to": "pkg:react",
       "kind": "type-import"
@@ -6564,6 +6640,56 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/reveal/RevealValue.tsx",
+      "to": "src/ui/reveal/RevealWipe.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.test.tsx",
+      "to": "src/ui/reveal/RevealWipe.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.tsx",
+      "to": "src/motion/play.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.tsx",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealWipe.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/reveal/revealer.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -6666,6 +6792,11 @@
     {
       "from": "src/ui/schema/SchemaTab.tsx",
       "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/schema/SchemaTab.tsx",
+      "to": "src/ui/primitives/CopyButton.tsx",
       "kind": "import"
     },
     {
@@ -6885,6 +7016,11 @@
     },
     {
       "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/motion/flip.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
       "to": "src/motion/tokens.ts",
       "kind": "import"
     },
@@ -6896,6 +7032,11 @@
     {
       "from": "src/ui/sidebar/EndpointList.tsx",
       "to": "src/ui/sidebar/EndpointRow.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/EndpointList.tsx",
+      "to": "src/ui/sidebar/reorder.ts",
       "kind": "import"
     },
     {
@@ -6965,6 +7106,16 @@
     },
     {
       "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/motion/flip.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/motion/input.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/Sidebar.tsx",
       "to": "src/state/selectors.ts",
       "kind": "import"
     },
@@ -6989,6 +7140,11 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/sidebar/Sidebar.tsx",
+      "to": "src/ui/sidebar/reorder.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/sidebar/TemplatePath.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
@@ -6996,6 +7152,31 @@
     {
       "from": "src/ui/sidebar/TemplatePath.tsx",
       "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.test.ts",
+      "to": "src/motion/tokens.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.test.ts",
+      "to": "src/motion/waapi.fake.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.test.ts",
+      "to": "src/ui/sidebar/reorder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/sidebar/reorder.ts",
+      "to": "src/motion/flip.ts",
       "kind": "import"
     },
     {

@@ -184,6 +184,8 @@
   min-width: 0;
 }
 .toggle {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
@@ -199,8 +201,23 @@
 }
 .toggle[aria-pressed="true"] {
   color: var(--ink);
-  background: var(--surface);
   border-color: var(--ink);
+}
+/* The pressed fill is a layer whose opacity fades (C10.4d; colours never tween). */
+.toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface);
+  opacity: 0;
+}
+.toggle[aria-pressed="true"]::before {
+  opacity: 1;
+}
+:root[data-input="pointer"] .toggle::before {
+  transition: opacity var(--dur-press) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .toggle:hover {

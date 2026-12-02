@@ -19,6 +19,8 @@ import {
 import type { EndpointRow as Row } from "../../engine/view/types";
 import { SETTLE_ROWS } from "../../motion/tokens";
 import { markTravel } from "../detail/selectionTravel";
+import type { Point } from "../../motion/flip";
+import { playReorder } from "./reorder";
 import { EndpointRow, rowLabel } from "./EndpointRow";
 
 /** Mirrors --size-row; used only where no stylesheet is loaded (unit tests). */
@@ -65,6 +67,8 @@ interface Props {
   onSelect: (endpointId: string) => void;
   /** The first rows settle after an import (C10.2, storyboard 1); CSS plays it once. */
   settle?: boolean;
+  /** Where the drawn rows were before a pointer-chosen sort (C10.4d); taken once. */
+  reorderFrom?: RefObject<Map<string, Point> | null>;
 }
 
 export function EndpointList(props: Props) {
@@ -87,6 +91,7 @@ function VirtualList({
   scroller,
   rowHeight,
   settle = false,
+  reorderFrom,
 }: Props & { scroller: RefObject<HTMLDivElement | null>; rowHeight: number }) {
   const listId = useId();
   const { items, optionAt, optionOf } = useMemo(() => layoutOf(rows), [rows]);
@@ -111,6 +116,15 @@ function VirtualList({
     overscan: OVERSCAN,
     rangeExtractor,
   });
+
+  // A pointer-chosen sort: the rows drawn in both orders slide to their new places.
+  useLayoutEffect(() => {
+    const before = reorderFrom?.current ?? null;
+    const el = scroller.current;
+    if (before === null || reorderFrom === undefined || el === null) return;
+    reorderFrom.current = null;
+    playReorder(el, before);
+  }, [rows, reorderFrom, scroller]);
 
   const optionId = (pos: number) => `${listId}-o${String(pos)}`;
   const rowAt = (index: number): Row | undefined => {
@@ -188,6 +202,7 @@ function VirtualList({
               <div
                 key={`h:${item.origin}`}
                 className="endpoint-origin"
+                data-origin={item.origin}
                 style={style}
                 data-settle-row={settleAt === null ? undefined : true}
                 aria-hidden="true"

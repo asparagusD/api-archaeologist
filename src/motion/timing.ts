@@ -6,3 +6,6 @@ export const TOOLTIP_DELAY_MS = 400;
 
 /** How long a toast stays when nothing pauses it. */
 export const TOAST_MS = 4000;
+
+/** How long "Copied" stays after a copy (handoff storyboard 5). */
+export const COPIED_MS = 1500;

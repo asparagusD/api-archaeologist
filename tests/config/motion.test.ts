@@ -108,7 +108,11 @@ describe("micro-interactions (C10.4)", () => {
       body: m[2] ?? "",
     }));
   /** Transitions here follow a state the user changed; only pointer input animates them. */
-  const INPUT_DRIVEN = ["src/ui/primitives/controls.css"];
+  const INPUT_DRIVEN = [
+    "src/ui/primitives/controls.css",
+    "src/ui/sidebar/sidebar.css",
+    "src/ui/detail/tables.css",
+  ];
   /** Driven by an event or by time, never by a keystroke: allowed outside the gate. */
   const EVENT_DRIVEN = [/^\.btn-label$/, /^\.btn-load$/];
 
@@ -144,6 +148,12 @@ describe("micro-interactions (C10.4)", () => {
     // Entering content rises by the tokens reduced motion sets to 0.
     expect(css).toMatch(/var\(--toast-rise\)/);
     expect(css).toMatch(/var\(--scale-enter\)/);
+  });
+
+  it("the table sort arrow turns on a token reduced motion zeroes (C10.4d)", () => {
+    expect(readText("src/ui/detail/tables.css")).toMatch(
+      /\.sort-mark \.icon \{[^}]*transition: transform var\(--dur-slide\)/,
+    );
   });
 
   it("the tab underline slides only after a pointer changed the tab (C10.4b)", () => {

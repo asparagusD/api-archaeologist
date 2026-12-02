@@ -146,3 +146,12 @@
 .headers-side .section-caption {
   margin-top: 0;
 }
+
+/* The sort chevron turns between ascending and descending (C10.4d); the rows reorder at once. */
+.sort-mark[data-dir="ascending"] .icon {
+  transform: rotate(180deg);
+}
+:root[data-input="pointer"] .sort-mark .icon {
+  /* A turn is movement: --dur-slide, which reduced motion zeroes. */
+  transition: transform var(--dur-slide) var(--ease-out);
+}

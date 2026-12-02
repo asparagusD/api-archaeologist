@@ -110,6 +110,7 @@ preview toggle.
   - It is shown as text ("hides in 8 s"), updated once a second.
   - It pauses while the value is hovered or focused, and "Keep shown" holds the value until the user leaves the endpoint (WCAG 2.2.1, 2.2.2).
 - **Re-hatch:** when the timer ends or the user leaves the endpoint, the cover slides back (160 ms ease-out) and the value is dropped from component state.
+- **As built (C10.4d):** the wipe plays when the value arrives, for the pointer hold and for Enter and confirm alike. The re-hatch is not animated: on Hide, the timer, or leaving, the value leaves the DOM at once, so a secret is never kept on screen for an animation (privacy over the storyboard).
 - **Changing endpoint mid-hold** cancels at once; nothing is requested.
 - **Keyboard and screen readers:** Enter on the focused value opens a one-line confirm, then the same wipe, with no hold.
 
@@ -135,8 +136,8 @@ preview toggle.
 | Toast stack (C10.4c) | toasts are stacked by Base UI's `--toast-offset-y` and `--toast-index` on `transform`, so when one leaves the others slide into place | 180 ms ease-out | opacity only (the stack moves at once) |
 | Popover, dialog, scrim (C10.4c) | opacity and a 4 px rise (the dialog keeps its centring translate); the Key popover and the Export dialog animate only for pointer input, so Ctrl L, Ctrl E and Escape are instant | 180 ms in, 120 ms out, ease-out | opacity only |
 | Copy confirmation | the copy icon crossfades to a check; "Copied" shows for 1.5 s | 140 ms each way | an instant swap |
-| Filter toggle | the chip fill changes; the list re-filters at once | chip 140 ms, list 0 ms | the same |
-| Sort | rows move to their new places (FLIP); the sort arrow turns | 200 ms ease-in-out, only if 40 or fewer visible rows move | an instant reorder |
+| Filter toggle | the chip fill (an opacity layer) changes; the list re-filters at once; pointer only (C10.4d) | chip 140 ms, list 0 ms | the same |
+| Sort | sidebar list: rows and origin headers drawn in both orders move to their new places (FLIP, rects measured), pointer only (C10.4d, ADR-0035); tables: the rows reorder at once and one chevron turns (`--dur-slide`) | 200 ms ease-in-out, only if 40 or fewer drawn rows move | an instant reorder; the arrow flips |
 
 ## Not animated
 

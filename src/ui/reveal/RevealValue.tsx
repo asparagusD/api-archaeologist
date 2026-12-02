@@ -6,6 +6,7 @@
 // after the policy's seconds (paused while hovered or focused), on Hide, on window blur or a
 // hidden page, when the endpoint or session changes, and when the component unmounts (tab
 // change). The value is text, made visible by the worker like any Safe text.
+import { RevealWipe } from "./RevealWipe";
 import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { FieldRef, RevealedValue } from "../../engine/view/types";
 import { Withheld } from "../primitives/Evidence";
@@ -174,7 +175,10 @@ export function RevealValue({ entryId, field, size = "code" }: Props) {
           if (!within(e)) setPaused(false);
         }}
       >
-        <span className="reveal-value">{state.value}</span>
+        <span className="reveal-value">
+          {state.value}
+          <RevealWipe />
+        </span>
         <span className="reveal-timer" aria-live="off">
           {state.kept ? "shown until you leave" : `hides in ${String(state.left)} s`}
         </span>
