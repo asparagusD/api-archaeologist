@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2810,
+  "fileCount": 2811,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -274,7 +274,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 18
+      "fileCount": 19
     },
     {
       "id": "docs/BENCHMARKS.md",
