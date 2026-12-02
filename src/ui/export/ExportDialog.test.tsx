@@ -164,6 +164,19 @@ describe("export dialog (C9.8)", () => {
     expect(s.requests.at(-1)?.origins).toEqual([B]);
   });
 
+  it("gives each origin its endpoint and request counts beside the box (S04a, C10.7h)", async () => {
+    const s = setup([A, B]);
+    await s.openDialog();
+    const rowA = box(A).closest(".export-origin");
+    expect(rowA?.querySelector(".export-origin-count")?.textContent).toBe(
+      "1 endpoint · 140 requests",
+    );
+    const rowB = box(B).closest(".export-origin");
+    expect(rowB?.querySelector(".export-origin-count")?.textContent).toBe(
+      "0 endpoints · 0 requests",
+    );
+  });
+
   it("switching example values on shows the plain warning and asks for a new report", async () => {
     const s = setup([A]);
     await s.openDialog();

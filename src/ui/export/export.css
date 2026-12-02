@@ -20,10 +20,21 @@
   margin: 0 0 var(--sp-3);
   padding: 0;
 }
-.export-group .check > span:last-child {
+/* An origin is data (mono) with its counts beside it in the UI face; format names are UI
+   labels (handoff S04a, C10.7h). */
+.export-origin {
+  display: grid;
+}
+.export-origin .check > span:last-child {
   overflow-wrap: anywhere;
   font-family: var(--font-data);
   font-size: var(--fs-data);
+}
+.export-origin-count {
+  /* Under the origin's text, not under its box. */
+  padding-left: calc(var(--size-check) + var(--sp-4));
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
 }
 .export-options {
   display: flex;

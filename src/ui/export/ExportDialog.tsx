@@ -332,14 +332,24 @@ export function ExportDialog(props: ExportDialogProps) {
       <div className="export-choices" aria-describedby={titleId}>
         <fieldset className="export-group">
           <legend className="section-caption">Origins</legend>
-          {origins.map((o) => (
-            <Checkbox
-              key={o}
-              label={o}
-              checked={chosen.includes(o)}
-              onCheckedChange={() => setChosen((c) => toggle(c, o))}
-            />
-          ))}
+          {origins.map((o) => {
+            // What this origin adds to the export (S04a): its endpoints and requests, static
+            // assets and preflights only when that option is on (C10.7h).
+            const mine = rows.filter((r) => r.origin === o && (hidden || !r.hidden));
+            const requests = mine.reduce((n, r) => n + r.requestCount, 0);
+            return (
+              <div key={o} className="export-origin">
+                <Checkbox
+                  label={o}
+                  checked={chosen.includes(o)}
+                  onCheckedChange={() => setChosen((c) => toggle(c, o))}
+                />
+                <span className="export-origin-count">
+                  {`${plural(mine.length, "endpoint", "endpoints")} · ${plural(requests, "request", "requests")}`}
+                </span>
+              </div>
+            );
+          })}
         </fieldset>
         <fieldset className="export-group">
           <legend className="section-caption">Formats</legend>
