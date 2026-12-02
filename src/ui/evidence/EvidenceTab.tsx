@@ -85,7 +85,7 @@ function EntryView({ e, largest }: { e: EvidenceView; largest: number }) {
       </p>
       <CodeViewer
         label="Request head"
-        lines={headLines(`${e.request.method} ${e.request.url}`, e.request.headers)}
+        lines={headLines(`${e.request.method} ${e.request.url}`, e.request.headers, e.entryId)}
       />
       <MessageBody side="request" e={e} />
       {res === undefined ? (
@@ -97,6 +97,7 @@ function EntryView({ e, largest }: { e: EvidenceView; largest: number }) {
             lines={headLines(
               `${res.status === undefined ? "status not readable" : String(res.status)} ${res.statusText ?? ""}`.trimEnd(),
               res.headers,
+              e.entryId,
             )}
           />
           <MessageBody side="response" e={e} />

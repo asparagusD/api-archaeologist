@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayName } from "./importText";
+import { displayName, revealedText } from "./importText";
 
 describe("displayName (untrusted-input rule 6)", () => {
   it("makes bidi overrides, isolates, marks and controls visible as U+FFFD", () => {
@@ -17,5 +17,13 @@ describe("displayName (untrusted-input rule 6)", () => {
   it("is linear on a long name", () => {
     const name = "‮".repeat(200_000);
     expect(displayName(name)).toBe("�".repeat(200_000));
+  });
+});
+
+describe("revealedText (C9.7b)", () => {
+  it("says nothing until a value is revealed, then counts this session's reveals", () => {
+    expect(revealedText(0)).toBe("");
+    expect(revealedText(1)).toBe(" 1 value revealed this session.");
+    expect(revealedText(1200)).toBe(" 1,200 values revealed this session.");
   });
 });

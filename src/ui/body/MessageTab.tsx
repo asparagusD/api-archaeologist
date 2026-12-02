@@ -36,12 +36,24 @@ function groupLabel(g: SchemaGroupView): string {
   return parts.join(" · ");
 }
 
-/** "Name: value" lines; a withheld value is a withheld token, whatever its text. */
-export function headLines(first: string, headers: EvidenceView["request"]["headers"]): Line[] {
+/** "Name: value" lines; a withheld value is a withheld token, whatever its text, carrying its
+ *  reveal reference when the worker gave one. */
+export function headLines(
+  first: string,
+  headers: EvidenceView["request"]["headers"],
+  entryId?: number,
+): Line[] {
   const head: Line[] = textLines(first);
   for (const h of headers) {
     const tokens: Token[] = [{ kind: "text", text: `${h.name}: ` }];
-    if (h.redacted) tokens.push({ kind: "withheld", text: WITHHELD });
+    if (h.redacted)
+      tokens.push({
+        kind: "withheld",
+        text: WITHHELD,
+        ...(h.field === undefined || entryId === undefined
+          ? {}
+          : { reveal: { entryId, field: h.field } }),
+      });
     else tokens.push(...(textLines(h.value)[0]?.tokens ?? []));
     head.push({ indent: 0, tokens });
   }
@@ -179,10 +191,12 @@ export function MessageTab(props: Props) {
                 ? headLines(
                     `${ev.evidence.request.method} ${ev.evidence.request.url}`,
                     ev.evidence.request.headers,
+                    ev.evidence.entryId,
                   )
                 : headLines(
                     `${ev.evidence.response?.status === undefined ? "status not readable" : String(ev.evidence.response.status)} ${ev.evidence.response?.statusText ?? ""}`.trimEnd(),
                     ev.evidence.response?.headers ?? [],
+                    ev.evidence.entryId,
                   )
             }
           />

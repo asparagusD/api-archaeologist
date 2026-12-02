@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2860,
+  "fileCount": 2866,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1952,6 +1952,42 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Tests the dialog (named, focus inside, Escape closes, focus returns), popover (named, Escape), toast (announced, gone after 4 s) and banners (role and kind in words, dotted edge only for uncertain)."
+    },
+    {
+      "id": "src/ui/reveal/RevealContext.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "RevealContext: what a withheld value needs to offer Reveal original value (the revealer, the policy's hold and auto-hide times, the session's reveal count, an endpoint-and-session epoch); none means a plain withheld bar."
+    },
+    {
+      "id": "src/ui/reveal/RevealValue.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Reveal tests: a short press asks for nothing, a full hold reveals with the first-time warning, countdown and auto-hide, pause on hover, hide on blur even when kept, on endpoint change and Hide, cancel mid-hold, the keyboard confirm path, failure text, no provider."
+    },
+    {
+      "id": "src/ui/reveal/RevealValue.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Reveal original value on one withheld value: a pointer hold of the policy's time with a filling ring, Enter or Space opening a confirm step with the warning, fetching and failed states, the value in component state only with hides in N s, Keep shown and Hide; hidden on timeout, blur, hidden page, endpoint or session change and unmount."
+    },
+    {
+      "id": "src/ui/reveal/reveal.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Reveal styles: the bar as a button, the hold ring of two rotating half-rings over the hatch swatch (transform and opacity only), the action name on hover or focus, the revealed value in an ink frame with its timer and actions."
+    },
+    {
+      "id": "src/ui/reveal/revealer.test.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Revealer tests: the value reaches the caller and never the serialized store, the count does; replies for another field, an older session or a refusal give null; a new import resets the count."
+    },
+    {
+      "id": "src/ui/reveal/revealer.ts",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "createRevealer: asks the worker for one field of one entry, hands the value to the caller only, drops replies for another field or an older session, and records the session's reveal count in the store."
     },
     {
       "id": "src/ui/schema/SchemaTab.test.tsx",
@@ -5141,6 +5177,16 @@
     },
     {
       "from": "src/ui/App.tsx",
+      "to": "src/ui/reveal/RevealContext.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
+      "to": "src/ui/reveal/revealer.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/App.tsx",
       "to": "src/ui/shell/Shell.tsx",
       "kind": "import"
     },
@@ -5280,6 +5326,11 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/body/CodeViewer.tsx",
+      "to": "src/ui/reveal/RevealValue.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/body/MessageTab.test.tsx",
       "to": "pkg:@testing-library/react",
       "kind": "import"
@@ -5353,6 +5404,11 @@
       "from": "src/ui/body/jsonLines.test.ts",
       "to": "src/ui/body/jsonLines.ts",
       "kind": "import"
+    },
+    {
+      "from": "src/ui/body/jsonLines.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/ui/body/jsonLines.ts",
@@ -5607,6 +5663,11 @@
     {
       "from": "src/ui/detail/ValuesCell.tsx",
       "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/ValuesCell.tsx",
+      "to": "src/ui/reveal/RevealValue.tsx",
       "kind": "import"
     },
     {
@@ -6013,6 +6074,106 @@
       "from": "src/ui/primitives/overlays.test.tsx",
       "to": "src/ui/primitives/Overlays.tsx",
       "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealContext.ts",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealContext.ts",
+      "to": "src/ui/reveal/revealer.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.test.tsx",
+      "to": "src/ui/reveal/RevealContext.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.test.tsx",
+      "to": "src/ui/reveal/RevealValue.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/RevealValue.tsx",
+      "to": "src/ui/reveal/RevealContext.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.test.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.test.ts",
+      "to": "src/state/store.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.test.ts",
+      "to": "src/ui/reveal/revealer.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.test.ts",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.test.ts",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.ts",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/reveal/revealer.ts",
+      "to": "src/worker/client.ts",
+      "kind": "type-import"
     },
     {
       "from": "src/ui/schema/SchemaTab.test.tsx",
@@ -6590,6 +6751,11 @@
       "kind": "type-import"
     },
     {
+      "from": "src/worker/reveal.ts",
+      "to": "src/engine/view/visible.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/worker/sessions.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -6797,6 +6963,11 @@
     {
       "from": "tests/config/motion.test.ts",
       "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/motion.test.ts",
+      "to": "src/engine/policy.ts",
       "kind": "import"
     },
     {

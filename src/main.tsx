@@ -17,7 +17,12 @@ ReactDOM.createRoot(root).render(
     <CSPProvider disableStyleElements>
       <TooltipGroup>
         <Toaster windowFocus={platform.window?.onFocusChanged}>
-          <App client={createEngineClient()} platform={platform} limits={policy.limits} />
+          <App
+            client={createEngineClient()}
+            platform={platform}
+            limits={policy.limits}
+            reveal={policy.reveal}
+          />
         </Toaster>
       </TooltipGroup>
     </CSPProvider>

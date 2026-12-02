@@ -107,6 +107,13 @@ export interface Policy {
     /** C7.4 (T8): longest export file name, suffix and collision counter included. */
     readonly maxFileNameChars: number;
   };
+  /** SPEC §5.3, A13: the deliberate, transient reveal of one withheld value. */
+  readonly reveal: {
+    /** ADR-0023: how long a pointer holds a redacted value before it is requested. */
+    readonly holdMs: number;
+    /** ADR-0008, MOTION.md: seconds a revealed value stays shown, paused while hovered or focused. */
+    readonly autoHideSeconds: number;
+  };
 }
 
 /** Path segment rules (SPEC Feature 2, ADR-0005, A11, A19). Patterns are anchored and linear. */
@@ -424,5 +431,11 @@ export const policy: Policy = Object.freeze({
     maxExampleBodyChars: 2_000,
     /** C7.4, no ADR: well under the 255-character limit of common file systems. */
     maxFileNameChars: 100,
+  }),
+  reveal: Object.freeze({
+    /** ADR-0023 (600 ms, the --dur-hold token; tests/config/motion.test.ts keeps them equal). */
+    holdMs: 600,
+    /** The design brief's 10 s, named by ADR-0008 and docs/design/MOTION.md. */
+    autoHideSeconds: 10,
   }),
 });

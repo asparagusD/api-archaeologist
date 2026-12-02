@@ -34,11 +34,12 @@ function controlledClient() {
   return { client, calls, dispose };
 }
 
+const REVEAL = { holdMs: 600, autoHideSeconds: 10 };
 const LIMITS = { fileRefuseBytes: 500_000_000, supportedFileBytes: 100_000_000 };
 
 function setup() {
   const { client, calls, dispose } = controlledClient();
-  render(<App client={client} platform={browserPlatform} limits={LIMITS} />);
+  render(<App client={client} platform={browserPlatform} limits={LIMITS} reveal={REVEAL} />);
   /** A drop anywhere in the window imports (SPEC §6.2), not only on the drop area. */
   const drop = (n = 1) =>
     fireEvent.drop(screen.getByRole("main"), {

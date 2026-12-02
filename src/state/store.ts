@@ -1,7 +1,8 @@
 // The UI session store (ADR-0008, option B): a hand-written external store read through React's
 // useSyncExternalStore. It holds only Safe view-models (I2): the session summary, every endpoint
 // row, filters, sort, selection and a cache of endpoint details. Revealed values never enter it
-// (A13): it has no reveal action, and any reply that is not the expected kind is dropped.
+// (A13): it has no reveal action, only the session's count of reveals, and any reply that is not
+// the expected kind is dropped.
 //
 // Stale replies: every action captures the store's session number; a reply is applied only if
 // that session is still current and, for a detail, if it answers the latest request for that
@@ -89,6 +90,8 @@ export interface StoreState {
   readonly evidence: ReadonlyMap<string, EvidenceState>;
   /** Pages of an endpoint's strata (C9.7a), keyed by `strataKey(endpointId, offset)`. */
   readonly strata: ReadonlyMap<string, StrataState>;
+  /** Values revealed this session, as the worker counts them (C9.7b); never a value. */
+  readonly revealCount: number;
 }
 
 export interface SessionStore {
@@ -108,6 +111,8 @@ export interface SessionStore {
   /** Keeps the page holding find number `find` and gives its index in time order; null when
    *  the endpoint has no such entry or the session changed. */
   jumpToEntry(endpointId: string, find: number): Promise<number | null>;
+  /** Records the worker's reveal count for `session`, if it is still the current one. */
+  countReveal(session: number, count: number): void;
   importFile(file: File): Promise<void>;
   select(endpointId: string | null): void;
   setFilter(patch: Partial<Filters>): void;
@@ -136,6 +141,7 @@ const cleared = (session: number): StoreState => ({
   schemas: new Map(),
   evidence: new Map(),
   strata: new Map(),
+  revealCount: 0,
 });
 
 export function createSessionStore(client: EngineClient, options: StoreOptions = {}): SessionStore {
@@ -315,6 +321,9 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
       if (page.endpointId !== endpointId || page.at === undefined) return null;
       putStrata(strataKey(endpointId, page.offset), { kind: "ready", page });
       return page.at;
+    },
+    countReveal(session, n) {
+      if (current(session) && n > state.revealCount) update({ revealCount: n });
     },
     async importFile(file) {
       const fileName = file.name;

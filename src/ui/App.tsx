@@ -20,7 +20,9 @@ import { ImportView } from "./import/ImportView";
 import { Sidebar } from "./sidebar/Sidebar";
 import { DetailView } from "./detail/DetailView";
 import { NoSelection } from "./detail/NoSelection";
-import { CANCELLED_TEXT, openedText, PHASE_TEXT } from "./importText";
+import { CANCELLED_TEXT, openedText, PHASE_TEXT, revealedText } from "./importText";
+import { RevealContext, type RevealSettings } from "./reveal/RevealContext";
+import { createRevealer } from "./reveal/revealer";
 
 /** A one-off line for the status bar, cleared by the next import. */
 type Notice = "drop-one" | "cancelled" | null;
@@ -29,6 +31,7 @@ function statusLine(
   status: ImportState,
   summary: Parameters<typeof openedText>[0] | null,
   notice: Notice,
+  revealed: number,
 ): string {
   if (notice === "drop-one") return "Drop one file at a time.";
   if (notice === "cancelled") return CANCELLED_TEXT;
@@ -38,7 +41,9 @@ function statusLine(
     case "importing":
       return PHASE_TEXT[status.progress?.phase ?? "read"];
     case "ready":
-      return summary === null ? "No file opened yet." : openedText(summary);
+      return summary === null
+        ? "No file opened yet."
+        : `${openedText(summary)}${revealedText(revealed)}`;
     case "invalid":
     case "failed":
       return "This file could not be opened.";
@@ -50,10 +55,13 @@ export interface AppProps {
   platform: PlatformPort;
   /** The policy's file limits, passed in by main.tsx (the UI imports engine types only). */
   limits: FileLimits;
+  /** The policy's reveal hold and auto-hide times (C9.7b), passed in the same way. */
+  reveal: Pick<RevealSettings, "holdMs" | "autoHideSeconds">;
 }
 
-function App({ client, platform, limits }: AppProps) {
+function App({ client, platform, limits, reveal }: AppProps) {
   const store = useMemo(() => createSessionStore(client), [client]);
+  const revealer = useMemo(() => createRevealer(client, store), [client, store]);
   const session = useSessionState(store);
   const status = session.import;
   const [notice, setNotice] = useState<Notice>(null);
@@ -158,7 +166,7 @@ function App({ client, platform, limits }: AppProps) {
     <Shell
       keyShown={keyShown}
       sidebar={sidebar}
-      status={statusLine(status, session.summary, notice)}
+      status={statusLine(status, session.summary, notice, session.revealCount)}
       titleBar={
         <TitleBar
           captureName={captureName}
@@ -196,19 +204,29 @@ function App({ client, platform, limits }: AppProps) {
           focusOnMount={notice === "cancelled" || failure !== null}
         />
       ) : selectedRow !== null ? (
-        <DetailView
-          row={selectedRow}
-          state={session.details.get(store.detailKey(selectedRow.id)) ?? { kind: "loading" }}
-          largest={ready.entries}
-          onRetry={() => store.select(selectedRow.id)}
-          schemas={session.schemas.get(store.detailKey(selectedRow.id))}
-          evidenceOf={(id) => session.evidence.get(store.evidenceKey(id))}
-          loadSchemas={() => store.loadSchemas(selectedRow.id)}
-          loadEvidence={(id) => store.loadEvidence(id)}
-          strataOf={(offset) => session.strata.get(store.strataKey(selectedRow.id, offset))}
-          loadStrata={(offset) => store.loadStrata(selectedRow.id, offset)}
-          jumpTo={(find) => store.jumpToEntry(selectedRow.id, find)}
-        />
+        <RevealContext.Provider
+          value={{
+            reveal: revealer,
+            holdMs: reveal.holdMs,
+            autoHideSeconds: reveal.autoHideSeconds,
+            epoch: `${String(session.session)}:${selectedRow.id}`,
+            revealCount: session.revealCount,
+          }}
+        >
+          <DetailView
+            row={selectedRow}
+            state={session.details.get(store.detailKey(selectedRow.id)) ?? { kind: "loading" }}
+            largest={ready.entries}
+            onRetry={() => store.select(selectedRow.id)}
+            schemas={session.schemas.get(store.detailKey(selectedRow.id))}
+            evidenceOf={(id) => session.evidence.get(store.evidenceKey(id))}
+            loadSchemas={() => store.loadSchemas(selectedRow.id)}
+            loadEvidence={(id) => store.loadEvidence(id)}
+            strataOf={(offset) => session.strata.get(store.strataKey(selectedRow.id, offset))}
+            loadStrata={(offset) => store.loadStrata(selectedRow.id, offset)}
+            jumpTo={(find) => store.jumpToEntry(selectedRow.id, find)}
+          />
+        </RevealContext.Provider>
       ) : (
         <div className="app-page">
           {allRows !== null && allRows.length > 0 ? (

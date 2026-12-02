@@ -5,6 +5,7 @@
 // exactly one JSON value returns null, and the caller shows the captured text unchanged. A
 // string that is exactly the redaction placeholder is marked withheld; in plain text every
 // "[REDACTED]" is. Control and bidirectional characters become a visible mark (U+FFFD).
+import type { FieldRef } from "../../engine/view/types";
 import { displayName } from "../importText";
 
 export type TokenKind =
@@ -13,6 +14,8 @@ export type TokenKind =
 export interface Token {
   readonly kind: TokenKind;
   readonly text: string;
+  /** A withheld header value's place in its entry, so it can offer a reveal (C9.7b). */
+  readonly reveal?: { readonly entryId: number; readonly field: FieldRef };
 }
 
 export interface Line {

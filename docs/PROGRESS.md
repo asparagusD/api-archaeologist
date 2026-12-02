@@ -546,12 +546,19 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     no-schema state with its reason and See the bodies, and the JSON Schema of the tree with Copy
     (safe-to-cut 4 kept: the chunk is within its time). The JSON Schema view is projected from
     the tree in the UI; the export's own schema adds x-archaeologist notes.
-- [ ] C9.7 evidence + reveal
+- [x] C9.7 evidence + reveal
   - C9.7a: Evidence tab: the endpoint's requests as strata newest first (find number, the HAR's
     own clock as written, status, HAR time, redacted path), paged by view.maxEntryIdsPerView
     through a new `strata` request so any endpoint stays reachable; Jump to a find number; the
     selected entry's redacted request and response; original paths and the endpoint's
     diagnostics (first 6, then Show all). Rows are named Observed once, the grouping by its claim.
+  - C9.7b: Reveal original value on every withheld header value and observed parameter value
+    the worker names a field for: a pointer hold of policy.reveal.holdMs with a ring, or Enter
+    or Space and a confirm step; the value only in that component's state; hidden after
+    policy.reveal.autoHideSeconds (paused while hovered or focused), on Hide, window blur, a
+    hidden page, endpoint, session or tab change. The status line counts this session's
+    reveals. The cover wipe is C10.4; body values (JSON, form) carry no field reference and
+    stay bars without a reveal (owner C9.9 with the worker's field list).
 - [ ] C9.8 export dialog
 - [ ] C9.9 states
 

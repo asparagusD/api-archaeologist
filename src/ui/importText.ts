@@ -182,3 +182,8 @@ export function errorText(
 export function openedText(s: { entries: number; kept: number; skipped: number }): string {
   return `Opened: ${plural(s.entries, "entry", "entries")}, ${count(s.kept)} kept, ${count(s.skipped)} skipped.`;
 }
+
+/** The status line's reveal count (C9.7b): nothing until a value has been revealed. */
+export function revealedText(n: number): string {
+  return n === 0 ? "" : ` ${plural(n, "value", "values")} revealed this session.`;
+}

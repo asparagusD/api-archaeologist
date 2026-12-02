@@ -15,6 +15,7 @@
 @import "../ui/body/body.css";
 @import "../ui/schema/schema.css";
 @import "../ui/evidence/evidence.css";
+@import "../ui/reveal/reveal.css";
 /* Last, so a grammar frame always wins over a component border. */
 @import "../ui/primitives/grammar.css";
 

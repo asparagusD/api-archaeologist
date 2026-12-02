@@ -6,6 +6,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Withheld } from "../primitives/Evidence";
+import { RevealValue } from "../reveal/RevealValue";
 import { count } from "../detail/overviewText";
 import type { Line, Token } from "./jsonLines";
 
@@ -15,7 +16,12 @@ const LINE_HEIGHT_FALLBACK = 20;
 const LINE_CHARS = 4_000;
 
 function TokenSpan({ t }: { t: Token }) {
-  if (t.kind === "withheld") return <Withheld size="code" />;
+  if (t.kind === "withheld")
+    return t.reveal === undefined ? (
+      <Withheld size="code" />
+    ) : (
+      <RevealValue entryId={t.reveal.entryId} field={t.reveal.field} size="code" />
+    );
   return <span className={`tk tk-${t.kind}`}>{t.text}</span>;
 }
 

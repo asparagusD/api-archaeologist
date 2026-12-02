@@ -4,6 +4,7 @@
 // `all`; hover motion is gated to fine pointers; only src/motion calls element.animate.
 import { describe, expect, it } from "vitest";
 import { DISTANCE, DURATION, EASE, SCALE_ENTER, STAGGER_ROW_MS } from "../../src/motion/tokens";
+import { policy } from "../../src/engine/policy";
 import { listFiles, readText } from "./read";
 
 const TOKENS = readText("src/styles/tokens.css");
@@ -91,4 +92,8 @@ it("only src/motion calls element.animate", () => {
     (f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("src/motion/"),
   );
   for (const f of outside) expect(readText(f), f).not.toMatch(/\.animate\(/);
+});
+
+it("the reveal hold in the policy is the --dur-hold token (C9.7b, ADR-0023)", () => {
+  expect(policy.reveal.holdMs).toBe(DURATION.hold);
 });

@@ -1,11 +1,13 @@
 // Observed values of one parameter or header (C9.5): the first three, then "and m more" expands
 // the rest in place and becomes "show fewer" (focus stays on it); values beyond the engine's cap were never sent and are only counted. A
-// withheld value is the Withheld component (hatch and [REDACTED]) and nothing else; its original
-// is never here (the reveal is C9.7). Long values truncate by CSS and keep the whole text in the
+// withheld value is the Withheld component (hatch and [REDACTED]); where the worker names its
+// field, it offers "Reveal original value" (C9.7b), whose original lives only in that
+// component. Long values truncate by CSS and keep the whole text in the
 // DOM and in a title. Every value is Safe text, rendered as text.
 import { useId, useState } from "react";
 import type { ValueView } from "../../engine/view/types";
 import { Withheld } from "../primitives/Evidence";
+import { RevealValue } from "../reveal/RevealValue";
 import { count } from "./overviewText";
 
 const FIRST = 3;
@@ -21,7 +23,11 @@ export function ValuesCell({ values, more }: { values: readonly ValueView[]; mor
       {shown.map((v, i) => (
         <span key={`${String(i)}:${v.text}`} className="value">
           {v.redacted ? (
-            <Withheld />
+            v.reveal === undefined ? (
+              <Withheld />
+            ) : (
+              <RevealValue entryId={v.reveal.entryId} field={v.reveal.field} size="inline" />
+            )
           ) : (
             <span className="value-text" title={v.text}>
               {v.text}
