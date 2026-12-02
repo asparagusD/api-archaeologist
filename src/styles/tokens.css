@@ -131,6 +131,7 @@
   --size-progress: 8px;
   --size-progress-mini: 22px;
   --size-icon: 14px; /* icon grid */
+  --size-mark: 16px; /* app mark in the title bar (handoff D01: drawn on a 16 px grid) */
   --size-check: 14px;
   --size-switch-w: 30px;
   --size-switch-h: 16px;

@@ -140,12 +140,10 @@
   gap: var(--sp-4);
 }
 .app-mark {
-  width: var(--size-icon);
-  height: var(--size-icon);
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: var(--line-width);
-  stroke-linecap: square;
+  flex: none;
+  width: var(--size-mark);
+  height: var(--size-mark);
+  fill: var(--ink);
 }
 .titlebar-appname {
   margin: 0;

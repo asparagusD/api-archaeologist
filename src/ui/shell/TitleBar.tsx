@@ -94,11 +94,19 @@ export function TitleBar(p: TitleBarProps) {
   );
 }
 
-/** The app mark (handoff S07, D01): a stepped section, 1 px strokes, drawn on the 14 px grid. */
+/** The app mark (handoff D01 "Section mark"): a square section through stepped strata, drawn
+ *  pixel for pixel from the 16 px grid: a 1 px frame, a stratum boundary with a step, a cut,
+ *  and a filled base layer with a raised block. Solid only: the grammar is never ornament. */
 export function AppMark() {
   return (
-    <svg className="app-mark" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
-      <path d="M1.5 3.5 H12.5 V11.5 H1.5 Z M1.5 6.5 H5.5 V8.5 H9.5 V11.5" />
+    <svg
+      className="app-mark"
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M0 0H16V1H0Z M0 0H1V16H0Z M15 0H16V10H15Z M1 6H7V7H1Z M6 6H7V10H6Z M6 9H15V10H6Z M9 11H16V12H9Z M0 12H16V16H0Z" />
     </svg>
   );
 }
