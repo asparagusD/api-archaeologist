@@ -120,6 +120,8 @@
 }
 
 /* ---------- Toast: a printed slip, bottom left ---------- */
+/* No outline override: Base UI focuses this region from its landmark shortcut (F6), and the
+   global :focus-visible ring must show where focus went. */
 .toast-viewport {
   position: fixed;
   left: var(--sp-6);
@@ -127,7 +129,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
-  outline: none;
 }
 .toast {
   display: inline-flex;
