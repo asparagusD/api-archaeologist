@@ -45,6 +45,19 @@ describe("policy", () => {
     expect(Object.isFrozen(policy.bodies)).toBe(true);
   });
 
+  it("holds the C7.1 export rows (SPEC F8)", () => {
+    expect(policy.export).toEqual({
+      findNumbersPerClaim: 20,
+      placeholderVersion: "0.0.0-observed",
+      maxOriginalPathsListed: 20,
+      maxValuesPerParameter: 5,
+      maxValueChars: 80,
+      maxExampleBodyChars: 2_000,
+      maxFileNameChars: 100,
+    });
+    expect(Object.isFrozen(policy.export)).toBe(true);
+  });
+
   it("is frozen at every level, so no code can change a threshold at run time", () => {
     expect(Object.isFrozen(policy)).toBe(true);
     expect(Object.isFrozen(policy.limits)).toBe(true);

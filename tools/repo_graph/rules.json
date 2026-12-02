@@ -50,6 +50,12 @@
       "to": ["pkg:ajv", "pkg:ajv-*"]
     },
     {
+      "id": "openapi-validator-tests-only",
+      "description": "The OpenAPI validator (@seriousme/openapi-schema-validator) runs on Ajv and reads files with node:fs: it is a dev dependency used only from tests/; nothing in src/, its test files included, imports it (ADR-0021).",
+      "from": ["src/**"],
+      "to": ["pkg:@seriousme/openapi-schema-validator"]
+    },
+    {
       "id": "src-code-never-imports-tests",
       "description": "Shipped code in src/ imports nothing from tests/, so a test-only dependency (Ajv, ADR-0018) cannot reach the bundle through a helper; src test files may use tests/ fixtures.",
       "from": ["src/**"],

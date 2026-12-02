@@ -3,6 +3,7 @@
 // its open requests as `superseded`, and drops any reply whose session or request is not current.
 import type { FieldRef, SessionView } from "../engine/view/types";
 import type { ReadErrorKind } from "../engine/har/readCapture";
+import type { ExportOptions } from "../engine/export/bundle";
 import type { Diagnostic } from "../engine/model/diagnostic";
 import {
   isWorkerResponse,
@@ -35,7 +36,7 @@ export type WorkerFactory = () => WorkerLike;
 export type ViewReply =
   | Extract<
       WorkerResponse,
-      { type: "rows" | "detail" | "evidence" | "schemas" | "revealed" | "refused" }
+      { type: "rows" | "detail" | "evidence" | "schemas" | "revealed" | "exported" | "refused" }
     >
   | { type: "superseded" | "no-session" | "failed" };
 
@@ -46,6 +47,8 @@ export interface EngineClient {
   evidence(entryId: number): Promise<ViewReply>;
   schemas(endpointId: string): Promise<ViewReply>;
   reveal(entryId: number, field: FieldRef): Promise<ViewReply>;
+  /** The export bundle for these options (C7.4): files and a value-free report. */
+  exportFiles(options: ExportOptions): Promise<ViewReply>;
   dispose(): void;
 }
 
@@ -177,6 +180,7 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
     evidence: (entryId) => ask({ type: "evidence", entryId } as never),
     schemas: (endpointId) => ask({ type: "schemas", endpointId } as never),
     reveal: (entryId, field) => ask({ type: "reveal", entryId, field } as never),
+    exportFiles: (options) => ask({ type: "export", options } as never),
     dispose: endCurrent,
   };
 }

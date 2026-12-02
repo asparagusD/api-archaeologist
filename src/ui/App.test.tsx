@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { group } from "../../tests/support/viewModels.ts";
-import type { SessionSummary } from "../engine/view/types";
+import { group, safeText } from "../../tests/support/viewModels.ts";
+import type { SessionView } from "../engine/view/types";
 import { browserPlatform } from "../platform/browser";
 import type { EngineClient, ImportOutcome } from "../worker/client";
 import type { Progress } from "../worker/protocol";
@@ -20,6 +20,7 @@ function controlledClient() {
     schemas: () => Promise.resolve({ type: "no-session" }),
     evidence: () => Promise.resolve({ type: "no-session" }),
     reveal: () => Promise.resolve({ type: "no-session" }),
+    exportFiles: () => Promise.resolve({ type: "no-session" }),
     dispose: () => undefined,
   };
   return { client, calls };
@@ -42,7 +43,7 @@ function setup() {
   return { drop, settle, report };
 }
 
-const ready = (summary: Partial<SessionSummary> = {}): ImportOutcome => ({
+const ready = (summary: Partial<SessionView> = {}): ImportOutcome => ({
   kind: "ready",
   summary: {
     entries: 1,
@@ -283,5 +284,19 @@ describe("import screen", () => {
     const { drop } = setup();
     drop(2);
     expect(status()).toBe("Drop one file at a time.");
+  });
+});
+
+describe("export (C7.4)", () => {
+  it("offers the export screen after an import with endpoints, and not before", async () => {
+    const { drop, settle } = setup();
+    expect(screen.queryByRole("heading", { name: "Export" })).toBeNull();
+    drop();
+    await settle(ready({ endpoints: 0 }));
+    expect(screen.queryByRole("heading", { name: "Export" })).toBeNull();
+    drop();
+    await settle(ready({ endpoints: 2, origins: [safeText("https://a.test:443")] }));
+    expect(screen.getByRole("heading", { name: "Export" })).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "https://a.test:443" })).toBeTruthy();
   });
 });

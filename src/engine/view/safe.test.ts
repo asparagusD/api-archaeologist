@@ -41,6 +41,8 @@ describe("escaping (T9)", () => {
     const text = `a\u202Eb\u0007c\u200Bd\u2066e\nf`;
     expect(visible(text)).toBe("a\\u{202e}b\\u{7}c\\u{200b}d\\u{2066}e\\u{a}f");
     expect(safeToken(text, new ViewContext(), "url")).toBe(visible(text));
+    // Unicode line and paragraph separators: line breaks to YAML 1.1 readers and to some viewers.
+    expect(visible("a\u2028b\u2029c\u0085d")).toBe("a\\u{2028}b\\u{2029}c\\u{85}d");
     expect(safeUrl(`/users/txt\u202E.exe`, O, new ViewContext())).toBe("/users/txt\\u{202e}.exe");
   });
 });

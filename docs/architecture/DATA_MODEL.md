@@ -329,8 +329,8 @@ type WorkerRequest = Envelope & (
   | { type: "originals"; endpointId: EndpointId; offset: number }   // paging (G0 review)
   | { type: "search"; text: string }                // app input, not capture text; matches originals
   | { type: "reveal"; valueId: ValueId }
-  | { type: "export"; origin: SafeText; formats: ("openapi-json" | "openapi-yaml" | "markdown")[];
-      includeObservedValues: boolean; includeOriginals: boolean; includeHidden: boolean });
+  | { type: "export"; options: { origins?: string[]; formats: ExportFormat[];   // C7.4
+      includeObservedValues?: boolean; includeHidden?: boolean } });          // origins: session keys
 
 type WorkerResponse = Envelope & (
   | { type: "progress"; phase: Phase; done: number; total: number | null }
@@ -358,21 +358,27 @@ summarised); `total` is `null` where no honest total exists, and the UI then sho
 indeterminate state (evidence-integrity rule 9). There is no cancel message: a new import
 terminates the worker. The UI store applies a reply only if its `sessionId` is current and its
 `requestId` is the latest for that request type and target; `revealed` goes to the reveal
-component's local state, never to the store (ADR-0008). `includeOriginals` is rejected unless `includeObservedValues` is set
-(A7) and resets after every export (§5.3).
+component's local state, never to the store (ADR-0008). `includeObservedValues` resets after every
+export (A7). The §5.3 originals option (rejected unless observed values are on, reset after every
+export) is not offered yet (C9.8); the validator rejects any unknown option key, so it cannot be
+sent before it exists. An `exported` reply is checked exactly: file names in the portable
+alphabet, fixed media types and formats, report rules and endpoint ids by pattern (C7.4).
 
 ## Export bundle
 
 ```ts
-interface ExportBundle {
-  files: { name: string; mediaType: string; text: ExportText }[];   // app-chosen names only
+interface ExportBundle {                                    // C7.4, src/engine/export/bundle.ts
+  files: { name: string; mediaType: string; format: ExportFormat; origin: SafeText; text: ExportText }[];
   report: {
-    redacted: { location: string; name: SafeText; rule: string; count: number }[];  // ADR-0007
-    omitted: { what: "hidden-class" | "observed-values" | "no-response" | "binary-body"; count: number }[];
+    endpoints: number;                                      // written, all origins
+    origins: { origin: SafeText; endpoints: number; omitted: { what: OmittedReason; count: number }[] }[];
+    redacted: { location: string; rule: string; count: number }[];  // ADR-0007, this export only
+    omitted: { what: OmittedReason | "observed-values"; count: number }[];
     sampled: { endpointId: EndpointId; used: number; observed: number }[];
-    options: { includeObservedValues: boolean; includeOriginals: boolean; includeHidden: boolean };
+    options: { formats: ExportFormat[]; includeObservedValues: boolean; includeHidden: boolean };
   };
 }
+// OmittedReason: hidden-class | no-response | status-unknown | unsupported-method | path-key-collision
 ```
 
 `ExportText` is a brand produced only by the JSON, YAML and Markdown encoders (untrusted-input

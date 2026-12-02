@@ -3,7 +3,9 @@
 // summarize builds one body's summary with an explicit stack (no recursion over capture data);
 // merge combines two summaries; empty() is its neutral element. merge is commutative and
 // associative, so the fold does not depend on sample order (tests/property/summary.test.ts):
-// counts add, find numbers are sorted unions, property maps are kept sorted by name.
+// counts add, find numbers are sorted unions, property maps are kept sorted by name. Each kind
+// keeps the find numbers of the bodies that had it (scalarBodies, object and array bodies), so
+// a oneOf branch can name its own bodies (C7.5 traceability).
 // Limits (policy.schema): values deeper than maxDepth are counted in `deep` and not examined;
 // maxArrayElements elements are examined per array (`partial` counts the arrays cut); an object
 // keeps the maxProperties names that sort first by UTF-16 code unit, so the kept names and their
@@ -46,6 +48,8 @@ export interface ObjectSummary {
 
 export interface ArraySummary {
   readonly count: number;
+  /** Distinct find numbers the arrays came from. */
+  readonly bodies: readonly EntryId[];
   readonly empty: number;
   /** Arrays longer than maxArrayElements: only their first elements were examined. */
   readonly partial: number;
@@ -58,14 +62,32 @@ export interface TypeSummary {
   readonly samples: number;
   readonly entryIds: readonly EntryId[];
   readonly counts: ScalarCounts;
+  /** Per scalar kind, the distinct find numbers of the bodies that had it (empty when count 0). */
+  readonly scalarBodies: ScalarBodies;
   /** Values beyond maxDepth, not examined. */
   readonly deep: number;
   readonly object?: ObjectSummary;
   readonly array?: ArraySummary;
 }
 
+export type ScalarBodies = { readonly [K in keyof ScalarCounts]: readonly EntryId[] };
+
 const ZERO: ScalarCounts = Object.freeze({ null: 0, boolean: 0, integer: 0, number: 0, string: 0 });
-const EMPTY: TypeSummary = Object.freeze({ samples: 0, entryIds: [], counts: ZERO, deep: 0 });
+const KINDS = Object.keys(ZERO) as (keyof ScalarCounts)[];
+const NO_BODIES: ScalarBodies = Object.freeze({
+  null: [],
+  boolean: [],
+  integer: [],
+  number: [],
+  string: [],
+});
+const EMPTY: TypeSummary = Object.freeze({
+  samples: 0,
+  entryIds: [],
+  counts: ZERO,
+  scalarBodies: NO_BODIES,
+  deep: 0,
+});
 
 export const empty = (): TypeSummary => EMPTY;
 
@@ -113,6 +135,9 @@ function freeze(b: Builder, id: EntryId, limits: SummaryLimits): TypeSummary {
     samples: b.samples,
     entryIds: ids,
     counts: { ...b.counts },
+    scalarBodies: Object.fromEntries(
+      KINDS.map((k) => [k, b.counts[k] > 0 ? ids : []]),
+    ) as unknown as ScalarBodies,
     deep: b.deep,
     ...(object === undefined ? {} : { object }),
     ...(a === undefined
@@ -120,6 +145,7 @@ function freeze(b: Builder, id: EntryId, limits: SummaryLimits): TypeSummary {
       : {
           array: {
             count: a.count,
+            bodies: ids,
             empty: a.empty,
             partial: a.partial,
             ...(a.items === undefined ? {} : { items: freeze(a.items, id, limits) }),
@@ -230,6 +256,7 @@ function mergeArrays(a: ArraySummary, b: ArraySummary, limits: SummaryLimits): A
         : merge(a.items, b.items, limits);
   return {
     count: a.count + b.count,
+    bodies: unionIds(a.bodies, b.bodies),
     empty: a.empty + b.empty,
     partial: a.partial + b.partial,
     ...(items === undefined ? {} : { items }),
@@ -268,6 +295,9 @@ export function merge(
       number: c.number + d.number,
       string: c.string + d.string,
     },
+    scalarBodies: Object.fromEntries(
+      KINDS.map((k) => [k, unionIds(a.scalarBodies[k], b.scalarBodies[k])]),
+    ) as unknown as ScalarBodies,
     deep: a.deep + b.deep,
     ...(object === undefined ? {} : { object }),
     ...(array === undefined ? {} : { array }),

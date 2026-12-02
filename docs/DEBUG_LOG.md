@@ -230,3 +230,63 @@ Template:
   Commit: C6.3b.
 - Recognize it next time: C7's OpenAPI validator meets the same names; a "valid" result for a
   `__proto__` property proves nothing with Ajv.
+## 2026-12-02 · C7.3a · Pipe-count property failed on a row with an astral character
+- Reproduce: `npm run verify` (test step), then `npx vitest run src/engine/export/encode.test.ts`
+  (fails about one run in five); counterexample cells `["\u{10000}", "\\", ""]`; expected 4
+  splitting pipes in the row, the helper counted 3.
+- Layer: test helper, not the encoder: the row text was correct (every content pipe escaped, cells
+  space-padded).
+- Hypotheses: (1) the helper mixes code-point positions (`[...row]`) with code-unit indexing
+  (`row[i - 1]`): confirmed by a probe test, the old helper gave 3 and a code-unit walk 4.
+  Not needed: (2) the encoder leaves a pipe unescaped, (3) a backslash at a cell end escapes
+  the separator.
+- Root cause: after a surrogate pair, the look-back read the character one position too early.
+- Fix: `splitting` walks UTF-16 code units; a regression test pins the counterexample. Commit:
+  C7.3a.
+- Recognize it next time: never index a string with positions from `[...str]` or `for...of`.
+## 2026-12-02 · C7.5 · oneOf branches carried no find numbers
+- Reproduce: `npx vitest run tests/contract/traceability.test.ts` on the new mixed-types fixture;
+  7 problems such as `responses[200][application/json].schema.properties["v"].oneOf[0]:
+  observations without find numbers`. Expected every schema node to name the bodies it rests on.
+- Layer: engine (`src/engine/schema/emit.ts`, `summary.ts`), not the export: the OpenAPI builder
+  copies each node's provenance as it is. A first run had also flagged observedHeaders; that was
+  the test reading nested evidence where it is inline, fixed in the test.
+- Hypotheses: (1) `branch()` gives scalar and array kinds an empty id list because the summary
+  keeps bodies only per node and per object: confirmed by reading `branch()` (`ids` stays `[]`
+  except for objects) and by two new emit tests failing. Not needed: (2) the export drops ids,
+  (3) the find-number cap empties short lists.
+- Root cause: TypeSummary counted values per scalar kind but did not record which bodies had them.
+- Fix: TypeSummary.scalarBodies and ArraySummary.bodies (sorted unions in merge, so the merge laws
+  hold); a branch uses its kind's bodies, `number` the union of integer and number. Commit: the
+  fix(schema) commit before C7.5.
+- Recognize it next time: an inference that names a count must name the samples behind that count,
+  not the samples of its parent.
+## 2026-12-02 · C7.G · An empty schema exported for a body that never parsed
+- Reproduce: `npm run analyze -- tests/fixtures/hostile.har --out <folder>`; the 5,000-deep JSON
+  request body appeared as `"schema": {}` with x-archaeologist "0 of 0 samples", and the Markdown
+  said "Inferred schema (0 of 0 samples, Uncertain)". Expected: no schema, and the reason.
+- Layer: engine (`src/engine/schema/endpointSchemas.ts` buildGroup); the exporters printed the
+  group as it came.
+- Hypotheses: (1) a JSON group whose chosen bodies all fail to parse is still marked inferred and
+  emits the summary of zero samples: confirmed (`parsed: 0`, `state: "inferred"`, schema `{}`;
+  a failing endpointSchemas test). Not needed: (2) the export drops a note, (3) classifyBody calls
+  a too-deep body json (it does, by its text; parsing is where depth is checked).
+- Root cause: buildGroup emitted a schema whatever the number of parsed bodies.
+- Fix: with no parsed body the group is unavailable with the note "no body could be parsed" and
+  keeps its sampled counts; OpenAPI lists the media type without a schema and with the note; the
+  Markdown says no body could be parsed; the worker validator accepts the new note. Partial
+  parses still infer from the parsed bodies. Commit: the fix(schema) commit in C7.G.
+- Recognize it next time: a claim with zero samples is not Uncertain, it is absent.
+## 2026-12-02 · C7 close · File-name trim was quadratic on long dash runs
+- Reproduce: the C7 self-review timed `"a" + "-".repeat(n) + "b"` through the trim regex
+  `/^[-.]+|[-.]+$/g`: 10,000 → 57 ms, 40,000 → 908 ms, 160,000 → 14.3 s. A new test with a
+  1.2-million-character hostile host hung `npx vitest run src/engine/export/fileName.test.ts`
+  until the 120 s timeout killed it.
+- Layer: engine (`src/engine/export/fileName.ts`), reached from any export of such a host.
+- Hypotheses: (1) the unanchored `[-.]+$` alternative restarts at every position of a long run
+  and rescans it to the end: confirmed by the timings growing four times faster than n. Not
+  needed: (2) the run-collapsing replace (one pass per run), (3) the device-name test (anchored).
+- Root cause: a backtracking regex on unbounded capture-derived text (untrusted-input rule 5).
+- Fix: trim by walking in from both ends; the test now runs in milliseconds. A search of src/ for
+  other unanchored run-at-end regexes found none. Commit: the fix(export) commit at the C7 close.
+- Recognize it next time: `X+$` without `^` on input whose length the capture controls.

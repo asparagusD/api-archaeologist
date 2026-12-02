@@ -1,11 +1,11 @@
 // Configuration tests for the desktop shell's dependencies: Cargo.toml dependency sections equal
-// an allow-list, and no Tauri plugin (shell, HTTP, opener or any other) is declared or initialised
-// on either side (THREAT_MODEL T12, T14; ADR-0002).
+// an allow-list; the dialog plugin is the only Tauri plugin, initialised in Rust only, with no
+// JavaScript package and no webview permission (THREAT_MODEL T12, T14; ADR-0002, C7.4).
 import { describe, expect, it } from "vitest";
-import { readJson, readText } from "./read";
+import { listDir, readJson, readText } from "./read";
 
 const CARGO_ALLOWED: Record<string, string[]> = {
-  dependencies: ["tauri"],
+  dependencies: ["tauri", "tauri-plugin-dialog"],
   "build-dependencies": ["tauri-build"],
 };
 
@@ -47,8 +47,10 @@ describe("Cargo.toml", () => {
 });
 
 describe("Tauri plugins", () => {
-  it("are not initialised in the shell", () => {
-    expect(readText("src-tauri/src/lib.rs")).not.toMatch(/\.plugin\s*\(|tauri_plugin_/);
+  it("are only the dialog plugin, initialised in the shell for save_export", () => {
+    const lib = readText("src-tauri/src/lib.rs");
+    expect(lib.match(/\.plugin\s*\([^)]*\)/g)).toEqual([".plugin(tauri_plugin_dialog::init()"]);
+    expect([...new Set(lib.match(/tauri_plugin_[a-z_]+/g))]).toEqual(["tauri_plugin_dialog"]);
   });
 
   it("are not installed on the JavaScript side", () => {
@@ -58,5 +60,44 @@ describe("Tauri plugins", () => {
       ...Object.keys(pkg.devDependencies ?? {}),
     ];
     expect(names.filter((n) => /^@tauri-apps\/plugin-|tauri-plugin/.test(n))).toEqual([]);
+  });
+});
+
+/** Runtime npm dependencies, exact versions and licences (constraint 8); ADR-0020 adds yaml. */
+const NPM_RUNTIME: Record<string, { version: string; license: string }> = {
+  "@tauri-apps/api": { version: "2.12.5", license: "Apache-2.0 OR MIT" },
+  react: { version: "19.3.1", license: "MIT" },
+  "react-dom": { version: "19.3.1", license: "MIT" },
+  yaml: { version: "2.9.1", license: "ISC" },
+};
+
+describe("package.json runtime dependencies", () => {
+  const pkg = readJson("package.json") as Record<string, Record<string, string> | undefined>;
+
+  it("equal the allow-list, pinned exactly, with the recorded licences", () => {
+    const want = Object.fromEntries(Object.entries(NPM_RUNTIME).map(([n, d]) => [n, d.version]));
+    expect(pkg.dependencies).toEqual(want);
+    for (const [name, d] of Object.entries(NPM_RUNTIME)) {
+      const installed = readJson(`node_modules/${name}/package.json`) as Record<string, string>;
+      expect(installed.license, name).toBe(d.license);
+    }
+  });
+
+  it("keep the OpenAPI validator a dev dependency (ADR-0021)", () => {
+    expect(pkg.devDependencies?.["@seriousme/openapi-schema-validator"]).toBe("2.12.0");
+  });
+
+  it("ship a yaml browser build without eval or new Function (constraint 3, ADR-0020)", () => {
+    const files: string[] = [];
+    const walk = (rel: string) => {
+      for (const f of listDir(rel)) {
+        const p = `${rel}/${f}`;
+        if (p.endsWith(".js")) files.push(p);
+        else if (!f.includes(".")) walk(p);
+      }
+    };
+    walk("node_modules/yaml/browser");
+    expect(files.length).toBeGreaterThan(10);
+    for (const f of files) expect(readText(f), f).not.toMatch(/new Function|\beval\s*\(/);
   });
 });

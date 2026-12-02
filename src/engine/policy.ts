@@ -89,6 +89,22 @@ export interface Policy {
     /** C6.4: schema tree nodes per body group in the schema view; the rest are counted. */
     readonly maxSchemaNodes: number;
   };
+  readonly export: {
+    /** C7.1: find numbers listed per claim in an export; the omitted rest is counted. */
+    readonly findNumbersPerClaim: number;
+    /** SPEC F8: `info.version`, a placeholder that names no version of the API. */
+    readonly placeholderVersion: string;
+    /** C7.3 (A7): original paths listed per endpoint in Markdown; the rest are counted. */
+    readonly maxOriginalPathsListed: number;
+    /** C7.3 (A7): observed values shown per parameter when the option is on; the rest counted. */
+    readonly maxValuesPerParameter: number;
+    /** C7.3 (A7): characters kept of one observed value; longer values are marked truncated. */
+    readonly maxValueChars: number;
+    /** C7.3 (A7): characters kept of one example body; longer bodies are marked truncated. */
+    readonly maxExampleBodyChars: number;
+    /** C7.4 (T8): longest export file name, suffix and collision counter included. */
+    readonly maxFileNameChars: number;
+  };
 }
 
 /** Path segment rules (SPEC Feature 2, ADR-0005, A11, A19). Patterns are anchored and linear. */
@@ -149,7 +165,7 @@ export interface ClassifyPolicy {
 const list = <T>(items: T[]): readonly T[] => Object.freeze(items);
 
 export const policy: Policy = Object.freeze({
-  version: "0.17.0",
+  version: "0.20.0",
   limits: Object.freeze({
     /** ADR-0003 (SPEC §5.4): larger files are refused unread, naming the limit. */
     fileRefuseBytes: 500_000_000,
@@ -391,5 +407,18 @@ export const policy: Policy = Object.freeze({
     maxEntryIdsPerView: 500,
     /** C6.4, no ADR (message size only; omitted nodes are counted and the schema is unchanged). */
     maxSchemaNodes: 2_000,
+  }),
+  export: Object.freeze({
+    /** C7.1, no ADR (file size only; the count of every claim stays exact). */
+    findNumbersPerClaim: 20,
+    /** SPEC F8 example value; info.description says it is not the API version. */
+    placeholderVersion: "0.0.0-observed",
+    /** C7.3, no ADR (file size and readability only; every count stays exact). */
+    maxOriginalPathsListed: 20,
+    maxValuesPerParameter: 5,
+    maxValueChars: 80,
+    maxExampleBodyChars: 2_000,
+    /** C7.4, no ADR: well under the 255-character limit of common file systems. */
+    maxFileNameChars: 100,
   }),
 });

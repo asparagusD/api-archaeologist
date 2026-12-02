@@ -11,6 +11,8 @@ skills-lock.json
 .claude/
 .playwright-mcp/
 design/
+# Golden exports are the encoders' exact bytes (C7.5); only npm run golden:update writes them.
+tests/golden/out/
 
 # Prose is wrapped by hand at 100 columns; Prettier would re-align tables in reviewed docs.
 *.md

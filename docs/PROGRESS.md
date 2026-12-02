@@ -350,12 +350,88 @@ scratchpad and deleted test copies, not committed):
 Time: planned — / actual —
 Gate: G5
 
-- [ ] C7.1 OpenAPI builder
-- [ ] C7.2 JSON + YAML + validation
-- [ ] C7.3 Markdown
-- [ ] C7.4 export port + options
-- [ ] C7.5 golden tests
-- [ ] C7.G gate G5
+- [x] C7.1 OpenAPI builder (a: `export/openapi.ts` frame, servers, paths, path parameters,
+  observed responses, `export/evidence.ts` x-archaeologist, omitted counts; b: `export/openapiParts.ts`
+  query and application-header parameters, A22 observedHeaders, request bodies, response content
+  and schemas)
+- [x] C7.2 JSON + YAML + validation (a: ADR-0021, validator dev-only with its graph rule; b:
+  `export/serialize.ts`, ADR-0020 yaml 2.9.1, every fixture validates in both formats, U+2028/2029
+  escaped by `visible()`, npm runtime allow-list with licences)
+- [x] C7.3 Markdown (a: `export/encode.ts` Markdown encoders; b: `export/markdown.ts`, generated
+  from the OpenAPI documents, type-skeleton examples, values only with the A7 option)
+- [x] C7.4 export port + options (a: `export/bundle.ts`, `export/fileName.ts`, export canary suite;
+  b: worker `export` request, platform adapters, Rust `save_export` with `allow-save-export` only,
+  plain export screen; browser and desktop checks against the engine bundle)
+- [x] C7.5 golden tests (fixtures two-origins and mixed-types, `tests/golden/out/` for four fixtures,
+  `npm run golden:update` with a readable diff, traceability test, `analyze --out`; the
+  traceability test found oneOf branches without find numbers, fixed first)
+- [x] C7.G gate G5
+
+G5: PASS (2026-12-02), against the C7.G checklist (checks run on `9b12849`; a throwaway
+measurement script in the scratchpad, not committed). One defect was found during the gate and
+fixed before the verdict: a JSON body that never parsed (hostile, 5,000 deep) was exported as
+schema `{}` "inferred from 0 of 0 samples"; now no schema and "no body could be parsed"
+(`9b12849`, DEBUG_LOG). C7.5 had already fixed oneOf branches without find numbers (`c75533e`).
+
+- Validity: every fixture (8), every option combination (observed values and hidden classes on
+  and off): 112 of 112 OpenAPI documents valid as 3.1 (`@seriousme/openapi-schema-validator`),
+  56 JSON and 56 YAML; YAML parses to an object deep-equal to the JSON in every case
+  (`tests/contract/openapiValid.test.ts`, 18 tests, every Schema Object also compiled strictly).
+- Traceability 100%: `tests/contract/traceability.test.ts` (16 runs: 8 fixtures, hidden on and
+  off) finds no operation, status, parameter, observed header, body or schema node without
+  x-archaeologist, no find number naming an entry that does not show the item, and exported
+  operations equal to the candidates that should be exported. Measured: 1,104 evidence items,
+  1,548 find numbers, 0 pointing at a missing entry.
+- SPEC F8 "do not invent" rules → tests (`src/engine/export/openapi.test.ts` unless named):
+
+  | Rule | Test |
+  |---|---|
+  | Only observed hosts as servers | "lists only observed hosts as servers"; one per origin |
+  | No authentication invented; header noted | "does not invent authentication: no securitySchemes or security, the header is noted" |
+  | No endpoints invented | "does not invent endpoints: only candidates of the origin, one operation per method"; traceability (operations = candidates) |
+  | No response codes invented, no `default` | "does not invent response codes and never adds default"; traceability (find numbers returned that status) |
+  | No request bodies invented, never required | "adds a request body only when one was observed, never required"; traceability (bodies) |
+  | No response schemas invented | "gives no schema to a non-JSON or absent response body"; "lists the observed media type with no schema and says no body could be parsed" |
+  | Success not assumed | "does not assume success: an operation with only errors lists only those" |
+  | Inferred marked in x-archaeologist and descriptions | "marks inferred information through x-archaeologist and in descriptions"; traceability |
+  | Uncertainty kept, oneOf not simplified | "keeps uncertainty: conflicting types stay oneOf and Uncertain"; mixed-types golden |
+
+- Canaries: `tests/canary/exports.test.ts`, secrets-everywhere, all three formats, all four
+  combinations of real example values and hidden classes: 0 canaries in 12 files and 4 reports;
+  with values on, only the four controls no export has a place for are absent (pinned);
+  positive control catches a planted canary.
+- Hostile Markdown (`analyze --out` on hostile.har): 21 headings, 10 table rows each with 7
+  splitting pipes, 7 fences all closed, 0 HTML tags outside code. Excerpt:
+
+  ````text
+  ### `POST /a\u{202e}b/c\u{1}d`
+  | `__proto__` | string | withheld (export option off) | 1 of 1 (all requests) | ... | Uncertain |
+  | `X-Bidi` | string | withheld (export option off) | 1 of 1 (all requests) | ... | Uncertain |
+  Content type `application/json`: 1 body observed. No body could be parsed (too deep or
+  malformed JSON), so no schema was inferred.
+  ```http
+  POST /a\u{202e}b/c\u{1}d
+  ```
+  ````
+
+  Structure with hostile strings in every position and values on: `markdown.test.ts` "hostile
+  strings keep the structure" (4 tests).
+- Determinism: 168 files (8 fixtures x 4 option combinations) byte-identical across two runs;
+  goldens (30 files) byte-identical to the committed ones. Shuffled entry order (seeded
+  permutation of log.entries, 7 fixtures with 2 or more entries): Markdown byte-identical and
+  OpenAPI identical once find numbers are mapped back through the permutation; find numbers are
+  positions in the file by definition (A9), so they are the only bytes that change. Limits of
+  this check: no fixture reaches the find-number cap (20) or the sampling cap (100), where the
+  first numbers and the sampled windows depend on file order by design (ADR-0019).
+- Capabilities: `src-tauri/capabilities/main.json` grants exactly `allow-save-export` (the
+  C7.4b permission, generated from `AppManifest::commands(&["save_export"])`); no dialog:* or
+  fs:* permission; one capability file; `tests/config/capabilities.test.ts` pins it.
+- Other G5 rows (TEST_STRATEGY): injection parse-back in `serialize.test.ts`, `encode.test.ts`
+  and `markdown.test.ts`; path keys: 0 collisions across all 168 files, and traceability would
+  fail on any operation lost to a collision (the builder's collision guard has no test of its
+  own: no capture making two templates collide was found); desktop check of `save_export`
+  (dialog per file, cancel, overwrite question, files equal to the engine bundle) in C7.4b.
+- Standing checks: `npm run verify` green (840 tests), `cargo test` 3 passed, `graph:check` clean.
 
 ## C8 design system
 
@@ -426,11 +502,13 @@ opinion each). Amendment decisions are in `docs/SPEC_AMENDMENTS.md`.
 | D6 | Schema inference | Counting summary; `oneOf` per F6, no type arrays; required needs 2 bodies (changed) | ADR-0006 |
 | D7 | Redaction and export defaults | Boundary redaction; word-match names, all cookies; structure-only exports per origin (changed) | ADR-0007 |
 | D8 | UI state and window chrome | Hand-written store, latest-request-wins; native frame unless C8.5 check passes (changed) | ADR-0008 |
+| D20 | YAML library | `yaml` 2.9.1 at run time, YAML 1.1-compatible quoting | ADR-0020 |
+| D21 | OpenAPI validator | `@seriousme/openapi-schema-validator` 2.12.0, tests only, own graph rule | ADR-0021 |
 
 Earlier positions no longer numbered as decisions: Windows 10/11 x64 first and the private repo
 are fixed by CLAUDE.md and C0; bundled fonts and assets follow from hard constraint 5; the UI
-primitives decision gets its own ADR in C8; the YAML library for `openapi.yaml` gets its own ADR
-in C7 (SPEC §3: maintained, no network).
+primitives decision gets its own ADR in C8; the YAML library for `openapi.yaml` is ADR-0020
+(C7.2; SPEC §3: maintained, no network).
 
 ## Cuts
 

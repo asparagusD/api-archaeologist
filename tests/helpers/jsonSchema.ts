@@ -10,6 +10,8 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import type { JsonSchema } from "../../src/engine/schema/emit.ts";
 
 export const ajv = new Ajv2020({ strict: true, allErrors: false });
+// The exports' evidence extension (SPEC F8): an annotation, so strict mode accepts it (C7.2).
+ajv.addKeyword({ keyword: "x-archaeologist" });
 
 const rename = (name: string): string =>
   "p" +

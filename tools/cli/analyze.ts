@@ -1,13 +1,21 @@
-// `npm run analyze -- <file.har> [--summary] [--explain "<METHOD> <path or template>"]`: runs the
-// engine on a capture in plain Node (no DOM, no bundler; Node's built-in type stripping). It calls
+// `npm run analyze -- <file.har> [--summary] [--explain "<METHOD> <path or template>"]
+// [--out <folder>]`: runs the engine on a capture in plain Node (no DOM, no bundler; Node's
+// built-in type stripping). It calls
 // analyze (openCapture, the function the worker calls, then endpoint grouping) and prints the
 // value-free SessionSummary (or the read error) and endpoint rows: counts, codes, field names,
 // find numbers, and templates with opaque segments withheld (report.ts), never query strings,
 // headers or bodies (hard constraint 4). The table adds schema group counts per endpoint (C6.4);
 // `--explain` prints the rules and find numbers behind the matching candidates and each schema
-// node's support (schemaReport.ts). Imports only the engine and Node built-ins. Exit codes: 0 opened, 1 the
-// file did not open as a HAR, 2 usage error, 3 `--explain` matched no endpoint.
-import { readFileSync, statSync } from "node:fs";
+// node's support (schemaReport.ts). `--out <folder>` writes the default export bundle (every
+// origin, OpenAPI JSON, OpenAPI YAML and Markdown, no observed values, no hidden classes), the
+// same files the app and the goldens produce (C7.5); it creates the folder, never overwrites a
+// file (nothing is written
+// if any name exists) and prints the file names and the value-free report counts. Imports only
+// the engine and Node built-ins. Exit codes: 0 opened, 1 the file did not open as a HAR, 2
+// usage error, 3 `--explain` matched no endpoint, 4 an export file already exists.
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { exportBundle } from "../../src/engine/export/bundle.ts";
 import { checkSize } from "../../src/engine/har/readCapture.ts";
 import { analyze as analyzeCapture } from "../../src/engine/analyze.ts";
 import { endpointRows, explain, type EndpointRow } from "../../src/engine/endpoints/report.ts";
@@ -27,7 +35,7 @@ type Result =
   | { ok: false; error: ReadErrorKind; diagnostic: Diagnostic };
 
 const USAGE =
-  'usage: npm run analyze -- <file.har> [--summary] [--explain "<METHOD> <path or template>"]\n';
+  'usage: npm run analyze -- <file.har> [--summary] [--explain "<METHOD> <path or template>"] [--out <folder>]\n';
 
 function usage(): never {
   process.stderr.write(USAGE);
@@ -90,6 +98,8 @@ function cannotRead(): never {
 }
 
 let explanation: string[] | undefined;
+/** The opened capture, kept for --out. */
+let opened: Extract<ReturnType<typeof analyzeCapture>, { ok: true }> | undefined;
 /** Schema group counts per endpoint id, for the --summary table only (JSON output unchanged). */
 const schemas = new Map<string, string>();
 
@@ -114,20 +124,49 @@ function analyze(file: string, query: string | undefined): Result {
     cannotRead();
   }
   // Decode like the app's Blob.text(): UTF-8, byte-order mark removed, invalid bytes replaced.
-  const opened = analyzeCapture(new TextDecoder("utf-8").decode(bytes), size);
-  if (!opened.ok) return { ok: false, error: opened.error, diagnostic: opened.diagnostic };
-  for (const c of opened.endpoints)
-    schemas.set(c.id, schemaCounts(endpointSchemas(c, opened.store)));
+  const capture = analyzeCapture(new TextDecoder("utf-8").decode(bytes), size);
+  if (!capture.ok) return { ok: false, error: capture.error, diagnostic: capture.diagnostic };
+  opened = capture;
+  for (const c of capture.endpoints)
+    schemas.set(c.id, schemaCounts(endpointSchemas(c, capture.store)));
   if (query !== undefined)
-    explanation = explain(opened.endpoints, query, (c) =>
-      schemaLines(endpointSchemas(c, opened.store)),
+    explanation = explain(capture.endpoints, query, (c) =>
+      schemaLines(endpointSchemas(c, capture.store)),
     );
   return {
     ok: true,
-    summary: opened.summary,
-    endpoints: endpointRows(opened.endpoints),
-    excluded: opened.excluded,
+    summary: capture.summary,
+    endpoints: endpointRows(capture.endpoints),
+    excluded: capture.excluded,
   };
+}
+
+/** Writes the default bundle into `folder`; refuses before writing if any file exists. */
+function writeBundle(file: string, folder: string): void {
+  if (opened === undefined) return;
+  const bundle = exportBundle(
+    { ...opened, sourceName: path.basename(file) },
+    { formats: ["openapi-json", "openapi-yaml", "markdown"] },
+  );
+  const taken = bundle.files.find((f) => existsSync(path.join(folder, f.name)));
+  if (taken !== undefined) {
+    process.stderr.write(
+      `analyze: ${taken.name} already exists in the output folder; nothing was written\n`,
+    );
+    process.exit(4);
+  }
+  mkdirSync(folder, { recursive: true });
+  for (const f of bundle.files) {
+    writeFileSync(path.join(folder, f.name), f.text, { flag: "wx" });
+    process.stdout.write(`wrote ${f.name}\n`);
+  }
+  const r = bundle.report;
+  process.stdout.write(row("endpoints", String(r.endpoints)));
+  for (const o of r.omitted) process.stdout.write(row("omitted", `${o.what} ${o.count}`));
+  for (const x of r.redacted)
+    process.stdout.write(row("redacted", `${x.location} ${x.rule} ${x.count}`));
+  for (const x of r.sampled)
+    process.stdout.write(row("sampled", `${x.endpointId} ${x.used} of ${x.observed}`));
 }
 
 const args = process.argv.slice(2);
@@ -135,12 +174,23 @@ const summary = args.includes("--summary");
 const at = args.indexOf("--explain");
 const query = at < 0 ? undefined : args[at + 1];
 if (at >= 0 && (query === undefined || summary)) usage();
-const rest = args.filter((a, i) => a !== "--summary" && (at < 0 || (i !== at && i !== at + 1)));
+const outAt = args.indexOf("--out");
+const outDir = outAt < 0 ? undefined : args[outAt + 1];
+if (outAt >= 0 && (outDir === undefined || outDir.startsWith("--") || at >= 0 || summary)) usage();
+const flagged = new Set([
+  ...(at >= 0 ? [at, at + 1] : []),
+  ...(outAt >= 0 ? [outAt, outAt + 1] : []),
+]);
+const rest = args.filter((a, i) => a !== "--summary" && !flagged.has(i));
 const file = rest[0];
 if (rest.length !== 1 || file === undefined || file.startsWith("--")) usage();
 
 const result = analyze(file, query);
-if (query === undefined || !result.ok) {
+if (outDir !== undefined) {
+  if (result.ok) writeBundle(file, outDir);
+  else process.stdout.write(stableJson(result));
+  process.exitCode = result.ok ? 0 : 1;
+} else if (query === undefined || !result.ok) {
   process.stdout.write(summary ? table(result) : stableJson(result));
   process.exitCode = result.ok ? 0 : 1;
 } else if (explanation === undefined) {

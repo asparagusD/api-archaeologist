@@ -4,6 +4,7 @@
 // The validators check every response exactly, rejecting unknown keys, so a bug that put text
 // into a message would be dropped by the client instead of displayed.
 import type { IngestPhase } from "../engine/har/openCapture";
+import type { ExportBundle, ExportOptions } from "../engine/export/bundle";
 import type {
   EndpointDetail,
   EndpointRow,
@@ -33,6 +34,7 @@ export type WorkerRequest = Envelope &
     | { type: "evidence"; entryId: number }
     | { type: "schemas"; endpointId: string }
     | { type: "reveal"; entryId: number; field: FieldRef }
+    | { type: "export"; options: ExportOptions }
   );
 
 export type RefusedReason = "no-capture" | "unknown-endpoint" | "unknown-entry" | "unknown-field";
@@ -60,6 +62,7 @@ export type WorkerResponse = Envelope &
         value: RevealedValue;
         revealCount: number;
       }
+    | { type: "exported"; bundle: ExportBundle }
     | { type: "refused"; reason: RefusedReason }
   );
 
@@ -147,7 +150,8 @@ type Shape =
   | "boolean"
   | { readonly oneOf: readonly string[] }
   | { readonly list: Shape }
-  | { readonly obj: Readonly<Record<string, Shape>>; readonly optional?: readonly string[] };
+  | { readonly obj: Readonly<Record<string, Shape>>; readonly optional?: readonly string[] }
+  | { readonly match: RegExp };
 
 function check(v: unknown, shape: Shape): boolean {
   if (shape === "string") return typeof v === "string";
@@ -155,6 +159,7 @@ function check(v: unknown, shape: Shape): boolean {
   if (shape === "id") return isCount(v) && v > 0;
   if (shape === "boolean") return typeof v === "boolean";
   if ("oneOf" in shape) return typeof v === "string" && shape.oneOf.includes(v);
+  if ("match" in shape) return typeof v === "string" && shape.match.test(v);
   if ("list" in shape) return Array.isArray(v) && v.every((x) => check(x, shape.list));
   if (!isFields(v) || !onlyKeys(v, Object.keys(shape.obj))) return false;
   return Object.entries(shape.obj).every(([key, s]) =>
@@ -304,7 +309,7 @@ const SCHEMA_GROUP: Shape = {
     status: "count",
     mediaType: "string",
     state: { oneOf: ["inferred", "unavailable"] },
-    note: { oneOf: ["automatic schema inference unavailable"] },
+    note: { oneOf: ["automatic schema inference unavailable", "no body could be parsed"] },
     bodies: "count",
     entryIds: { list: "id" },
     entryCount: "count",
@@ -324,6 +329,91 @@ const SCHEMA_GROUP: Shape = {
   },
   optional: ["status", "mediaType", "note", "sampled"],
 };
+// ---- Export (C7.4): file text is ExportText from the encoders; everything else is fixed codes,
+// counts and names in the portable file-name alphabet (THREAT_MODEL T8).
+const EXPORT_FORMATS = ["openapi-json", "openapi-yaml", "markdown"];
+const OMITTED = [
+  "hidden-class",
+  "no-response",
+  "status-unknown",
+  "unsupported-method",
+  "path-key-collision",
+];
+const REDACT_LOCATIONS = [
+  "request.header",
+  "response.header",
+  "request.cookie",
+  "response.cookie",
+  "request.body",
+  "response.body",
+  "query",
+  "url",
+  "form",
+];
+const FILE_NAME = /^(?!.*\.\.)[a-z0-9][a-z0-9.-]{0,98}[a-z0-9]$/;
+const BUNDLE: Shape = {
+  obj: {
+    files: {
+      list: {
+        obj: {
+          name: { match: FILE_NAME },
+          mediaType: { oneOf: ["application/json", "application/yaml", "text/markdown"] },
+          format: { oneOf: EXPORT_FORMATS },
+          origin: "string",
+          text: "string",
+        },
+      },
+    },
+    report: {
+      obj: {
+        endpoints: "count",
+        origins: {
+          list: {
+            obj: {
+              origin: "string",
+              endpoints: "count",
+              omitted: { list: { obj: { what: { oneOf: OMITTED }, count: "count" } } },
+            },
+          },
+        },
+        redacted: {
+          list: {
+            obj: {
+              location: { oneOf: REDACT_LOCATIONS },
+              rule: { match: /^[A-Za-z0-9:_-]{1,80}$/ },
+              count: "count",
+            },
+          },
+        },
+        omitted: {
+          list: { obj: { what: { oneOf: [...OMITTED, "observed-values"] }, count: "count" } },
+        },
+        sampled: {
+          list: {
+            obj: { endpointId: { match: /^ep-[1-9][0-9]*$/ }, used: "count", observed: "count" },
+          },
+        },
+        options: {
+          obj: {
+            formats: { list: { oneOf: EXPORT_FORMATS } },
+            includeObservedValues: "boolean",
+            includeHidden: "boolean",
+          },
+        },
+      },
+    },
+  },
+};
+const EXPORT_OPTIONS: Shape = {
+  obj: {
+    origins: { list: "string" },
+    formats: { list: { oneOf: EXPORT_FORMATS } },
+    includeObservedValues: "boolean",
+    includeHidden: "boolean",
+  },
+  optional: ["origins", "includeObservedValues", "includeHidden"],
+};
+
 const REFUSED: readonly string[] = [
   "no-capture",
   "unknown-endpoint",
@@ -354,6 +444,8 @@ export function isWorkerRequest(value: unknown): value is WorkerRequest {
         FIELD_LOCATIONS.includes(value["field"]["location"] as FieldRef["location"]) &&
         typeof value["field"]["index"] === "number"
       );
+    case "export":
+      return onlyKeys(value, [...envelope, "options"]) && check(value["options"], EXPORT_OPTIONS);
     default:
       return false;
   }
@@ -405,6 +497,8 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
         typeof value["value"] === "string" &&
         isCount(value["revealCount"])
       );
+    case "exported":
+      return onlyKeys(value, [...envelope, "bundle"]) && check(value["bundle"], BUNDLE);
     case "refused":
       return (
         onlyKeys(value, [...envelope, "reason"]) && REFUSED.includes(value["reason"] as string)
