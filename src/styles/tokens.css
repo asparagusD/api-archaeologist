@@ -163,6 +163,12 @@
   --size-code-line: 20px;
   --size-code-gutter: 44px;
   --size-code-max: 480px; /* the viewer scrolls inside this height */
+  /* Evidence tab (C9.7, handoff S03i at 1280: strata 588, aside 300, nine rows shown). */
+  --size-evidence-aside: 300px;
+  --size-strata-rows: 9;
+  --size-col-find: 72px;
+  --size-col-time: 104px;
+  --size-col-ms: 72px;
   --gutter-import: calc(var(--sp-9) + var(--sp-6)); /* 64: S01 and S02 side margins */
 
   /* ---------- Motion (C8.4, ADR-0024, ADR-0029; docs/design/MOTION.md). Values are the

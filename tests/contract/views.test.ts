@@ -166,6 +166,39 @@ describe("view requests", () => {
     expect(isWorkerResponse({ ...env, groups: [{ ...group, note: "anything" }] })).toBe(false);
   });
 
+  it("strata pages are Safe and valid, by offset or by find number (C9.7a)", async () => {
+    const { session } = await opened();
+    const rows = await ask(session, { type: "list" });
+    if (rows.type !== "rows") throw new Error("expected rows");
+    const users = rows.rows[1]?.id;
+    const page = await ask(session, { type: "strata", endpointId: users, offset: 0 });
+    if (page.type !== "strata") throw new Error("expected strata");
+    expect(page.page).toMatchObject({ endpointId: users, total: 2, offset: 0 });
+    expect(page.page.rows.map((r) => r.entryId).sort()).toEqual([1, 2]);
+    const found = await ask(session, { type: "strata", endpointId: users, find: 2 });
+    if (found.type !== "strata") throw new Error("expected strata");
+    expect(found.page.rows[found.page.at ?? -1]?.entryId).toBe(2);
+    expect(await ask(session, { type: "strata", endpointId: users, find: 3 })).toMatchObject({
+      type: "refused",
+      reason: "unknown-entry",
+    });
+    expect(await ask(session, { type: "strata", endpointId: "ep-99", offset: 0 })).toMatchObject({
+      type: "refused",
+      reason: "unknown-endpoint",
+    });
+    for (const m of [page, found]) expect(leaks(m)).toEqual([]);
+    const env = { sessionId: 1, requestId: 1, type: "strata" };
+    expect(isWorkerRequest({ ...env, endpointId: "ep-1", offset: 0, find: 1 })).toBe(false);
+    expect(isWorkerRequest({ ...env, endpointId: "ep-1" })).toBe(false);
+    const row = { entryId: 1, path: "/a" };
+    const good = { endpointId: "ep-1", total: 1, offset: 0, rows: [row] };
+    const reply = (p: object) => ({ ...env, page: { diagnostics: [], diagnosticCount: 0, ...p } });
+    expect(isWorkerResponse(reply(good))).toBe(true);
+    expect(isWorkerResponse(reply({ ...good, rows: [{ ...row, clock: "CANARY" }] }))).toBe(false);
+    expect(isWorkerResponse(reply({ ...good, rows: [{ ...row, date: "12/01" }] }))).toBe(false);
+    expect(isWorkerResponse(reply({ ...good, rows: [{ ...row, note: "x" }] }))).toBe(false);
+  });
+
   it("refuses unknown endpoints and entries, and requests before an import", async () => {
     const { session } = await opened();
     expect(await ask(session, { type: "detail", endpointId: "ep-99" })).toMatchObject({

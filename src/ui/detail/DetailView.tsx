@@ -1,11 +1,11 @@
 // The endpoint detail (C9.4): header, then seven numbered tabs (Alt+1…7). The header draws from
 // the list row at once and fills its readouts when the worker's detail arrives; while it is read
-// the panel says so, and a failed read offers to try again. Tabs after Overview fill in C9.5 to
-// C9.7; until then each says which part of the build adds it.
+// the panel says so, and a failed read offers to try again.
 import type { EndpointRow } from "../../engine/view/types";
-import type { DetailState, EvidenceState, SchemasState } from "../../state/store";
+import type { DetailState, EvidenceState, SchemasState, StrataState } from "../../state/store";
 import { useState } from "react";
 import { MessageTab } from "../body/MessageTab";
+import { EvidenceTab } from "../evidence/EvidenceTab";
 import { SchemaTab } from "../schema/SchemaTab";
 import { Button } from "../primitives/Button";
 import { Tabs, type TabItem } from "../primitives/Fields";
@@ -25,13 +25,14 @@ interface Props {
   evidenceOf?: (entryId: number) => EvidenceState | undefined;
   loadSchemas?: () => void;
   loadEvidence?: (entryId: number) => void;
-}
-
-function Pending({ name }: { name: string }) {
-  return <p className="tab-pending">The {name} view is not in this build yet.</p>;
+  /** Pages of this endpoint's strata and the jump to a find number (C9.7a). */
+  strataOf?: (offset: number) => StrataState | undefined;
+  loadStrata?: (offset: number) => void;
+  jumpTo?: (find: number) => Promise<number | null>;
 }
 
 const none = () => undefined;
+const nowhere = () => Promise.resolve(null);
 
 export function DetailView({
   row,
@@ -42,6 +43,9 @@ export function DetailView({
   evidenceOf = none,
   loadSchemas = none,
   loadEvidence = none,
+  strataOf = none,
+  loadStrata = none,
+  jumpTo = nowhere,
 }: Props) {
   const [tab, setTab] = useState("overview");
   const detail = state.kind === "ready" ? state.detail : null;
@@ -130,7 +134,18 @@ export function DetailView({
         value: "evidence",
         label: "Evidence",
         count: row.requestCount,
-        panel: <Pending name="Evidence" />,
+        panel: (
+          <EvidenceTab
+            row={row}
+            detail={d}
+            largest={largest}
+            strataOf={strataOf}
+            loadStrata={loadStrata}
+            jumpTo={jumpTo}
+            evidenceOf={evidenceOf}
+            loadEvidence={loadEvidence}
+          />
+        ),
       },
     ];
     body = <Tabs label="Endpoint" items={items} shortcuts value={tab} onValueChange={setTab} />;

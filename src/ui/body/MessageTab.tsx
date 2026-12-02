@@ -13,7 +13,7 @@ import { count } from "../detail/overviewText";
 import { CodeViewer } from "./CodeViewer";
 import { bodyLines, textLines, WITHHELD, type Line, type Token } from "./jsonLines";
 
-type Side = "request" | "response";
+export type Side = "request" | "response";
 
 interface Props {
   side: Side;
@@ -37,7 +37,7 @@ function groupLabel(g: SchemaGroupView): string {
 }
 
 /** "Name: value" lines; a withheld value is a withheld token, whatever its text. */
-function headLines(first: string, headers: EvidenceView["request"]["headers"]): Line[] {
+export function headLines(first: string, headers: EvidenceView["request"]["headers"]): Line[] {
   const head: Line[] = textLines(first);
   for (const h of headers) {
     const tokens: Token[] = [{ kind: "text", text: `${h.name}: ` }];
@@ -48,7 +48,7 @@ function headLines(first: string, headers: EvidenceView["request"]["headers"]): 
   return head;
 }
 
-function Body({ side, e }: { side: Side; e: EvidenceView }) {
+export function MessageBody({ side, e }: { side: Side; e: EvidenceView }) {
   const body = side === "request" ? e.request.body : e.response?.body;
   const media = body?.mediaType;
   const what = `${SIDE[side]} body`;
@@ -186,7 +186,7 @@ export function MessageTab(props: Props) {
                   )
             }
           />
-          {groups.length > 0 ? <Body side={side} e={ev.evidence} /> : null}
+          {groups.length > 0 ? <MessageBody side={side} e={ev.evidence} /> : null}
         </>
       )}
     </div>

@@ -205,6 +205,9 @@ function App({ client, platform, limits }: AppProps) {
           evidenceOf={(id) => session.evidence.get(store.evidenceKey(id))}
           loadSchemas={() => store.loadSchemas(selectedRow.id)}
           loadEvidence={(id) => store.loadEvidence(id)}
+          strataOf={(offset) => session.strata.get(store.strataKey(selectedRow.id, offset))}
+          loadStrata={(offset) => store.loadStrata(selectedRow.id, offset)}
+          jumpTo={(find) => store.jumpToEntry(selectedRow.id, find)}
         />
       ) : (
         <div className="app-page">

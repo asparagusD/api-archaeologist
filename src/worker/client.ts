@@ -36,7 +36,17 @@ export type WorkerFactory = () => WorkerLike;
 export type ViewReply =
   | Extract<
       WorkerResponse,
-      { type: "rows" | "detail" | "evidence" | "schemas" | "revealed" | "exported" | "refused" }
+      {
+        type:
+          | "rows"
+          | "detail"
+          | "evidence"
+          | "schemas"
+          | "strata"
+          | "revealed"
+          | "exported"
+          | "refused";
+      }
     >
   | { type: "superseded" | "no-session" | "failed" };
 
@@ -46,6 +56,8 @@ export interface EngineClient {
   detail(endpointId: string): Promise<ViewReply>;
   evidence(entryId: number): Promise<ViewReply>;
   schemas(endpointId: string): Promise<ViewReply>;
+  /** One page of an endpoint's strata (C9.7a): from an offset, or the page holding a find number. */
+  strata(endpointId: string, from: { offset: number } | { find: number }): Promise<ViewReply>;
   reveal(entryId: number, field: FieldRef): Promise<ViewReply>;
   /** The export bundle for these options (C7.4): files and a value-free report. */
   exportFiles(options: ExportOptions): Promise<ViewReply>;
@@ -184,6 +196,7 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
     detail: (endpointId) => ask({ type: "detail", endpointId } as never),
     evidence: (entryId) => ask({ type: "evidence", entryId } as never),
     schemas: (endpointId) => ask({ type: "schemas", endpointId } as never),
+    strata: (endpointId, from) => ask({ type: "strata", endpointId, ...from } as never),
     reveal: (entryId, field) => ask({ type: "reveal", entryId, field } as never),
     exportFiles: (options) => ask({ type: "export", options } as never),
     dispose: endCurrent,

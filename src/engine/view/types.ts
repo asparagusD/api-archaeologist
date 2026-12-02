@@ -4,6 +4,7 @@
 // go here. The diagnostic, summary and phase types are value-free re-exports.
 import type { SessionSummary } from "../har/evidenceStore.ts";
 import type { EvidenceLevel } from "../model/claim.ts";
+import type { Diagnostic } from "../model/diagnostic.ts";
 import type { EntryId } from "../model/ids.ts";
 import type { BodyState, SafeText } from "./safe.ts";
 
@@ -179,6 +180,32 @@ export interface EvidenceView {
     readonly cookies: readonly FieldView[];
     readonly body: BodyView;
   };
+}
+
+/** One captured request in the Evidence strata (C9.7a): observed facts only. `date` and `clock`
+ *  are read from startedDateTime as written (digits only); absent when it is not a readable time. */
+export interface StratumView {
+  readonly entryId: EntryId;
+  readonly date?: string;
+  readonly clock?: string;
+  readonly status?: number;
+  /** HAR `time` in milliseconds, when recorded. */
+  readonly durationMs?: number;
+  /** Path and query, redacted; the origin is the endpoint's. */
+  readonly path: SafeText;
+}
+
+/** One page of an endpoint's strata (at most view.maxEntryIdsPerView rows) and its diagnostics. */
+export interface StrataPage {
+  readonly endpointId: string;
+  readonly total: number;
+  readonly offset: number;
+  readonly rows: readonly StratumView[];
+  /** Index in time order of the find number asked for, when the request named one. */
+  readonly at?: number;
+  /** Diagnostics naming this endpoint's entries (first view.maxEntryIdsPerView) and their count. */
+  readonly diagnostics: readonly Diagnostic[];
+  readonly diagnosticCount: number;
 }
 
 /** One node of a schema tree, flattened in pre-order (C6.4); no captured values, names are Safe. */

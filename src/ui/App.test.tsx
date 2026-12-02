@@ -26,6 +26,7 @@ function controlledClient() {
     detail: () => Promise.resolve({ type: "no-session" }),
     schemas: () => Promise.resolve({ type: "no-session" }),
     evidence: () => Promise.resolve({ type: "no-session" }),
+    strata: () => Promise.resolve({ type: "no-session" }),
     reveal: () => Promise.resolve({ type: "no-session" }),
     exportFiles: () => Promise.resolve({ type: "no-session" }),
     dispose,

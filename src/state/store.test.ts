@@ -44,6 +44,7 @@ function fakeClient() {
   const details: { id: string; resolve: (r: ViewReply) => void }[] = [];
   const schemas: { id: string; resolve: (r: ViewReply) => void }[] = [];
   const evidence: { id: number; resolve: (r: ViewReply) => void }[] = [];
+  const strata: { id: string; from: object; resolve: (r: ViewReply) => void }[] = [];
   let disposed = 0;
   const client: EngineClient = {
     importFile: (_file, onProgress) =>
@@ -52,13 +53,14 @@ function fakeClient() {
     detail: (id) => new Promise((resolve) => details.push({ id, resolve })),
     schemas: (id) => new Promise((resolve) => schemas.push({ id, resolve })),
     evidence: (id) => new Promise((resolve) => evidence.push({ id, resolve })),
+    strata: (id, from) => new Promise((resolve) => strata.push({ id, from, resolve })),
     reveal: () => Promise.resolve({ type: "no-session" }),
     exportFiles: () => Promise.resolve({ type: "no-session" }),
     dispose: () => {
       disposed++;
     },
   };
-  return { client, imports, lists, details, schemas, evidence, disposed: () => disposed };
+  return { client, imports, lists, details, schemas, evidence, strata, disposed: () => disposed };
 }
 
 const env = { sessionId: 1, requestId: 1 };
@@ -385,5 +387,56 @@ describe("schemas and evidence answers kept per session (C9.6)", () => {
     await tick();
     expect(s.store.getState().schemas.get(s.store.detailKey("a"))).toEqual({ kind: "failed" });
     expect(s.store.getState().evidence.get(s.store.evidenceKey(4))).toEqual({ kind: "failed" });
+  });
+});
+
+describe("evidence strata pages (C9.7a)", () => {
+  const page = (endpointId: string, offset: number, at?: number) => ({
+    endpointId,
+    total: 600,
+    offset,
+    rows: [{ entryId: (offset + 1) as never, path: safeText("/a") }],
+    ...(at === undefined ? {} : { at }),
+    diagnostics: [],
+    diagnosticCount: 0,
+  });
+
+  it("asks once per page and keeps it for the session; a jump keeps its page and gives the index", async () => {
+    const s = setup();
+    await open(s, [row("a")]);
+    s.store.loadStrata("a", 0);
+    s.store.loadStrata("a", 0);
+    expect(s.strata.map((x) => [x.id, x.from])).toEqual([["a", { offset: 0 }]]);
+    s.strata[0]?.resolve({ ...env, type: "strata", page: page("a", 0) });
+    await tick();
+    expect(s.store.getState().strata.get(s.store.strataKey("a", 0))).toMatchObject({
+      kind: "ready",
+      page: { offset: 0 },
+    });
+    const jump = s.store.jumpToEntry("a", 550);
+    expect(s.strata.at(-1)?.from).toEqual({ find: 550 });
+    s.strata.at(-1)?.resolve({ ...env, type: "strata", page: page("a", 500, 549) });
+    expect(await jump).toBe(549);
+    expect(s.store.getState().strata.get(s.store.strataKey("a", 500))).toMatchObject({
+      kind: "ready",
+    });
+    const missing = s.store.jumpToEntry("a", 9);
+    s.strata.at(-1)?.resolve({ ...env, type: "refused", reason: "unknown-entry" });
+    expect(await missing).toBeNull();
+  });
+
+  it("drops a page from an older session or for another endpoint", async () => {
+    const s = setup();
+    await open(s, [row("a")], "old.har");
+    s.store.loadStrata("a", 0);
+    const old = s.strata[0];
+    await open(s, [row("a")], "new.har");
+    old?.resolve({ ...env, type: "strata", page: page("a", 0) });
+    await tick();
+    expect(s.store.getState().strata.size).toBe(0);
+    s.store.loadStrata("a", 0);
+    s.strata.at(-1)?.resolve({ ...env, type: "strata", page: page("b", 0) });
+    await tick();
+    expect(s.store.getState().strata.get(s.store.strataKey("a", 0))).toEqual({ kind: "failed" });
   });
 });

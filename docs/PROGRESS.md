@@ -547,6 +547,11 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     (safe-to-cut 4 kept: the chunk is within its time). The JSON Schema view is projected from
     the tree in the UI; the export's own schema adds x-archaeologist notes.
 - [ ] C9.7 evidence + reveal
+  - C9.7a: Evidence tab: the endpoint's requests as strata newest first (find number, the HAR's
+    own clock as written, status, HAR time, redacted path), paged by view.maxEntryIdsPerView
+    through a new `strata` request so any endpoint stays reachable; Jump to a find number; the
+    selected entry's redacted request and response; original paths and the endpoint's
+    diagnostics (first 6, then Show all). Rows are named Observed once, the grouping by its claim.
 - [ ] C9.8 export dialog
 - [ ] C9.9 states
 

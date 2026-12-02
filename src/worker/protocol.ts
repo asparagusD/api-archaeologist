@@ -14,6 +14,7 @@ import type {
   RevealedValue,
   SchemaGroupView,
   SessionView,
+  StrataPage,
 } from "../engine/view/types";
 import type { ReadErrorKind } from "../engine/har/readCapture";
 import {
@@ -34,6 +35,7 @@ export type WorkerRequest = Envelope &
     | { type: "detail"; endpointId: string }
     | { type: "evidence"; entryId: number }
     | { type: "schemas"; endpointId: string }
+    | ({ type: "strata"; endpointId: string } & ({ offset: number } | { find: number }))
     | { type: "reveal"; entryId: number; field: FieldRef }
     | { type: "export"; options: ExportOptions }
   );
@@ -56,6 +58,7 @@ export type WorkerResponse = Envelope &
     | { type: "detail"; detail: EndpointDetail }
     | { type: "evidence"; evidence: EvidenceView }
     | { type: "schemas"; endpointId: string; groups: readonly SchemaGroupView[] }
+    | { type: "strata"; page: StrataPage }
     | {
         type: "revealed";
         entryId: number;
@@ -153,7 +156,8 @@ type Shape =
   | { readonly oneOf: readonly string[] }
   | { readonly list: Shape }
   | { readonly obj: Readonly<Record<string, Shape>>; readonly optional?: readonly string[] }
-  | { readonly match: RegExp };
+  | { readonly match: RegExp }
+  | { readonly test: (v: unknown) => boolean };
 
 function check(v: unknown, shape: Shape): boolean {
   if (shape === "string") return typeof v === "string";
@@ -162,6 +166,7 @@ function check(v: unknown, shape: Shape): boolean {
   if (shape === "id") return isCount(v) && v > 0;
   if (shape === "boolean") return typeof v === "boolean";
   if ("oneOf" in shape) return typeof v === "string" && shape.oneOf.includes(v);
+  if ("test" in shape) return shape.test(v);
   if ("match" in shape) return typeof v === "string" && shape.match.test(v);
   if ("list" in shape) return Array.isArray(v) && v.every((x) => check(x, shape.list));
   if (!isFields(v) || !onlyKeys(v, Object.keys(shape.obj))) return false;
@@ -358,6 +363,30 @@ const SCHEMA_GROUP: Shape = {
   },
   optional: ["status", "mediaType", "note", "sampled"],
 };
+/** C9.7a: digits only, so no captured text fits in a stratum's clock or date. */
+const STRATUM: Shape = {
+  obj: {
+    entryId: "id",
+    date: { match: /^\d{4}-\d{2}-\d{2}$/ },
+    clock: { match: /^\d{2}:\d{2}:\d{2}(\.\d{1,3})?$/ },
+    status: "count",
+    durationMs: "ms",
+    path: "string",
+  },
+  optional: ["date", "clock", "status", "durationMs"],
+};
+const STRATA: Shape = {
+  obj: {
+    endpointId: "string",
+    total: "count",
+    offset: "count",
+    rows: { list: STRATUM },
+    at: "count",
+    diagnostics: { list: { test: isDiagnostic } },
+    diagnosticCount: "count",
+  },
+  optional: ["at"],
+};
 // ---- Export (C7.4): file text is ExportText from the encoders; everything else is fixed codes,
 // counts and names in the portable file-name alphabet (THREAT_MODEL T8).
 const EXPORT_FORMATS = ["openapi-json", "openapi-yaml", "markdown"];
@@ -464,6 +493,12 @@ export function isWorkerRequest(value: unknown): value is WorkerRequest {
       return onlyKeys(value, [...envelope, "entryId"]) && check(value["entryId"], "id");
     case "schemas":
       return onlyKeys(value, [...envelope, "endpointId"]) && check(value["endpointId"], "string");
+    case "strata":
+      return (
+        check(value["endpointId"], "string") &&
+        ((onlyKeys(value, [...envelope, "endpointId", "offset"]) && isCount(value["offset"])) ||
+          (onlyKeys(value, [...envelope, "endpointId", "find"]) && check(value["find"], "id")))
+      );
     case "reveal":
       return (
         onlyKeys(value, [...envelope, "entryId", "field"]) &&
@@ -520,6 +555,8 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
         check(value["endpointId"], "string") &&
         check(value["groups"], { list: SCHEMA_GROUP })
       );
+    case "strata":
+      return onlyKeys(value, [...envelope, "page"]) && check(value["page"], STRATA);
     case "revealed":
       return (
         onlyKeys(value, [...envelope, "entryId", "field", "value", "revealCount"]) &&

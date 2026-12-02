@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2855,
+  "fileCount": 2860,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -1365,6 +1365,18 @@
       "purpose": "buildSchemaGroups: an endpoint's schema groups as SchemaGroupViews, the tree flattened in pre-order with an explicit stack and capped at view.maxSchemaNodes; property names and media types through safeToken; claims as ClaimViews."
     },
     {
+      "id": "src/engine/view/strata.test.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "Strata tests: time order with ties and unreadable times, clock and status and time per row, a redacted query, paging by the entry cap and the page holding a find number, and only this endpoint's diagnostics."
+    },
+    {
+      "id": "src/engine/view/strata.ts",
+      "type": "file",
+      "layer": "engine",
+      "purpose": "buildStrata and strataOrder: one endpoint's entries newest first (ties by find number, unreadable times last), served a page of view.maxEntryIdsPerView rows from an offset or the page holding a find number; each row the HAR's own clock, status, HAR time and redacted path and query; the endpoint's value-free diagnostics with every page."
+    },
+    {
       "id": "src/engine/view/types.ts",
       "type": "file",
       "layer": "engine",
@@ -1790,6 +1802,24 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Parameters and Headers tests: table contents and the browser fold, the A8 note instead of an Authorization row, presence pies with k of n, type and level cells, values expanding and folding in place, sorting both ways with aria-sort, request and response header tables, withheld cells only as [REDACTED], empty response headers."
+    },
+    {
+      "id": "src/ui/evidence/EvidenceTab.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Evidence tab tests: rows newest first with their readouts, the first page asked once and read state, the Feature 7 words, selection showing the redacted entry, keyboard movement, the endpoint's diagnostics and Jump to a find number of this endpoint or not."
+    },
+    {
+      "id": "src/ui/evidence/EvidenceTab.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Evidence tab: the endpoint's requests as a virtualized listbox of strata (find number, clock, status, HAR time, path) that asks the worker for the pages it draws, selection following the keyboard cursor, Jump to a find number, the selected entry's redacted request and response through the code viewer, the original paths and this endpoint's diagnostics, and the Feature 7 words for rows and grouping."
+    },
+    {
+      "id": "src/ui/evidence/evidence.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Evidence tab styles: strata frame and rows, footer with Jump to, the entry below, paths and diagnostics beside, one column below 1280 wide."
     },
     {
       "id": "src/ui/import/EmptyScreen.tsx",
@@ -4320,6 +4350,76 @@
       "kind": "type-import"
     },
     {
+      "from": "src/engine/view/strata.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.test.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.test.ts",
+      "to": "src/engine/view/strata.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.test.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/strata.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.ts",
+      "to": "src/engine/endpoints/group.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/strata.ts",
+      "to": "src/engine/endpoints/url.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.ts",
+      "to": "src/engine/har/evidenceStore.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/strata.ts",
+      "to": "src/engine/model/ids.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/engine/view/strata.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.ts",
+      "to": "src/engine/view/safe.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/engine/view/strata.ts",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
       "from": "src/engine/view/types.ts",
       "to": "src/engine/har/evidenceStore.ts",
       "kind": "type-import"
@@ -5366,6 +5466,11 @@
     },
     {
       "from": "src/ui/detail/DetailView.tsx",
+      "to": "src/ui/evidence/EvidenceTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/detail/DetailView.tsx",
       "to": "src/ui/primitives/Button.tsx",
       "kind": "import"
     },
@@ -5567,6 +5672,86 @@
     {
       "from": "src/ui/detail/tables.test.tsx",
       "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.test.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.test.tsx",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.test.tsx",
+      "to": "src/ui/evidence/EvidenceTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.test.tsx",
+      "to": "tests/support/viewModels.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "pkg:@tanstack/react-virtual",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/engine/view/types.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/state/store.ts",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/ui/body/CodeViewer.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/ui/body/MessageTab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/ui/detail/overviewText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/ui/importText.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/evidence/EvidenceTab.tsx",
+      "to": "src/ui/primitives/FindNumber.tsx",
       "kind": "import"
     },
     {
@@ -6342,6 +6527,11 @@
     {
       "from": "src/worker/handler.ts",
       "to": "src/engine/view/schemaView.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
+      "to": "src/engine/view/strata.ts",
       "kind": "import"
     },
     {
@@ -7645,8 +7835,8 @@
         "module",
         "no-session",
         "reveal",
-        "rows",
         "schemas",
+        "strata",
         "superseded"
       ]
     },

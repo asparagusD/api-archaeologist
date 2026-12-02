@@ -12,6 +12,7 @@ import type {
   EvidenceView,
   SchemaGroupView,
   SessionView,
+  StrataPage,
 } from "../engine/view/types";
 import type { EngineClient, ImportOutcome, ViewReply } from "../worker/client";
 import type { Phase, Progress } from "../worker/protocol";
@@ -69,6 +70,7 @@ export type Loaded<T> =
   { readonly kind: "loading" } | ({ readonly kind: "ready" } & T) | { readonly kind: "failed" };
 export type SchemasState = Loaded<{ readonly groups: readonly SchemaGroupView[] }>;
 export type EvidenceState = Loaded<{ readonly evidence: EvidenceView }>;
+export type StrataState = Loaded<{ readonly page: StrataPage }>;
 
 export interface StoreState {
   /** Increments on every import and close; replies from an older session are dropped. */
@@ -85,6 +87,8 @@ export interface StoreState {
   readonly schemas: ReadonlyMap<string, SchemasState>;
   /** One entry's redacted request and response (C9.6), keyed by `evidenceKey(entryId)`. */
   readonly evidence: ReadonlyMap<string, EvidenceState>;
+  /** Pages of an endpoint's strata (C9.7a), keyed by `strataKey(endpointId, offset)`. */
+  readonly strata: ReadonlyMap<string, StrataState>;
 }
 
 export interface SessionStore {
@@ -98,6 +102,12 @@ export interface SessionStore {
   loadSchemas(endpointId: string): void;
   /** Asks for one entry's redacted request and response once per session. */
   loadEvidence(entryId: number): void;
+  strataKey(endpointId: string, offset: number): string;
+  /** Asks for the page of an endpoint's strata that starts at `offset`, once per session. */
+  loadStrata(endpointId: string, offset: number): void;
+  /** Keeps the page holding find number `find` and gives its index in time order; null when
+   *  the endpoint has no such entry or the session changed. */
+  jumpToEntry(endpointId: string, find: number): Promise<number | null>;
   importFile(file: File): Promise<void>;
   select(endpointId: string | null): void;
   setFilter(patch: Partial<Filters>): void;
@@ -125,6 +135,7 @@ const cleared = (session: number): StoreState => ({
   details: new Map(),
   schemas: new Map(),
   evidence: new Map(),
+  strata: new Map(),
 });
 
 export function createSessionStore(client: EngineClient, options: StoreOptions = {}): SessionStore {
@@ -148,11 +159,18 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
   const visibleRows = () => visible(rowsOf(state), state.filters, state.sort);
   const detailKey = (endpointId: string) => `${String(state.session)}:${endpointId}`;
   const evidenceKey = (entryId: number) => `${String(state.session)}:#${String(entryId)}`;
+  const strataKey = (endpointId: string, offset: number) =>
+    `${String(state.session)}:${endpointId}@${String(offset)}`;
+  const putStrata = (key: string, value: StrataState) => {
+    const next = new Map(state.strata);
+    next.set(key, value);
+    update({ strata: next });
+  };
 
   /** Asks once per key and session; a reply is kept only if its session is still current and
    *  `accept` finds the right kind of answer for this target (anything else is "failed"). */
   function cached<T>(
-    field: "schemas" | "evidence",
+    field: "schemas" | "evidence" | "strata",
     key: string,
     ask: () => Promise<ViewReply>,
     accept: (reply: ViewReply) => T | null,
@@ -276,6 +294,27 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
             ? { evidence: r.evidence }
             : null,
       );
+    },
+    strataKey,
+    loadStrata(endpointId, offset) {
+      cached(
+        "strata",
+        strataKey(endpointId, offset),
+        () => client.strata(endpointId, { offset }),
+        (r) =>
+          r.type === "strata" && r.page.endpointId === endpointId && r.page.offset === offset
+            ? { page: r.page }
+            : null,
+      );
+    },
+    async jumpToEntry(endpointId, find) {
+      const session = state.session;
+      const reply = await client.strata(endpointId, { find });
+      if (!current(session) || reply.type !== "strata") return null;
+      const { page } = reply;
+      if (page.endpointId !== endpointId || page.at === undefined) return null;
+      putStrata(strataKey(endpointId, page.offset), { kind: "ready", page });
+      return page.at;
     },
     async importFile(file) {
       const fileName = file.name;

@@ -111,6 +111,17 @@ export const SCREENS: readonly Screen[] = [
     ],
   },
   {
+    id: "app-evidence",
+    path: "/",
+    importFile: { fixture: "spec-examples" },
+    waitFor: ".endpoint-option",
+    then: [
+      { click: ".endpoint-option", waitFor: ".overview" },
+      { click: "[role=tab] >> nth=6", waitFor: ".strata-option" },
+      { click: ".strata-option >> nth=1", waitFor: ".entry-view .code" },
+    ],
+  },
+  {
     id: "app-schema-none",
     path: "/",
     importFile: { fixture: "secrets-everywhere" },

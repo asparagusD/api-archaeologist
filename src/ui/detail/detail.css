@@ -170,9 +170,6 @@
   padding: var(--sp-6) 0;
   color: var(--ink-2);
 }
-.tab-pending {
-  color: var(--ink-2);
-}
 
 /* ---------- Overview ---------- */
 .section-caption {

@@ -70,6 +70,16 @@ export class EvidenceStore {
     return [...this.byId.keys()].sort((a, b) => a - b);
   }
 
+  /** Diagnostics naming one of `ids`, by find number then recorded order: the first `limit`,
+   *  and how many there are. */
+  diagnosticsOf(ids: ReadonlySet<EntryId>, limit: number): { list: Diagnostic[]; count: number } {
+    const all = this.diagnosticList
+      .map((d, i) => ({ d, i }))
+      .filter(({ d }) => d.entryId !== undefined && ids.has(d.entryId))
+      .sort((a, b) => (a.d.entryId as number) - (b.d.entryId as number) || a.i - b.i);
+    return { list: all.slice(0, limit).map(({ d }) => d), count: all.length };
+  }
+
   summary(findNumbersPerGroup: number): SessionSummary {
     const groups = new Map<
       string,

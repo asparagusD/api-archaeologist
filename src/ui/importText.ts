@@ -2,7 +2,12 @@
 // text here. Inputs are value-free (codes, HAR field names, numbers), so nothing from a capture
 // can reach this text. Copy states what was observed in this file, never what the API does
 // (evidence-integrity rule 8).
-import type { DiagnosticCode, DiagnosticGroup, ReadErrorKind } from "../engine/view/types";
+import type {
+  Diagnostic,
+  DiagnosticCode,
+  DiagnosticGroup,
+  ReadErrorKind,
+} from "../engine/view/types";
 import type { ImportOutcome } from "../worker/client";
 import type { Phase } from "../worker/protocol";
 
@@ -84,6 +89,11 @@ const CODE_TEXT: Readonly<Record<DiagnosticCode, string>> = {
   "unsupported-traffic": "Traffic of a kind this app does not analyse",
   "non-http-scheme": "Not an HTTP or HTTPS request, kept out of endpoint discovery",
 };
+
+/** One diagnostic of one entry: "Label (field)". */
+export function diagnosticText(d: Diagnostic): string {
+  return `${CODE_TEXT[d.code]}${d.field === undefined ? "" : ` (${d.field})`}`;
+}
 
 /** "Label (field): 3 entries, find numbers 2, 3, 4 and 1 more" */
 export function groupText(g: DiagnosticGroup): string {
