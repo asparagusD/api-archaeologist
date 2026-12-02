@@ -37,6 +37,7 @@
     "golden:update": "node tools/golden/update.ts"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@tauri-apps/api": "2.12.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",

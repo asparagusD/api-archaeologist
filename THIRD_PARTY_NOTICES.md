@@ -28,6 +28,10 @@ were vendored (CLAUDE.md constraint 8), so 1.1.0 was taken.
 | scheduler | 0.28.0 | MIT | react-dom dependency |
 | yaml | 2.9.1 | ISC | OpenAPI YAML export (ADR-0020) |
 | @tauri-apps/api | 2.12.5 | Apache-2.0 OR MIT | Desktop bridge (`src/platform/tauri.ts`) |
+| @base-ui/react | 1.9.0 | MIT | Headless primitives (ADR-0028), with @base-ui/utils 0.5.0 |
+| @floating-ui/react-dom, dom, core, utils | 2.1.9, 1.8.0, 1.8.0, 0.2.12 | MIT | Positioning for popovers and tooltips (Base UI dependency) |
+| use-sync-external-store | 1.7.0 | MIT | Base UI dependency |
+| @babel/runtime | 7.29.14 | MIT | Base UI helper dependency |
 
 The Rust side (Tauri, the dialog plugin and their crates) and a full transitive audit are
 covered by the release audit (C11.6b).

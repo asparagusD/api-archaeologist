@@ -308,5 +308,13 @@
   "tests/config/grammar.test.ts": "Tests the grammar check: the repo passes, each violation kind is flagged, comments and copy are ignored, allowed files pass, the CLI fails on a temporary violation.",
   "src/lab/Lab.tsx": "Lab shell: hash navigation between lab pages and the system/light/dark theme switch.",
   "src/lab/ThemePanes.tsx": "Renders lab samples twice, in a light and a dark pane side by side, using color-scheme per pane.",
-  "src/lab/GrammarLab.tsx": "Lab page for the line grammar and data marks: every variant of every component in both themes, synthetic data."
+  "src/lab/GrammarLab.tsx": "Lab page for the line grammar and data marks: every variant of every component in both themes, synthetic data.",
+  "src/ui/primitives/Button.tsx": "Button (primary, secondary, ghost, icon, small) with the handoff edges, reserved loading slot showing real progress only, and Kbd.",
+  "src/ui/primitives/Fields.tsx": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour.",
+  "src/ui/primitives/Icon.tsx": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export).",
+  "src/ui/primitives/controls.css": "Control styles from the handoff: buttons, kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force.",
+  "src/ui/primitives/controls.test.tsx": "Tests roles, names and keyboard behaviour of the controls: loading keeps the slot, disabled does not fire, mixed checkbox, switch, radio group, tabs with Alt+number.",
+  "src/lab/ControlsLab.tsx": "Lab page for buttons, fields and selection controls: every variant in every forced state in both themes, plus live controls for the keyboard.",
+  "tests/config/headless.test.ts": "Checks Base UI is pinned, imported only by the primitives (never the barrel, Select or ScrollArea), and wrapped in CSPProvider disableStyleElements at every entry rendering primitives.",
+  "docs/adr/ADR-0028-headless-primitives-base-ui.md": "Decision: Base UI for headless primitives, per-component imports inside src/ui/primitives, style elements disabled under the strict CSP."
 }

@@ -63,8 +63,10 @@ describe("Tauri plugins", () => {
   });
 });
 
-/** Runtime npm dependencies, exact versions and licences (constraint 8); ADR-0020 adds yaml. */
+/** Runtime npm dependencies, exact versions and licences (constraint 8); ADR-0020 adds yaml,
+ *  ADR-0028 adds Base UI. */
 const NPM_RUNTIME: Record<string, { version: string; license: string }> = {
+  "@base-ui/react": { version: "1.9.0", license: "MIT" },
   "@tauri-apps/api": { version: "2.12.5", license: "Apache-2.0 OR MIT" },
   react: { version: "19.3.1", license: "MIT" },
   "react-dom": { version: "19.3.1", license: "MIT" },

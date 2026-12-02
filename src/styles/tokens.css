@@ -102,6 +102,8 @@
   --focus-offset: 2px;
   --focus-offset-tab: 4px;
   --focus-inset: -2px;
+  --bw-mark: 1.5px; /* checkbox tick and mixed bar */
+  --opacity-loading: 0.55; /* label of a loading button */
 
   /* ---------- Sizes ---------- */
   --size-titlebar: 36px;
@@ -125,6 +127,13 @@
   --size-swatch: 8px; /* status class square */
   --size-progress: 8px;
   --size-progress-mini: 22px;
+  --size-icon: 14px; /* icon grid */
+  --size-check: 14px;
+  --size-switch-w: 30px;
+  --size-switch-h: 16px;
+  --size-switch-thumb: 10px;
+  --size-switch-travel: 14px;
+  --size-seg: 26px;
   --size-rule-sm: 14px; /* assumption: legend sample lines are not measured in the handoff */
   --size-rule-md: 28px;
 

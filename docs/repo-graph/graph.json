@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2747,
+  "fileCount": 2757,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -261,7 +261,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
-      "fileCount": 7
+      "fileCount": 9
     },
     {
       "id": "design/shots/desktop/**",
@@ -469,6 +469,12 @@
       "purpose": "Decision: localStorage only for the theme preference (one key, light or dark) in the theme files, with tests pinning it; amends THREAT_MODEL T10."
     },
     {
+      "id": "docs/adr/ADR-0028-headless-primitives-base-ui.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: Base UI for headless primitives, per-component imports inside src/ui/primitives, style elements disabled under the strict CSP."
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "type": "file",
       "layer": "docs",
@@ -638,6 +644,11 @@
       "id": "perm:allow-save-export",
       "type": "permission",
       "layer": "platform"
+    },
+    {
+      "id": "pkg:@base-ui/react",
+      "type": "package",
+      "layer": "external"
     },
     {
       "id": "pkg:@eslint/js",
@@ -1268,6 +1279,12 @@
       "purpose": "Display escaping shared by the Safe constructors, the CLI report and exports: control, DEL, C1, zero-width, bidirectional and U+2028/U+2029 line separator characters become \\u{..}."
     },
     {
+      "id": "src/lab/ControlsLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page for buttons, fields and selection controls: every variant in every forced state in both themes, plus live controls for the keyboard."
+    },
+    {
       "id": "src/lab/GrammarLab.tsx",
       "type": "file",
       "layer": "app",
@@ -1455,6 +1472,12 @@
       "purpose": "Words for the import screen: a label for every diagnostic code (exhaustive by type), phase text, decimal size formatting, group lines with find numbers, the soft-limit warning, and reason plus advice for each read error kind and failure."
     },
     {
+      "id": "src/ui/primitives/Button.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Button (primary, secondary, ghost, icon, small) with the handoff edges, reserved loading slot showing real progress only, and Kbd."
+    },
+    {
       "id": "src/ui/primitives/Chips.tsx",
       "type": "file",
       "layer": "ui",
@@ -1467,10 +1490,22 @@
       "purpose": "Line-grammar wrappers: lineStyleFor maps an evidence level to solid, dashed or dotted; Evidence, EvidenceRule and Withheld (hatch plus [REDACTED], no children)."
     },
     {
+      "id": "src/ui/primitives/Fields.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Search field with hint and busy state; checkbox (on, off, mixed), switch, segmented control as a radio group, and numbered tabs with Alt+number, on Base UI behaviour."
+    },
+    {
       "id": "src/ui/primitives/FindNumber.tsx",
       "type": "file",
       "layer": "ui",
       "purpose": "Find number: № plus digits padded to the capture largest (at least 4), tabular, optional range and tag frame."
+    },
+    {
+      "id": "src/ui/primitives/Icon.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export)."
     },
     {
       "id": "src/ui/primitives/PresencePie.tsx",
@@ -1489,6 +1524,18 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Status distribution: a continuous bar split by status class in exact proportion, with the counts spelled out as its accessible name."
+    },
+    {
+      "id": "src/ui/primitives/controls.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Control styles from the handoff: buttons, kbd, search field, checkbox, switch, segmented control, tabs; every state by pseudo-class or data-force."
+    },
+    {
+      "id": "src/ui/primitives/controls.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests roles, names and keyboard behaviour of the controls: loading keeps the slot, disabled does not fire, mixed checkbox, switch, radio group, tabs with Alt+number."
     },
     {
       "id": "src/ui/primitives/data.css",
@@ -1609,6 +1656,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Tests the grammar check: the repo passes, each violation kind is flagged, comments and copy are ignored, allowed files pass, the CLI fails on a temporary violation."
+    },
+    {
+      "id": "tests/config/headless.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Checks Base UI is pinned, imported only by the primitives (never the barrel, Select or ScrollArea), and wrapped in CSPProvider disableStyleElements at every entry rendering primitives."
     },
     {
       "id": "tests/config/lab.test.ts",
@@ -3755,6 +3808,26 @@
       "kind": "type-import"
     },
     {
+      "from": "src/lab/ControlsLab.tsx",
+      "to": "src/lab/ThemePanes.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ControlsLab.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ControlsLab.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/ControlsLab.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/lab/GrammarLab.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
@@ -3796,7 +3869,17 @@
     },
     {
       "from": "src/lab/Lab.tsx",
+      "to": "pkg:@base-ui/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
       "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
+      "to": "src/lab/ControlsLab.tsx",
       "kind": "import"
     },
     {
@@ -4120,6 +4203,16 @@
       "kind": "type-import"
     },
     {
+      "from": "src/ui/primitives/Button.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Button.tsx",
+      "to": "src/ui/primitives/Progress.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/primitives/Chips.tsx",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
@@ -4140,8 +4233,43 @@
       "kind": "type-import"
     },
     {
+      "from": "src/ui/primitives/Fields.tsx",
+      "to": "pkg:@base-ui/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Fields.tsx",
+      "to": "pkg:react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Fields.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/primitives/StatusBar.tsx",
       "to": "src/ui/primitives/Chips.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/controls.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/controls.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/controls.test.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/controls.test.tsx",
+      "to": "src/ui/primitives/Fields.tsx",
       "kind": "import"
     },
     {
@@ -4547,6 +4675,16 @@
     {
       "from": "tests/config/grammar.test.ts",
       "to": "tools/grammar/check.mjs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/headless.test.ts",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/headless.test.ts",
+      "to": "tests/config/read.ts",
       "kind": "import"
     },
     {
