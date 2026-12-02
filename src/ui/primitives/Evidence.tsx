@@ -52,7 +52,7 @@ export function EvidenceRule({
   length = "md",
 }: {
   level: EvidenceLevel;
-  length?: "sm" | "md";
+  length?: "sm" | "md" | "full";
 }) {
   return <span className={`${grammarClass(level, "rule")} g-rule-${length}`} aria-hidden="true" />;
 }

@@ -316,5 +316,10 @@
   "src/ui/primitives/controls.test.tsx": "Tests roles, names and keyboard behaviour of the controls: loading keeps the slot, disabled does not fire, mixed checkbox, switch, radio group, tabs with Alt+number.",
   "src/lab/ControlsLab.tsx": "Lab page for buttons, fields and selection controls: every variant in every forced state in both themes, plus live controls for the keyboard.",
   "tests/config/headless.test.ts": "Checks Base UI is pinned, imported only by the primitives (never the barrel, Select or ScrollArea), and wrapped in CSPProvider disableStyleElements at every entry rendering primitives.",
-  "docs/adr/ADR-0028-headless-primitives-base-ui.md": "Decision: Base UI for headless primitives, per-component imports inside src/ui/primitives, style elements disabled under the strict CSP."
+  "docs/adr/ADR-0028-headless-primitives-base-ui.md": "Decision: Base UI for headless primitives, per-component imports inside src/ui/primitives, style elements disabled under the strict CSP.",
+  "src/ui/primitives/Overlays.tsx": "Overlays and feedback on Base UI: tooltip group and slip, popover and dialog with corner marks, toast region and slip, ruled banners (info, warn, error, uncertain with a dotted edge).",
+  "src/ui/primitives/overlays.css": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper.",
+  "src/ui/primitives/overlays.test.tsx": "Tests the dialog (named, focus inside, Escape closes, focus returns), popover (named, Escape), toast (announced, gone after 4 s) and banners (role and kind in words, dotted edge only for uncertain).",
+  "src/motion/timing.ts": "Timing values JavaScript needs: tooltip open delay and toast lifetime (CSS durations live in tokens).",
+  "src/lab/OverlaysLab.tsx": "Lab page for overlays and feedback: every surface static in both themes, plus a live tooltip group, popover, dialog and toast."
 }

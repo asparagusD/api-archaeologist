@@ -455,10 +455,14 @@ Time: planned 7 h / actual —
   - C8.2a: Tailwind v4 mapped to OKLCH tokens, contrast and token tests, lab token page
     (ADR-0026). C8.2b: bundled fonts and THIRD_PARTY_NOTICES.md, theme preference applied
     before first paint, localStorage limited to that one value (ADR-0027).
-- [ ] C8.3 line grammar + primitives
+- [x] C8.3 line grammar + primitives
   - C8.3a: grammar wrappers (level-driven), withheld, pie, find number, chips, status bar,
     progress; grammar check in lint. C8.3b: buttons, search, checkbox, switch, segmented,
-    tabs on Base UI (ADR-0028). Next: c overlays.
+    tabs on Base UI (ADR-0028). C8.3c: tooltip, popover, dialog, toast, banner.
+  - For C8.5 (found in the C8.3c desktop check): in a minimised Tauri window WebView2 still
+    reports the page visible and focused (DevTools attached), so Base UI never pauses a toast
+    and it leaves after 4 s unseen. C8.5 adds a window-focus signal from the platform port
+    (Tauri focus events) that pauses the Toaster.
 - [ ] C8.4 motion language
 - [ ] C8.5 shell + title bar
 - [ ] C8.6 design-language skill + screenshots

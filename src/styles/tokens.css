@@ -134,6 +134,8 @@
   --size-switch-thumb: 10px;
   --size-switch-travel: 14px;
   --size-seg: 26px;
+  --size-popover: 360px; /* assumption: popover and dialog widths are not measured in the handoff */
+  --size-dialog: 560px;
   --size-rule-sm: 14px; /* assumption: legend sample lines are not measured in the handoff */
   --size-rule-md: 28px;
 

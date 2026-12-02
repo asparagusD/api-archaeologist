@@ -244,3 +244,15 @@
   width: 100%;
   min-width: 0;
 }
+.lab-static {
+  display: block;
+}
+.lab-input {
+  height: var(--size-button);
+  padding: 0 var(--sp-4);
+  border: var(--bw-hair) solid var(--ink-border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}

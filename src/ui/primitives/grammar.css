@@ -116,3 +116,7 @@
 .g-rule-md {
   width: var(--size-rule-md);
 }
+.g-rule-full {
+  display: block;
+  width: 100%;
+}

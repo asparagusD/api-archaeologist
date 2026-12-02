@@ -17,7 +17,7 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
   /** undefined: cannot load; false: idle but reserves the slot; true or {value,max}: loading. */
   loading?: boolean | { value: number; max: number };
   type?: "button" | "submit";
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export function Button({

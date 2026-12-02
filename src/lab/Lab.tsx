@@ -2,14 +2,17 @@
 import { CSPProvider } from "@base-ui/react/csp-provider";
 import { useEffect, useState } from "react";
 import { applyTheme, readTheme, type ThemePreference } from "../ui/theme";
+import { Toaster, TooltipGroup } from "../ui/primitives/Overlays";
 import { ControlsLab } from "./ControlsLab";
 import { GrammarLab } from "./GrammarLab";
+import { OverlaysLab } from "./OverlaysLab";
 import { TokensLab } from "./TokensLab";
 
 const PAGES = [
   { id: "tokens", title: "Tokens", render: () => <TokensLab /> },
   { id: "grammar", title: "Grammar and data", render: () => <GrammarLab /> },
   { id: "controls", title: "Controls", render: () => <ControlsLab /> },
+  { id: "overlays", title: "Overlays", render: () => <OverlaysLab /> },
 ] as const;
 
 function currentPage(): string {
@@ -34,28 +37,37 @@ export function Lab() {
   // Base UI must never inject <style> tags: style-src 'self' would block them (ADR-0028).
   return (
     <CSPProvider disableStyleElements>
-      <div className="lab">
-        <header className="lab-head">
-          <h1 className="lab-title">Stratum lab</h1>
-          <nav aria-label="Lab pages" className="lab-nav">
-            {PAGES.map((p) => (
-              <a key={p.id} href={`#${p.id}`} aria-current={p.id === page ? "page" : undefined}>
-                {p.title}
-              </a>
-            ))}
-          </nav>
-          <fieldset className="lab-theme">
-            <legend>Theme</legend>
-            {(["system", "light", "dark"] as const).map((t) => (
-              <label key={t}>
-                <input type="radio" name="theme" checked={theme === t} onChange={() => choose(t)} />
-                {t}
-              </label>
-            ))}
-          </fieldset>
-        </header>
-        <main key={`${page}-${theme}`}>{active.render()}</main>
-      </div>
+      <TooltipGroup>
+        <Toaster>
+          <div className="lab">
+            <header className="lab-head">
+              <h1 className="lab-title">Stratum lab</h1>
+              <nav aria-label="Lab pages" className="lab-nav">
+                {PAGES.map((p) => (
+                  <a key={p.id} href={`#${p.id}`} aria-current={p.id === page ? "page" : undefined}>
+                    {p.title}
+                  </a>
+                ))}
+              </nav>
+              <fieldset className="lab-theme">
+                <legend>Theme</legend>
+                {(["system", "light", "dark"] as const).map((t) => (
+                  <label key={t}>
+                    <input
+                      type="radio"
+                      name="theme"
+                      checked={theme === t}
+                      onChange={() => choose(t)}
+                    />
+                    {t}
+                  </label>
+                ))}
+              </fieldset>
+            </header>
+            <main key={`${page}-${theme}`}>{active.render()}</main>
+          </div>
+        </Toaster>
+      </TooltipGroup>
     </CSPProvider>
   );
 }

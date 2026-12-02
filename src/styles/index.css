@@ -6,6 +6,7 @@
 @import "./fonts.css";
 @import "../ui/primitives/data.css";
 @import "../ui/primitives/controls.css";
+@import "../ui/primitives/overlays.css";
 /* Last, so a grammar frame always wins over a component border. */
 @import "../ui/primitives/grammar.css";
 

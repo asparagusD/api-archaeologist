@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2757,
+  "fileCount": 2765,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -261,7 +261,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "C8 design-system screenshots of the lab and shell, captured with Playwright MCP (later by npm run shots), both themes.",
-      "fileCount": 9
+      "fileCount": 12
     },
     {
       "id": "design/shots/desktop/**",
@@ -1297,6 +1297,12 @@
       "purpose": "Lab shell: hash navigation between lab pages and the system/light/dark theme switch."
     },
     {
+      "id": "src/lab/OverlaysLab.tsx",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Lab page for overlays and feedback: every surface static in both themes, plus a live tooltip group, popover, dialog and toast."
+    },
+    {
       "id": "src/lab/README.md",
       "type": "file",
       "layer": "app",
@@ -1355,6 +1361,12 @@
       "type": "file",
       "layer": "app",
       "purpose": "Layer rule: motion primitives for the line grammar that honour reduced motion and are never decorative."
+    },
+    {
+      "id": "src/motion/timing.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "Timing values JavaScript needs: tooltip open delay and toast lifetime (CSS durations live in tokens)."
     },
     {
       "id": "src/platform/README.md",
@@ -1508,6 +1520,12 @@
       "purpose": "Inline SVG icons on the 14 px grid with 1 px square-cap strokes (close, search, copy, chevron, export)."
     },
     {
+      "id": "src/ui/primitives/Overlays.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Overlays and feedback on Base UI: tooltip group and slip, popover and dialog with corner marks, toast region and slip, ruled banners (info, warn, error, uncertain with a dotted edge)."
+    },
+    {
       "id": "src/ui/primitives/PresencePie.tsx",
       "type": "file",
       "layer": "ui",
@@ -1554,6 +1572,18 @@
       "type": "file",
       "layer": "ui",
       "purpose": "Tests that each evidence level maps to its line style, withheld is always [REDACTED], and pie, find number, chips, status bar and progress follow the handoff rules."
+    },
+    {
+      "id": "src/ui/primitives/overlays.css",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Overlay styles: raised surfaces with ink frame and corner marks, ink tooltip slip, popover, scrim and dialog, printed toast slip bottom left, ruled banners, visually-hidden helper."
+    },
+    {
+      "id": "src/ui/primitives/overlays.test.tsx",
+      "type": "file",
+      "layer": "ui",
+      "purpose": "Tests the dialog (named, focus inside, Escape closes, focus returns), popover (named, Escape), toast (announced, gone after 4 s) and banners (role and kind in words, dotted edge only for uncertain)."
     },
     {
       "id": "src/ui/theme.test.ts",
@@ -3889,12 +3919,42 @@
     },
     {
       "from": "src/lab/Lab.tsx",
+      "to": "src/lab/OverlaysLab.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
       "to": "src/lab/TokensLab.tsx",
       "kind": "import"
     },
     {
       "from": "src/lab/Lab.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/Lab.tsx",
       "to": "src/ui/theme.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/OverlaysLab.tsx",
+      "to": "src/lab/ThemePanes.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/OverlaysLab.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/OverlaysLab.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/lab/OverlaysLab.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
       "kind": "import"
     },
     {
@@ -4248,6 +4308,36 @@
       "kind": "import"
     },
     {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "pkg:@base-ui/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "pkg:react",
+      "kind": "type-import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "src/ui/primitives/Evidence.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/Overlays.tsx",
+      "to": "src/ui/primitives/Icon.tsx",
+      "kind": "import"
+    },
+    {
       "from": "src/ui/primitives/StatusBar.tsx",
       "to": "src/ui/primitives/Chips.tsx",
       "kind": "import"
@@ -4315,6 +4405,31 @@
     {
       "from": "src/ui/primitives/grammar.test.tsx",
       "to": "src/ui/primitives/StatusBar.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "pkg:@testing-library/react",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "pkg:vitest",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "src/motion/timing.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "src/ui/primitives/Button.tsx",
+      "kind": "import"
+    },
+    {
+      "from": "src/ui/primitives/overlays.test.tsx",
+      "to": "src/ui/primitives/Overlays.tsx",
       "kind": "import"
     },
     {
