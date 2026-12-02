@@ -33,4 +33,10 @@ describe("critique round 2 layout (C10.7)", () => {
     expect(css).toContain('.btn.btn-secondary[aria-pressed="true"],');
     expect(open).toBeGreaterThan(hover);
   });
+
+  it("a header or parameter name stays on one line (row rhythm, C10.7k)", () => {
+    expect(rule(readText("src/ui/detail/tables.css"), ".cell-name")).toMatch(
+      /white-space: nowrap;/,
+    );
+  });
 });

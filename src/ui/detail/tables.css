@@ -67,8 +67,11 @@
   display: inline-flex;
   width: var(--size-icon);
 }
+/* Names never break at a hyphen ("Proxy-Authorization"): a wrapped name made a 47 px row in
+   a 30 px rhythm (C10.7k). */
 .cell-name {
   color: var(--ink);
+  white-space: nowrap;
 }
 .cell-ev {
   display: inline-flex;
