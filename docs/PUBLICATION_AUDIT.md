@@ -44,7 +44,7 @@ need the owner's decision first (P1–P3); two of them can only be fixed by rewr
 Every other image (design handoff, lab and harness shots, README screenshots, browser shots,
 icons) shows only the app or its prototypes with synthetic data.
 
-### P3. Third-party content without its licence text (medium)
+### P3. Third-party content without its licence text (medium; fixed in `HEAD`)
 
 - `.claude/skills/` holds 10 vendored skills (MIT or Apache-2.0, listed in
   `docs/design/SKILL_NOTES.md`) and the impeccable agents in `.claude/agents/`. Only `stageshow`
@@ -52,9 +52,14 @@ icons) shows only the app or its prototypes with synthetic data.
 - `design-taste-frontend` also ships 151 photos and images. Its own catalogue credits them
   under mixed terms (Unsplash Licence, CC0, CC BY and CC BY-SA in several versions), some of
   which need attribution with every copy.
-- Fix, either: add each upstream `LICENSE`/`NOTICE` (the photo credits are already in its
-  `credits.json` files), knowing older commits still lack them; or stop publishing the vendored
-  skills (remove them from history in the same rewrite and install them locally instead).
+- Fixed 2026-12-03 (owner's choice: add the licences): each vendored skill now carries the
+  upstream `LICENSE` copied unchanged from its pinned commit, plus impeccable's `NOTICE.md` and
+  the MIT licence of the platform references it derives from; `design-taste-frontend/NOTICE.md`
+  points to the photo credit files (all 75 bundled photographs have an entry);
+  `.claude/agents/NOTICE.md` covers the impeccable agents. web-design-guidelines' repo declares
+  MIT in its README with no licence text; its `LICENSE` is the one of the bundled rules
+  (`vercel-labs/web-interface-guidelines`) and its `NOTICE.md` says so. Older commits still
+  lack these files; a history rewrite could add them or drop the skills from old commits.
 
 ### P4. Other points before going public (low)
 
@@ -83,6 +88,6 @@ gets this one recorded exception.
 
 1. Rewrite history (P1, P2) and where to publish it (new repository or this one).
 2. Which of the low-risk screenshots in P2 to drop as well.
-3. Vendored skills: add their licences, or stop publishing them (P3).
+3. Vendored skills (P3): licences added in `HEAD`; whether a rewrite also fixes old commits.
 4. The project's licence (P4).
 5. Whether to make the repository public.

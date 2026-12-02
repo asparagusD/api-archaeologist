@@ -840,7 +840,7 @@ ships instead (C11.6).
   - Audit done 2026-12-03: `docs/PUBLICATION_AUDIT.md`. No secret in any of 213 commits. Open for
     the owner: P1 personal email in 202 commits' metadata, P2 the C7 Save-dialog screenshot (and
     three low-risk desktop shots), P3 nine vendored skills and their photos without licence
-    texts, P4 no project licence and the default Tauri icons. GitHub keeps the 11 PR refs, so a
+    texts (licence texts added 2026-12-03), P4 no project licence and the default Tauri icons. GitHub keeps the 11 PR refs, so a
     rewrite should go to a new repository. Repo stays private until the owner decides.
 - [ ] C11.G gate G7
 - [ ] C11.7 release

@@ -4,6 +4,7 @@
   ".claude/agents/impeccable-finish-reviewer.md": "Vendored Impeccable subagent (no Write/Edit): reviews a finished build against its comp and direction contract and returns a disposition plus ordered fixes.",
   ".claude/agents/impeccable-manual-edit-applier.md": "Vendored Impeccable subagent: applies one leased live copy-edit batch to source files and returns canonical JSON results.",
   ".claude/agents/impeccable-motion-reviewer.md": "Vendored Impeccable subagent (Read/Bash/Glob/Grep): reviews captured motion filmstrips for continuity, timing and reduced-motion behaviour.",
+  ".claude/agents/NOTICE.md": "Licence notice for the vendored Impeccable subagents: Apache-2.0, pointing to the impeccable skill's LICENSE and NOTICE.md; second-opinion is the project's own.",
   ".claude/agents/second-opinion.md": "Project subagent with Read/Grep/Glob only: fresh-context reviewer that argues against a proposal and ends with agree, agree with changes or disagree.",
   ".claude/skills/atomic-commit/SKILL.md": "Project skill: the steps before every commit (checks, graph, progress, explicit staging, diff and secret review, size, exact message format, push).",
   ".claude/skills/debug-protocol/SKILL.md": "Project skill: reproduce, isolate by layer, at most three hypotheses, test-first fix, verify, record in docs/DEBUG_LOG.md; stop rule and forbidden shortcuts.",

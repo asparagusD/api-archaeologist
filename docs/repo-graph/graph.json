@@ -1,7 +1,13 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2977,
+  "fileCount": 2991,
   "nodes": [
+    {
+      "id": ".claude/agents/NOTICE.md",
+      "type": "file",
+      "layer": "agent",
+      "purpose": "Licence notice for the vendored Impeccable subagents: Apache-2.0, pointing to the impeccable skill's LICENSE and NOTICE.md; second-opinion is the project's own."
+    },
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
       "type": "file",
@@ -43,14 +49,14 @@
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored Emil Kowalski skill (MIT): decides whether and how to animate, then writes the motion code; RECIPES.md holds ready-made CSS/JS.",
-      "fileCount": 2
+      "fileCount": 3
     },
     {
       "id": ".claude/skills/animation-vocabulary/**",
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored Emil Kowalski skill (MIT): glossary that maps a loose description of a motion effect to its proper name.",
-      "fileCount": 1
+      "fileCount": 2
     },
     {
       "id": ".claude/skills/atomic-commit/SKILL.md",
@@ -87,14 +93,14 @@
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored taste skill 2.5.1 (MIT): prescriptive marketing-site kit with Node checker scripts and demo assets; its Stop hook was removed in C0.2.",
-      "fileCount": 1631
+      "fileCount": 1633
     },
     {
       "id": ".claude/skills/emil-design-eng/**",
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored Emil Kowalski skill (MIT): design-engineering philosophy for interaction polish, easing, durations and performance.",
-      "fileCount": 1
+      "fileCount": 2
     },
     {
       "id": ".claude/skills/evidence-integrity/SKILL.md",
@@ -107,21 +113,21 @@
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored Emil Kowalski skill (MIT): read-only search for 5-7 places that should animate, with rejected candidates.",
-      "fileCount": 1
+      "fileCount": 2
     },
     {
       "id": ".claude/skills/impeccable/**",
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored Impeccable 4.12.1 skill (Apache-2.0): design director command set (/impeccable ...), reference playbooks, launcher scripts and live-mode browser code.",
-      "fileCount": 63
+      "fileCount": 66
     },
     {
       "id": ".claude/skills/improve-animations/**",
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored Emil Kowalski skill (MIT): audits a codebase's motion and writes prioritised fix plans for other agents.",
-      "fileCount": 3
+      "fileCount": 4
     },
     {
       "id": ".claude/skills/mcp-usage/SKILL.md",
@@ -140,7 +146,7 @@
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored Emil Kowalski skill (MIT), invoked by name only: reviews motion code against ten standards with a Block/Approve verdict.",
-      "fileCount": 2
+      "fileCount": 3
     },
     {
       "id": ".claude/skills/stageshow/**",
@@ -160,7 +166,7 @@
       "type": "group",
       "layer": "agent",
       "purpose": "Vendored Vercel skill 1.1.0 (MIT): reviews UI code against the bundled, hash-pinned Web Interface Guidelines.",
-      "fileCount": 2
+      "fileCount": 4
     },
     {
       "id": ".gitattributes",
