@@ -84,6 +84,30 @@ Steps for every row: `npm run test`; the tests named are the evidence (file: tes
 | E2E-11 | Captured markup | hostile; Response tab of each endpoint | Text only | `<script>alert(1)</script><img …>` as text; no dialog; no element | PASS | Claude | E2E |
 | E2E-12 | Export without secrets | secrets-everywhere; Ctrl+E; every origin; Download | No canary in any file | 3 files, no canary; example values off by default | PASS | Claude | E2E |
 | E2E-13 | No network | Every scenario above | No request off the local server | 0 requests off 127.0.0.1; no console error in any scenario | PASS | Claude | E2E |
+| E2E-14 | Accessibility, every screen and state (C11.1) | Light, then dark (reduced motion): empty, not JSON, no endpoints, no selection, diagnostics, the seven tabs, a revealed value, Key popover and page, Export dialog and result, unsupported notice; at each, axe-core 4.14.1 (WCAG 2.0–2.2 A and AA) once animations end, a named-control check, and at 26 of them a Tab walk | No axe violation; every interactive role named; a solid focus ring of at least 2 px at every Tab stop; no trap; focus stays in an open modal dialog | 36 states, 0 violations, 0 unnamed controls, 441 Tab stops each with a ring, no trap, no escape. One recorded exception: reveal bars inside a line of captured text (WCAG 2.5.8 inline exception) | PASS | Claude | E2E |
+
+## Accessibility (C11.1)
+
+What the first audit found and what changed (axe-core 4.14.1 in Edge on the production build;
+details in the C11.1a–e commits):
+
+| Finding | WCAG | Where | Fix | Result |
+|---|---|---|---|---|
+| Accessible name rewords the visible text | 2.5.3 Label in Name (A) | List options, no-selection strata, reveal bars, Schema tree items, Evidence rows, diagnostic find numbers | Named from content: visible words first, the rest as visually hidden text; reveal bar "[REDACTED], Reveal original value" | PASS |
+| Text below 4.5:1 | 1.4.3 Contrast (AA) | Code line numbers (2.92:1), the Key's "example" (3.22:1, dark 2.97:1), the Evidence "Reading…" row | `--ink-2`; a token test keeps `--ink-3` for disabled text | PASS |
+| Reveal bar 18 px tall in a code line | 2.5.8 Target Size (AA) | Request and Response bodies and heads | None: the inline exception applies (constrained by the text's line height); keyboard reaches it | Exception recorded in `tools/e2e/a11y.ts` |
+| Filter count changes silently | 4.1.3 Status Messages (AA) | Sidebar "k of n endpoints" | `role="status"` | PASS |
+| Dotted (possibly dynamic) segment has no words | 1.1.1, 1.4.1 | List rows | The row's name says "n segments may be dynamic" | PASS |
+
+Checked and unchanged: import phases and the result are announced by the Key strip's status line;
+a failed import is a `role="alert"` banner; toasts are announced politely by Base UI 1.9.0
+(context7: Base UI Toast docs); the presence pie and status bar are images with text names; every
+line-grammar mark sits beside its level in words or a k/n count.
+
+| ID | Test | Steps | Expected | Actual | Result | Tested by | Environment |
+|---|---|---|---|---|---|---|---|
+| A11Y-01 | Keyboard-only main flow, accessibility snapshots | playwright MCP, production build: Ctrl+O, choose spec-examples, Ctrl+K, "us", ↓, Enter, Alt+6, Ctrl+E | Every step by keyboard; names read as shown | List options named "GET /users/{id}, 2 requests, status classes 2xx, path Inferred from multiple samples, https://api.example.com:443"; count status "3 of 8 endpoints · 2 origins"; tree items "id, integer, Inferred from multiple samples, present in 2 of 2 objects"; Export dialog with named groups and checkboxes, focus on Close, status line live | PASS | Claude | E2E (MCP) |
+| A11Y-02 | Names in the shipped window (UI Automation) | Release exe (`npm run desktop:cdp`); import spec-examples by the file input over WebView2 DevTools; Ctrl+K, ↓; read the UI Automation tree with windows-mcp | The names a screen reader gets match the browser build | Options read in full, e.g. "GET /products/2025/special, 1 request, status classes 2xx, path Observed once, 1 segment may be dynamic, https://paths.example.com:443"; strata buttons "GET /products/{id}, 3 requests"; the filter count and status line are polite live regions; frame buttons Minimize, Maximize, Close named; design/shots/desktop/c11-1-release-list.png | PASS | Claude | Desktop (release) |
 
 ## Desktop check (Tauri dev build, Windows 11)
 
@@ -106,7 +130,7 @@ Steps for every row: `npm run test`; the tests named are the evidence (file: tes
 | Check | Chunk | Why not run | If it fails | Retry |
 |---|---|---|---|---|
 | Custom title bar on Windows 10 (drag, resize border, maximize, shadow) | C8.5 | Only a Windows 11 machine is available | `decorations: true` (ADR-0030) | C11 release check |
-| Narrator reading the custom window buttons | C8.5 | Narrator's speech cannot be read back by the tools; UI Automation names and roles were checked instead | `decorations: true` (ADR-0030) | C11 release check |
+| Narrator reading the custom window buttons and the C11.1 names | C8.5, C11.1 | Narrator's speech cannot be read back by the tools; the UI Automation names and roles it reads were checked instead (A11Y-02, release build) | `decorations: true` (ADR-0030); rename the element | C11 release check |
 | Title bar at 150 % display scaling in the desktop window | C8.5 | Changing the OS scale is a system setting; the WebView2 DevTools endpoint did not answer on the third launch | Fix the bar's sizing | C8.6 screenshots |
 | Alt+1..7 from the OS keyboard in the desktop window | C9.9 | windows-mcp sends Alt as AltGr (the page saw `AltGraph`), and SendKeys from a shell does not reach the window; the same shortcuts were verified through WebView2 key events and in Edge | Map the shortcut on `event.code` with `altKey` | C11 release check, by keyboard hook or manual-free automation |
 | Reveal hides on window blur in the desktop window | C9.9 | Blurring needs another application in front, and the desktop check may touch only this app; verified in Edge (C9.7b) and by unit test | Listen to the Tauri window focus event too | C11 release check |

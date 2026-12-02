@@ -770,10 +770,20 @@ value) is the engine's placeholder scheme (ADR-0009); "1/1" without a pie is ADR
 
 ## C11 release
 
-Time: planned — / actual —
+Time: planned 4.5 h (the C11 plan) / actual —
 Gate: G7
+Cuts: the MSI installer (safe-to-cut 5), decided in the C11 plan: installing it needs a UAC
+prompt the desktop check cannot approve, so it would ship untested; the NSIS per-user installer
+ships instead (C11.6).
 
-- [ ] C11.1 accessibility
+- [x] C11.1 accessibility
+  - axe-core 4.14.1 (dev only) in `npm run e2e` as E2E-14: 36 states in both themes, a named
+    control check and a Tab walk (441 stops, a solid ring at each, no trap). The first audit:
+    41 axe findings in 5 rules. Fixed: Label in Name on list options, strata, reveal bars, tree
+    items and Evidence rows (C11.1a); three `--ink-3` text colours below AA (C11.1b); the filter
+    count as a status message (C11.1c). Kept as a WCAG exception: reveal bars inside a code line
+    (2.5.8 inline). No keyboard defect found: every action was already reachable and ringed.
+  - Not verified: Narrator speech (names and roles checked in the UI Automation tree instead).
 - [ ] C11.2 performance
 - [ ] C11.3 security review
 - [ ] C11.4 graph + docs audit

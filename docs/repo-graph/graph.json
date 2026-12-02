@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2958,
+  "fileCount": 2959,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -281,7 +281,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -2792,7 +2792,7 @@
       "id": "tools/e2e/e2e.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "`npm run e2e` (C9.9b): thirteen browser end-to-end scenarios in Edge against the production build under the release CSP: every empty and error state, the main flow and the reveal by keyboard, search and filters, the Key, captured markup as text, exports holding no secret, and no request off the local server; each fails on a page or console error."
+      "purpose": "`npm run e2e` (C9.9b, C11.1): fourteen browser end-to-end scenarios in Edge against the production build under the release CSP: every empty and error state, the main flow and the reveal by keyboard, search and filters, the Key, captured markup as text, exports holding no secret, the accessibility check of every screen and state in both themes, and no request off the local server; each fails on a page or console error and saves a screenshot of the failure under .cache/e2e."
     },
     {
       "id": "tools/fixtures/harBuilder.ts",
@@ -8813,6 +8813,11 @@
     {
       "from": "tools/e2e/e2e.ts",
       "to": "tools/browser/harness.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tools/e2e/e2e.ts",
+      "to": "tools/e2e/a11y.ts",
       "kind": "import"
     },
     {
