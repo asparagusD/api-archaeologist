@@ -41,6 +41,9 @@ export function RevealValue({ entryId, field, size = "code" }: Props) {
   const ask = useRef({ n: 0 });
   const bar = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
+  const hideButton = useRef<HTMLButtonElement>(null);
+  /** A keyboard reveal unmounts the focused Reveal button: focus goes to Hide instead. */
+  const focusHide = useRef(false);
   const refocus = useRef(false);
   const target = `${ctx?.epoch ?? ""}|${String(entryId)}|${field.location}|${String(field.index)}`;
 
@@ -112,6 +115,10 @@ export function RevealValue({ entryId, field, size = "code" }: Props) {
 
   useEffect(() => {
     if (state.kind === "confirming") confirmButton.current?.focus();
+    if (state.kind === "shown" && focusHide.current) {
+      focusHide.current = false;
+      hideButton.current?.focus();
+    }
     if (state.kind === "idle" && refocus.current) {
       refocus.current = false;
       bar.current?.focus();
@@ -181,6 +188,7 @@ export function RevealValue({ entryId, field, size = "code" }: Props) {
           </button>
         )}
         <button
+          ref={hideButton}
           type="button"
           className="reveal-action"
           onClick={() => {
@@ -257,7 +265,15 @@ export function RevealValue({ entryId, field, size = "code" }: Props) {
           }}
         >
           <span>{warning(autoHideSeconds)}</span>
-          <button ref={confirmButton} type="button" className="reveal-action" onClick={request}>
+          <button
+            ref={confirmButton}
+            type="button"
+            className="reveal-action"
+            onClick={() => {
+              focusHide.current = true;
+              request();
+            }}
+          >
             Reveal
           </button>
           <button

@@ -163,6 +163,8 @@ describe("reveal of one withheld value (C9.7b, SPEC §5.3)", () => {
     await settle();
     expect(reveal).toHaveBeenCalledTimes(1);
     expect(screen.getByText(CANARY)).toBeTruthy();
+    // The confirm button is gone: focus lands on Hide, not on the page (C9.9b, e2e finding).
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /^hide$/i }));
   });
 
   it("says when the value could not be revealed", async () => {

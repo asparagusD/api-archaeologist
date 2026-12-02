@@ -346,3 +346,23 @@ Template:
 - Root cause: the C9.1 lesson was in the log but not in the habit; the scan is right.
 - Fix: renamed the test; removed the cast. Commit: the C9.6a commit.
 - Recognize it next time: grep the diff for `\bcaches\b` before running verify.
+
+## 2026-12-02 · C9.9b · The new e2e suite failed 12 of 13 scenarios
+- Reproduce: `npm run e2e` (tools/e2e/e2e.ts, Edge headless). Expected: every scenario passes,
+  console clean. Actual: 12 failed on console errors, two of them also on their own steps.
+- Layer: test harness first, then the tests; app code once (focus after a keyboard reveal).
+- Hypotheses: (1) the console errors come from the dev server, not the app: confirmed: Vite's
+  dev client tried its HMR socket (blocked by the dev CSP) and the page had no favicon (404).
+  `server.ws: false` (context7, Vite docs) did not stop the client: refuted as a fix. Serving the
+  production build through `vite preview` under the release CSP removed both. (2) E2E-08 and
+  E2E-11 checked before the UI had settled: confirmed: the old tab panel was still unmounting,
+  and the detail keeps the current tab when the endpoint changes, so `.overview` never came.
+  (3) E2E-06 pressed Enter on a disabled Download button while the report was re-fetched:
+  confirmed by naming each step in the failure.
+- Root cause: a harness serving dev tooling into the page, and waits that raced the UI.
+- Fix: `startProductionHarness` (build + preview) for e2e; `public/favicon.png` linked from
+  index.html; waits on the real conditions (detached value, tab list, enabled button). Found
+  on the way and fixed in the app: after a keyboard reveal focus fell to the page; it now goes
+  to Hide (unit test added). Commit: the C9.9b commit.
+- Recognize it next time: e2e runs the production build; wait for the state, not a selector
+  that may already be there or never come.

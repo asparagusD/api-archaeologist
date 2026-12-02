@@ -567,7 +567,7 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
     then each file's outcome with Try again for the rest. ADR-0032 keeps one native Save dialog
     per file (it asks before replacing); a cancel now stops the export. Dropped from S04a/S04b:
     the folder field and Open folder (no opener).
-- [ ] C9.9 states
+- [x] C9.9 states
   - C9.9a: the Key as a popover (Key button and Ctrl L; it can hide the strip) and a reference
     page with live examples; No endpoints discovered with the entries not used and why; the
     unsupported-traffic notice; the diagnostics panel (from the title bar's skipped count, the
@@ -576,6 +576,13 @@ Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
   - Open finding (A3): endpoints labelled unsupported (WebSocket, GraphQL) are exported like any
     other, though A3 says "reported, never analysed". The notice states today's behaviour;
     excluding them from exports, or amending A3, needs a decision: owner C11 (before release).
+  - C9.9b: `npm run e2e` rewritten as 13 scenarios against the production build (the main flow
+    and the reveal by keyboard, every empty and error state, exports without secrets, no request
+    off the local server); docs/TEST_REPORT.md started (SPEC §9: 37 PASS, 5 PARTIAL, each named;
+    13 e2e and 11 desktop checks). The desktop check confirmed what ADR-0032 had from sources
+    only: Windows asks before replacing a file, and a declined replace stops the export.
+  - Erratum (C9.8): `npm run e2e` still drove the removed C7.4 screen after cf0a1c0 and was not
+    run then; it failed until this rewrite.
 
 ## C10 motion and craft
 

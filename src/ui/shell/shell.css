@@ -177,7 +177,11 @@
     color: var(--ink);
   }
 }
+/* The capture name keeps its room first (up to the compact sidebar's width); the entry and
+   diagnostics counts give way before it (C9.9b desktop check: "mes…" at 1024 wide). */
 .titlebar-capture {
+  flex: 0 0 auto;
+  max-width: var(--size-sidebar-compact);
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -186,6 +190,13 @@
   font-size: var(--fs-display-s);
   font-weight: var(--fw-regular);
   line-height: var(--lh-tight);
+}
+.titlebar-count,
+.titlebar-diag {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .titlebar-count {
   font-family: var(--font-data);

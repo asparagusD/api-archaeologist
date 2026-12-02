@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2875,
+  "fileCount": 2879,
   "nodes": [
     {
       "id": ".claude/agents/impeccable-asset-producer.md",
@@ -274,7 +274,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 19
+      "fileCount": 22
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -833,6 +833,12 @@
       "id": "pkg:yaml",
       "type": "package",
       "layer": "external"
+    },
+    {
+      "id": "public/favicon.png",
+      "type": "file",
+      "layer": "config",
+      "purpose": "The browser build's tab icon (the 32 px app icon from src-tauri/icons), so the page makes no failing favicon request."
     },
     {
       "id": "public/licenses/**",
@@ -2558,7 +2564,7 @@
       "id": "tools/browser/harness.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "Shared by shots and e2e: starts the Vite dev server on a free loopback port without HMR and launches the installed Microsoft Edge through playwright-core (channel msedge)."
+      "purpose": "Shared by shots and e2e: starts the Vite dev server on a free loopback port without HMR and launches the installed Microsoft Edge through playwright-core (channel msedge); startProductionHarness builds into node_modules/.e2e-dist and serves it with vite preview (release CSP, no dev client) for e2e."
     },
     {
       "id": "tools/cli/analyze.ts",
@@ -2573,10 +2579,10 @@
       "purpose": "Desktop launcher for checks: starts tauri dev or the release exe with the WebView2 DevTools port set for that one child process (ADR-0011)."
     },
     {
-      "id": "tools/e2e/smoke.ts",
+      "id": "tools/e2e/e2e.ts",
       "type": "file",
       "layer": "tools",
-      "purpose": "npm run e2e: browser smoke test in Edge: import spec-examples, choose every origin, see 8 endpoints, export OpenAPI JSON, one download per origin; fails on page errors or requests off the dev server."
+      "purpose": "`npm run e2e` (C9.9b): thirteen browser end-to-end scenarios in Edge against the production build under the release CSP: every empty and error state, the main flow and the reveal by keyboard, search and filters, the Key, captured markup as text, exports holding no secret, and no request off the local server; each fails on a page or console error."
     },
     {
       "id": "tools/fixtures/harBuilder.ts",
@@ -8005,17 +8011,22 @@
       "kind": "import"
     },
     {
-      "from": "tools/e2e/smoke.ts",
+      "from": "tools/e2e/e2e.ts",
       "to": "node:fs",
       "kind": "import"
     },
     {
-      "from": "tools/e2e/smoke.ts",
+      "from": "tools/e2e/e2e.ts",
       "to": "node:url",
       "kind": "import"
     },
     {
-      "from": "tools/e2e/smoke.ts",
+      "from": "tools/e2e/e2e.ts",
+      "to": "pkg:playwright-core",
+      "kind": "type-import"
+    },
+    {
+      "from": "tools/e2e/e2e.ts",
       "to": "tools/browser/harness.ts",
       "kind": "import"
     },
