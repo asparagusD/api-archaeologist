@@ -493,7 +493,8 @@ failure red since C8.2b that went unnoticed until the PR (three CI rounds to iso
 
 ## C9 explorer
 
-Time: planned 8 h (set at the C9 kickoff, 2026-12-02) / actual —
+Time: planned 3.25 h (the closing brief's figure; 8 h had been written at the C9 kickoff) /
+actual 3.7 h (2026-12-02, 19:09 after the C8 time record to 22:51 after the merge, +06:00)
 
 - [x] C9.1 store + client
   - `src/state/`: hand-written store (ADR-0008 option B, no dependency), selectors, React hook;
