@@ -770,7 +770,8 @@ value) is the engine's placeholder scheme (ADR-0009); "1/1" without a pie is ADR
 
 ## C11 release
 
-Time: planned 4.5 h (the C11 plan) / actual —
+Time: planned 4.5 h (the C11 plan) / actual ≈ 3.9 h measured by timestamps (UTC+6): from the C10
+merge at 03:14 to the C11.7 commit at ≈ 07:05 on 2026-12-03. Under plan.
 Gate: G7
 Cuts: the MSI installer (safe-to-cut 5), decided in the C11 plan: installing it needs a UAC
 prompt the desktop check cannot approve, so it would ship untested; the NSIS per-user installer
@@ -854,7 +855,9 @@ ships instead (C11.6).
     `public/licenses/`, MIT in package.json, Cargo.toml and the bundle (exe and installer
     properties carry the copyright), README Licence section; second opinion: agree with changes.
 - [x] C11.G gate G7
-- [ ] C11.7 release
+- [x] C11.7 release
+  - Project complete: API Archaeologist v0.1.0. Merged by `merge(C11): release v0.1.0`, the
+    installer rebuilt from `main`, annotated tag `v0.1.0`, GitHub release with the NSIS installer.
 
 G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
 build made from it:
@@ -883,6 +886,14 @@ option), the A4 extras, and unsupported endpoints analysed as plain HTTP, said s
 Not met and stated: nothing in SPEC §12. Remains unverified: Windows 10, Narrator speech, 150 %
 scaling, Alt+1..7 from the OS keyboard, reveal hiding when switching apps, the network adapter
 switched off, the §5.3 option, and `SetWindowPos` below the minimum (TEST_REPORT).
+
+## Project total
+
+v0.1.0 complete on 2026-12-03. Budget 26 h (the project brief). Actual ≈ 28.2 h measured by
+timestamps: C0 0.9, C1 0.5, C2 3.9, C3 2.3, C4 0.8, C5 1.5, C6 0.85, C7 1.45, CD1 0.25, C8 3.7,
+C9 3.7, C10 4.4, C11 3.9 h. About 8% over the budget; the sum of the per-chunk plans is 28.25 h
+(CD1's 1.5 h included). Not measured: spec drafting before C0, each chunk's kickoff before its
+first commit, and the owner's waits. One cut over the whole project: the MSI installer (C11).
 
 ## Decisions
 
