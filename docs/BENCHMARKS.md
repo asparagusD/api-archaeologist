@@ -213,13 +213,17 @@ measurement paths, each named in its row:
 | 50 MB | 103 | 267 | 66 | 78 | 508 (502–522) | 29.6 (T); none ≥ 50 (B) | B, T |
 | 150 MB | 285 | 807 | 224 | 216 | 1,534 (1,463–1,548) | 43.9 (T); none ≥ 50 (B) | B, T |
 | 150 MB, desktop | 289 | 867 | 213 | 265 | 1,634 | longest frame gap 17 ms | D |
+| 400 MB (C11.G, 1 run) | 2,982 | 2,167 | 432 | 572 | 6,153 | none ≥ 50 (B) | B |
+| 499.5 MB (C11.G, 1 run) | 5,676 | 2,693 | 531 | 716 | 9,615 | none ≥ 50 (B) | B |
 
 Read, parse and normalize end when the phase row turns done; analyse is grouping plus the first
 list (until "Opened"). Phases shorter than a frame show as 0. The worker ran parse and normalize
 as one task (T: 115.8 ms at 10 MB, 503.6 ms at 50 MB, 1,513.9 ms at 150 MB), off the UI thread.
 Budget (ARCHITECTURE): 50 MB to first list ≤ 5 s, met (0.5 s); UI task ≤ 50 ms, met at every size.
 INP during the import traces 24–37 ms. CLS 0.23 at 50 and 150 MB: the Explorer replacing the
-import view without input; not a budget, noted for C11.3/C11.4.
+import view without input; not a budget, noted for C11.3/C11.4. C11.G (`npm run bench -- --only
+import --runs 1 --sizes 400,499.5`, `71dabd9`, same machine): the files nearest the 500 MB limit
+opened with no UI-thread task of 50 ms or more (SPEC §9.6.2).
 
 ### Memory
 
@@ -278,12 +282,12 @@ is still unmeasured.
 
 | Installer | Size (MB) | Version | Date | Commit |
 |---|---|---|---|---|
-| NSIS, per user: `src-tauri/target/release/bundle/nsis/API Archaeologist_0.1.0_x64-setup.exe` | 2.75 (2,750,494 bytes) | 0.1.0 | 2026-12-03 | C11.6b, rebuilt with the app icon and licence (ADR-0041) |
+| NSIS, per user: `src-tauri/target/release/bundle/nsis/API Archaeologist_0.1.0_x64-setup.exe` | 2.75 (2,751,526 bytes) | 0.1.0 | 2026-12-03 | C11.G, `71dabd9` |
 
-- Installed: `api-archaeologist.exe` 5.78 MB (5,783,552 bytes) and `uninstall.exe` 79 KB in
+- Installed: `api-archaeologist.exe` 5.78 MB (5,784,064 bytes) and `uninstall.exe` 79 KB in
   `%LOCALAPPDATA%\API Archaeologist`; nothing else is written there.
 - SHA-256 of the installer:
-  `3eb9db54cab0650a966ba81daa87a29602314f089e8ca30c88f072f889fb743f` (published with the
+  `daea63c76e08fa192a9d6fb09b28fe0f88af9bc2fc4a9b8a57c9941de5736680` (published with the
   release in C11.7; a rebuild changes it).
 - No MSI (cut in the C11 plan, ADR-0039). Built with `npm run tauri build` (release profile:
   LTO, one codegen unit, `opt-level 3`, stripped).

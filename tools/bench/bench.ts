@@ -3,7 +3,9 @@
 // Times are taken in the page by observers installed before it loads, never by the app: phase
 // rows changing state, the status line reading "Opened", long tasks, Event Timing. Prints one
 // JSON line per measurement (numbers and the app's own status text, never capture content).
-// Usage: npm run bench [-- --runs 3] [-- --only import|ui|reliability]
+// Usage: npm run bench [-- --runs 3] [-- --only import|ui|reliability] [-- --sizes 1,10,50,150]
+// (`--sizes` takes the large-synthetic sizes in MB to import; its file must exist, see
+// `npm run fixtures:large`).
 import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { BrowserContext, Page } from "playwright-core";
@@ -17,6 +19,7 @@ const flag = (name: string) => {
 };
 const RUNS = Number(flag("--runs") ?? "3");
 const ONLY = flag("--only");
+const SIZES = (flag("--sizes") ?? "1,10,50,150").split(",").map(Number);
 const large = (mb: number) =>
   fileURLToPath(
     new URL(`../../.cache/fixtures/large-synthetic-${String(mb)}mb-s1.har`, import.meta.url),
@@ -107,7 +110,7 @@ function importTimes(p: Probe) {
 type ImportTimes = ReturnType<typeof importTimes>;
 
 async function importBench(h: Harness) {
-  for (const mb of [1, 10, 50, 150]) {
+  for (const mb of SIZES) {
     const runs: ImportTimes[] = [];
     for (let r = 0; r < RUNS; r++) {
       const { context, page } = await freshPage(h);

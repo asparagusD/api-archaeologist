@@ -228,10 +228,11 @@ Details, with the test or check behind each mitigation: the
 - **Exporting the original values of withheld fields is not offered.** Values the redaction
   rules detect are always `[REDACTED]` in exports.
 - **Not verified:** Windows 10 (the app was tested on Windows 11), Narrator speech, the title
-  bar at 150 % display scaling, Alt+1…7 typed on the keyboard in the desktop window (checked in
-  the browser and through WebView2 key events), the reveal hiding on window blur in the desktop
-  window (checked in the browser), a run with networking switched off (requests were watched
-  instead: none left the machine), and imports between 400 and 500 MB.
+  bar at 150 % display scaling, Alt+1…7 typed on the OS keyboard in the desktop window (checked
+  in the browser and through WebView2 key events), the reveal hiding when you switch to another
+  application (checked in the browser), and a run with the network adapter switched off (the
+  release app was run with WebView2's network set to offline instead, and no request left the
+  machine). Details: [test report](docs/TEST_REPORT.md), "Remains unverified".
 
 ## Documentation
 

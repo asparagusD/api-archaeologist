@@ -796,7 +796,7 @@ ships instead (C11.6).
   - Decided in C11.3 (ADR-0038): a forced out-of-memory (V8 heap capped at 128 MB) ends the
     whole renderer and leaves WebView2's error page; its Refresh restores an empty, working app;
     ADR-0001's shell reload is withdrawn. `supportedFileBytes` stays 100 MB (no budget missed; 8 GB machine
-    unmeasured). Not done: three extra property-test seeds (G1 carry-over), left for C11.G.
+    unmeasured). The three extra property-test seeds (G1 carry-over) were added in C11.G.
 - [x] C11.3 security review
   - THREAT_MODEL "Verification, v0.1.0": evidence for T1–T17 (7 verified, T10 verified for messages, 9 partly; what
     is unverified stated); src searches, CSP and capability allow-lists, debug build and `dist/`
@@ -811,10 +811,10 @@ ships instead (C11.6).
     ARCHITECTURE, DATA_MODEL (policy table equal to `policy.ts`), TEST_STRATEGY, G0_REVIEW and
     THREAT_MODEL T6 synced; every ADR has a status line; every amendment an Implemented line
     (21 yes, A3, A4, A7 partly). TEST_REPORT 9.4.6 corrected to PARTIAL.
-  - Open, owner C11.G (product gaps found, not fixed here): search does not reach original paths
-    past the per-endpoint cap (no worker `search` message); the §5.3 export of original values is
-    not built (ADR-0007, A7); unsupported traffic is still exported (A3); form fields are not typed
-    parameters (A4); no test covers the `view.*` row caps.
+  - Open, owner C11.G (product gaps found, not fixed here): search past the per-endpoint cap,
+    the §5.3 export of original values, unsupported traffic in exports (A3), form fields as typed
+    parameters (A4), no test for the `view.*` row caps. All settled in C11.G: fixed or decided
+    (ADR-0042, ADR-0043); see the G7 verdict.
 - [x] C11.5 README
   - README.md: demo and two screenshots, promise and line grammar, HAR capture in Chrome, Edge
     and Firefox (sanitized default since Chromium 130; Firefox keeps cookies), install with the
@@ -850,8 +850,36 @@ ships instead (C11.6).
   - Project licence done 2026-12-03 (ADR-0041): MIT, handle as holder, shipped in
     `public/licenses/`, MIT in package.json, Cargo.toml and the bundle (exe and installer
     properties carry the copyright), README Licence section; second opinion: agree with changes.
-- [ ] C11.G gate G7
+- [x] C11.G gate G7
 - [ ] C11.7 release
+
+G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
+build made from it:
+
+| Check | Result | Evidence |
+|---|---|---|
+| Gates G0 to G6 | PASS | G0, G1, G2, G3, G4, G5 recorded above; G6 FAIL then PASS on its re-run after C10.8 |
+| Evidence integrity (traceability 100 %) | PASS | `tests/contract/traceability.test.ts`: every exported operation, status, parameter, header, body and schema node carries `x-archaeologist`, every find number names an entry that shows the claim, and exactly the expected operations are exported |
+| Redaction boundary (0 canaries) | PASS | canary `views.test` and `exports.test` (every reply and file but the one revealed value); E2E-12 (3 downloads, no canary); DT-14 and DT-20 (files from the installed and release builds, no canary) |
+| Network silence | PASS | release CSP `connect-src ipc: http://ipc.localhost` (`tauri-conf.test`); capability allow-list (`capabilities.test`); lint bans on fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon (src/ matches are strings only); chrome-devtools request list C11.3 (own origin only); installed build's connections C11.6 (DT-15: the page owns no socket); E2E-13; DT-20 offline |
+| `npm run verify` | PASS | 7 of 7 steps; 1,569 tests in 106 files |
+| `npm run e2e` | PASS | E2E-01 to E2E-14 |
+| CI on the branch | PASS | GitHub Actions success on `71dabd9` |
+| Benchmarks | PASS | every ARCHITECTURE budget met in C11.2; 400 and 499.5 MB imports with no UI-thread task of 50 ms or more (BENCHMARKS, C11.G); worker search over 150,000 originals: 522 ms once, then 0 to 2.5 ms (ADR-0043) |
+| No paid API, account, cloud service, telemetry or LLM | PASS | runtime dependencies, each local: react and react-dom (UI), @base-ui/react (headless primitives, ADR-0028), @tanstack/react-virtual (virtualized lists), yaml (YAML export, ADR-0020), @tauri-apps/api (desktop bridge); Rust: tauri and tauri-plugin-dialog (shell, Save and Open dialogs), webview2-com and windows-core (WebView2 environment, ADR-0040). None calls a network service; `dependencies.test` holds the allow-list. WebView2's own connections to Microsoft are the runtime's, stated in the README (THREAT_MODEL T18) |
+| README | PASS | what the app does, capturing a HAR, install, build from source (development), usage, exports, security model, known limitations, licence; read against SPEC §12 |
+| TEST_REPORT | PASS | every SPEC §9 test and every §12 item with result, tester and where; "Remains unverified" lists 8 items with reasons |
+
+Fixed in C11.G before the verdict (each its own commit): unsupported traffic left out of every
+export and the omissions stated in `info.description` (A3, `c5844c3`); search reaches every
+original path (ADR-0043, `9573181`); tests for the view caps and three more mutation seeds
+(`5219f27`); `log.browser` and a capture holding every hostile kind (`5fb0344`).
+Decided as known limitations, none touching an invariant or an earlier gate (ADR-0042,
+`71dabd9`): no export option for original values (§5.3, so §9.4.6 is Not tested for that
+option), the A4 extras, and unsupported endpoints analysed as plain HTTP, said so in the app.
+Not met and stated: nothing in SPEC §12. Remains unverified: Windows 10, Narrator speech, 150 %
+scaling, Alt+1..7 from the OS keyboard, reveal hiding when switching apps, the network adapter
+switched off, the §5.3 option, and `SetWindowPos` below the minimum (TEST_REPORT).
 
 ## Decisions
 
