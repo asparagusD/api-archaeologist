@@ -1,6 +1,6 @@
 # ADR-0010 Critical cross-spawn advisory and the step runner
 
-Status: accepted, 2026-12-01 (C2.3). Revisit due 2026-12-13: the CI audit exception for cross-spawn 7.0.6 under eslint expires that day (`tools/audit/audit.ts`, C11.3), after which `npm run audit` fails in CI.
+Status: accepted, 2026-12-01 (C2.3). Revisit dates amended by ADR-0044: upgrade allowed and planned 2026-12-13, exception ends 2026-12-31. Originally: revisit due 2026-12-13: the CI audit exception for cross-spawn 7.0.6 under eslint expires that day (`tools/audit/audit.ts`, C11.3), after which `npm run audit` fails in CI.
 
 ## Context
 How do we handle a critical advisory in a dev-only dependency when the fix is younger than the

@@ -24,8 +24,9 @@ export const EXCEPTIONS: readonly AuditException[] = [
     advisory: "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
     pkg: "cross-spawn",
     dependents: ["node_modules/eslint"],
-    until: "2026-12-13",
-    reason: "ADR-0010: dev only under eslint, fixed args; fix under two weeks old until 2026-12-13",
+    until: "2026-12-31",
+    reason:
+      "ADR-0010, ADR-0044: dev only under eslint, fixed args; 7.1.2 allowed from 2026-12-13, upgrade after diff review",
   },
 ];
 

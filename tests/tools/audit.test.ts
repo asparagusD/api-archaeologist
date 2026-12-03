@@ -6,6 +6,7 @@ import {
   type AuditException,
   type AuditReport,
   type Lockfile,
+  EXCEPTIONS,
   auditFailures,
   dependentsOf,
 } from "../../tools/audit/audit.ts";
@@ -87,5 +88,23 @@ describe("auditFailures", () => {
       vulnerabilities: { parent: { name: "parent", severity: "high", via: ["spawnlib"] } },
     };
     expect(auditFailures(r, lock(), "2026-12-03", EXC)).toEqual([]);
+  });
+});
+
+describe("the shipped exceptions (ADR-0010, ADR-0044)", () => {
+  it("each names its ADR, a real end date and the lockfile paths it allows", () => {
+    for (const e of EXCEPTIONS) {
+      expect(e.reason).toMatch(/^ADR-\d{4}/);
+      expect(e.until).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(`${e.until}T00:00:00Z`).toISOString().slice(0, 10)).toBe(e.until);
+      expect(e.dependents.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps the cross-spawn exception to eslint, until 2026-12-31 (ADR-0044)", () => {
+    const e = EXCEPTIONS.find((x) => x.pkg === "cross-spawn");
+    expect(e?.dependents).toEqual(["node_modules/eslint"]);
+    expect(e?.until).toBe("2026-12-31");
+    expect(e?.reason).toMatch(/upgrade after diff review/);
   });
 });

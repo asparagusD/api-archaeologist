@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2996,
+  "fileCount": 2997,
   "nodes": [
     {
       "id": ".claude/agents/NOTICE.md",
@@ -606,6 +606,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: the worker searches every original path of rows capped for search, one shared rule, pending and failed states so the list never claims no match falsely; measured cost."
+    },
+    {
+      "id": "docs/adr/ADR-0044-renew-cross-spawn-audit-exception.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: the cross-spawn CI audit exception ends 2026-12-31 as a fallback; the upgrade to 7.1.2 is planned for 2026-12-13, when it turns two weeks old."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",

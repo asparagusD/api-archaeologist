@@ -94,7 +94,7 @@ listed here.
 | webview-cdp and windows-mcp on the release exe with a 128 MB V8 heap (ADR-0038, TEST_REPORT DT-12) | The out-of-memory page shows no capture text. Refresh restores an empty, working app. Requests go only to `tauri.localhost` and `ipc.localhost` |
 | Canary harness (`npx vitest run tests/canary`) | 2 files and 12 tests pass, including both positive controls |
 | `npm run verify` after the C11.3 fixes | 1,521 tests pass; lint, typecheck, format, rustfmt, clippy and graph checks pass |
-| `npm audit` | One critical advisory: GHSA-ghv9-86vm-4v8m on cross-spawn 7.0.6 under eslint. It is dev only and accepted by ADR-0010 until 2026-12-13. `npm audit --omit=dev` reports 0. CI now gates on `npm run audit`, whose exception is scoped to `eslint > cross-spawn` and expires 2026-12-13 |
+| `npm audit` | One critical advisory: GHSA-ghv9-86vm-4v8m on cross-spawn 7.0.6 under eslint. It is dev only and accepted by ADR-0010 and ADR-0044 until 2026-12-31 (upgrade planned 2026-12-13). `npm audit --omit=dev` reports 0. CI now gates on `npm run audit`, whose exception is scoped to `eslint > cross-spawn` and expires 2026-12-31 |
 | Licences | Every runtime npm package and the 177 shipped Rust crates are listed in `THIRD_PARTY_NOTICES.md`. All are permissive or MPL-2.0 |
 | /security-review (bundled skill) on the diff `main...chunk/C11-release` | No findings. Scope: the C11 changes only (accessible names, bench, launcher, e2e tooling), not the whole app |
 

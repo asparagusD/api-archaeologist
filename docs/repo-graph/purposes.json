@@ -470,5 +470,6 @@
   "docs/adr/ADR-0040-webview2-crash-reporting.md": "Decision: the shell creates the WebView2 environment with custom crash reporting on and deletes minidumps at start and, best effort, at exit.",
   "docs/adr/ADR-0041-project-licence.md": "Decision: the project's own code and docs are under MIT (unmodified text, the owner's handle as holder), shipped with the app and declared in every manifest, never in exports; MIT OR Apache-2.0 is the alternative if contributors arrive.",
   "docs/adr/ADR-0042-known-limitations-v0-1-0.md": "Decision (G7): v0.1.0 ships without the SPEC 5.3 original-values export option, the A4 form-field and base64 display extras, and A3's no-analysis detail view; each stated in README and TEST_REPORT.",
-  "docs/adr/ADR-0043-search-every-original-path.md": "Decision: the worker searches every original path of rows capped for search, one shared rule, pending and failed states so the list never claims no match falsely; measured cost."
+  "docs/adr/ADR-0043-search-every-original-path.md": "Decision: the worker searches every original path of rows capped for search, one shared rule, pending and failed states so the list never claims no match falsely; measured cost.",
+  "docs/adr/ADR-0044-renew-cross-spawn-audit-exception.md": "Decision: the cross-spawn CI audit exception ends 2026-12-31 as a fallback; the upgrade to 7.1.2 is planned for 2026-12-13, when it turns two weeks old."
 }
