@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 3000,
+  "fileCount": 3001,
   "nodes": [
     {
       "id": ".claude/agents/NOTICE.md",
@@ -594,6 +594,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: the project's own code and docs are under MIT (unmodified text, the owner's handle as holder), shipped with the app and declared in every manifest, never in exports; MIT OR Apache-2.0 is the alternative if contributors arrive."
+    },
+    {
+      "id": "docs/adr/ADR-0042-known-limitations-v0-1-0.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision (G7): v0.1.0 ships without the SPEC 5.3 original-values export option, the A4 form-field and base64 display extras, and A3's no-analysis detail view; each stated in README and TEST_REPORT."
     },
     {
       "id": "docs/adr/ADR-0043-search-every-original-path.md",

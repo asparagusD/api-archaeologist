@@ -211,9 +211,9 @@ Details, with the test or check behind each mitigation: the
 - **Text slugs are not merged.** `/products/2025/special` and `/blog/hello-world` stay literal;
   only numbers, UUIDs, hashes and similar identifiers become `{parameters}`, and some need two
   differing samples first.
-- **GraphQL and WebSocket are not analysed.** GraphQL requests are grouped by URL, not by
-  operation, and WebSocket messages are not read. The app labels this traffic and counts it, but
-  such endpoints are still included in exports.
+- **GraphQL and WebSocket are analysed only as plain HTTP.** GraphQL operations sent to one URL
+  are merged into one endpoint, and WebSocket messages are not read. The app labels this traffic,
+  counts it, and leaves it out of every export (ADR-0042).
 - **Number precision.** JSON numbers are read as 64-bit floating point: integers beyond 2^53
   lose digits (still typed `integer`) and fractions finer than a double vanish. The body view
   shows the captured digits unchanged.

@@ -42,7 +42,8 @@ const LOCATION_TEXT: Readonly<Record<Report["redacted"][number]["location"], str
 
 const OMITTED_TEXT: Readonly<Record<Report["omitted"][number]["what"], string>> = {
   "hidden-class": "of hidden traffic classes (static assets, CORS preflights)",
-  "unsupported-class": "of traffic this version does not analyse (WebSocket upgrades, GraphQL)",
+  "unsupported-class":
+    "of traffic this version analyses only as plain HTTP (WebSocket upgrades, GraphQL)",
   "no-response": "with no recorded response",
   "status-unknown": "with a status outside 100 to 599",
   "unsupported-method": "with a method OpenAPI 3.1 has no field for",
