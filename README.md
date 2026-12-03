@@ -76,9 +76,11 @@ Then open the `.har` file in API Archaeologist: drop it on the window or press *
 
 ## Install
 
-The first release, v0.1.0, is in preparation: it will publish `API
-Archaeologist_0.1.0_x64-setup.exe` (2.6 MB) on this repository's Releases page, with its SHA-256
-checksum. Until then, [build from source](#build-from-source).
+Download `API.Archaeologist_0.1.0_x64-setup.exe` (2.6 MiB) from the
+[v0.1.0 release](https://github.com/asparagusD/api-archaeologist/releases/tag/v0.1.0). Its SHA-256
+checksum is `4c0fc4568e749025a8e9756ad1b42783a1a2ee73fe5be2b1af1d878090c57f5e`; check it with
+`Get-FileHash` in PowerShell before you run it. To build it yourself, see
+[build from source](#build-from-source).
 
 The installer puts the app in `%LOCALAPPDATA%\API Archaeologist` for your user account only, adds
 a Start-menu shortcut and needs no administrator rights. `/S` installs silently. To remove it,
