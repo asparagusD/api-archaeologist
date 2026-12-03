@@ -2,8 +2,8 @@
    (tools/grammar/check.mjs). Solid = observed, dashed = inferred, hatched = withheld,
    dotted = uncertain. Patterns come from tokens.css, start at the element's left/top edge and
    are drawn as gradients, never CSS dashed/dotted (Chromium draws those 2:1 and 1:1).
-   Classes are applied only through Evidence.tsx, Chips.tsx and PresencePie.tsx, which map an
-   evidence level to a style: no component picks a line by taste. */
+   Classes are applied only through Evidence.tsx, Chips.tsx, Overlays.tsx (Banner) and
+   PresencePie.tsx, which map an evidence level to a style: no component picks a line by taste. */
 
 /* ---------- Underline (inline text) ---------- */
 .g-underline {

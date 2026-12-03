@@ -4,7 +4,8 @@
 // padded or not; ADR-0009, A20, ADR-0014) are withheld as REDACTED-<n>, numbered by distinct
 // value per report; a file name with an opaque stem keeps its extension; other
 // text is printed with control and bidirectional characters made visible. Query strings,
-// userinfo, headers and bodies are never printed. C5's Safe view-models replace this for the UI.
+// userinfo, headers and bodies are never printed. The UI uses Safe view-models instead; opacity()
+// is shared with redact/redact.ts.
 import { evidenceLevel, type Claim, type EvidenceLevel } from "../model/claim.ts";
 import type { EntryId } from "../model/ids.ts";
 import { policy } from "../policy.ts";
@@ -107,8 +108,7 @@ function claimText<T>(claim: Claim<T>): string {
   return `inferred by ${p.rule}, ${p.support} of ${p.outOf}${p.conflict ? ", mixed" : ""} (${level})`;
 }
 
-/** `--explain "<METHOD> <path or template>"`: candidates matching the method and a raw original path or the template. */
-/** Candidates matching "<METHOD> <template or original path>", in list order. */
+/** `--explain "<METHOD> <template or original path>"`: matching candidates, in list order. */
 export function matchEndpoints(
   endpoints: readonly EndpointCandidate[],
   query: string,

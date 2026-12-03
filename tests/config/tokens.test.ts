@@ -1,6 +1,7 @@
 // Stratum tokens (C8.2, ADR-0026): every colour in src/styles/tokens.css is the handoff's hex
 // written in OKLCH (round-tripped at 8 bits), every used pair meets WCAG AA in both themes, the
-// non-colour tokens equal the handoff, and no CSS outside tokens.css hard-codes a value.
+// non-colour tokens equal the handoff, --ink-3 colours text only in disabled-state rules, no CSS
+// outside tokens.css hard-codes a value, and no UI script declares a duration or delay literal.
 import { describe, expect, it } from "vitest";
 import { contrastRatio, oklchToHex, parseOklch } from "../../src/lab/color";
 import { PAIRS } from "../../src/lab/pairs";
@@ -127,6 +128,24 @@ describe("colour tokens", () => {
       expect(contrastRatio(fgD, bgD)).toBeGreaterThanOrEqual(pair.min);
     },
   );
+});
+
+describe("--ink-3 is for disabled text only (WCAG 1.4.3 exemption, src/lab/pairs.ts)", () => {
+  // C11.1: axe found line numbers, a Key example word and a loading row set in --ink-3 at about
+  // 3:1. Text colour in --ink-3 is allowed only in a rule whose selector names a disabled state.
+  const css = listFiles("src")
+    .filter((f) => f.endsWith(".css") && !f.startsWith("src/lab/") && f !== "src/styles/tokens.css")
+    .map((f) => [f, readText(f)] as const);
+
+  it.each(css)("%s", (_file, text) => {
+    const offenders: string[] = [];
+    for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selector = (m[1] ?? "").trim();
+      if (/(^|[\s;])color:\s*var\(--ink-3\)/.test(m[2] ?? "") && !/disabled/.test(selector))
+        offenders.push(selector);
+    }
+    expect(offenders).toEqual([]);
+  });
 });
 
 describe("plain tokens", () => {

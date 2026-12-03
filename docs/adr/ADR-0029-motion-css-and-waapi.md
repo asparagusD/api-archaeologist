@@ -1,5 +1,7 @@
 # ADR-0029: Motion runs on CSS and the Web Animations API, with no library
 
+Status: accepted, 2026-12-02 (C8.4).
+
 ## Context
 
 C8.4 sets the motion language C10 builds on (`docs/design/MOTION.md`, ADR-0024). The

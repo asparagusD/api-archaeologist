@@ -1,6 +1,6 @@
 # ADR-0018 Ajv stays in tests
 
-Status: accepted, 2026-12-02 (C6.3c).
+Status: accepted, 2026-12-02 (C6.3c). Implemented: both graph rules are in force; the built bundle (`dist/`) was scanned in C11.4 and holds no `new Function` or `eval(`.
 
 ## Context
 How should the JSON Schema validator stay out of shipped code? C6.3b added Ajv 8.20.0 as a dev

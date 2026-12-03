@@ -86,7 +86,7 @@ const CODE_TEXT: Readonly<Record<DiagnosticCode, string>> = {
   "version-not-1.2": "HAR version is not 1.2; read with the 1.2 structure",
   "no-response": "No response observed",
   "body-not-captured": "Body not captured",
-  "unsupported-traffic": "Traffic of a kind this app does not analyse",
+  "unsupported-traffic": "Traffic this app analyses only as plain HTTP (WebSocket, GraphQL)",
   "non-http-scheme": "Not an HTTP or HTTPS request, kept out of endpoint discovery",
 };
 

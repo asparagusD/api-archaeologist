@@ -2,7 +2,8 @@
 // from the caller: Observed once / multiple times -> solid, Inferred from multiple samples ->
 // dashed, Uncertain -> dotted. Withheld (a redacted value) is always the hatch with the text
 // [REDACTED]; it takes no children, so a raw value can never be put inside it.
-// These, Chips.tsx and PresencePie.tsx are the only components allowed to draw the grammar.
+// These, Chips.tsx, Overlays.tsx (Banner) and PresencePie.tsx are the only components allowed
+// to draw the grammar.
 import type { ReactNode } from "react";
 import type { EvidenceLevel } from "../../engine/view/types";
 

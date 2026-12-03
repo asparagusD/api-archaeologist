@@ -118,6 +118,7 @@ fold in balanced pairs (merge is associative, C6.2 properties): owner C11.2.
 | File size | Longest main-thread task (ms) | Input delay (ms) | Frames dropped | How measured | Date | Commit |
 |---|---|---|---|---|---|---|
 | 50 MB (7,257 entries) | 13 (none over 50; worker thread's longest 451) | not measured | not measured | T1 | 2026-12-01 | app 4b1d035 |
+| 1 / 10 / 50 / 150 MB | 20.8 / 26.3 / 29.6 / 43.9 (none over 50) | INP 24 / 25 / 37 / 24 | — | C11.2 "T" | 2026-12-03 | C11.2 |
 
 T1 (C3.G): production browser build (`vite preview`, release CSP) in the chrome-devtools MCP
 browser (headless Chrome, no CPU throttling), M1. Trace started without a reload, file set
@@ -183,14 +184,110 @@ No frame over 50 ms is caused by animation: the one long frame is the import's r
 commit (React drawing the Explorer) before any Explorer motion starts, and it did not recur.
 No layout thrash: forced style and layout is 0 ms in every frame where motion runs.
 
+## C11.2 import, interaction and reliability (2026-12-03)
+
+Machine M1. Fixtures from `npm run fixtures:large -- <MB> 1` (large-synthetic, seed 1, non-ASCII
+text; 1 MB = 144 entries, 10 MB = 1,467, 50 MB = 7,257, 150 MB = 21,877, 500.1 MB = 72,725) and
+`tools/bench/benchFixtures.ts` (seeded, letters-only paths, so N paths give N endpoints). Three
+measurement paths, each named in its row:
+
+- **B** `npm run bench`: production build under the release CSP in Microsoft Edge (headless,
+  playwright-core), 1280x800, motion on. Times come from observers installed before the page
+  loads: the file input's change event, each phase row's state change, the status line reading
+  "Opened", long tasks, Event Timing. Median of 3 runs (range of totals in brackets).
+- **T** chrome-devtools MCP: the same build in headless Chrome, motion emulated on, one run per
+  row with a performance trace (`.cache/traces/c11.2-*.json.gz`, not committed) read by
+  `node tools/bench/traceTasks.ts` (top-level tasks per thread); heap from
+  `performance.memory` and a heap snapshot.
+- **D** desktop: the release exe (`npm run desktop:cdp`, WebView2 158.0.4370.45), the file set
+  through WebView2 DevTools (webview-cdp), working set of the app and its WebView2 processes
+  sampled from the OS every 100 ms with `Process.Responding` (PowerShell), real input through
+  windows-mcp.
+
+### Import by size
+
+| File | Read | Parse | Normalize | Analyse | Total | Longest UI-thread task | How |
+|---|---|---|---|---|---|---|---|
+| 1 MB | 25 | 13 | 0 | 5 | 39 (38–42) | 20.8 (T); none ≥ 50 (B) | B, T |
+| 10 MB | 44 | 54 | 13 | 20 | 131 (130–131) | 26.3 (T); none ≥ 50 (B) | B, T |
+| 50 MB | 103 | 267 | 66 | 78 | 508 (502–522) | 29.6 (T); none ≥ 50 (B) | B, T |
+| 150 MB | 285 | 807 | 224 | 216 | 1,534 (1,463–1,548) | 43.9 (T); none ≥ 50 (B) | B, T |
+| 150 MB, desktop | 289 | 867 | 213 | 265 | 1,634 | longest frame gap 17 ms | D |
+| 400 MB (C11.G, 1 run) | 2,982 | 2,167 | 432 | 572 | 6,153 | none ≥ 50 (B) | B |
+| 499.5 MB (C11.G, 1 run) | 5,676 | 2,693 | 531 | 716 | 9,615 | none ≥ 50 (B) | B |
+
+Read, parse and normalize end when the phase row turns done; analyse is grouping plus the first
+list (until "Opened"). Phases shorter than a frame show as 0. The worker ran parse and normalize
+as one task (T: 115.8 ms at 10 MB, 503.6 ms at 50 MB, 1,513.9 ms at 150 MB), off the UI thread.
+Budget (ARCHITECTURE): 50 MB to first list ≤ 5 s, met (0.5 s); UI task ≤ 50 ms, met at every size.
+INP during the import traces 24–37 ms. CLS 0.23 at 50 and 150 MB: the Explorer replacing the
+import view without input; not a budget, noted for C11.3/C11.4. C11.G (`npm run bench -- --only
+import --runs 1 --sizes 400,499.5`, `71dabd9`, same machine): the files nearest the 500 MB limit
+opened with no UI-thread task of 50 ms or more (SPEC §9.6.2).
+
+### Memory
+
+| Reading | Value | How |
+|---|---|---|
+| UI thread heap after import, 1 / 10 / 50 / 150 MB | 5.1 / 6.5 / 5.7 / 6.0 MB used | T (`performance.memory`) |
+| UI heap snapshot after 150 MB | 17.1 MB file; none of the capture's `X-Request-Id` values in it | T (heap snapshot, searched) |
+| Desktop, 150 MB: idle total working set (app + 6 WebView2 processes) | 417 MB | D |
+| Desktop, 150 MB: peak total working set | 1,153 MB | D |
+| Desktop, 150 MB: peak working set of the renderer (UI and worker) | 841 MB (5.6× the file) | D (`PeakWorkingSet64`) |
+
+Budget: worker peak ≤ 6× file size, met at 150 MB by the renderer as a whole (worker plus UI).
+
+### Interaction
+
+| Measure | Result | Budget | How |
+|---|---|---|---|
+| Filter, 2,000 endpoints, worst keystroke to paint | 24 (T, INP); 32–40 per run (B, 3 runs; one first-run outlier of 80) | ≤ 50 | B, T |
+| Filter, 5,000 endpoints, worst keystroke to paint | 34 (T, INP); 24 (B, 3 runs) | ≤ 50 | B, T |
+| 5,000 endpoints: End in the list | reaches row 5,000 | usable | B, T |
+| 5,000 endpoints: scroll the whole list | 251 frames, worst 17 ms (T); 0 long tasks (B) | usable | B, T |
+| Open an endpoint with 500 samples (click to Overview painted) | 45 (T); 86–88 (B, 3 runs) | ≤ 100 | B, T |
+| Same endpoint: Schema tab, Evidence tab | 29, 28 (T); 22–29, 25–26 (B) | ≤ 100 | B, T |
+| Export 500 endpoints (5 origins), JSON + YAML + Markdown, 15 files | build 270 + save 27 = 297 (T); 230 + 76 = 306 (B) | ≤ 2,000 | B, T |
+| Export: longest task | UI 19.0, worker 243.5 (the build) | UI ≤ 50 | T |
+
+The export dialog builds every file when the choices change (Download waits for the bytes), so
+build is timed from the last origin ticked to "Download 15 files" enabled, save from Download to
+the result list.
+
+### Reliability (SPEC §9.6)
+
+| Check | Result | How |
+|---|---|---|
+| A 500.1 MB file | Refused in 25 ms, before reading ("This file is 500.1 MB, larger than the 500 MB limit."); UI heap 4.2 MB | B, T |
+| 3,000 entries, entry № 1500 without a URL | "Opened: 3,000 entries, 2,999 kept, 1 skipped." | B |
+| 5,000 endpoints | list, filter and scroll within budget (Interaction) | B, T |
+| Second import shares nothing | secrets-everywhere (6 rows), then minimal: 1 worker, 1 row, status for the second file, no canary in the page | B |
+| Window keeps responding during a 150 MB desktop import | 243 OS samples, 0 not responding; real Ctrl+L (windows-mcp) at 43 ms opened the Key, a second at 597 ms (during parse) closed it; worst frame gap 27 ms; import 1,506 ms | D |
+| Every network request during the T runs | only `http://127.0.0.1:4317` (the page's own origin) | T |
+| Policy patterns on 1 MB adversarial strings (G3, T5) | value detectors ≤ 0.08 ms, path-segment classifier ≤ 2.35 ms (15 cases, budget 50 ms) | Vitest, throwaway copy of the 100,000-character tests at 1,000,000 |
+| Forced out-of-memory (ADR-0001) | **Not the recovery ADR-0001 designed; recovery through WebView2 verified in C11.3 (ADR-0038, TEST_REPORT DT-12).** With V8's heap capped at 128 MB (`npm run desktop:cdp -- --heap-mb 128`), a 150 MB import ended the whole renderer, not only the worker; the window then showed WebView2's own error page with one "Refresh" button (UI Automation tree), and the shell did not reload with a value-free message. C11.2 could not reach Refresh (another window covered it); C11.3 did: Refresh restores an empty, working app | D |
+
+The forced out-of-memory is artificial (128 MB against V8's default limit of several GB), but a
+500 MB capture with non-ASCII text needs about 3 GB (C2.5b), so a real one is possible on a
+constrained machine. `supportedFileBytes` stays 100 MB: no budget was missed and an 8 GB machine
+is still unmeasured.
+
 ## Export time
 
 | Export | Endpoints | Time (ms) | Output size (MB) | Date | Commit |
 |---|---|---|---|---|---|
-| | | | | | |
+| OpenAPI JSON + YAML + Markdown, 5 origins, 15 files (build + save) | 500 | 297 (T), 306 (B) | not recorded | 2026-12-03 | C11.2 |
 
 ## Installer size
 
 | Installer | Size (MB) | Version | Date | Commit |
 |---|---|---|---|---|
-| | | | | |
+| NSIS, per user: `src-tauri/target/release/bundle/nsis/API Archaeologist_0.1.0_x64-setup.exe` | 2.75 (2,751,526 bytes) | 0.1.0 | 2026-12-03 | C11.G, `71dabd9` |
+
+- Installed: `api-archaeologist.exe` 5.78 MB (5,784,064 bytes) and `uninstall.exe` 79 KB in
+  `%LOCALAPPDATA%\API Archaeologist`; nothing else is written there.
+- SHA-256 of the installer:
+  `daea63c76e08fa192a9d6fb09b28fe0f88af9bc2fc4a9b8a57c9941de5736680` (published with the
+  release in C11.7; a rebuild changes it).
+- No MSI (cut in the C11 plan, ADR-0039). Built with `npm run tauri build` (release profile:
+  LTO, one codegen unit, `opt-level 3`, stripped).

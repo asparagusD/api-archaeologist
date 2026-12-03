@@ -2,6 +2,7 @@
   "name": "api-archaeologist",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.18.0"
@@ -15,6 +16,8 @@
     "tauri:dev:cdp": "node tools/desktop/launch.ts dev",
     "desktop:cdp": "node tools/desktop/launch.ts release",
     "analyze": "node tools/cli/analyze.ts",
+    "audit": "node tools/audit/audit.ts",
+    "bench": "node tools/bench/bench.ts",
     "fixtures": "node tools/fixtures/write.ts",
     "fixtures:large": "node tools/fixtures/writeLarge.ts",
     "lint": "node tools/run-steps.mjs lint:eslint lint:grammar",
@@ -37,7 +40,8 @@
     "golden:update": "node tools/golden/update.ts",
     "shots": "node tools/shots/shots.ts",
     "e2e": "node tools/e2e/e2e.ts",
-    "demo:readme": "node tools/demo/readme.ts"
+    "demo:readme": "node tools/demo/readme.ts",
+    "icons": "node tools/icons/icons.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -59,6 +63,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "ajv": "8.20.0",
+    "axe-core": "4.14.1",
     "eslint": "10.15.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "fast-check": "4.10.2",

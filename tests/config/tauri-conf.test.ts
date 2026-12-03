@@ -2,7 +2,7 @@
 // plus Tauri IPC (A12), the dev CSP loosens only what the Vite dev server needs, and the window
 // and security switches match THREAT_MODEL and ADR-0002.
 import { describe, expect, it } from "vitest";
-import { type CspValue, parseCsp, readJson } from "./read";
+import { type CspValue, parseCsp, readJson, readText } from "./read";
 
 interface TauriConf {
   app: {
@@ -125,5 +125,69 @@ describe("window frame (ADR-0030)", () => {
     // The UI asks the window (isDecorated) and follows, so this one switch is the whole change.
     const main = conf.app.windows.find((w) => w.label === "main");
     expect(main?.decorations).toBe(false);
+  });
+});
+
+describe("Windows installer (C11.6, ADR-0039)", () => {
+  const bundle = (readJson("src-tauri/tauri.conf.json") as { bundle: Record<string, unknown> })
+    .bundle as {
+    active?: boolean;
+    targets?: unknown;
+    createUpdaterArtifacts?: unknown;
+    windows?: {
+      certificateThumbprint?: unknown;
+      signCommand?: unknown;
+      webviewInstallMode?: { type?: string };
+      nsis?: { installMode?: string; installerIcon?: string; uninstallerIcon?: string };
+      wix?: unknown;
+    };
+  };
+
+  it("builds only the NSIS installer (the MSI is cut: its install needs a UAC prompt)", () => {
+    expect(bundle.active).toBe(true);
+    expect(bundle.targets).toEqual(["nsis"]);
+  });
+
+  it("installs per user, without administrator rights", () => {
+    expect(bundle.windows?.nsis?.installMode).toBe("currentUser");
+  });
+
+  it("gives the installer and uninstaller the app icon, not NSIS's default", () => {
+    expect(bundle.windows?.nsis?.installerIcon).toBe("icons/icon.ico");
+    expect(bundle.windows?.nsis?.uninstallerIcon).toBe("icons/icon.ico");
+  });
+
+  it("fetches the WebView2 bootstrapper only when the runtime is missing, never embeds one", () => {
+    expect(bundle.windows?.webviewInstallMode?.type).toBe("downloadBootstrapper");
+  });
+
+  it("is unsigned and ships no updater artifacts (constraint 5: no paid service, no update check)", () => {
+    expect(bundle.windows?.certificateThumbprint ?? null).toBeNull();
+    expect(bundle.windows?.signCommand ?? null).toBeNull();
+    expect(bundle.createUpdaterArtifacts ?? false).toBe(false);
+  });
+});
+
+describe("WebView2 crash reporting (ADR-0040, THREAT_MODEL T18)", () => {
+  const lib = readText("src-tauri/src/lib.rs");
+  const env = readText("src-tauri/src/webview_env.rs");
+
+  it("the main window is built by the shell, not created from config", () => {
+    const main = conf.app.windows.find((w) => w.label === "main") as { create?: boolean };
+    expect(main.create).toBe(false);
+    expect(lib).toContain(".setup(open_main_window)");
+    expect(lib).toContain("WebviewWindowBuilder::from_config");
+  });
+
+  it("gets the shell's own environment, with custom crash reporting on", () => {
+    expect(lib).toContain("builder.with_environment(environment)");
+    expect(env).toContain("set_is_custom_crash_reporting_enabled(true)");
+  });
+
+  it("deletes WebView2's minidumps, inside the app's data folder only, at start and at exit", () => {
+    expect(lib).toMatch(/report_folder\(&environment\)[\s\S]*clear_reports\(&folder, &data_dir\)/);
+    expect(lib).toMatch(/RunEvent::Exit[\s\S]*clear_reports\(&folder\.0, &folder\.1\)/);
+    expect(env).toContain('eq_ignore_ascii_case("dmp")');
+    expect(env).toContain("!folder.starts_with(data_dir)");
   });
 });

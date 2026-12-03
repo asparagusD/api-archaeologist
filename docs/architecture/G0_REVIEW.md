@@ -55,3 +55,12 @@ SPEC_AMENDMENTS, `tools/repo_graph/rules.json`, CLAUDE.md. Mismatches found and 
 | 13 | TEST_STRATEGY did not mention G0 | Gate section names it |
 
 `tools/repo_graph/rules.json` needed no change: its four rules match ARCHITECTURE's layer rules.
+
+## Later status (C11.4)
+
+Not built in v0.1.0, although recorded above as changes made: the `originals` and `search`
+requests (rows carry `searchTruncated`; the detail holds the first 500 originals; entries are
+paged by `strata`), the `realistic-shapes` fixture and its goldens, the copy lint in the
+configuration tests (it runs on exports only), and contract tests through the client (they drive
+`src/worker/handler.ts`). `rules.json` now has nine rules. ARCHITECTURE, DATA_MODEL and
+TEST_STRATEGY describe the built state.

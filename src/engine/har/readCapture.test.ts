@@ -31,6 +31,14 @@ describe("readCapture", () => {
     expect(r.diagnostics).toEqual([]);
   });
 
+  it("reads log.browser when present (SPEC F1 metadata) and leaves it absent otherwise", () => {
+    const r = read(entries(1).set("log.browser", { name: "Edge", version: "158.0" }).text());
+    if (!r.ok) throw new Error("expected ok");
+    expect(r.header.browser).toEqual({ name: "Edge", version: "158.0" });
+    const plain = read(entries(1).text());
+    expect(plain.ok && plain.header.browser).toBeUndefined();
+  });
+
   it("accepts an empty entries array as a valid, empty capture", () => {
     const r = read(har().text());
     expect(r.ok && r.entries.count).toBe(0);

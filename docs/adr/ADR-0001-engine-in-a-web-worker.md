@@ -1,6 +1,8 @@
 # ADR-0001 Engine in a Web Worker
 
-Status: accepted, 2026-12-01 (C1.4). Decision D1.
+Status: accepted, 2026-12-01 (C1.4). Decision D1. Amended by ADR-0038 (2026-12-03): an
+out-of-memory that ends the renderer shows WebView2's own error page, whose Refresh restores an
+empty app; the shell reload below was never built and is withdrawn.
 
 ## Context
 Where should the HAR analysis engine run? SPEC §3.1 requires TypeScript analysis, not Rust;

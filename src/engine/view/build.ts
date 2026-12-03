@@ -1,5 +1,6 @@
-// View-model builders (DATA_MODEL "Safe data", I2): the only engine modules besides safe.ts that
-// turn capture strings into view data, and every such string passes through a safe.ts function.
+// View-model builders (DATA_MODEL "Safe data", I2): with safe.ts, schemaView.ts and strata.ts,
+// the only engine modules that turn capture strings into view data; each such string passes
+// through a safe.ts function.
 // Builders read the evidence and never change it; claims keep their provenance as ClaimViews
 // (evidence-integrity rules 1-3). Lists are in a stable order and capped by `policy.view`.
 import { hiddenByDefault, TRAFFIC_RULES, type TrafficRule } from "../classify/trafficClass.ts";
@@ -66,6 +67,19 @@ function trafficExplanation(c: EndpointCandidate): string {
   const p = c.trafficClass.provenance;
   const rule = (p.kind === "inferred" ? p.rule : "A3-default") as TrafficRule;
   return (TRAFFIC_RULES[rule] ?? TRAFFIC_RULES["A3-default"]).explanation;
+}
+
+/** Every field the list search reads for an endpoint, all original paths included (ADR-0043):
+ *  the worker's search uses it for rows whose `searchText` stops at the cap. Safe text only. */
+export function searchFields(c: EndpointCandidate, ctx: ViewContext): SafeText[] {
+  const origin = originOf(c);
+  const fields = new Set<SafeText>([
+    safeToken(c.method.value, ctx, "url"),
+    safeTemplate(c.template.value.segments, origin, ctx),
+    safeToken(origin, ctx, "url"),
+  ]);
+  for (const path of c.originalPaths.keys()) fields.add(safeUrl(path, origin, ctx));
+  return [...fields];
 }
 
 export function buildRow(c: EndpointCandidate, ctx: ViewContext): EndpointRow {

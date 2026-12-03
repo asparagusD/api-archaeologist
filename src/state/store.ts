@@ -22,9 +22,11 @@ import {
   DEFAULT_SORT,
   filterAndSort,
   memoLast,
+  type DeepMatches,
   type Filters,
   type SortOrder,
 } from "./selectors";
+import { searchWords } from "../shared/searchRule";
 
 /** One import phase as the worker reported it: its latest counts and when it started and ended
  *  (the next phase's first event ends it). Times are this page's clock, in milliseconds. */
@@ -80,6 +82,9 @@ export interface StoreState {
   readonly summary: SessionView | null;
   readonly rows: RowsState;
   readonly filters: Filters;
+  /** The worker's search over every original path for the current text (ADR-0043); null when
+   *  no row stops at the cap or the text has no words. */
+  readonly deepMatches: DeepMatches | null;
   readonly sort: SortOrder;
   readonly selectedId: string | null;
   /** Keyed by `detailKey(endpointId)`: session and endpoint id. */
@@ -135,6 +140,7 @@ const cleared = (session: number): StoreState => ({
   summary: null,
   rows: { kind: "none" },
   filters: DEFAULT_FILTERS,
+  deepMatches: null,
   sort: DEFAULT_SORT,
   selectedId: null,
   details: new Map(),
@@ -162,7 +168,7 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
 
   const rowsOf = (s: StoreState) => (s.rows.kind === "ready" ? s.rows.rows : NO_ROWS);
   const visible = memoLast(filterAndSort);
-  const visibleRows = () => visible(rowsOf(state), state.filters, state.sort);
+  const visibleRows = () => visible(rowsOf(state), state.filters, state.sort, state.deepMatches);
   const detailKey = (endpointId: string) => `${String(state.session)}:${endpointId}`;
   const evidenceKey = (entryId: number) => `${String(state.session)}:#${String(entryId)}`;
   const strataKey = (endpointId: string, offset: number) =>
@@ -172,6 +178,39 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
     next.set(key, value);
     update({ strata: next });
   };
+
+  /** ADR-0043: a row stops its search fields at `view.maxSearchPathsPerRow`; for those rows the
+   *  worker searches every original path. One request at a time: text typed meanwhile is sent
+   *  when the answer comes, latest text only. An answer counts only for the text it was asked
+   *  for and the current session; anything but `matches` marks the search failed. */
+  let deepInFlight: { session: number; queued: string | null } | null = null;
+  function searchDeep(text: string) {
+    if (searchWords(text).length === 0 || !rowsOf(state).some((r) => r.searchTruncated)) {
+      if (state.deepMatches !== null) update({ deepMatches: null });
+      return;
+    }
+    update({ deepMatches: { text, status: "pending" } });
+    if (deepInFlight !== null && deepInFlight.session === state.session) {
+      deepInFlight.queued = text;
+      return;
+    }
+    const session = state.session;
+    deepInFlight = { session, queued: null };
+    void client.search(text).then((reply) => {
+      const queued = deepInFlight?.session === session ? deepInFlight.queued : null;
+      if (deepInFlight?.session === session) deepInFlight = null;
+      if (!current(session)) return;
+      if (state.filters.text === text)
+        update({
+          deepMatches:
+            reply.type === "matches" && reply.text === text
+              ? { text, status: "ready", ids: new Set(reply.endpointIds) }
+              : { text, status: "failed" },
+        });
+      if (queued !== null && queued === state.filters.text && queued !== text) searchDeep(queued);
+      keepSelectionVisible();
+    });
+  }
 
   /** Asks once per key and session; a reply is kept only if its session is still current and
    *  `accept` finds the right kind of answer for this target (anything else is "failed"). */
@@ -253,6 +292,7 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
     update({
       rows: reply.type === "rows" ? { kind: "ready", rows: reply.rows } : { kind: "failed" },
     });
+    if (state.filters.text !== "") searchDeep(state.filters.text);
   };
 
   const loadDetail = async (endpointId: string) => {
@@ -268,9 +308,14 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
   };
 
   /** Drops the selection when the current filters no longer list it. */
+  /** Drops a selection the filters no longer list, except a capped row while the worker is
+   *  still searching its paths for the current text (ADR-0043): its answer decides. */
   const keepSelectionVisible = () => {
     const id = state.selectedId;
-    if (id !== null && !visibleRows().some((r) => r.id === id)) update({ selectedId: null });
+    if (id === null || visibleRows().some((r) => r.id === id)) return;
+    const pending = state.deepMatches?.status === "pending";
+    if (pending && rowsOf(state).some((r) => r.id === id && r.searchTruncated)) return;
+    update({ selectedId: null });
   };
 
   return {
@@ -356,7 +401,9 @@ export function createSessionStore(client: EngineClient, options: StoreOptions =
       if (cached === undefined || cached.kind === "failed") void loadDetail(endpointId);
     },
     setFilter(patch) {
+      const before = state.filters.text;
       update({ filters: { ...state.filters, ...patch } });
+      if (state.filters.text !== before) searchDeep(state.filters.text);
       keepSelectionVisible();
     },
     setSort(sort) {

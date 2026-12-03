@@ -1,6 +1,6 @@
 # ADR-0036: The Stageshow demos: a hand-built looping empty-state demo, the kit only in the lab
 
-Supersedes ADR-0033 on the empty-state demo ("plays once with pause and replay").
+Status: accepted, 2026-12-03 (C10.5a). Supersedes ADR-0033 on the empty-state demo ("plays once with pause and replay").
 
 ## Context
 

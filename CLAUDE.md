@@ -44,7 +44,7 @@ Never cut an invariant, a gate, the canary harness or reduced motion.
 | `npm run analyze -- <file.har>` | Run the engine on a capture from the CLI | from the engine chunks |
 | `npm run shots` | Every lab page and screen, both themes, 1280x800 and 1024x640, details at 4x (Edge) | now |
 | `npm run e2e` | Browser smoke test in Edge: import, endpoint count, export | now |
-| `npm run bench` | Import benchmarks on `large-synthetic` sizes | from C3 |
+| `npm run bench` | Import, interaction and reliability benchmarks (Edge, production build) | now (C11.2) |
 | `npm run golden:update` | Rewrite export goldens (diff reviewed in the commit) | from C7 |
 
 ## Hard constraints

@@ -1,7 +1,8 @@
 /* The sidebar (C9.3, handoff S03, S06g, S06j, C03 list row). Rows are fixed height
    (--size-row) for the virtualizer; columns line up across rows: method, path, count, status
    classes, evidence glyph. Selection is the accent wash; the keyboard cursor is the inset
-   accent ring, shown only while the list has focus. No motion: rows never animate for keys. */
+   accent ring, shown only while the list has focus. Rows never animate for keys; the only
+   motion is the row settle after an import and the toggle fill fade (pointer input). */
 .sidebar {
   display: flex;
   flex-direction: column;

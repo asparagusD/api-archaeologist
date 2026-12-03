@@ -1,5 +1,7 @@
-// Regenerates the graph in memory and fails on drift, missing purposes or
-// forbidden edges. Usage: node tools/repo_graph/check.mjs [--root <dir>] [--rules <file>]
+// Regenerates the graph in memory and fails on drift, missing or empty purposes,
+// purposes for paths that do not exist, unresolved imports, unparsable
+// capability files and forbidden edges.
+// Usage: node tools/repo_graph/check.mjs [--root <dir>] [--rules <file>]
 import path from "node:path";
 import {
   GRAPH_FILE,

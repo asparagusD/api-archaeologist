@@ -239,3 +239,29 @@ describe("performance (ARCHITECTURE: keystroke to list ≤ 50 ms at 2,000 endpoi
     expect(median).toBeLessThan(50);
   });
 });
+
+describe("filterAndSort: deep matches from the worker (ADR-0043)", () => {
+  const capped = row("capped", {
+    template: safeText("/orders/{id}"),
+    searchText: [safeText("/orders/1")],
+    searchTruncated: true,
+  });
+  const plain = row("plain", { template: safeText("/plain"), searchTruncated: false });
+
+  it("adds a capped row the worker matched, for the same text only", () => {
+    const deep = { text: "orders 99", status: "ready" as const, ids: new Set(["capped", "plain"]) };
+    expect(ids(filterAndSort([capped, plain], f({ text: "orders 99" }), "path", deep))).toEqual([
+      "capped",
+    ]);
+    expect(ids(filterAndSort([capped, plain], f({ text: "orders 9" }), "path", deep))).toEqual([]);
+    expect(ids(filterAndSort([capped, plain], f({ text: "orders 99" }), "path", null))).toEqual([]);
+    const pending = { text: "orders 99", status: "pending" as const };
+    expect(ids(filterAndSort([capped], f({ text: "orders 99" }), "path", pending))).toEqual([]);
+  });
+
+  it("never lets a deep match bypass the method, origin or traffic filters", () => {
+    const deep = { text: "99", status: "ready" as const, ids: new Set(["capped"]) };
+    const other = f({ text: "99", methods: [safeText("POST")] });
+    expect(ids(filterAndSort([capped], other, "path", deep))).toEqual([]);
+  });
+});

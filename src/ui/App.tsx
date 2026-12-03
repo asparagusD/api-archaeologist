@@ -1,10 +1,11 @@
 // The app inside the Stratum shell. Before a capture: the empty screen (drop area, privacy line,
 // how to save a HAR, and the error of a failed import). During an import: the real phases from
 // the worker, with Cancel. After it: the Explorer, with the export dialog behind Export and
-// Ctrl E (C9.8); the session summary stays on the no-selection page until the Explorer screens
-// replace them (C9.3 onwards). Each import replaces everything shown before: the session store
-// (C9.1, ADR-0008) clears itself and drops replies from a replaced import. Nothing from the
-// capture is rendered, only counts, codes and HAR field names the worker sends, as text.
+// Ctrl E (C9.8): the sidebar list, the selected endpoint's detail or else the no-selection page,
+// and the no-endpoints screen when nothing was found. Each import replaces everything shown
+// before: the session store (C9.1, ADR-0008) clears itself and drops replies from a replaced
+// import. Only what the worker sends is rendered (counts, codes, HAR field names and Safe
+// view-model strings), always as text.
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Shell } from "./shell/Shell";
 import { TitleBar } from "./shell/TitleBar";
@@ -198,6 +199,13 @@ function App({ client, platform, limits, reveal }: AppProps) {
         onFilter={(patch) => store.setFilter(patch)}
         onSort={(order) => store.setSort(order)}
         settle={finish !== null && !reducedMotion}
+        deepSearch={
+          session.deepMatches !== null &&
+          session.deepMatches.text === session.filters.text &&
+          session.deepMatches.status !== "ready"
+            ? session.deepMatches.status
+            : undefined
+        }
       />
     );
 

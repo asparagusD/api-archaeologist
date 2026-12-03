@@ -24,14 +24,31 @@ import { content, observedHeaders, parameters, type JsonObject } from "./openapi
 export type { JsonObject } from "./openapiParts.ts";
 
 export type OmittedReason =
-  "hidden-class" | "no-response" | "status-unknown" | "unsupported-method" | "path-key-collision";
+  | "hidden-class"
+  | "unsupported-class"
+  | "no-response"
+  | "status-unknown"
+  | "unsupported-method"
+  | "path-key-collision";
 const OMITTED_ORDER: readonly OmittedReason[] = [
   "hidden-class",
+  "unsupported-class",
   "no-response",
   "status-unknown",
   "unsupported-method",
   "path-key-collision",
 ];
+
+/** What each omission means, after "N requests" (OpenAPI info.description and Markdown). */
+export const OMITTED_TEXT: Readonly<Record<OmittedReason, string>> = {
+  "hidden-class": "of hidden traffic classes (static assets, CORS preflights)",
+  "unsupported-class":
+    "of traffic this version analyses only as plain HTTP (WebSocket upgrades, GraphQL)",
+  "no-response": "with no recorded response (status 0)",
+  "status-unknown": "with a status outside 100 to 599",
+  "unsupported-method": "with a method OpenAPI 3.1 has no field for",
+  "path-key-collision": "whose redacted path collided with another endpoint",
+};
 
 export interface OpenApiInput {
   readonly endpoints: readonly EndpointCandidate[];
@@ -192,6 +209,15 @@ function info(d: OriginDocument, input: OpenApiInput, ctx: ViewContext): JsonObj
       "HAR's log.entries); inferred items also give the rule and its support, k of n samples.",
       `Secret values are replaced by ${policy.redact.placeholder}. The version ${version} is a`,
       "placeholder, not a version of the API.",
+      ...(omitted.length === 0
+        ? []
+        : [
+            `Left out: ${omitted
+              .map(
+                (o) => `${o.count} ${o.count === 1 ? "entry" : "entries"} ${OMITTED_TEXT[o.what]}`,
+              )
+              .join("; ")}.`,
+          ]),
     ].join(" "),
     "x-archaeologist": { policyVersion: policy.version, entries, kept, skipped, omitted },
   };
@@ -232,7 +258,10 @@ export function buildOpenApi(
       docs.set(key, (d = new OriginDocument(safeToken(serverUrl(origin), ctx, "url"))));
     const n = c.entryIds.length;
     const name = operationOf(c.method.value);
-    if (!options.includeHidden && hiddenByDefault(c.trafficClass.value)) d.omit("hidden-class", n);
+    // A3, SPEC §10: unsupported traffic is reported in the app, never described in an export.
+    if (c.trafficClass.value === "unsupported") d.omit("unsupported-class", n);
+    else if (!options.includeHidden && hiddenByDefault(c.trafficClass.value))
+      d.omit("hidden-class", n);
     else if (name === undefined) d.omit("unsupported-method", n);
     else {
       d.omit("no-response", c.statuses.noResponse.length);

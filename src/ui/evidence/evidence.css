@@ -99,7 +99,7 @@
 }
 .stratum-reading {
   grid-column: 1 / -1;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 .strata-foot {
   display: flex;

@@ -4,6 +4,12 @@ Installed in C0.2 at project scope (`.claude/skills/`, `.claude/agents/`). Comma
 written exactly as they must be typed in the installed versions. Pins are in `skills-lock.json`
 (skills CLI) and below.
 
+Every vendored skill carries its upstream `LICENSE` (and `NOTICE.md` where upstream has one, or
+where the source needs explaining), copied unchanged from the pinned commit in C11.6b; the
+impeccable agents point to it from `.claude/agents/NOTICE.md`. web-design-guidelines: its repo
+declares MIT in its README without a licence text, so its `LICENSE` is that of the bundled rules
+(`vercel-labs/web-interface-guidelines`). Keep these files when updating a skill.
+
 ## Inventory
 
 | Skill | Version / commit | Licence | What it does | Scripts or hooks | Network |

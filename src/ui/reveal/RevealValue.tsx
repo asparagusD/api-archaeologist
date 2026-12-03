@@ -210,7 +210,8 @@ export function RevealValue({ entryId, field, size = "code" }: Props) {
         ref={bar}
         type="button"
         className="reveal-bar"
-        aria-label="Reveal original value"
+        // The visible word first, then the action (C11.1, WCAG 2.5.3 Label in Name).
+        aria-label="[REDACTED], Reveal original value"
         aria-expanded={state.kind === "confirming"}
         onPointerDown={(e) => {
           if (e.button !== 0 || state.kind === "pending") return;

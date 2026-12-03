@@ -32,7 +32,7 @@ function Statics() {
       <h3 className="lab-h3">Dialog</h3>
       <DialogFrame
         title="Export"
-        description="Three files from 1 origin. Nothing leaves this computer until you save."
+        description="Three files from 1 origin, written only where you save them."
         footer={
           <>
             <Button>Cancel</Button>

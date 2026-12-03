@@ -143,24 +143,30 @@ function checkEntry(e: NormalizedEntry, id: number): void {
   expect(typeof e.meta.webSocketMessages).toBe("boolean");
 }
 
+/** The G1 carry-over (C11.G): three more recorded seeds beside SEED, 500 runs each. */
+const EXTRA_SEEDS = [7, 424_242, 99_991];
+
 describe("normalizeEntry under random mutation", () => {
-  it("never throws and always returns a well-formed entry or exactly one skip", () => {
-    fc.assert(
-      fc.property(input, fc.nat({ max: 99_999 }), (raw, position) => {
-        const id = position + 1;
-        const result = normalizeEntry(raw, position);
-        for (const d of result.diagnostics) checkDiagnostic(d, id);
-        if (result.entry === undefined) {
-          expect(result.diagnostics.map((d) => d.severity)).toEqual(["skipped"]);
-        } else {
-          checkEntry(result.entry, id);
-          expect(result.diagnostics.every((d) => d.severity !== "skipped")).toBe(true);
-        }
-        expect(JSON.stringify(result.diagnostics)).not.toContain(CANARY);
-      }),
-      { seed: SEED, numRuns: RUNS },
-    );
-  });
+  it.each([[SEED, RUNS], ...EXTRA_SEEDS.map((seed) => [seed, 500])])(
+    "never throws and always returns a well-formed entry or exactly one skip (seed %i)",
+    (seed, numRuns) => {
+      fc.assert(
+        fc.property(input, fc.nat({ max: 99_999 }), (raw, position) => {
+          const id = position + 1;
+          const result = normalizeEntry(raw, position);
+          for (const d of result.diagnostics) checkDiagnostic(d, id);
+          if (result.entry === undefined) {
+            expect(result.diagnostics.map((d) => d.severity)).toEqual(["skipped"]);
+          } else {
+            checkEntry(result.entry, id);
+            expect(result.diagnostics.every((d) => d.severity !== "skipped")).toBe(true);
+          }
+          expect(JSON.stringify(result.diagnostics)).not.toContain(CANARY);
+        }),
+        { seed, numRuns },
+      );
+    },
+  );
   it("reaches kept entries, skipped entries and warnings, so the property is not vacuous", () => {
     const outcomes = new Set<string>();
     fc.sample(input, { seed: SEED, numRuns: 300 }).forEach((raw, i) => {

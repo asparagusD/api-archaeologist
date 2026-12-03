@@ -137,8 +137,8 @@ export function EmptyScreen({ limits, failure, onChoose, focusOnMount }: Props) 
         <DropZone limits={limits} onChoose={onChoose} focusOnMount={focusOnMount} />
         <p className="privacy">
           <Icon name="lock" />
-          <strong>Nothing leaves this computer.</strong>
-          <span>No network, no account, no telemetry.</span>
+          <strong>The app sends nothing anywhere.</strong>
+          <span>No network requests, no account, no telemetry.</span>
         </p>
       </div>
       <HowTo />

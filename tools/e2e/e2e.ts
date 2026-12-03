@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright-core";
 import { startProductionHarness } from "../browser/harness.ts";
+import { a11yProblems, focusWalk } from "./a11y.ts";
 
 const TIMEOUT = 15_000;
 const fixture = (name: string) =>
@@ -94,7 +95,7 @@ const SCENARIOS: readonly Scenario[] = [
       const zone = page.getByRole("region", { name: "Drop area" });
       check((await zone.textContent())?.includes("up to 500 MB") === true, "no size limit stated");
       await page.getByRole("region", { name: "Save a HAR from your browser" }).waitFor();
-      await page.getByText("Nothing leaves this computer.").waitFor();
+      await page.getByText("The app sends nothing anywhere.").waitFor();
       return "Empty screen with the drop area and its limits, Choose file, the privacy line and the three-step how-to.";
     },
   },
@@ -380,6 +381,98 @@ const SCENARIOS: readonly Scenario[] = [
       return `${String(texts.length)} files downloaded with example values off; none holds any of the fixture's canaries.`;
     },
   },
+  {
+    id: "E2E-14",
+    name: "Accessibility: axe (WCAG 2.2 A, AA) and named controls on every screen and state, both themes",
+    async run(page) {
+      const problems: string[] = [];
+      let states = 0;
+      let stops = 0;
+      const audit = async (state: string, walk = false) => {
+        step(state);
+        states++;
+        problems.push(...(await a11yProblems(page, state)));
+        if (!walk) return;
+        const w = await focusWalk(page);
+        stops += w.stops;
+        problems.push(...w.bad.map((b) => `${state}: ${b}`));
+      };
+      for (const scheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        await page.goto(`${page.url().split("#")[0] ?? ""}`);
+        await page.getByRole("heading", { level: 1, name: "API Archaeologist" }).waitFor();
+        await audit(`${scheme} empty`, true);
+        await open(page, { name: "broken.har", text: '{\n  "log": oops\n}' });
+        await page.getByRole("region", { name: "This file could not be opened" }).waitFor();
+        await audit(`${scheme} invalid HAR`, true);
+        await open(page, { name: "empty-session.har", text: har([]) });
+        await page.getByRole("heading", { name: "No endpoints discovered" }).waitFor();
+        await audit(`${scheme} no endpoints`, true);
+        await open(page, { fixture: "malformed-entries" });
+        await page.locator(".endpoint-option").first().waitFor();
+        await audit(`${scheme} no selection`, true);
+        await page.getByRole("button", { name: /\d+ skipped/ }).click();
+        await page.getByRole("region", { name: "Diagnostics" }).waitFor();
+        await audit(`${scheme} diagnostics`, true);
+        await page.keyboard.press("Escape");
+        await open(page, { fixture: "secrets-everywhere" });
+        await page.locator(".endpoint-option").first().waitFor();
+        await page.locator(".endpoint-option").first().click();
+        await page.locator(".overview").waitFor();
+        const tabs = [
+          "overview",
+          "parameters",
+          "headers",
+          "request",
+          "response",
+          "schema",
+          "evidence",
+        ];
+        for (const [i, tab] of tabs.entries()) {
+          await page.keyboard.press(`Alt+${String(i + 1)}`);
+          await page.locator(".tab-panel > *").first().waitFor();
+          await page.waitForTimeout(150);
+          await audit(`${scheme} ${tab}`, true);
+        }
+        await page.keyboard.press("Alt+4");
+        const bar = page.getByRole("button", { name: "Reveal original value" }).first();
+        await bar.focus();
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Enter");
+        await page.locator(".reveal-value").waitFor();
+        await audit(`${scheme} revealed value`);
+        await page.keyboard.press("Control+l");
+        await page.getByRole("dialog", { name: "Key" }).waitFor();
+        await audit(`${scheme} Key popover`);
+        await page.getByRole("button", { name: "Full reference" }).click();
+        await page.getByRole("table", { name: "Evidence levels" }).waitFor();
+        await audit(`${scheme} Key reference`, true);
+        // The walk leaves focus anywhere on the page; Back closes the Key from there.
+        await page.getByRole("button", { name: "Back" }).click();
+        await page.keyboard.press("Control+e");
+        const dialog = page.getByRole("dialog", { name: "Export" });
+        await dialog.getByRole("group", { name: "Origins" }).waitFor();
+        await audit(`${scheme} export dialog`, true);
+        const first = dialog.getByRole("group", { name: "Origins" }).getByRole("checkbox").first();
+        if ((await first.getAttribute("aria-checked")) !== "true") await first.click();
+        await dialog
+          .getByRole("button", { name: /^Download \d+ files?$/, disabled: false })
+          .click();
+        await page.getByRole("dialog", { name: /handed to the browser/ }).waitFor();
+        await audit(`${scheme} export result`, true);
+        await page.keyboard.press("Escape");
+        const unsupported = har([
+          entry("GET", "https://api.example.test/live", 101, {}),
+          entry("GET", "https://api.example.test/users/1", 200),
+        ]);
+        await open(page, { name: "live.har", text: unsupported });
+        await page.locator(".app-page .banner").waitFor();
+        await audit(`${scheme} unsupported notice`);
+      }
+      check(problems.length === 0, `${String(problems.length)} problems:\n${problems.join("\n")}`);
+      return `${String(states)} states in light and dark: no axe violation (WCAG 2.0-2.2 A and AA), every control named; ${String(stops)} Tab stops walked, each with a solid focus ring, no trap.`;
+    },
+  },
 ];
 
 async function main(): Promise<void> {
@@ -409,7 +502,14 @@ async function main(): Promise<void> {
         line = `${s.id} PASS ${s.name} | ${seen}`;
       } catch (e) {
         failed++;
-        line = `${s.id} FAIL ${s.name} | at "${at}": ${(e as Error).message.split("\n")[0] ?? ""}`;
+        // What the page showed when the step failed (git-ignored; synthetic fixtures only).
+        await page
+          .screenshot({
+            path: fileURLToPath(new URL(`../../.cache/e2e/${s.id}-fail.png`, import.meta.url)),
+          })
+          .catch(() => undefined);
+        // Every line of the message: the accessibility check lists one problem per line.
+        line = `${s.id} FAIL ${s.name} | at "${at}": ${(e as Error).message.replace(/\n/g, "\n    ")}`;
       }
       process.stdout.write(`${line}\n`);
       await context.close();

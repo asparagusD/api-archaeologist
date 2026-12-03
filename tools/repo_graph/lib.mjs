@@ -185,6 +185,63 @@ function jsEdges(file, text, fileSet, out) {
   }
 }
 
+/** A root-relative URL as Vite serves it: the repo root first, then `public/`. */
+function resolveRootUrl(spec, fileSet) {
+  const rel = spec.replace(/^\//, "").split(/[?#]/)[0];
+  return [rel, `public/${rel}`].find((c) => fileSet.has(c)) ?? `missing:${spec}`;
+}
+
+const HTML_SCRIPT = /<script\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi;
+const HTML_LINK = /<link\b[^>]*>/gi;
+const isRemote = (spec) => /^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(spec);
+
+/** Edges from an HTML entry page: script and stylesheet tags (import), other links (asset). */
+export function htmlEdges(file, text, fileSet, out) {
+  const resolve = (spec) =>
+    spec.startsWith("/") ? resolveRootUrl(spec, fileSet) : resolveSpec(file, `./${spec}`, fileSet);
+  const add = (spec, kind) => {
+    if (!isRemote(spec)) out.edges.push({ from: file, to: resolve(spec), kind });
+  };
+  for (const m of text.matchAll(HTML_SCRIPT)) add(m[1], "import");
+  for (const [tag] of text.matchAll(HTML_LINK)) {
+    const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1];
+    if (href !== undefined)
+      add(href, /\brel\s*=\s*["']stylesheet["']/i.test(tag) ? "import" : "asset");
+  }
+}
+
+const CSS_IMPORT = /@import\s+(?:url\(\s*)?["']([^"']+)["']/g;
+const CSS_URL = /\burl\(\s*["']?([^"')\s]+)["']?\s*\)/g;
+
+/** Edges from a stylesheet: `@import` (import; a bare name is a package) and `url()` (asset). */
+export function cssEdges(file, text, fileSet, out) {
+  const src = text.replace(/\/\*[\s\S]*?\*\//g, "");
+  const local = (spec) => {
+    const s = spec.split(/[?#]/)[0];
+    if (s.startsWith("/")) return resolveRootUrl(s, fileSet);
+    return resolveSpec(file, s.startsWith(".") ? s : `./${s}`, fileSet);
+  };
+  for (const m of src.matchAll(CSS_IMPORT)) {
+    const spec = m[1];
+    if (isRemote(spec)) continue;
+    const isLocal = spec.startsWith(".") || spec.startsWith("/");
+    out.edges.push({ from: file, to: isLocal ? local(spec) : externalId(spec), kind: "import" });
+  }
+  for (const m of src.matchAll(CSS_URL)) {
+    // `@import url("x")` is an import, already added above.
+    if (isRemote(m[1]) || /@import\s+$/.test(src.slice(0, m.index))) continue;
+    out.edges.push({ from: file, to: local(m[1]), kind: "asset" });
+  }
+}
+
+/** Points edges at a file inside a collapsed folder to that folder's node. */
+export function collapseTargets(edges, groupOf) {
+  return edges.map((e) => {
+    const g = e.to.includes(":") ? undefined : groupOf(e.to);
+    return g === undefined ? e : { ...e, to: g };
+  });
+}
+
 function rustEdges(file, text, fileSet, out) {
   const dir = path.posix.dirname(file);
   const stem = path.posix.basename(file, ".rs");
@@ -239,6 +296,10 @@ export function buildGraph(root) {
     loose.push(f);
     if (!existsSync(path.join(root, f))) continue;
     if (JS_EXT.test(f)) jsEdges(f, readFileSync(path.join(root, f), "utf8"), fileSet, out);
+    else if (f.endsWith(".html"))
+      htmlEdges(f, readFileSync(path.join(root, f), "utf8"), fileSet, out);
+    else if (f.endsWith(".css"))
+      cssEdges(f, readFileSync(path.join(root, f), "utf8"), fileSet, out);
     else if (f.endsWith(".rs"))
       rustEdges(f, readFileSync(path.join(root, f), "utf8"), fileSet, out);
     else if (/^src-tauri\/capabilities\/[^/]+\.json$/.test(f))
@@ -251,6 +312,7 @@ export function buildGraph(root) {
           out.edges.push({ from: client, to: worker, kind: "message", label: n });
     }
   }
+  out.edges = collapseTargets(out.edges, groupOf);
   const nodes = new Map();
   for (const f of loose)
     nodes.set(f, { id: f, type: "file", layer: layerOf(f), purpose: purposes[f] ?? null });

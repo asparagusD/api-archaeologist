@@ -33,15 +33,26 @@ export function StatusClassChip({ cls }: { cls: StatusClass }) {
   );
 }
 
-/** The status classes present, as digits with a gap ("2 4 5"), each in its class colour. */
-export function StatusDigits({ statuses }: { statuses: readonly number[] }) {
+/** The status classes present, as digits with a gap ("2 4 5"), each in its class colour.
+ *  `decorative`: the parent already says the classes in words, so the digits are hidden. */
+export function StatusDigits({
+  statuses,
+  decorative = false,
+}: {
+  statuses: readonly number[];
+  decorative?: boolean;
+}) {
   const classes = [...new Set(statuses.map(statusClassOf))]
     .filter((c): c is StatusClass => c !== null)
     .sort();
   return (
     <span
       className="status-digits"
-      aria-label={`status classes ${classes.map((c) => `${c}xx`).join(", ")}`}
+      aria-hidden={decorative || undefined}
+      role={decorative ? undefined : "img"}
+      aria-label={
+        decorative ? undefined : `status classes ${classes.map((c) => `${c}xx`).join(", ")}`
+      }
     >
       {classes.map((c) => (
         <span key={c} data-class={c} aria-hidden="true">

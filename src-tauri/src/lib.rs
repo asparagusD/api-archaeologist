@@ -2,6 +2,8 @@
 // writes one export file to the path the user chose, in one call: the path never reaches the
 // webview, nothing becomes writable after the call, and every write needs a fresh dialog. The
 // native dialog asks before replacing an existing file. Errors are fixed, value-free codes.
+// The main window is built here, in setup, so that on Windows it gets the shell's own WebView2
+// environment, which keeps crash reports away from Microsoft (ADR-0040, webview_env.rs).
 use tauri_plugin_dialog::DialogExt;
 
 /// The dialog filter for an app-chosen export file name, or None when the name is not one the
@@ -51,13 +53,57 @@ async fn save_export(
     Ok("saved".into())
 }
 
+mod webview_env;
+
+/// WebView2's failure report folder and the data folder it must lie in, so minidumps can be
+/// cleared again, best effort, when the app exits (ADR-0040).
+struct ReportFolder(std::path::PathBuf, std::path::PathBuf);
+
+/// Builds the main window from its `tauri.conf.json` entry (`create: false`). On Windows it gets
+/// the shell's own WebView2 environment, with crash reporting kept away from Microsoft, and the
+/// failure report folder is emptied first (ADR-0040, THREAT_MODEL T18).
+fn open_main_window(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|w| w.label == "main")
+        .cloned()
+        .ok_or("tauri.conf.json has no main window")?;
+    let builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
+    #[cfg(windows)]
+    let builder = {
+        use tauri::Manager;
+        let data_dir = app.path().app_local_data_dir()?;
+        std::fs::create_dir_all(&data_dir)?;
+        let environment = webview_env::create(&data_dir)?;
+        if let Some(folder) = webview_env::report_folder(&environment) {
+            webview_env::clear_reports(&folder, &data_dir);
+            app.manage(ReportFolder(folder, data_dir.clone()));
+        }
+        builder.with_environment(environment)
+    };
+    builder.build()?;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![save_export])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .setup(open_main_window)
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                use tauri::Manager;
+                if let Some(folder) = app.try_state::<ReportFolder>() {
+                    webview_env::clear_reports(&folder.0, &folder.1);
+                }
+            }
+        });
 }
 
 #[cfg(test)]

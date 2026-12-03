@@ -145,7 +145,7 @@ export function safeSegment(segment: string, origin: string, ctx: ViewContext): 
 
 export type BodyState = "shown" | "binary" | "too-large" | "too-deep" | "empty";
 
-/** A captured body as display text: JSON by token, form pairs, other text by token; else a state. */
+/** A captured body as display text: JSON or any other text (forms too) by token; else a state. */
 export function safeBody(
   text: string | undefined,
   mediaType: string | undefined,
@@ -155,7 +155,7 @@ export function safeBody(
   ctx: ViewContext,
 ): { readonly state: BodyState; readonly text?: SafeText } {
   if (text === undefined || text === "") return { state: "empty" };
-  if (base64) return { state: "binary" }; // decoding for display is C6.1 (A4)
+  if (base64) return { state: "binary" }; // a base64 body is never decoded for display (A4)
   if (text.length > policy.limits.maxBodyBytes) return { state: "too-large" };
   const type = (mediaType ?? "").toLowerCase();
   const numbers = ctx.numbersFor(origin);

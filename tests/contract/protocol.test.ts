@@ -9,6 +9,7 @@ import {
   type WorkerRequest,
   type WorkerResponse,
 } from "../../src/worker/protocol";
+import { policy } from "../../src/engine/policy";
 import { har } from "../../tools/fixtures/harBuilder.ts";
 import { malformedEntries } from "../fixtures/malformed-entries.ts";
 
@@ -240,5 +241,59 @@ describe("validators", () => {
       false,
     );
     expect(isWorkerResponse({ type: "ready", summary })).toBe(false);
+  });
+});
+
+describe("search request (ADR-0043)", () => {
+  const cap = policy.view.maxSearchPathsPerRow;
+  async function opened(ids = { sessionId: 3, requestId: 1 }) {
+    const h = har({ seed: 5 });
+    // One endpoint with more distinct original paths than its row carries for search.
+    for (let i = 0; i < cap + 10; i++)
+      h.entry((e) =>
+        e.get(`https://api.example.test/users/${String(100000 + i)}`).responseJson({}),
+      );
+    h.entry((e) => e.get("https://api.example.test/health").responseJson({}));
+    const session = createWorkerSession();
+    const posted: WorkerResponse[] = [];
+    await session.handle({ type: "import", ...ids, file: fileOf(h.text()) }, (m) => posted.push(m));
+    const ask = async (text: string) => {
+      const out: WorkerResponse[] = [];
+      await session.handle({ type: "search", sessionId: 3, requestId: 2, text }, (m) =>
+        out.push(m),
+      );
+      expect(out).toHaveLength(1);
+      expect(isWorkerResponse(out[0])).toBe(true);
+      return out[0];
+    };
+    const rows: WorkerResponse[] = [];
+    await session.handle({ type: "list", sessionId: 3, requestId: 3 }, (m) => rows.push(m));
+    return { ask, rows: rows[0] };
+  }
+
+  it("finds an endpoint by an original path its row does not carry", async () => {
+    const { ask, rows } = await opened();
+    const users =
+      rows?.type === "rows" ? rows.rows.find((r) => r.template.includes("users")) : undefined;
+    expect(users?.searchTruncated).toBe(true);
+    const last = String(100000 + cap + 9);
+    expect(users?.searchText.some((t) => t.includes(last))).toBe(false);
+    expect(await ask(`users ${last}`)).toMatchObject({
+      type: "matches",
+      text: `users ${last}`,
+      endpointIds: [users?.id],
+    });
+    expect(await ask("nothing-like-this")).toMatchObject({ type: "matches", endpointIds: [] });
+  });
+
+  it("validates search requests and match replies", () => {
+    const env = { sessionId: 1, requestId: 1 };
+    expect(isWorkerRequest({ ...env, type: "search", text: "users" })).toBe(true);
+    expect(isWorkerRequest({ ...env, type: "search", text: 7 })).toBe(false);
+    expect(isWorkerRequest({ ...env, type: "search", text: "a", extra: 1 })).toBe(false);
+    expect(isWorkerResponse({ ...env, type: "matches", text: "a", endpointIds: ["e1"] })).toBe(
+      true,
+    );
+    expect(isWorkerResponse({ ...env, type: "matches", text: "a", endpointIds: [1] })).toBe(false);
   });
 });

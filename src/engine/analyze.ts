@@ -1,7 +1,7 @@
 // The engine's analysis of one capture: open it (openCapture: read, parse, normalize), then group
 // the kept entries into endpoint candidates (C4.5). Diagnostics from grouping (entries outside
 // endpoint discovery) join the session summary. Pure and deterministic: the same text gives the
-// same result. The worker moves to this in C5.5, when Safe view-models exist; the CLI uses it now.
+// same result. The worker (worker/handler.ts) and the CLI both call it.
 import { groupEndpoints, type EndpointCandidate } from "./endpoints/group.ts";
 import type { EvidenceStore, SessionSummary } from "./har/evidenceStore.ts";
 import { openCapture, type OpenOptions, type OpenResult } from "./har/openCapture.ts";

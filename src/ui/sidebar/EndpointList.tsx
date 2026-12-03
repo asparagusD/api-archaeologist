@@ -21,7 +21,7 @@ import { SETTLE_ROWS } from "../../motion/tokens";
 import { markTravel } from "../detail/selectionTravel";
 import type { Point } from "../../motion/flip";
 import { playReorder } from "./reorder";
-import { EndpointRow, rowLabel } from "./EndpointRow";
+import { EndpointRow } from "./EndpointRow";
 
 /** Mirrors --size-row; used only where no stylesheet is loaded (unit tests). */
 const ROW_HEIGHT_FALLBACK = 30;
@@ -227,7 +227,6 @@ function VirtualList({
               aria-selected={row.id === selectedId}
               aria-setsize={count}
               aria-posinset={pos}
-              aria-label={rowLabel(row)}
               onClick={(e) => {
                 setActiveId(row.id);
                 markTravel(

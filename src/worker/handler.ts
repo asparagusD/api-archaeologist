@@ -15,7 +15,14 @@ import { policy } from "../engine/policy";
 import { exportBundle } from "../engine/export/bundle";
 import type { SessionSummary } from "../engine/har/evidenceStore";
 import { endpointSchemas } from "../engine/schema/endpointSchemas";
-import { buildDetail, buildEvidence, buildRow, buildSessionView } from "../engine/view/build";
+import {
+  buildDetail,
+  buildEvidence,
+  buildRow,
+  buildSessionView,
+  searchFields,
+} from "../engine/view/build";
+import { matchesLower, searchWords } from "../shared/searchRule";
 import { buildSchemaGroups } from "../engine/view/schemaView";
 import { buildStrata, strataOrder } from "../engine/view/strata";
 import type { SchemaGroupView } from "../engine/view/types";
@@ -37,6 +44,9 @@ interface Opened {
   readonly schemas: Map<string, readonly SchemaGroupView[]>;
   /** Each endpoint's find numbers in time order (C9.7a), sorted on first request. */
   readonly strata: Map<string, readonly EntryId[]>;
+  /** Lower-cased search fields of endpoints with more original paths than a row carries
+   *  (ADR-0043), built on the first search. */
+  deepSearch: readonly { readonly id: string; readonly fields: readonly string[] }[] | null;
   revealCount: number;
 }
 
@@ -102,6 +112,7 @@ export function createWorkerSession(): WorkerSession {
       ctx,
       schemas: new Map(),
       strata: new Map(),
+      deepSearch: null,
       revealCount: 0,
     };
     post({
@@ -120,6 +131,19 @@ export function createWorkerSession(): WorkerSession {
     switch (request.type) {
       case "list":
         return post({ ...ids, type: "rows", rows: o.endpoints.map((c) => buildRow(c, o.ctx)) });
+      case "search": {
+        // Only endpoints whose row stops at the cap need it; a row with every path is matched
+        // in the UI. Safe text only, the same rule as the list (engine/view/search).
+        o.deepSearch ??= o.endpoints
+          .filter((c) => c.originalPaths.size + 1 > policy.view.maxSearchPathsPerRow)
+          .map((c) => ({ id: c.id, fields: searchFields(c, o.ctx).map((f) => f.toLowerCase()) }));
+        const words = searchWords(request.text);
+        const endpointIds =
+          words.length === 0
+            ? []
+            : o.deepSearch.filter((d) => matchesLower(d.fields, words)).map((d) => d.id);
+        return post({ ...ids, type: "matches", text: request.text, endpointIds });
+      }
       case "detail": {
         const c = o.byId.get(request.endpointId);
         if (c === undefined) return refuse("unknown-endpoint");

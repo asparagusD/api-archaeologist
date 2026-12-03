@@ -118,7 +118,7 @@
 }
 .key-example-word {
   font-size: var(--fs-caption);
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 @container style(--sidebar-default: var(--size-sidebar-compact)) {
   .key-page {

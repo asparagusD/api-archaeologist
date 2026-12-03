@@ -3,6 +3,7 @@
 // the user's input, not capture text; rows are Safe view-models, so nothing here touches a raw
 // value. Every sort is stable, so ties keep the worker's deterministic order.
 import type { EndpointRow, SafeText } from "../engine/view/types";
+import { matchesSearch, searchWords } from "../shared/searchRule";
 
 export type SortOrder = "requests-desc" | "requests-asc" | "path" | "method";
 
@@ -45,20 +46,21 @@ const SORTS: Readonly<Record<SortOrder, (a: EndpointRow, b: EndpointRow) => numb
   method: (a, b) => byMethod(a.method, b.method) || byText(a.template, b.template),
 };
 
-function words(text: string): string[] {
-  return text
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((w) => w !== "");
-}
+/** The worker's search of every original path for one search text (ADR-0043), for rows that
+ *  carry only the first `view.maxSearchPathsPerRow` of their search fields: asked, answered
+ *  with the matching endpoints, or refused or lost (nothing beyond the cap was searched). */
+export type DeepMatches =
+  | { readonly text: string; readonly status: "pending" | "failed" }
+  | { readonly text: string; readonly status: "ready"; readonly ids: ReadonlySet<string> };
 
-function matchesWords(row: EndpointRow, needles: readonly string[]): boolean {
-  if (needles.length === 0) return true;
-  const fields = [row.method, row.template, row.origin, ...row.searchText].map((f) =>
-    f.toLowerCase(),
-  );
-  return needles.every((n) => fields.some((f) => f.includes(n)));
+function matchesWords(
+  row: EndpointRow,
+  needles: readonly string[],
+  deep: ReadonlySet<string> | null,
+): boolean {
+  if (matchesSearch([row.method, row.template, row.origin, ...row.searchText], needles))
+    return true;
+  return row.searchTruncated && deep !== null && deep.has(row.id);
 }
 
 /** Whether a row's traffic class is shown under these switches. */
@@ -71,8 +73,11 @@ export function filterAndSort(
   rows: readonly EndpointRow[],
   filters: Filters,
   sort: SortOrder,
+  deep: DeepMatches | null = null,
 ): readonly EndpointRow[] {
-  const needles = words(filters.text);
+  const needles = searchWords(filters.text);
+  const deepIds =
+    deep !== null && deep.status === "ready" && deep.text === filters.text ? deep.ids : null;
   const methods = new Set<string>(filters.methods);
   const origins = new Set<string>(filters.origins);
   const out = rows.filter(
@@ -80,7 +85,7 @@ export function filterAndSort(
       trafficShown(r, filters.traffic) &&
       (methods.size === 0 || methods.has(r.method)) &&
       (origins.size === 0 || origins.has(r.origin)) &&
-      matchesWords(r, needles),
+      matchesWords(r, needles, deepIds),
   );
   // Array.prototype.sort is stable (ES2019).
   return out.sort(SORTS[sort]);
@@ -99,9 +104,10 @@ export function listCounts(
   rows: readonly EndpointRow[],
   filters: Filters,
   sort: SortOrder,
+  deep: DeepMatches | null = null,
 ): ListCounts {
   return {
-    matching: filterAndSort(rows, filters, sort).length,
+    matching: filterAndSort(rows, filters, sort, deep).length,
     total: rows.filter((r) => trafficShown(r, filters.traffic)).length,
     hidden: rows.filter((r) => r.hidden).length,
   };

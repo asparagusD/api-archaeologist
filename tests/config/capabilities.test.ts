@@ -1,7 +1,8 @@
 // Configuration tests for src-tauri/capabilities: the files and their permissions equal an
 // explicit allow-list (THREAT_MODEL T14). Grants: the app's save_export command (ADR-0002,
-// C7.4) and the eight window calls the custom title bar needs (ADR-0030); no plugin permission
-// (dialog:*, fs:*) and no core default set reaches the webview.
+// C7.4), and the six core:window calls and two core:event permissions the custom title bar
+// needs (ADR-0030); no plugin permission (dialog:*, fs:*) and no core default set reaches the
+// webview.
 import { describe, expect, it } from "vitest";
 import { listDir, listFiles, readJson, readText } from "./read";
 

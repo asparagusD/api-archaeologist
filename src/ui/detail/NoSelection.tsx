@@ -69,27 +69,29 @@ export function NoSelection({
       <ul className="strata" aria-label="Section of the capture">
         {drawn.map((r) => (
           <li key={r.id}>
-            <button
-              type="button"
-              className="stratum"
-              aria-label={`${r.method} ${r.template}, ${count(r.requestCount)} ${r.requestCount === 1 ? "request" : "requests"}`}
-              onClick={() => onSelect(r.id)}
-            >
-              <MethodLabel method={r.method} />
+            {/* Named from its content (C11.1, WCAG 2.5.3): the visible method, path and count. */}
+            <button type="button" className="stratum" onClick={() => onSelect(r.id)}>
+              <MethodLabel method={r.method} />{" "}
               <span className="stratum-path">
-                <TemplatePath
-                  template={r.template}
-                  level={r.templateLevel}
-                  dynamic={r.dynamicSegments}
-                />
+                <span aria-hidden="true">
+                  <TemplatePath
+                    template={r.template}
+                    level={r.templateLevel}
+                    dynamic={r.dynamicSegments}
+                  />
+                </span>
+                <span className="visually-hidden">{`${r.template},`}</span>
               </span>
               <span className="stratum-track" aria-hidden="true">
                 <span
                   className="stratum-layer"
                   style={{ transform: `scaleX(${String(scale(r.requestCount))})` }}
                 />
+              </span>{" "}
+              <span className="stratum-count">{count(r.requestCount)}</span>{" "}
+              <span className="visually-hidden">
+                {r.requestCount === 1 ? "request" : "requests"}
               </span>
-              <span className="stratum-count">{count(r.requestCount)}</span>
             </button>
           </li>
         ))}

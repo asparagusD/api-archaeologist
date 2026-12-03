@@ -25,6 +25,7 @@ function controlledClient() {
     importFile: (_file, onProgress) =>
       new Promise((resolve) => calls.push({ resolve, progress: (p) => onProgress?.(p) })),
     list: () => Promise.resolve({ type: "rows", sessionId: 1, requestId: 1, rows: listRows }),
+    search: () => Promise.resolve({ type: "no-session" }),
     detail: () => Promise.resolve({ type: "no-session" }),
     schemas: () => Promise.resolve({ type: "no-session" }),
     evidence: () => Promise.resolve({ type: "no-session" }),
@@ -108,7 +109,7 @@ describe("import screen", () => {
     expect(zone.textContent).toMatch(/up to 500 MB/);
     expect(zone.textContent).toMatch(/above 100 MB/);
     expect(within(zone).getByRole("button", { name: /Choose file/ })).toBeDefined();
-    expect(screen.getByText("Nothing leaves this computer.")).toBeDefined();
+    expect(screen.getByText("The app sends nothing anywhere.")).toBeDefined();
     const howTo = screen.getByRole("region", { name: "Save a HAR from your browser" });
     expect(within(howTo).getAllByRole("listitem")).toHaveLength(3);
     expect(howTo.querySelector("[data-slot='demo']")).not.toBeNull();

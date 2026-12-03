@@ -1,5 +1,7 @@
 # ADR-0022: Stratum design direction — A "Survey sheet" as the base
 
+Status: accepted, 2026-12-02 (CD1.1). Amended by ADR-0023 (status colours; the Key toggle is Ctrl L, not K) and ADR-0037 (corner marks drawn inside the frame).
+
 ## Context
 
 CD1.1 drew three Explorer directions at 1280x800: A "Survey sheet" (light, editorial),

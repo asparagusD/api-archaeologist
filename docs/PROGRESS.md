@@ -89,9 +89,9 @@ Closed by PR #2 (merged with `--merge`, branch deleted).
     https://github.com/asparagusD/api-archaeologist/actions/runs/46662326618
   - CI's `stable` Rust floats (1.100.1, released 2026-11-25) while local is 1.99.1; pin the
     toolchain (`rust-toolchain.toml`) if the two ever disagree on fmt or clippy.
-  - Open, not in this brief: a CI dependency audit with the scoped, expiring cross-spawn exception
-    (ADR-0010) and a lockfile age check (C2.1 DEBUG_LOG entry); both land with the 2026-12-13
-    cross-spawn revisit at the latest.
+  - The CI dependency audit with the scoped, expiring cross-spawn exception (ADR-0010) landed in
+    C11.3 (`npm run audit`, tools/audit/audit.ts). Still open: a lockfile age check (C2.1
+    DEBUG_LOG entry), with the 2026-12-13 cross-spawn revisit at the latest.
 - [x] C2.7 desktop MCP access: decided in ADR-0011 as the WebView2 DevTools endpoint
   (`webview-cdp` + `npm run tauri:dev:cdp` / `desktop:cdp`) instead of a bridge plugin; the
   `webview-cdp` server needs approval after the next Claude Code restart
@@ -770,23 +770,130 @@ value) is the engine's placeholder scheme (ADR-0009); "1/1" without a pie is ADR
 
 ## C11 release
 
-Time: planned — / actual —
+Time: planned 4.5 h (the C11 plan) / actual ≈ 3.9 h measured by timestamps (UTC+6): from the C10
+merge at 03:14 to the C11.7 commit at ≈ 07:05 on 2026-12-03. Under plan.
 Gate: G7
+Cuts: the MSI installer (safe-to-cut 5), decided in the C11 plan: installing it needs a UAC
+prompt the desktop check cannot approve, so it would ship untested; the NSIS per-user installer
+ships instead (C11.6).
 
-- [ ] C11.1 accessibility
-- [ ] C11.2 performance
-- [ ] C11.3 security review
-- [ ] C11.4 graph + docs audit
-- [ ] C11.5 README
-- [ ] C11.6 installer
-- [ ] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
+- [x] C11.1 accessibility
+  - axe-core 4.14.1 (dev only) in `npm run e2e` as E2E-14: 36 states in both themes, a named
+    control check and a Tab walk (441 stops, a solid ring at each, no trap). The first audit:
+    41 axe findings in 5 rules. Fixed: Label in Name on list options, strata, reveal bars, tree
+    items and Evidence rows (C11.1a); three `--ink-3` text colours below AA (C11.1b); the filter
+    count as a status message (C11.1c). Kept as a WCAG exception: reveal bars inside a code line
+    (2.5.8 inline). No keyboard defect found: every action was already reachable and ringed.
+  - Not verified: Narrator speech (names and roles checked in the UI Automation tree instead).
+- [x] C11.2 performance
+  - `npm run bench` (Edge, production build), chrome-devtools traces and heap readings, and a
+    desktop run of the release exe; every result in BENCHMARKS "C11.2". Every ARCHITECTURE budget
+    is met (50 MB to first list 0.5 s; UI tasks ≤ 43.9 ms up to 150 MB; filter ≤ 40 ms at 2,000
+    and 5,000 endpoints; a 500-sample endpoint opens in ≤ 88 ms; export of 500 endpoints 0.3 s;
+    renderer peak 5.6× the file at 150 MB). No code change was needed.
+  - Reliability: refusal above 500 MB in 25 ms naming the limit; one malformed entry among 3,000
+    skipped with the rest kept; a second import shares nothing; the desktop window kept
+    responding to real keys during a 150 MB import; policy patterns ≤ 2.35 ms on 1 MB strings.
+  - Decided in C11.3 (ADR-0038): a forced out-of-memory (V8 heap capped at 128 MB) ends the
+    whole renderer and leaves WebView2's error page; its Refresh restores an empty, working app;
+    ADR-0001's shell reload is withdrawn. `supportedFileBytes` stays 100 MB (no budget missed; 8 GB machine
+    unmeasured). The three extra property-test seeds (G1 carry-over) were added in C11.G.
+- [x] C11.3 security review
+  - THREAT_MODEL "Verification, v0.1.0": evidence for T1–T17 (7 verified, T10 verified for messages, 9 partly; what
+    is unverified stated); src searches, CSP and capability allow-lists, debug build and `dist/`
+    scan, chrome-devtools network list (own origin only, no CSP report), e2e, canary harness,
+    npm audit, /security-review (no findings). Fixes: CI audit gate (`npm run audit`), licence
+    list with every Rust crate, a T10 canary test across sessions, ADR-0038 (renderer
+    out-of-memory), T14 row amended for ADR-0030.
+- [x] C11.4 graph + docs audit
+  - Every tracked file re-read: 99 stale or vague purposes rewritten; the builder now reads HTML
+    entry pages and CSS (`@import`, `url()`), and edges into collapsed folders point at the folder
+    (29 edges added, test `tests/tools/repoGraph.test.ts`); ~20 stale source comments fixed;
+    ARCHITECTURE, DATA_MODEL (policy table equal to `policy.ts`), TEST_STRATEGY, G0_REVIEW and
+    THREAT_MODEL T6 synced; every ADR has a status line; every amendment an Implemented line
+    (21 yes, A3, A4, A7 partly). TEST_REPORT 9.4.6 corrected to PARTIAL.
+  - Open, owner C11.G (product gaps found, not fixed here): search past the per-endpoint cap,
+    the §5.3 export of original values, unsupported traffic in exports (A3), form fields as typed
+    parameters (A4), no test for the `view.*` row caps. All settled in C11.G: fixed or decided
+    (ADR-0042, ADR-0043); see the G7 verdict.
+- [x] C11.5 README
+  - README.md: demo and two screenshots, promise and line grammar, HAR capture in Chrome, Edge
+    and Firefox (sanitized default since Chromium 130; Firefox keeps cookies), install with the
+    SmartScreen note, build from source, exports and `x-archaeologist`, security model, known
+    limitations, links. Fact-checked against the code (second opinion: 8 corrections, all taken).
+  - For C11.6: confirm the Install section and the `tauri build` output path against the real
+    installer (name, per-user install, SmartScreen screen) and update the README in that commit.
+- [x] C11.6 installer
+  - NSIS only, per user, WebView2 bootstrapper only if missing, unsigned (ADR-0039, second
+    opinion: agree with changes); 2.77 MB after the ADR-0040 rebuild, SHA-256 in BENCHMARKS. Desktop check of the installed
+    release: silent install, Start-menu launch, whole flow, connections, silent uninstall
+    (TEST_REPORT DT-13 to DT-16). README Install and security model updated.
+  - Fixed in C11.6 (ADR-0040, THREAT_MODEL T18): the shell creates the WebView2 environment with
+    custom crash reporting on and deletes minidumps at start and at exit; verified on the release
+    exe (TEST_REPORT DT-17 to DT-19). The empty screen's privacy line now uses the README's
+    wording, "The app sends nothing anywhere.", since WebView2 keeps its own connections.
+- [x] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
   the whole history, not only HEAD, for secrets, local paths and personal data in files and
   screenshots; known items from the C7 close audit: `design/shots/desktop/c7-4-overwrite-question.png`
   (commit `099549e`; Windows user path, OneDrive entry, Documents listing) and the personal email
   in 97 commits' author metadata. The owner decides whether to rewrite history (one rewrite for
   both, the only exception to "never rewrite pushed history") and whether to make the repo public.
-- [ ] C11.G gate G7
-- [ ] C11.7 release
+  - Audit done 2026-12-03: `docs/PUBLICATION_AUDIT.md`. No secret in any of 213 commits. Open for
+    the owner: P1 personal email in 202 commits' metadata, P2 the C7 Save-dialog screenshot (and
+    three low-risk desktop shots), P3 nine vendored skills and their photos without licence
+    texts (licence texts added 2026-12-03), P4 no project licence and the default Tauri icons. GitHub keeps the 11 PR refs, so a
+    rewrite should go to a new repository.
+  - Owner's decision (2026-12-03): accept the exposure (P1 email in commit metadata, P2
+    screenshots), no history rewrite; the repository was made public the same day. `main` gains
+    the LICENSE and the C11 work when the C11 branch merges.
+  - App icon (P4) done 2026-12-03: `npm run icons` draws the section mark at every size (paper
+    margin, lines 1 px up to 32 px, size/32 above) into `src-tauri/icons/`, `icon.ico` (16–256,
+    with 20 and 40 for 125%) and `public/favicon.png`; the NSIS installer and uninstaller use it
+    too (before: NSIS's default). Second opinion: agree with changes, all taken. Checked in the
+    release exe, the installer and the running window's taskbar button.
+  - Project licence done 2026-12-03 (ADR-0041): MIT, handle as holder, shipped in
+    `public/licenses/`, MIT in package.json, Cargo.toml and the bundle (exe and installer
+    properties carry the copyright), README Licence section; second opinion: agree with changes.
+- [x] C11.G gate G7
+- [x] C11.7 release
+  - Project complete: API Archaeologist v0.1.0. Merged by `merge(C11): release v0.1.0`, the
+    installer rebuilt from `main`, annotated tag `v0.1.0`, GitHub release with the NSIS installer.
+
+G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
+build made from it:
+
+| Check | Result | Evidence |
+|---|---|---|
+| Gates G0 to G6 | PASS | G0, G1, G2, G3, G4, G5 recorded above; G6 FAIL then PASS on its re-run after C10.8 |
+| Evidence integrity (traceability 100 %) | PASS | `tests/contract/traceability.test.ts`: every exported operation, status, parameter, header, body and schema node carries `x-archaeologist`, every find number names an entry that shows the claim, and exactly the expected operations are exported |
+| Redaction boundary (0 canaries) | PASS | canary `views.test` and `exports.test` (every reply and file but the one revealed value); E2E-12 (3 downloads, no canary); DT-14 and DT-20 (files from the installed and release builds, no canary) |
+| Network silence | PASS | release CSP `connect-src ipc: http://ipc.localhost` (`tauri-conf.test`); capability allow-list (`capabilities.test`); lint bans on fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon (src/ matches are strings only); chrome-devtools request list C11.3 (own origin only); installed build's connections C11.6 (DT-15: the page owns no socket); E2E-13; DT-20 offline |
+| `npm run verify` | PASS | 7 of 7 steps; 1,569 tests in 106 files |
+| `npm run e2e` | PASS | E2E-01 to E2E-14 |
+| CI on the branch | PASS | GitHub Actions success on `71dabd9` |
+| Benchmarks | PASS | every ARCHITECTURE budget met in C11.2; 400 and 499.5 MB imports with no UI-thread task of 50 ms or more (BENCHMARKS, C11.G); worker search over 150,000 originals: 522 ms once, then 0 to 2.5 ms (ADR-0043) |
+| No paid API, account, cloud service, telemetry or LLM | PASS | runtime dependencies, each local: react and react-dom (UI), @base-ui/react (headless primitives, ADR-0028), @tanstack/react-virtual (virtualized lists), yaml (YAML export, ADR-0020), @tauri-apps/api (desktop bridge); Rust: tauri and tauri-plugin-dialog (shell, Save and Open dialogs), webview2-com and windows-core (WebView2 environment, ADR-0040). None calls a network service; `dependencies.test` holds the allow-list. WebView2's own connections to Microsoft are the runtime's, stated in the README (THREAT_MODEL T18) |
+| README | PASS | what the app does, capturing a HAR, install, build from source (development), usage, exports, security model, known limitations, licence; read against SPEC §12 |
+| TEST_REPORT | PASS | every SPEC §9 test and every §12 item with result, tester and where; "Remains unverified" lists 8 items with reasons |
+
+Fixed in C11.G before the verdict (each its own commit): unsupported traffic left out of every
+export and the omissions stated in `info.description` (A3, `c5844c3`); search reaches every
+original path (ADR-0043, `9573181`); tests for the view caps and three more mutation seeds
+(`5219f27`); `log.browser` and a capture holding every hostile kind (`5fb0344`).
+Decided as known limitations, none touching an invariant or an earlier gate (ADR-0042,
+`71dabd9`): no export option for original values (§5.3, so §9.4.6 is Not tested for that
+option), the A4 extras, and unsupported endpoints analysed as plain HTTP, said so in the app.
+Not met and stated: nothing in SPEC §12. Remains unverified: Windows 10, Narrator speech, 150 %
+scaling, Alt+1..7 from the OS keyboard, reveal hiding when switching apps, the network adapter
+switched off, the §5.3 option, and `SetWindowPos` below the minimum (TEST_REPORT).
+
+## Project total
+
+v0.1.0 complete on 2026-12-03. Budget 26 h (the project brief). Actual ≈ 28.2 h measured by
+timestamps: C0 0.9, C1 0.5, C2 3.9, C3 2.3, C4 0.8, C5 1.5, C6 0.85, C7 1.45, CD1 0.25, C8 3.7,
+C9 3.7, C10 4.4, C11 3.9 h. About 8% over the budget; the sum of the per-chunk plans is 28.25 h
+(CD1's 1.5 h included). Not measured: spec drafting before C0, each chunk's kickoff before its
+first commit, and the owner's waits. One cut over the whole project: the MSI installer (C11).
 
 ## Decisions
 
@@ -795,7 +902,7 @@ opinion each). Amendment decisions are in `docs/SPEC_AMENDMENTS.md`.
 
 | ID | Decision | Chosen | ADR |
 |---|---|---|---|
-| D1 | Where the engine runs | One pure-TS Web Worker per capture, out-of-memory handled | ADR-0001 |
+| D1 | Where the engine runs | One pure-TS Web Worker per capture; a renderer out-of-memory shows WebView2's error page, Refresh restores an empty app | ADR-0001, ADR-0038 |
 | D2 | How files get in and out | File API import; Rust `save_export` command, no fs plugin (changed) | ADR-0002 |
 | D3 | Parsing strategy | `JSON.parse` behind `parseHar`; 500 MB refusal; measured supported size (changed) | ADR-0003 |
 | D4 | Validation | Hand-written tolerant normalizer with one wrong-type rule table | ADR-0004 |
@@ -813,4 +920,4 @@ primitives decision gets its own ADR in C8; the YAML library for `openapi.yaml` 
 
 ## Cuts
 
-None yet.
+- C11: the MSI installer (safe-to-cut 5); the NSIS per-user installer ships instead (C11.6).

@@ -170,7 +170,6 @@ function Tree({ g }: { g: SchemaGroupView }) {
             className="schema-row"
             data-label={t.label}
             data-active={active !== null && i === cursor ? "" : undefined}
-            aria-label={`${t.label}, ${type}${n.presence === undefined ? "" : `, present in ${count(n.presence.present)} of ${count(n.presence.of)}`}, ${n.claim.level}`}
             aria-level={n.depth + 1}
             aria-setsize={siblings.length}
             aria-posinset={siblings.indexOf(i) + 1}
@@ -199,15 +198,25 @@ function Tree({ g }: { g: SchemaGroupView }) {
               ) : null}
               <span className={n.role === "root" ? "schema-root" : undefined}>{t.label}</span>
             </span>
+            {/* Named from content (C11.1, WCAG 2.5.3): name, type, its level in words, presence,
+                notes; the hidden commas take no grid cell. */}
+            <span className="visually-hidden">,</span>{" "}
             <span className="schema-type">
               <Evidence level={n.claim.level}>{type}</Evidence>
               {n.type === "oneOf" ? <span className="schema-tag">oneOf</span> : null}
-            </span>
+              <span className="visually-hidden">{`, ${n.claim.level}`}</span>
+            </span>{" "}
             <span className="schema-presence">
               {n.presence === undefined ? null : (
-                <PresencePie k={n.presence.present} n={n.presence.of} size="sm" noun="objects" />
+                <>
+                  <span className="visually-hidden">,</span>{" "}
+                  <PresencePie k={n.presence.present} n={n.presence.of} size="sm" noun="objects" />
+                </>
               )}
-            </span>
+            </span>{" "}
+            {notes.length > 0 || (n.withheld ?? 0) > 0 ? (
+              <span className="visually-hidden">,</span>
+            ) : null}{" "}
             <span className="schema-notes">
               {n.withheld !== undefined && n.withheld > 0 ? (
                 <span className="schema-withheld">

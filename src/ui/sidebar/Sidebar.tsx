@@ -36,6 +36,9 @@ interface Props {
   onSort: (sort: SortOrder) => void;
   /** The first rows settle after an import (C10.2). */
   settle?: boolean;
+  /** The worker's search of every original path for the current text (ADR-0043): still
+   *  running, or it did not answer. Absent when not needed or done. */
+  deepSearch?: "pending" | "failed" | undefined;
 }
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -196,7 +199,9 @@ export function Sidebar(props: Props) {
         </label>
       </div>
       <p className="sidebar-count">
-        <span>
+        {/* A status message (C11.1, WCAG 4.1.3): the count after each filter change is
+            announced politely, without moving focus out of the search field. */}
+        <span role="status">
           {rows.length === inScope
             ? `${count(inScope)} ${inScope === 1 ? "endpoint" : "endpoints"}`
             : `${count(rows.length)} of ${count(inScope)} endpoints`}
@@ -204,9 +209,18 @@ export function Sidebar(props: Props) {
         </span>
         <span aria-hidden="true">Req · Classes · Ev</span>
       </p>
-      {rows.length === 0 && inScope > 0 ? (
+      {rows.length === 0 && inScope > 0 && props.deepSearch === "pending" ? (
+        <div className="sidebar-none" role="status" aria-label="Searching">
+          <h3 className="sidebar-none-title">Searching every original path</h3>
+          <p className="sidebar-none-text">
+            Some endpoints have more original paths than the list holds; their full search is still
+            running.
+          </p>
+        </div>
+      ) : rows.length === 0 && inScope > 0 ? (
         <NoMatches
           text={filters.text.trim()}
+          incomplete={props.deepSearch === "failed"}
           onClearSearch={clearSearch}
           onClearFilters={clearFilters}
         />
@@ -243,10 +257,13 @@ export function Sidebar(props: Props) {
 
 function NoMatches({
   text,
+  incomplete,
   onClearSearch,
   onClearFilters,
 }: {
   text: string;
+  /** The full search of every original path did not answer (ADR-0043). */
+  incomplete: boolean;
   onClearSearch: () => void;
   onClearFilters: () => void;
 }) {
@@ -260,6 +277,9 @@ function NoMatches({
         {searched
           ? "Search looks at methods, paths, original paths and origins, within the filters above."
           : "The method, origin and traffic switches leave no endpoint listed."}
+        {incomplete
+          ? " The search of every original path did not answer, so original paths beyond the ones the list holds were not searched."
+          : ""}
       </p>
       {searched ? (
         <Button size="sm" onClick={onClearSearch}>

@@ -1,8 +1,9 @@
 // The typed message protocol between the UI's worker client and the engine worker (DATA_MODEL
 // "Worker protocol", ADR-0001, ADR-0008). Every message carries a session id and a request id.
-// Responses hold only numbers, fixed codes and HAR field names: no captured text crosses (I2).
-// The validators check every response exactly, rejecting unknown keys, so a bug that put text
-// into a message would be dropped by the client instead of displayed.
+// Responses hold numbers, fixed codes, HAR field names and Safe view-model strings (templates,
+// origins, redacted text; I2), plus the one value the user reveals (A13) and the export text
+// the user asked for. The validators check every response exactly, rejecting unknown keys, so a
+// bug that added a field to a message would be dropped by the client instead of displayed.
 import { TRAFFIC_RULES } from "../engine/classify/trafficClass";
 import type { IngestPhase } from "../engine/har/openCapture";
 import type { ExportBundle, ExportOptions } from "../engine/export/bundle";
@@ -32,6 +33,8 @@ export type WorkerRequest = Envelope &
   (
     | { type: "import"; file: File }
     | { type: "list" }
+    /** ADR-0043: which endpoints match this search text over every original path. */
+    | { type: "search"; text: string }
     | { type: "detail"; endpointId: string }
     | { type: "evidence"; entryId: number }
     | { type: "schemas"; endpointId: string }
@@ -55,6 +58,7 @@ export type WorkerResponse = Envelope &
     | { type: "invalid"; error: ReadErrorKind; diagnostic: Diagnostic }
     | { type: "failed"; diagnostic: Diagnostic & { code: FailedCode } }
     | { type: "rows"; rows: readonly EndpointRow[] }
+    | { type: "matches"; text: string; endpointIds: readonly string[] }
     | { type: "detail"; detail: EndpointDetail }
     | { type: "evidence"; evidence: EvidenceView }
     | { type: "schemas"; endpointId: string; groups: readonly SchemaGroupView[] }
@@ -392,6 +396,7 @@ const STRATA: Shape = {
 const EXPORT_FORMATS = ["openapi-json", "openapi-yaml", "markdown"];
 const OMITTED = [
   "hidden-class",
+  "unsupported-class",
   "no-response",
   "status-unknown",
   "unsupported-method",
@@ -487,6 +492,8 @@ export function isWorkerRequest(value: unknown): value is WorkerRequest {
       return value["file"] instanceof File;
     case "list":
       return onlyKeys(value, envelope);
+    case "search":
+      return onlyKeys(value, [...envelope, "text"]) && check(value["text"], "string");
     case "detail":
       return onlyKeys(value, [...envelope, "endpointId"]) && check(value["endpointId"], "string");
     case "evidence":
@@ -545,6 +552,12 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
       );
     case "rows":
       return onlyKeys(value, [...envelope, "rows"]) && check(value["rows"], { list: ROW });
+    case "matches":
+      return (
+        onlyKeys(value, [...envelope, "text", "endpointIds"]) &&
+        check(value["text"], "string") &&
+        check(value["endpointIds"], { list: "string" })
+      );
     case "detail":
       return onlyKeys(value, [...envelope, "detail"]) && check(value["detail"], DETAIL);
     case "evidence":

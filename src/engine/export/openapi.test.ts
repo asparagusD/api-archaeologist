@@ -199,6 +199,31 @@ describe("buildOpenApi: what is left out is reported", () => {
     ]);
   });
 
+  it("never exports unsupported traffic (A3, SPEC §10), even with hidden classes, and counts it", () => {
+    const extra = (h: ReturnType<typeof har>) =>
+      h
+        .entry((e) => e.get(`${A}/live`).status(101))
+        .entry((e) => e.post(`${A}/graphql`).jsonBody({ query: "{ me { id } }" }).responseJson({}));
+    for (const includeHidden of [false, true]) {
+      const x = docFor(build({ includeHidden }, extra), A);
+      expect(Object.keys(paths(x))).not.toContain("/live");
+      expect(Object.keys(paths(x))).not.toContain("/graphql");
+      expect(x.omitted.find((o) => o.what === "unsupported-class")).toEqual({
+        what: "unsupported-class",
+        count: 2,
+      });
+    }
+  });
+
+  it("states what was left out in info.description, with counts", () => {
+    const description = String(obj(docFor(build(), A).document.info).description);
+    expect(description).toMatch(/Left out: 2 entries of hidden traffic classes/);
+    expect(description).toMatch(/2 entries with no recorded response/);
+    expect(description).toMatch(/1 entry with a method OpenAPI 3\.1 has no field for/);
+    const clean = String(obj(docFor(build(), B).document.info).description);
+    expect(clean).not.toMatch(/Left out/);
+  });
+
   it("includes hidden classes when asked", () => {
     const x = docFor(build({ includeHidden: true }), A);
     expect(Object.keys(paths(x))).toContain("/app.js");
