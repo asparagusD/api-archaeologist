@@ -246,3 +246,51 @@ describe("response headers (C9.5)", () => {
     expect(detail.parameters.some((p) => p.name === "ETag")).toBe(false);
   });
 });
+
+describe("view caps keep messages bounded and every count exact (policy.view)", () => {
+  const v = policy.view;
+  function big() {
+    const h = har({ seed: 61 });
+    // One path requested more often than its find numbers are listed, then more distinct
+    // paths than a detail page lists, then more entries than one claim lists.
+    for (let i = 0; i < v.findNumbersPerOriginal + 3; i++)
+      h.entry((e) => e.get(`${A}/items/100000`).responseJson({ id: 1 }));
+    for (let i = 1; i <= v.maxOriginalsPerPage + 5; i++)
+      h.entry((e) => e.get(`${A}/items/${String(100000 + i)}`).responseJson({ id: i }));
+    const text = h.text();
+    const r = analyze(text, text.length);
+    if (!r.ok) throw new Error("fixture must open");
+    const c = r.endpoints.find((x) => templateText(x.template.value.segments) === "/items/{id}");
+    if (c === undefined) throw new Error("no /items/{id}");
+    return { c, store: r.store };
+  }
+
+  it("lists at most maxOriginalsPerPage originals, with the exact total", () => {
+    const { c, store } = big();
+    const d = buildDetail(c, store, new ViewContext());
+    expect(d.originalPaths).toHaveLength(v.maxOriginalsPerPage);
+    expect(d.originalUrls).toHaveLength(v.maxOriginalsPerPage);
+    expect(d.originalCount).toBe(v.maxOriginalsPerPage + 6);
+  });
+
+  it("lists at most findNumbersPerOriginal find numbers per original, with its exact count", () => {
+    const { c, store } = big();
+    const top = buildDetail(c, store, new ViewContext()).originalPaths[0];
+    expect(top?.count).toBe(v.findNumbersPerOriginal + 3);
+    expect(top?.entryIds).toHaveLength(v.findNumbersPerOriginal);
+  });
+
+  it("lists at most maxEntryIdsPerView find numbers per claim, with the exact count", () => {
+    const { c } = big();
+    const view = claimView(c.template);
+    expect(view.entryCount).toBe(v.maxOriginalsPerPage + 5 + v.findNumbersPerOriginal + 3);
+    expect(view.entryIds).toHaveLength(v.maxEntryIdsPerView);
+  });
+
+  it("carries at most maxSearchPathsPerRow search fields per row and says so", () => {
+    const { c } = big();
+    const row = buildRow(c, new ViewContext());
+    expect(row.searchText).toHaveLength(v.maxSearchPathsPerRow);
+    expect(row.searchTruncated).toBe(true);
+  });
+});
