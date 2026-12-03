@@ -50,7 +50,13 @@ const ROWS: readonly EndpointRow[] = [
 ];
 
 /** Holds filters and sort like the store and feeds the sidebar its filtered rows. */
-function Harness({ rows = ROWS }: { rows?: readonly EndpointRow[] }) {
+function Harness({
+  rows = ROWS,
+  deepSearch,
+}: {
+  rows?: readonly EndpointRow[];
+  deepSearch?: "pending" | "failed";
+}) {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<SortOrder>(DEFAULT_SORT);
   return (
@@ -65,6 +71,7 @@ function Harness({ rows = ROWS }: { rows?: readonly EndpointRow[] }) {
         onSelect={() => undefined}
         onFilter={(patch) => setFilters((f) => ({ ...f, ...patch }))}
         onSort={setSort}
+        deepSearch={deepSearch}
       />
     </>
   );
@@ -205,6 +212,23 @@ describe("Sidebar search, filters and sort (SPEC F3)", () => {
     fireEvent.click(within(none).getByRole("button", { name: /Clear search/ }));
     expect((search() as HTMLInputElement).value).toBe("");
     expect(listed()).toHaveLength(3);
+  });
+
+  it("never says nothing matches while the search of every original path runs (ADR-0043)", () => {
+    render(<Harness deepSearch="pending" />);
+    fireEvent.change(search(), { target: { value: "invoice" } });
+    expect(screen.queryByRole("status", { name: "No matches" })).toBeNull();
+    const searching = screen.getByRole("status", { name: "Searching" });
+    expect(within(searching).getByRole("heading").textContent).toBe(
+      "Searching every original path",
+    );
+  });
+
+  it("says the search was incomplete when the full search did not answer", () => {
+    render(<Harness deepSearch="failed" />);
+    fireEvent.change(search(), { target: { value: "invoice" } });
+    const none = screen.getByRole("status", { name: "No matches" });
+    expect(none.textContent).toMatch(/did not answer, so original paths beyond/);
   });
 
   it("offers to clear the filters when they, not the search, leave nothing", () => {

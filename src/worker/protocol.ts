@@ -33,6 +33,8 @@ export type WorkerRequest = Envelope &
   (
     | { type: "import"; file: File }
     | { type: "list" }
+    /** ADR-0043: which endpoints match this search text over every original path. */
+    | { type: "search"; text: string }
     | { type: "detail"; endpointId: string }
     | { type: "evidence"; entryId: number }
     | { type: "schemas"; endpointId: string }
@@ -56,6 +58,7 @@ export type WorkerResponse = Envelope &
     | { type: "invalid"; error: ReadErrorKind; diagnostic: Diagnostic }
     | { type: "failed"; diagnostic: Diagnostic & { code: FailedCode } }
     | { type: "rows"; rows: readonly EndpointRow[] }
+    | { type: "matches"; text: string; endpointIds: readonly string[] }
     | { type: "detail"; detail: EndpointDetail }
     | { type: "evidence"; evidence: EvidenceView }
     | { type: "schemas"; endpointId: string; groups: readonly SchemaGroupView[] }
@@ -489,6 +492,8 @@ export function isWorkerRequest(value: unknown): value is WorkerRequest {
       return value["file"] instanceof File;
     case "list":
       return onlyKeys(value, envelope);
+    case "search":
+      return onlyKeys(value, [...envelope, "text"]) && check(value["text"], "string");
     case "detail":
       return onlyKeys(value, [...envelope, "endpointId"]) && check(value["endpointId"], "string");
     case "evidence":
@@ -547,6 +552,12 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
       );
     case "rows":
       return onlyKeys(value, [...envelope, "rows"]) && check(value["rows"], { list: ROW });
+    case "matches":
+      return (
+        onlyKeys(value, [...envelope, "text", "endpointIds"]) &&
+        check(value["text"], "string") &&
+        check(value["endpointIds"], { list: "string" })
+      );
     case "detail":
       return onlyKeys(value, [...envelope, "detail"]) && check(value["detail"], DETAIL);
     case "evidence":

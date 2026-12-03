@@ -25,6 +25,7 @@ function controlledClient() {
     importFile: (_file, onProgress) =>
       new Promise((resolve) => calls.push({ resolve, progress: (p) => onProgress?.(p) })),
     list: () => Promise.resolve({ type: "rows", sessionId: 1, requestId: 1, rows: listRows }),
+    search: () => Promise.resolve({ type: "no-session" }),
     detail: () => Promise.resolve({ type: "no-session" }),
     schemas: () => Promise.resolve({ type: "no-session" }),
     evidence: () => Promise.resolve({ type: "no-session" }),

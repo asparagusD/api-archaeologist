@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2998,
+  "fileCount": 3000,
   "nodes": [
     {
       "id": ".claude/agents/NOTICE.md",
@@ -594,6 +594,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: the project's own code and docs are under MIT (unmodified text, the owner's handle as holder), shipped with the app and declared in every manifest, never in exports; MIT OR Apache-2.0 is the alternative if contributors arrive."
+    },
+    {
+      "id": "docs/adr/ADR-0043-search-every-original-path.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: the worker searches every original path of rows capped for search, one shared rule, pending and failed states so the list never claims no match falsely; measured cost."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -1722,6 +1728,12 @@
       "type": "file",
       "layer": "platform",
       "purpose": "Tauri adapter, the only @tauri-apps importer: runningInTauri, saving through the Rust save_export command once per file (native dialog each time; a cancel stops the rest as not-started, ADR-0032; unknown replies and errors become failed), and hostWindow over the current window (frame from isDecorated, window calls, resize and focus subscriptions)."
+    },
+    {
+      "id": "src/shared/searchRule.ts",
+      "type": "file",
+      "layer": "app",
+      "purpose": "The list search rule, one copy for both sides (SPEC F3, ADR-0043): words from the user's text, each matched case-insensitively in some Safe field; used by the UI filter and the worker's search over every original path."
     },
     {
       "id": "src/state/README.md",
@@ -5481,6 +5493,11 @@
       "kind": "type-import"
     },
     {
+      "from": "src/state/selectors.ts",
+      "to": "src/shared/searchRule.ts",
+      "kind": "import"
+    },
+    {
       "from": "src/state/store.test.ts",
       "to": "pkg:vitest",
       "kind": "import"
@@ -5514,6 +5531,11 @@
       "from": "src/state/store.ts",
       "to": "src/engine/view/types.ts",
       "kind": "type-import"
+    },
+    {
+      "from": "src/state/store.ts",
+      "to": "src/shared/searchRule.ts",
+      "kind": "import"
     },
     {
       "from": "src/state/store.ts",
@@ -7932,6 +7954,11 @@
     },
     {
       "from": "src/worker/handler.ts",
+      "to": "src/shared/searchRule.ts",
+      "kind": "import"
+    },
+    {
+      "from": "src/worker/handler.ts",
       "to": "src/worker/protocol.ts",
       "kind": "type-import"
     },
@@ -8402,6 +8429,11 @@
     },
     {
       "from": "tests/contract/protocol.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/contract/protocol.test.ts",
       "to": "src/worker/handler.ts",
       "kind": "import"
     },
@@ -8582,12 +8614,37 @@
     },
     {
       "from": "tests/fixtures/ingest.test.ts",
+      "to": "src/engine/analyze.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
       "to": "src/engine/har/evidenceStore.ts",
       "kind": "type-import"
     },
     {
       "from": "tests/fixtures/ingest.test.ts",
       "to": "src/engine/har/openCapture.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "src/engine/policy.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "src/engine/schema/endpointSchemas.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "src/engine/view/build.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "src/engine/view/safe.ts",
       "kind": "import"
     },
     {
@@ -8603,6 +8660,11 @@
     {
       "from": "tests/fixtures/ingest.test.ts",
       "to": "tests/fixtures/predictions.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/fixtures/ingest.test.ts",
+      "to": "tools/fixtures/harBuilder.ts",
       "kind": "import"
     },
     {
@@ -9502,6 +9564,7 @@
         "no-session",
         "reveal",
         "schemas",
+        "search",
         "strata",
         "superseded"
       ]

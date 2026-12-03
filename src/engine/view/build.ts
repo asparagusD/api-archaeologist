@@ -69,6 +69,19 @@ function trafficExplanation(c: EndpointCandidate): string {
   return (TRAFFIC_RULES[rule] ?? TRAFFIC_RULES["A3-default"]).explanation;
 }
 
+/** Every field the list search reads for an endpoint, all original paths included (ADR-0043):
+ *  the worker's search uses it for rows whose `searchText` stops at the cap. Safe text only. */
+export function searchFields(c: EndpointCandidate, ctx: ViewContext): SafeText[] {
+  const origin = originOf(c);
+  const fields = new Set<SafeText>([
+    safeToken(c.method.value, ctx, "url"),
+    safeTemplate(c.template.value.segments, origin, ctx),
+    safeToken(origin, ctx, "url"),
+  ]);
+  for (const path of c.originalPaths.keys()) fields.add(safeUrl(path, origin, ctx));
+  return [...fields];
+}
+
 export function buildRow(c: EndpointCandidate, ctx: ViewContext): EndpointRow {
   const origin = originOf(c);
   const template = safeTemplate(c.template.value.segments, origin, ctx);

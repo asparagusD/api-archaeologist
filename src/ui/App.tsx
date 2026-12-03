@@ -199,6 +199,13 @@ function App({ client, platform, limits, reveal }: AppProps) {
         onFilter={(patch) => store.setFilter(patch)}
         onSort={(order) => store.setSort(order)}
         settle={finish !== null && !reducedMotion}
+        deepSearch={
+          session.deepMatches !== null &&
+          session.deepMatches.text === session.filters.text &&
+          session.deepMatches.status !== "ready"
+            ? session.deepMatches.status
+            : undefined
+        }
       />
     );
 

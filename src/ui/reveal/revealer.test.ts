@@ -29,6 +29,7 @@ function setup() {
       return Promise.resolve(ready);
     },
     list: () => Promise.resolve({ type: "rows", sessionId: imports, requestId: 1, rows: [] }),
+    search: () => Promise.resolve({ type: "no-session" }),
     detail: () => Promise.resolve({ type: "no-session" }),
     schemas: () => Promise.resolve({ type: "no-session" }),
     evidence: () => Promise.resolve({ type: "no-session" }),

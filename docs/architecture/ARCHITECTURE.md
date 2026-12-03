@@ -206,12 +206,14 @@ not measured yet; the worker budget is met by the renderer as a whole at 150 MB.
 | Worker peak memory | ≤ 6 × file size | worker heap (A17) |
 | Cold start to empty state | ≤ 2 s | shell + bundle size |
 
-> **Tradeoff: search in the UI, not the worker.** Gain: no round trip per keystroke. Pay: the
-> list's Safe rows (redacted paths) live in UI memory. Rows carry at most
-> `view.maxSearchPathsPerRow` original paths; paths beyond that are not searched (the row says
-> `searchTruncated`). The detail holds the first `view.maxOriginalsPerPage` originals with exact
-> totals, and every entry's path is reachable through the paged `strata` reply (C9.7a). Not
-> built in v0.1.0: the worker `search` request and originals paging planned at G0.
+> **Tradeoff: search in the UI, completed by the worker (ADR-0043).** Gain: no round trip per
+> keystroke for ordinary rows. Pay: the list's Safe rows (redacted paths) live in UI memory. Rows
+> carry at most `view.maxSearchPathsPerRow` original paths (`searchTruncated` marks the rest);
+> for those rows the store asks the worker's `search` request, which matches the same rule
+> (`engine/view/search`) over every original path, Safe text only, and keeps its answer only
+> while the text is unchanged. The detail holds the first `view.maxOriginalsPerPage` originals
+> with exact totals, and every entry's path is reachable through the paged `strata` reply
+> (C9.7a). Not built in v0.1.0: originals paging planned at G0.
 
 ## Not built (SPEC §10)
 

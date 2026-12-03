@@ -39,6 +39,7 @@ export type ViewReply =
       {
         type:
           | "rows"
+          | "matches"
           | "detail"
           | "evidence"
           | "schemas"
@@ -53,6 +54,8 @@ export type ViewReply =
 export interface EngineClient {
   importFile(file: File, onProgress?: (progress: Progress) => void): Promise<ImportOutcome>;
   list(): Promise<ViewReply>;
+  /** The endpoints whose every original path matches this search text (ADR-0043). */
+  search(text: string): Promise<ViewReply>;
   detail(endpointId: string): Promise<ViewReply>;
   evidence(entryId: number): Promise<ViewReply>;
   schemas(endpointId: string): Promise<ViewReply>;
@@ -196,6 +199,7 @@ export function createEngineClient(factory: WorkerFactory = startEngineWorker): 
     detail: (endpointId) => ask({ type: "detail", endpointId } as never),
     evidence: (entryId) => ask({ type: "evidence", entryId } as never),
     schemas: (endpointId) => ask({ type: "schemas", endpointId } as never),
+    search: (text) => ask({ type: "search", text } as never),
     strata: (endpointId, from) => ask({ type: "strata", endpointId, ...from } as never),
     reveal: (entryId, field) => ask({ type: "reveal", entryId, field } as never),
     exportFiles: (options) => ask({ type: "export", options } as never),

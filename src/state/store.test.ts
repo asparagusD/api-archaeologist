@@ -45,6 +45,7 @@ function fakeClient() {
   const schemas: { id: string; resolve: (r: ViewReply) => void }[] = [];
   const evidence: { id: number; resolve: (r: ViewReply) => void }[] = [];
   const strata: { id: string; from: object; resolve: (r: ViewReply) => void }[] = [];
+  const searches: { text: string; resolve: (r: ViewReply) => void }[] = [];
   let disposed = 0;
   const client: EngineClient = {
     importFile: (_file, onProgress) =>
@@ -54,13 +55,24 @@ function fakeClient() {
     schemas: (id) => new Promise((resolve) => schemas.push({ id, resolve })),
     evidence: (id) => new Promise((resolve) => evidence.push({ id, resolve })),
     strata: (id, from) => new Promise((resolve) => strata.push({ id, from, resolve })),
+    search: (text) => new Promise((resolve) => searches.push({ text, resolve })),
     reveal: () => Promise.resolve({ type: "no-session" }),
     exportFiles: () => Promise.resolve({ type: "no-session" }),
     dispose: () => {
       disposed++;
     },
   };
-  return { client, imports, lists, details, schemas, evidence, strata, disposed: () => disposed };
+  return {
+    client,
+    imports,
+    lists,
+    details,
+    schemas,
+    evidence,
+    strata,
+    searches,
+    disposed: () => disposed,
+  };
 }
 
 const env = { sessionId: 1, requestId: 1 };
@@ -438,5 +450,93 @@ describe("evidence strata pages (C9.7a)", () => {
     s.strata.at(-1)?.resolve({ ...env, type: "strata", page: page("b", 0) });
     await tick();
     expect(s.store.getState().strata.get(s.store.strataKey("a", 0))).toEqual({ kind: "failed" });
+  });
+});
+
+describe("search over every original path (ADR-0043)", () => {
+  const capped = row("capped", {
+    template: safeText("/users/{id}"),
+    searchText: [safeText("/users/1")],
+    searchTruncated: true,
+  });
+
+  it("asks the worker when a row stops at the cap, and lists what it matched", async () => {
+    const s = setup();
+    await open(s, [capped, row("other")], "big.har");
+    s.store.setFilter({ text: "users 9999" });
+    expect(s.searches.map((q) => q.text)).toEqual(["users 9999"]);
+    expect(ids(s.store)).toEqual([]);
+    s.searches[0]?.resolve({
+      ...env,
+      type: "matches",
+      text: "users 9999",
+      endpointIds: ["capped"],
+    });
+    await tick();
+    expect(ids(s.store)).toEqual(["capped"]);
+  });
+
+  it("drops an answer for text the user has already changed", async () => {
+    const s = setup();
+    await open(s, [capped], "big.har");
+    s.store.setFilter({ text: "users 9" });
+    s.store.setFilter({ text: "users 99" });
+    s.searches[0]?.resolve({ ...env, type: "matches", text: "users 9", endpointIds: ["capped"] });
+    await tick();
+    expect(ids(s.store)).toEqual([]);
+  });
+
+  it("marks the search pending, then failed when the worker refuses", async () => {
+    const s = setup();
+    await open(s, [capped], "big.har");
+    s.store.setFilter({ text: "users 9" });
+    expect(s.store.getState().deepMatches).toEqual({ text: "users 9", status: "pending" });
+    s.searches[0]?.resolve({ ...env, type: "refused", reason: "no-capture" });
+    await tick();
+    expect(s.store.getState().deepMatches).toEqual({ text: "users 9", status: "failed" });
+  });
+
+  it("keeps one request in flight and sends the latest text when it answers", async () => {
+    const s = setup();
+    await open(s, [capped], "big.har");
+    s.store.setFilter({ text: "users 9" });
+    s.store.setFilter({ text: "users 99" });
+    s.store.setFilter({ text: "users 999" });
+    expect(s.searches.map((q) => q.text)).toEqual(["users 9"]);
+    s.searches[0]?.resolve({ ...env, type: "matches", text: "users 9", endpointIds: [] });
+    await tick();
+    expect(s.searches.map((q) => q.text)).toEqual(["users 9", "users 999"]);
+    s.searches[1]?.resolve({ ...env, type: "matches", text: "users 999", endpointIds: ["capped"] });
+    await tick();
+    expect(ids(s.store)).toEqual(["capped"]);
+  });
+
+  it("keeps a capped row selected while its search is pending, then drops it if unmatched", async () => {
+    const s = setup();
+    await open(s, [capped, row("other")], "big.har");
+    s.store.select("capped");
+    s.store.setFilter({ text: "users 9" });
+    expect(s.store.getState().selectedId).toBe("capped");
+    s.searches[0]?.resolve({ ...env, type: "matches", text: "users 9", endpointIds: [] });
+    await tick();
+    expect(s.store.getState().selectedId).toBeNull();
+  });
+
+  it("drops the answer of a session closed while it was pending", async () => {
+    const s = setup();
+    await open(s, [capped], "big.har");
+    s.store.setFilter({ text: "users 9" });
+    s.store.closeSession();
+    s.searches[0]?.resolve({ ...env, type: "matches", text: "users 9", endpointIds: ["capped"] });
+    await tick();
+    expect(s.store.getState().deepMatches).toBeNull();
+  });
+
+  it("does not ask when no row is capped or the text is empty", async () => {
+    const s = setup();
+    await open(s, [row("a")], "small.har");
+    s.store.setFilter({ text: "a" });
+    s.store.setFilter({ text: "  " });
+    expect(s.searches).toHaveLength(0);
   });
 });

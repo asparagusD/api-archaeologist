@@ -222,8 +222,9 @@ Details, with the test or check behind each mitigation: the
   Refresh returns to an empty app. Nothing is lost except the open capture.
 - **Bodies.** Form fields are not turned into typed parameters, multipart file parts are not
   reported, and base64-encoded bodies are shown as binary.
-- **Search** matches each endpoint's method, origin, template and up to 49 of its original
-  paths; an endpoint built from more distinct paths is not searched by the rest.
+- **Search** of an endpoint with more than 49 distinct original paths runs in the worker and
+  can take a moment; the first such search after an import indexes every path (about half a
+  second for 150,000 paths, measured on a desktop CPU) (ADR-0043).
 - **Exporting the original values of withheld fields is not offered.** Values the redaction
   rules detect are always `[REDACTED]` in exports.
 - **Not verified:** Windows 10 (the app was tested on Windows 11), Narrator speech, the title
