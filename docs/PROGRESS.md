@@ -860,6 +860,8 @@ ships instead (C11.6).
     installer rebuilt from `main`, annotated tag `v0.1.0`, GitHub release with the NSIS installer.
 - [x] C11.7b release docs: README Install points at the v0.1.0 release and its checksum;
   BENCHMARKS records the released installer (size, SHA-256, `uninstall.exe` re-measured).
+- [x] C11.7c remove the five P2 desktop screenshots from `main` (owner's request); they stay in
+  history and the `v0.1.0` tag, since history is not rewritten (PUBLICATION_AUDIT).
 
 G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
 build made from it:

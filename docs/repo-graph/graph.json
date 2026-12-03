@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 3001,
+  "fileCount": 2996,
   "nodes": [
     {
       "id": ".claude/agents/NOTICE.md",
@@ -299,7 +299,7 @@
       "type": "group",
       "layer": "docs",
       "purpose": "Desktop-check screenshots of the running Tauri window: the window frame captured with windows-mcp, the page captured over the WebView2 DevTools endpoint (webview-cdp).",
-      "fileCount": 30
+      "fileCount": 25
     },
     {
       "id": "docs/BENCHMARKS.md",
