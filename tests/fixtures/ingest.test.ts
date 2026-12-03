@@ -66,3 +66,58 @@ describe("hostile", () => {
     expect(Object.getPrototypeOf(first?.request ?? null)).toBe(Object.prototype);
   });
 });
+
+describe("one capture holding every hostile kind at once (SPEC §9.6.1)", () => {
+  it("opens, groups, infers and builds every view without throwing, each problem labelled", async () => {
+    const { har } = await import("../../tools/fixtures/harBuilder.ts");
+    const { analyze } = await import("../../src/engine/analyze.ts");
+    const { endpointSchemas } = await import("../../src/engine/schema/endpointSchemas.ts");
+    const { buildDetail, buildEvidence, buildRow } = await import("../../src/engine/view/build.ts");
+    const { ViewContext } = await import("../../src/engine/view/safe.ts");
+    const { policy } = await import("../../src/engine/policy.ts");
+    const A = "https://api.example.test";
+    const deep = (n: number) => "[".repeat(n) + "]".repeat(n);
+    const text = har({ seed: 961 })
+      .entry((e) => e.get(`${A}/ok`).responseJson({ id: 1 }))
+      .entry((e) => e.get(`${A}/no-request`).drop("request"))
+      .entry((e) => e.get(`${A}/no-method`).drop("request.method"))
+      .entry((e) => e.set("request.url", "not a url"))
+      .entry((e) => e.get(`${A}/malformed`).responseText('{"a": ', "application/json"))
+      .entry((e) =>
+        e.get(`${A}/binary`).responseBinary(new Uint8Array([137, 80, 78, 71, 0, 255]), "image/png"),
+      )
+      .entry((e) =>
+        e
+          .get(`${A}/large`)
+          .responseText(`"${"x".repeat(policy.limits.maxBodyBytes)}"`, "application/json"),
+      )
+      .entry((e) =>
+        e
+          .get(`${A}/deep`)
+          .responseText(deep(policy.limits.maxBodyJsonDepth + 1), "application/json"),
+      )
+      .entry((e) => e.get(`${A}/very-deep`).responseText(deep(100_000), "application/json"))
+      .text();
+    const r = analyze(text, Buffer.byteLength(text));
+    if (!r.ok) throw new Error("the capture must open");
+    expect(r.summary.entries).toBe(9);
+    expect(r.summary.skipped).toBe(3);
+    const ctx = new ViewContext();
+    const shown: string[] = [];
+    for (const c of r.endpoints) {
+      buildRow(c, ctx);
+      buildDetail(c, r.store, ctx);
+      for (const g of endpointSchemas(c, r.store))
+        shown.push(JSON.stringify(g.kinds), g.note ?? "");
+      for (const id of c.entryIds) {
+        const e = r.store.entry(id);
+        if (e !== undefined) shown.push(JSON.stringify(buildEvidence(e, "", ctx).response));
+      }
+    }
+    const all = shown.join(" ");
+    // Body states in the evidence view; a JSON group whose only body is malformed has no schema.
+    for (const label of ['"state":"binary"', '"state":"too-large"', '"state":"too-deep"'])
+      expect(all).toContain(label);
+    expect(all).toContain("no body could be parsed");
+  });
+});
