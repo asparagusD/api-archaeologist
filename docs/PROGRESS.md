@@ -880,6 +880,9 @@ requests on 2 endpoints analysed only as plain HTTP; search for the 55th origina
 to the page's own origin only. One finding, not fixed: the notice says these endpoints "carry the
 unsupported label in the list", but the rows and the endpoint view carry none; the label is the
 Traffic filter's "unsupported" chip. Owner: the next release (copy or row label).
+- [x] C11.8 unsupported notice wording: it now says the Traffic filter counts these endpoints as
+  "unsupported" (the one place the class shows); SPEC_AMENDMENTS A3 corrected the same way. Ships
+  with the next release; v0.1.0 keeps the old wording.
 
 G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
 build made from it:

@@ -101,6 +101,13 @@ describe("unsupported traffic notice (handoff S06h)", () => {
     expect(notice.textContent).toMatch(/left out of exports/);
   });
 
+  it("points at the Traffic filter, the one place the unsupported class is shown", () => {
+    render(<UnsupportedNotice rows={[row("graphql", "unsupported")]} />);
+    const notice = screen.getByText(/1 request on 1 endpoint/).closest(".banner") as HTMLElement;
+    expect(notice.textContent).toMatch(/The Traffic filter counts them as "unsupported"/);
+    expect(notice.textContent).not.toMatch(/label in the list/);
+  });
+
   it("shows nothing when no endpoint is labelled unsupported", () => {
     const { container } = render(<UnsupportedNotice rows={[row("a", "api")]} />);
     expect(container.textContent).toBe("");
