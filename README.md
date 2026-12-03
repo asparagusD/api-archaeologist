@@ -238,10 +238,24 @@ Details, with the test or check behind each mitigation: the
 - [Data model](docs/architecture/DATA_MODEL.md) and its policy table
 - [Threat model](docs/architecture/THREAT_MODEL.md) and its verification for v0.1.0
 - [Test strategy](docs/architecture/TEST_STRATEGY.md) and the [test report](docs/TEST_REPORT.md)
-- [Decision records](docs/adr/) (ADR-0001 to ADR-0038)
+- [Decision records](docs/adr/) (ADR-0001 to ADR-0041)
 - [Specification](docs/SPEC.md) as changed by [the amendments](docs/SPEC_AMENDMENTS.md)
 - [Repo map](docs/repo-graph/REPO_MAP.md): every file, its purpose and its imports
 - [Benchmarks](docs/BENCHMARKS.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-No licence is granted yet; one will be chosen before the repository is published.
+## Licence
+
+API Archaeologist's own code and documentation are under the [MIT licence](LICENSE). The app
+ships the same text in `public/licenses/`, and the licence never appears in what the app
+exports: an OpenAPI document or Markdown file describes your capture, not this app.
+
+Other content in the repository keeps its own terms:
+
+- The software and fonts the app ships with: see [Third-party notices](THIRD_PARTY_NOTICES.md)
+  and the font licences in `public/licenses/`. The font names "Plex" and "Source" are reserved
+  by their owners.
+- The development skills vendored in `.claude/skills/` and `.claude/agents/`: each folder's
+  `LICENSE` and `NOTICE.md` (MIT or Apache-2.0). Within them, the design-taste-frontend
+  photographs are under the licences named in its credit files (Unsplash Licence, CC0, CC BY,
+  CC BY-SA), and the brand artwork in `stageshow/kit/brands/` remains with its owners.

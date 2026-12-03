@@ -847,6 +847,9 @@ ships instead (C11.6).
     with 20 and 40 for 125%) and `public/favicon.png`; the NSIS installer and uninstaller use it
     too (before: NSIS's default). Second opinion: agree with changes, all taken. Checked in the
     release exe, the installer and the running window's taskbar button.
+  - Project licence done 2026-12-03 (ADR-0041): MIT, handle as holder, shipped in
+    `public/licenses/`, MIT in package.json, Cargo.toml and the bundle (exe and installer
+    properties carry the copyright), README Licence section; second opinion: agree with changes.
 - [ ] C11.G gate G7
 - [ ] C11.7 release
 

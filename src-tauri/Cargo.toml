@@ -2,6 +2,7 @@
 name = "api-archaeologist"
 version = "0.1.0"
 description = "API Archaeologist desktop shell"
+license = "MIT"
 edition = "2024"
 
 [lib]

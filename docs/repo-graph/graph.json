@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/repo_graph/build.mjs",
-  "fileCount": 2994,
+  "fileCount": 2998,
   "nodes": [
     {
       "id": ".claude/agents/NOTICE.md",
@@ -221,6 +221,12 @@
       "type": "file",
       "layer": "config",
       "purpose": "Impeccable design context (C8.1, refreshed from the code in C8.6): Stratum tokens as DESIGN.md frontmatter mirroring the handoff, North Star, colour, type, shell layout, depth, shape, component rules (button edge, Key strip, window buttons), motion tokens, dos and donts, taste-skill settings."
+    },
+    {
+      "id": "LICENSE",
+      "type": "file",
+      "layer": "config",
+      "purpose": "The project licence (ADR-0041): the unmodified MIT text with the owner's handle as holder; a copy ships with the app in public/licenses/."
     },
     {
       "id": "PRODUCT.md",
@@ -582,6 +588,12 @@
       "type": "file",
       "layer": "docs",
       "purpose": "Decision: the shell creates the WebView2 environment with custom crash reporting on and deletes minidumps at start and, best effort, at exit."
+    },
+    {
+      "id": "docs/adr/ADR-0041-project-licence.md",
+      "type": "file",
+      "layer": "docs",
+      "purpose": "Decision: the project's own code and docs are under MIT (unmodified text, the owner's handle as holder), shipped with the app and declared in every manifest, never in exports; MIT OR Apache-2.0 is the alternative if contributors arrive."
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -952,7 +964,7 @@
       "type": "group",
       "layer": "config",
       "purpose": "OFL 1.1 licence texts of the bundled fonts, copied into the build so they ship with the app.",
-      "fileCount": 3
+      "fileCount": 4
     },
     {
       "id": "public/theme-init.js",
@@ -2497,6 +2509,12 @@
       "type": "file",
       "layer": "tests",
       "purpose": "Checks the lab stays out of production: no extra Vite build input, not referenced by index.html, not imported outside src/lab."
+    },
+    {
+      "id": "tests/config/licence.test.ts",
+      "type": "file",
+      "layer": "tests",
+      "purpose": "Config tests for the project licence (ADR-0041): unmodified MIT text and holder, identical shipped copy in public/licenses, MIT in package.json, Cargo.toml and the bundle, no installer licence page, no licence in export code."
     },
     {
       "id": "tests/config/mcp.test.ts",
@@ -8170,6 +8188,21 @@
     {
       "from": "tests/config/lab.test.ts",
       "to": "tests/config/read.ts",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/licence.test.ts",
+      "to": "node:fs",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/licence.test.ts",
+      "to": "node:path",
+      "kind": "import"
+    },
+    {
+      "from": "tests/config/licence.test.ts",
+      "to": "pkg:vitest",
       "kind": "import"
     },
     {

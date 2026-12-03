@@ -63,7 +63,8 @@ icons) shows only the app or its prototypes with synthetic data.
 
 ### P4. Other points before going public (low)
 
-- The repository has no `LICENSE`. Published without one, it is all rights reserved.
+- Fixed 2026-12-03: the repository had no `LICENSE`; it is now MIT (ADR-0041), taking effect
+  when the owner publishes. Whether an employer agreement covers the code is the owner's to check.
 - Fixed 2026-12-03: `src-tauri/icons/` and `public/favicon.png` were the default Tauri logo;
   `npm run icons` now draws them from the app's own section mark. Older commits still hold the
   Tauri logo, which Tauri ships with its scaffold under its own licence.
@@ -90,5 +91,5 @@ gets this one recorded exception.
 1. Rewrite history (P1, P2) and where to publish it (new repository or this one).
 2. Which of the low-risk screenshots in P2 to drop as well.
 3. Vendored skills (P3): licences added in `HEAD`; whether a rewrite also fixes old commits.
-4. The project's licence (P4).
+4. The project's licence (P4): MIT chosen in ADR-0041; the employer-agreement question is yours.
 5. Whether to make the repository public.
