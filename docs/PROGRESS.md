@@ -770,8 +770,9 @@ value) is the engine's placeholder scheme (ADR-0009); "1/1" without a pie is ADR
 
 ## C11 release
 
-Time: planned 4.5 h (the C11 plan) / actual ≈ 3.9 h measured by timestamps (UTC+6): from the C10
-merge at 03:14 to the C11.7 commit at ≈ 07:05 on 2026-12-03. Under plan.
+Time: planned 4.5 h (the C11 plan) / actual ≈ 4.3 h measured by timestamps (UTC+6): from the C10
+merge at 03:14 to the close at ≈ 07:30 on 2026-12-03 (release ≈ 3.9 h, then C11.7b, C11.7c and the
+close). Under plan.
 Gate: G7
 Cuts: the MSI installer (safe-to-cut 5), decided in the C11 plan: installing it needs a UAC
 prompt the desktop check cannot approve, so it would ship untested; the NSIS per-user installer
@@ -863,6 +864,23 @@ ships instead (C11.6).
 - [x] C11.7c remove the five P2 desktop screenshots from `main` (owner's request); they stay in
   history and the `v0.1.0` tag, since history is not rewritten (PUBLICATION_AUDIT).
 
+C11 close (2026-12-03): `main` green in CI at `e9f5b3c`; release v0.1.0 published with
+`API.Archaeologist_0.1.0_x64-setup.exe` (2,751,660 bytes, SHA-256 equal to BENCHMARKS); the
+annotated tag `v0.1.0` resolves to the merge commit `335d165`.
+
+MCP used in C11: playwright (C11.1 keyboard path and snapshots), chrome-devtools (C11.2 traces,
+heap, request lists; C11.3 CSP and network), webview-cdp and windows-mcp (release exe, installer,
+out-of-memory recovery, crash dumps, icon, DT-12 to DT-22), context7 (Base UI 1.9.0, Tauri 2
+prerequisites and NSIS options, WebView2 hooks), claude-code-docs not needed. Skipped then and run
+at the close: the playwright check after the UI changes in `95ec56c`, `c5844c3`, `9573181` and
+`71dabd9` (production build, synthetic capture: 60 originals, one GraphQL and one WebSocket
+entry). Results: the empty screen reads "The app sends nothing anywhere."; the notice names 2
+requests on 2 endpoints analysed only as plain HTTP; search for the 55th original path finds
+`/items/{id}`; Export lists 1 endpoint and leaves out the 2 entries; no console message; requests
+to the page's own origin only. One finding, not fixed: the notice says these endpoints "carry the
+unsupported label in the list", but the rows and the endpoint view carry none; the label is the
+Traffic filter's "unsupported" chip. Owner: the next release (copy or row label).
+
 G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
 build made from it:
 
@@ -893,9 +911,9 @@ switched off, the §5.3 option, and `SetWindowPos` below the minimum (TEST_REPOR
 
 ## Project total
 
-v0.1.0 complete on 2026-12-03. Budget 26 h (the project brief). Actual ≈ 28.2 h measured by
+v0.1.0 complete on 2026-12-03. Budget 26 h (the project brief). Actual ≈ 28.6 h measured by
 timestamps: C0 0.9, C1 0.5, C2 3.9, C3 2.3, C4 0.8, C5 1.5, C6 0.85, C7 1.45, CD1 0.25, C8 3.7,
-C9 3.7, C10 4.4, C11 3.9 h. About 8% over the budget; the sum of the per-chunk plans is 28.25 h
+C9 3.7, C10 4.4, C11 4.3 h. About 10% over the budget; the sum of the per-chunk plans is 28.25 h
 (CD1's 1.5 h included). Not measured: spec drafting before C0, each chunk's kickoff before its
 first commit, and the owner's waits. One cut over the whole project: the MSI installer (C11).
 
