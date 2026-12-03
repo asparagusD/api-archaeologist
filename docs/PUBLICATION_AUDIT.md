@@ -8,6 +8,9 @@ file names what was found and where; it never repeats the personal data itself.
 Verdict: **not ready to make public as it is.** Nothing secret was found, but three findings
 need the owner's decision first (P1–P3); two of them can only be fixed by rewriting history.
 
+Owner's decision (2026-12-03): the exposure in P1 and P2 is accepted, history is not
+rewritten, and the repository was made public. P3 and P4 were fixed beforehand.
+
 ## Method
 
 | Check | How | Result |

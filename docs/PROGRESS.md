@@ -831,7 +831,7 @@ ships instead (C11.6).
     custom crash reporting on and deletes minidumps at start and at exit; verified on the release
     exe (TEST_REPORT DT-17 to DT-19). The empty screen's privacy line now uses the README's
     wording, "The app sends nothing anywhere.", since WebView2 keeps its own connections.
-- [ ] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
+- [x] C11.6b pre-publication audit and repo visibility decision (after C11.3 and C11.5): audit
   the whole history, not only HEAD, for secrets, local paths and personal data in files and
   screenshots; known items from the C7 close audit: `design/shots/desktop/c7-4-overwrite-question.png`
   (commit `099549e`; Windows user path, OneDrive entry, Documents listing) and the personal email
@@ -841,7 +841,10 @@ ships instead (C11.6).
     the owner: P1 personal email in 202 commits' metadata, P2 the C7 Save-dialog screenshot (and
     three low-risk desktop shots), P3 nine vendored skills and their photos without licence
     texts (licence texts added 2026-12-03), P4 no project licence and the default Tauri icons. GitHub keeps the 11 PR refs, so a
-    rewrite should go to a new repository. Repo stays private until the owner decides.
+    rewrite should go to a new repository.
+  - Owner's decision (2026-12-03): accept the exposure (P1 email in commit metadata, P2
+    screenshots), no history rewrite; the repository was made public the same day. `main` gains
+    the LICENSE and the C11 work when the C11 branch merges.
   - App icon (P4) done 2026-12-03: `npm run icons` draws the section mark at every size (paper
     margin, lines 1 px up to 32 px, size/32 above) into `src-tauri/icons/`, `icon.ico` (16–256,
     with 20 and 40 for 125%) and `public/favicon.png`; the NSIS installer and uninstaller use it
