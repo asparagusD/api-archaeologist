@@ -77,6 +77,7 @@ Closed by PR #2 (merged with `--merge`, branch deleted).
 - [x] C2.3 verify gate
   - Revisit 2026-12-13 (ADR-0010): upgrade eslint's cross-spawn to the newest 7.1.x that is two
     weeks old that day (`npm update`, after reviewing its diff); remove the C2.6 audit exception.
+    ADR-0044 (C11.10): the exception now ends 2026-12-31 as a fallback; the plan is unchanged.
 - [x] C2.4 worker skeleton + platform port
   - The parse-memory spike (ADR-0003, G0 P3) moves to C2.5: it needs the `large-synthetic`
     generator that C2.5 adds to the fixture builder.
@@ -91,7 +92,8 @@ Closed by PR #2 (merged with `--merge`, branch deleted).
     toolchain (`rust-toolchain.toml`) if the two ever disagree on fmt or clippy.
   - The CI dependency audit with the scoped, expiring cross-spawn exception (ADR-0010) landed in
     C11.3 (`npm run audit`, tools/audit/audit.ts). Still open: a lockfile age check (C2.1
-    DEBUG_LOG entry), with the 2026-12-13 cross-spawn revisit at the latest.
+    DEBUG_LOG entry), with the cross-spawn upgrade (planned 2026-12-13, by 2026-12-31 at the latest,
+    ADR-0044).
 - [x] C2.7 desktop MCP access: decided in ADR-0011 as the WebView2 DevTools endpoint
   (`webview-cdp` + `npm run tauri:dev:cdp` / `desktop:cdp`) instead of a bridge plugin; the
   `webview-cdp` server needs approval after the next Claude Code restart
@@ -886,6 +888,10 @@ Traffic filter's "unsupported" chip. Owner: the next release (copy or row label)
 - [x] C11.9 owner's decision: keep the repository private. Set back to private on 2026-12-03 with
   `gh repo edit --visibility private` (0 forks, 0 stars, 0 watchers). The v0.1.0 release and its
   installer are now visible to collaborators only; history is not rewritten (PUBLICATION_AUDIT).
+- [x] C11.10 cross-spawn audit exception renewed to 2026-12-31 as a fallback (ADR-0044).
+- [ ] 2026-12-13, after 03:57 UTC: review the cross-spawn 7.1.2 diff, publisher and install
+  scripts; `npm update cross-spawn` (no override, no eslint bump); the lockfile diff touches only
+  cross-spawn; remove the `EXCEPTIONS` entry; `npm run audit` green. Do not chase a newer 7.1.x.
 
 G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
 build made from it:
