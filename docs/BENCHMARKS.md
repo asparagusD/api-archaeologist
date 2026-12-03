@@ -278,12 +278,12 @@ is still unmeasured.
 
 | Installer | Size (MB) | Version | Date | Commit |
 |---|---|---|---|---|
-| NSIS, per user: `src-tauri/target/release/bundle/nsis/API Archaeologist_0.1.0_x64-setup.exe` | 2.77 (2,765,707 bytes) | 0.1.0 | 2026-12-03 | C11.6, rebuilt with the ADR-0040 fix |
+| NSIS, per user: `src-tauri/target/release/bundle/nsis/API Archaeologist_0.1.0_x64-setup.exe` | 2.75 (2,750,248 bytes) | 0.1.0 | 2026-12-03 | C11.6b, rebuilt with the app icon (and the ADR-0040 fix) |
 
-- Installed: `api-archaeologist.exe` 5.78 MB (5,776,384 bytes) and `uninstall.exe` 79 KB in
+- Installed: `api-archaeologist.exe` 5.78 MB (5,782,528 bytes) and `uninstall.exe` 79 KB in
   `%LOCALAPPDATA%\API Archaeologist`; nothing else is written there.
 - SHA-256 of the installer:
-  `057baa8414d65c78d3eed9d40611f731afde88c0c3201d636374c41a487172f0` (published with the
+  `7b8198e04508b5c04ba1dbc6ddc8364c415390997d764381d4df7b7b9c194944` (published with the
   release in C11.7; a rebuild changes it).
 - No MSI (cut in the C11 plan, ADR-0039). Built with `npm run tauri build` (release profile:
   LTO, one codegen unit, `opt-level 3`, stripped).

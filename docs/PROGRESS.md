@@ -842,6 +842,11 @@ ships instead (C11.6).
     three low-risk desktop shots), P3 nine vendored skills and their photos without licence
     texts (licence texts added 2026-12-03), P4 no project licence and the default Tauri icons. GitHub keeps the 11 PR refs, so a
     rewrite should go to a new repository. Repo stays private until the owner decides.
+  - App icon (P4) done 2026-12-03: `npm run icons` draws the section mark at every size (paper
+    margin, lines 1 px up to 32 px, size/32 above) into `src-tauri/icons/`, `icon.ico` (16–256,
+    with 20 and 40 for 125%) and `public/favicon.png`; the NSIS installer and uninstaller use it
+    too (before: NSIS's default). Second opinion: agree with changes, all taken. Checked in the
+    release exe, the installer and the running window's taskbar button.
 - [ ] C11.G gate G7
 - [ ] C11.7 release
 

@@ -64,8 +64,9 @@ icons) shows only the app or its prototypes with synthetic data.
 ### P4. Other points before going public (low)
 
 - The repository has no `LICENSE`. Published without one, it is all rights reserved.
-- `src-tauri/icons/` and `public/favicon.png` are still the default Tauri logo, so the
-  installer and window show another project's mark.
+- Fixed 2026-12-03: `src-tauri/icons/` and `public/favicon.png` were the default Tauri logo;
+  `npm run icons` now draws them from the app's own section mark. Older commits still hold the
+  Tauri logo, which Tauri ships with its scaffold under its own licence.
 - The 3 Microsoft IP addresses are public servers, not the owner's; keeping them is fine.
 
 ## Rewriting history on GitHub

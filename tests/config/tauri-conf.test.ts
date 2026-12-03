@@ -138,7 +138,7 @@ describe("Windows installer (C11.6, ADR-0039)", () => {
       certificateThumbprint?: unknown;
       signCommand?: unknown;
       webviewInstallMode?: { type?: string };
-      nsis?: { installMode?: string };
+      nsis?: { installMode?: string; installerIcon?: string; uninstallerIcon?: string };
       wix?: unknown;
     };
   };
@@ -150,6 +150,11 @@ describe("Windows installer (C11.6, ADR-0039)", () => {
 
   it("installs per user, without administrator rights", () => {
     expect(bundle.windows?.nsis?.installMode).toBe("currentUser");
+  });
+
+  it("gives the installer and uninstaller the app icon, not NSIS's default", () => {
+    expect(bundle.windows?.nsis?.installerIcon).toBe("icons/icon.ico");
+    expect(bundle.windows?.nsis?.uninstallerIcon).toBe("icons/icon.ico");
   });
 
   it("fetches the WebView2 bootstrapper only when the runtime is missing, never embeds one", () => {
