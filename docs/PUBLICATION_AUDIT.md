@@ -11,6 +11,12 @@ need the owner's decision first (P1–P3); two of them can only be fixed by rewr
 Owner's decision (2026-12-03): the exposure in P1 and P2 is accepted, history is not
 rewritten, and the repository was made public. P3 and P4 were fixed beforehand.
 
+Owner's decision, later the same day (C11.9): keep the repository **private**; it was set back
+to private on 2026-12-03 (no forks, stars or watchers at the time). History is still not
+rewritten, so the email (P1) and the P2 screenshots stay in old commits and PR refs, now visible
+to collaborators only. Making it public again reopens P1 and P2 unless history is rewritten first
+(see below).
+
 Removed from `main` on 2026-12-03 (C11.7c), at the owner's request: all five P2 screenshots.
 They remain in earlier commits, the `v0.1.0` tag and GitHub's pull-request refs; only a history
 rewrite (below) takes them out of those.
