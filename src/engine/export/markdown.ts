@@ -25,7 +25,7 @@ import {
 import { mdCell, mdCellCode, mdCode, mdFence, type FenceInfo } from "./encode.ts";
 import {
   buildOpenApi,
-  type OmittedReason,
+  OMITTED_TEXT,
   type OpenApiExport,
   type OpenApiInput,
   type OpenApiOptions,
@@ -51,14 +51,6 @@ const num = (v: unknown): number => (typeof v === "number" ? v : 0);
 const NOTHING = "Nothing observed in this capture.";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const times = (n: number) => (n === 1 ? "once" : `${n} times`);
-
-const OMITTED_TEXT: Readonly<Record<OmittedReason, string>> = {
-  "hidden-class": "of hidden traffic classes (static assets, CORS preflights)",
-  "no-response": "with no recorded response (status 0)",
-  "status-unknown": "with a status outside 100 to 599",
-  "unsupported-method": "with a method OpenAPI 3.1 has no field for",
-  "path-key-collision": "whose redacted path collided with another endpoint",
-};
 
 /** At most `max` code points, never splitting a surrogate pair; longer text is marked. */
 function truncate(s: string, max: number): string {

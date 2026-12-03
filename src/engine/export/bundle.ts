@@ -77,6 +77,7 @@ const MEDIA: Readonly<Record<ExportFormat, string>> = {
 const FORMAT_ORDER: readonly ExportFormat[] = ["openapi-json", "openapi-yaml", "markdown"];
 const OMISSION_ORDER: readonly ReportOmission[] = [
   "hidden-class",
+  "unsupported-class",
   "no-response",
   "status-unknown",
   "unsupported-method",

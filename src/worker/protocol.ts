@@ -393,6 +393,7 @@ const STRATA: Shape = {
 const EXPORT_FORMATS = ["openapi-json", "openapi-yaml", "markdown"];
 const OMITTED = [
   "hidden-class",
+  "unsupported-class",
   "no-response",
   "status-unknown",
   "unsupported-method",

@@ -43,7 +43,7 @@ partly (with what is missing) or no, with a file or test as evidence.
 - **Why**: a real capture is mostly assets; burying API calls under them hurts the core job,
   while deleting them would lose evidence (constraint 6). The label is inferred and visible.
 - **Status**: accepted in C1.4 without an ADR: hiding is counted and reversible, deleting would break constraint 6; the classifier is a C4.2 detail, reversible by policy. Refined in C4.2: classes also `no-response` (status 0) and `other` (no rule matched, visible) instead of an `api` default; rule order in `policy.classify.ruleOrder` puts every API signal before every static one.
-- **Implemented**: partly (C4.2, C7): classes, hidden-by-default toggle and export exclusion with counts in x-archaeologist.omitted are built. Missing: unsupported endpoints are still analysed and exported (open finding, PROGRESS C9.9a, owner C11), and the excluded count is not in info.description.
+- **Implemented**: partly (C4.2, C7, C11.G): classes, hidden-by-default toggle and export exclusion with counts in x-archaeologist.omitted and in info.description ("Left out: …"). Unsupported endpoints are left out of every export, even with hidden classes included, and counted (`unsupported-class`); the app still lists them with the unsupported label and its notice. Not done: their detail view still infers parameters and schemas like any endpoint (known limitation, ADR-0042).
 
 ## A4 HAR details the spec model omits
 

@@ -98,7 +98,7 @@ describe("unsupported traffic notice (handoff S06h)", () => {
     const notice = screen.getByText(/3 requests on 2 endpoints/).closest(".banner") as HTMLElement;
     expect(notice.textContent).toMatch(/WebSocket/);
     expect(notice.textContent).toMatch(/GraphQL/);
-    expect(notice.textContent).toMatch(/exported like other endpoints/);
+    expect(notice.textContent).toMatch(/left out of exports/);
   });
 
   it("shows nothing when no endpoint is labelled unsupported", () => {
