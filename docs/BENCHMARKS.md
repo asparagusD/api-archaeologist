@@ -282,12 +282,12 @@ is still unmeasured.
 
 | Installer | Size (MB) | Version | Date | Commit |
 |---|---|---|---|---|
-| NSIS, per user: `src-tauri/target/release/bundle/nsis/API Archaeologist_0.1.0_x64-setup.exe` | 2.75 (2,751,526 bytes) | 0.1.0 | 2026-12-03 | C11.G, `71dabd9` |
+| NSIS, per user: `src-tauri/target/release/bundle/nsis/API Archaeologist_0.1.0_x64-setup.exe` | 2.75 (2,751,660 bytes) | 0.1.0 | 2026-12-03 | C11.7, `335d165` (main) |
 
-- Installed: `api-archaeologist.exe` 5.78 MB (5,784,064 bytes) and `uninstall.exe` 79 KB in
+- Installed: `api-archaeologist.exe` 5.78 MB (5,784,064 bytes) and `uninstall.exe` 110 KB (109,680 bytes) in
   `%LOCALAPPDATA%\API Archaeologist`; nothing else is written there.
-- SHA-256 of the installer:
-  `daea63c76e08fa192a9d6fb09b28fe0f88af9bc2fc4a9b8a57c9941de5736680` (published with the
-  release in C11.7; a rebuild changes it).
+- SHA-256 of the released installer (built from `main` at `335d165`, published with the v0.1.0
+  release): `4c0fc4568e749025a8e9756ad1b42783a1a2ee73fe5be2b1af1d878090c57f5e`. The C11.G build
+  from `71dabd9` was 2,751,526 bytes, SHA-256 `daea63c7…5736680`; a rebuild changes it.
 - No MSI (cut in the C11 plan, ADR-0039). Built with `npm run tauri build` (release profile:
   LTO, one codegen unit, `opt-level 3`, stripped).

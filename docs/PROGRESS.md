@@ -858,6 +858,8 @@ ships instead (C11.6).
 - [x] C11.7 release
   - Project complete: API Archaeologist v0.1.0. Merged by `merge(C11): release v0.1.0`, the
     installer rebuilt from `main`, annotated tag `v0.1.0`, GitHub release with the NSIS installer.
+- [x] C11.7b release docs: README Install points at the v0.1.0 release and its checksum;
+  BENCHMARKS records the released installer (size, SHA-256, `uninstall.exe` re-measured).
 
 G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
 build made from it:
