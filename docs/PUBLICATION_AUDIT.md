@@ -11,6 +11,10 @@ need the owner's decision first (P1–P3); two of them can only be fixed by rewr
 Owner's decision (2026-12-03): the exposure in P1 and P2 is accepted, history is not
 rewritten, and the repository was made public. P3 and P4 were fixed beforehand.
 
+Removed from `main` on 2026-12-03 (C11.7c), at the owner's request: all five P2 screenshots.
+They remain in earlier commits, the `v0.1.0` tag and GitHub's pull-request refs; only a history
+rewrite (below) takes them out of those.
+
 ## Method
 
 | Check | How | Result |
@@ -35,7 +39,7 @@ rewritten, and the repository was made public. P3 and P4 were fixed beforehand.
 
 ### P2. Screenshots of the owner's desktop (high, one file; low, three files)
 
-- `design/shots/desktop/c7-4-overwrite-question.png` (still in `HEAD`): a Windows Save dialog
+- `design/shots/desktop/c7-4-overwrite-question.png` (removed from `HEAD` in C11.7c): a Windows Save dialog
   showing the Windows user name inside a temp path, the OneDrive account entry and a listing of
   the Documents folder. Fix: delete it from every commit; if the evidence is needed, retake it
   with a neutral folder.
