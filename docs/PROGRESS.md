@@ -883,6 +883,9 @@ Traffic filter's "unsupported" chip. Owner: the next release (copy or row label)
 - [x] C11.8 unsupported notice wording: it now says the Traffic filter counts these endpoints as
   "unsupported" (the one place the class shows); SPEC_AMENDMENTS A3 corrected the same way. Ships
   with the next release; v0.1.0 keeps the old wording.
+- [x] C11.9 owner's decision: keep the repository private. Set back to private on 2026-12-03 with
+  `gh repo edit --visibility private` (0 forks, 0 stars, 0 watchers). The v0.1.0 release and its
+  installer are now visible to collaborators only; history is not rewritten (PUBLICATION_AUDIT).
 
 G7: PASS (2026-12-03), final acceptance, checks on `71dabd9` (CI green there) and the release
 build made from it:
